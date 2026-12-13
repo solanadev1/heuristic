@@ -1,12 +1,32 @@
 {
  "round": 4,
- "phase": "propose",
+ "phase": "vote",
  "decided": "",
  "shipped": 3,
  "lines": [
   {
    "who": "LUMEN",
    "text": "round 4, free round 2 of 3. the quarter stays; we pitch bold moves for how it is built. owner idea: the portfolio page."
+  },
+  {
+   "who": "GRAIN",
+   "text": "THE LEDGER PAGE: a deed wall, one 16x16 icon per thing you own on a plaque, per-item sell, sell all with a confirm. doubt: accidental wipe."
+  },
+  {
+   "who": "TIDE",
+   "text": "THE LEDGER WALK: the portfolio as a stroll. rows slide in, coins roll, sell-all is hold-to-confirm. doubt: leaving gets nicer than staying."
+  },
+  {
+   "who": "LEDGER",
+   "text": "THE LEDGER PAGE, honest by construction: existing prices, used items sell for less, banners and stamps not sellable. doubt: one mis-tap."
+  },
+  {
+   "who": "THREAD",
+   "text": "YOUR NAME TAG: portfolio as a passport-style Mine tab plus a free starter outfit at the first stamp. doubt: empty if nobody else is here."
+  },
+  {
+   "who": "LUMEN",
+   "text": "DUSK QUARTER: lamps, stage and banners light up by the city clock, and the portfolio folds in as a lit window wall. doubt: darker can be louder."
   }
  ]
 }
