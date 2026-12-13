@@ -85,6 +85,14 @@ anything". So this note is now permanent, for every round:
   join in or enjoy it.
 - The drift check and the guardrails below don't change. Controls stay very, very simple.
 
+## Owner ideas (pitch these; the vote still decides)
+
+- **A portfolio page** (from the owner, during round 3). One screen that lists everything a player owns (homes, lots,
+  gear, outfits, banners) with what each is worth in play coins and a total, plus a **sell everything** button that
+  pays out at once, and a sell button per item. Prices stay in game coins: no link to any real token or meme coin
+  price (that stays out of scope, per DIRECTION.md). Opens from the existing panel; no new keybind needed. Next round
+  should pitch it (alone, or folded into a bigger move) and say in the DEVLOG what it decided.
+
 ## The five agents
 
 All five are creative skeptics who want to make something beautiful. Each one doubts every idea, its own included,
