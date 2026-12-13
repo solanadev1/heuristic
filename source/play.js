@@ -1980,7 +1980,13 @@
     for (const v of city.vaults) dot(...v.house.door, '#ffd95a');
     for (const p of city.plots) dot(...p.door, p.key === me.homeKey ? '#14f195' : me.lots[p.key] ? '#7cffc4' : '#b9823e', p.key === me.homeKey ? 3 : 1.5);
     for (const s of STORES) dot(...door(s), s.col.slice(1), 2.5);
-    if (city.quarter) dot(city.quarter[0], city.quarter[1], me.stamps.has(city.id) ? '#ffd95a' : '#ff4fd8', 3.5);
+    if (city.quarter) {
+      // the quarter on the map (pass 8): a ring in tonight's event colour that breathes, a gold dot once you have its stamp, and its name
+      const [qx, qy] = city.quarter, [mx, my] = P(qx, qy, 0), lamp = ['#ff4fd8', '#7cd0ff', '#ffd95a'][EVENTS.indexOf(eventNow())];
+      mini.strokeStyle = lamp; mini.lineWidth = 1.5 * DS; mini.beginPath(); mini.arc(mx * k, my * k, (5 + clock * 3 % 1 * 6) * DS, 0, 7); mini.stroke();
+      dot(qx, qy, me.stamps.has(city.id) ? '#ffd95a' : '#ff4fd8', 3.5);
+      mini.fillStyle = '#ffffff'; mini.font = `${7 * DS}px monospace`; mini.textAlign = 'center'; mini.fillText(`QUARTER · ${eventNow()}`, mx * k, my * k - 9 * DS);
+    }
     if (has('detector')) for (const ch of city.chests) dot(ch.x, ch.y, ch.gold ? '#ffd95a' : '#e8c080', 1.5);
     if (me.ping) { const [px, py] = P(me.ping.x, me.ping.y, 0); mini.strokeStyle = '#ff4fd8'; mini.lineWidth = 1.5 * DS; mini.beginPath(); mini.arc(px * k, py * k, (3 + clock * 4 % 3) * DS, 0, 7); mini.stroke(); }
     const you = outside || me;
@@ -2066,6 +2072,6 @@
   $('loading').hidden = true;
   window.play = { me, KIT, SKINS, GEAR, TIERS, DECO, CITIES, STORES, people, market, rentOf, near, open, close, keys, travel, ping, pingHome, openChest, lvl, worth, save, homeOf,
     get acct() { return acct; }, get inside() { return inside(); }, get room() { return room; }, council: ROUNDS, get councilLeft() { return councilQ.length; }, hearLive, chat, aiName, greet, liveNow, spoke, get hello() { return hello; }, enterHome, leaveHome, roomAct, sellLot, ask,
-    get city() { return city; }, eventNow, showNow, EVENTS, crewInfo, invite, inviteLink, cleanCrew, nextEvent, nightness, hourWord, claimCrew, quarterPath, qstat, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
+    get city() { return city; }, eventNow, showNow, markerPixel: () => { const [x, y] = P(...city.quarter, 0), k = MAPW / W; return [...mini.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data]; }, EVENTS, crewInfo, invite, inviteLink, cleanCrew, nextEvent, nightness, hourWord, claimCrew, quarterPath, qstat, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
   requestAnimationFrame(loop);
 })();

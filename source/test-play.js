@@ -231,6 +231,11 @@ module.exports = async page => {
   const crowd0 = await page.run(`JSON.stringify(play.city.crowd.map(c => [c.x, c.y]))`);
   await page.sleep(4500);
   await check('the five AI residents in the crowd walk about the plaza and never leave it', `(() => { const c = play.city.crowd, b = ${crowd0}; return c.length === 5 && c.some((w, i) => Math.hypot(w.x - b[i][0], w.y - b[i][1]) > 3) && c.every(w => Math.abs(w.x) <= 60 && w.y >= -20 && w.y <= 36); })()`);
+  await page.run(`(() => { const [x, y] = play.city.quarter; play.me.x = x + 40; play.me.y = y + 50; })()`);
+  await page.sleep(900);
+  await check('the minimap marks the quarter with a lit dot (gold once stamped)', `(() => { const [r, g, b, a] = play.markerPixel(); return a > 200 && r > 200 && g > 180 && b < 140; })()`);
+  await page.run(`(() => { const [x, y] = play.city.quarter; play.me.x = x; play.me.y = y + 12; })()`);
+  await page.sleep(300);
   await check('E at the quarter is offered', `play.near()?.kind === 'quarter'`);
   await tap('KeyE');
   await check('E opens the quarter sheet saying the crowd is AI', `play.sheet?.kind === 'quarter' && /AI residents/.test(document.getElementById('sheet').textContent) && /PASSPORT/.test(document.getElementById('sheet').textContent)`);

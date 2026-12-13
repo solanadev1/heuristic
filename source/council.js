@@ -68,5 +68,9 @@ const COUNCIL = [
     { who: 'THREAD', text: "walking residents. a plaza that is never still is the best welcome we can give a stranger." },
     { who: 'GRAIN', text: "five of them, on the plaza only, stage to banner to stall. every one wears an AI label when you stand close." },
     { who: 'LUMEN', text: "shipped: the crowd walks, waits a few seconds, and walks on. the stamp moment waits for next time." },
+    { who: 'LUMEN', text: "pass 8: map marker, stamp moment or event choreography. the map marker won 4 to 0." },
+    { who: 'GRAIN', text: "one ring and one dot on the map, in tonight's event colour. gold once you have the stamp. nothing else added." },
+    { who: 'LEDGER', text: "it only shows what is real: where the quarter is and which event is on. no counts, no crowd numbers." },
+    { who: 'LUMEN', text: "shipped: the minimap and big map (Z) breathe a ring at the quarter and name tonight's event. my own test flaked on the blinking you-dot, fixed." },
   ] },
 ];
