@@ -363,7 +363,7 @@ module.exports = async page => {
   await page.sleep(400);
   await check('MY THINGS lists outfit, gear, tool, oddity with a worth, a total and a play-coins-only line', `(() => { const t = document.getElementById('sheet').textContent; return play.sheet.kind === 'folio' && play.folioItems().length >= 4 && /WORTH/.test(t) && /SELLS FOR/.test(t) && /play coins only/i.test(t) && document.querySelectorAll('[data-fsell]').length >= 4; })()`);
   await check('the crew banner and stamps are shown as NOT FOR SALE and have no sell button', `(() => { const t = document.getElementById('sheet').textContent; return /TESTERS/.test(t) && (t.match(/NOT FOR SALE/g) || []).length >= 2 && !play.folioItems().some(o => /TESTERS|STAMP/.test(o.name)); })()`);
-  await check('every used thing sells for less than it is worth, so a buy and sell loop only loses coins', `play.folioItems().every(o => o.sale < o.worth)`);
+  await check('every used thing sells for less than it is worth, so a buy and sell loop only loses coins', `play.folioItems().every(o => o.sale < o.worth || o.gift)`);
   await check('MY THINGS fits a 390px phone with thumb-sized buttons', fit);
   await page.shot(shot('play-folio.png'));
   const fw0 = await page.run(`play.me.wallet`), fn0 = await page.run(`play.folioItems().length`);
@@ -375,6 +375,14 @@ module.exports = async page => {
   await check('KEEP THEM backs out and sells nothing', `play.folioItems().length === ${fn0} - 1`);
   await page.run(`document.querySelector('[data-act="folioall"]').click(); document.querySelector('[data-act="folioyes"]').click()`);
   await check('confirmed, everything sells; banner and stamps stay; coins went up', `play.folioItems().length === 0 && play.me.skins.size === 0 && play.me.gear.size === 0 && play.me.kit.size === 0 && !!play.me.crew && play.me.wallet > ${fw0}`);
+  await page.run(`play.close()`);
+  // pass 2: a gift for the first stamp
+  await page.run(`(() => { const p = play; p.me.gift = null; p.me.skins.clear(); p.me.stamps.clear(); p.me.gear.clear(); p.me.kit.clear(); p.me.extras.length = 0; p.close(); p.me.x = p.city.quarter[0]; p.me.y = p.city.quarter[1] - 22; })()`);
+  await page.sleep(1500);
+  await check('walking into the quarter with an empty passport stamps it and gives the gift once', `play.me.stamps.size === 1 && play.me.gift === play.SKINS[0].id && play.me.skins.has(play.me.gift)`);
+  await page.run(`play.open({ kind: 'folio' })`);
+  await page.sleep(300);
+  await check('MY THINGS shows the gift as FREE GIFT, worth nothing at the shop, resale a few pennies, one line saying so', `(() => { const g = play.folioItems().find(o => o.gift); const t = document.getElementById('sheet').textContent; return !!g && g.sale <= 0.1 && /FREE GIFT/.test(t) && /nothing here costs real money/.test(t); })()`);
   await page.run(`play.close()`);
   // pass 1: a receipt and a one-time UNDO
   await page.run(`(() => { const p = play; p.me.skins.add(p.SKINS[0].id); p.me.look = p.SKINS[0].id; p.me.gear.add(p.GEAR[0].id); p.me.extras.push({ name: 'ODD THING', says: 'x' }); p.open({ kind: 'folio' }); })()`);

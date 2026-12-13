@@ -293,7 +293,7 @@
     Object.assign(me.stats, s.stats);
     me.kit = new Set(s.kit); me.skins = new Set(s.skins); me.seen = new Set(s.seen);
     me.stamps = new Set(s.stamps || []); me.crew = s.crew && typeof s.crew.name === 'string' ? { name: String(s.crew.name).slice(0, 14), col: String(s.crew.col || '#ffd95a') } : null;
-    me.gear = new Set(s.gear || []); me.wear = new Set(s.wear || []); me.friends = new Set(s.friends || []);
+    me.gift = s.gift || null; me.gear = new Set(s.gear || []); me.wear = new Set(s.wear || []); me.friends = new Set(s.friends || []);
     if (!TEAM[me.look]) me.look = 'you';
   }
   function load() {
@@ -322,7 +322,7 @@
     if (fresh) return;
     const { wallet, stake, xp, tag, look, lots, homeKey, stats, listings, posted, jobs, extras } = me;
     localStorage.setItem(SAVE, JSON.stringify({ wallet, stake, xp, tag, look, lots, homeKey, stats, listings, posted, jobs, extras,
-      friends: [...me.friends], stamps: [...me.stamps], crew: me.crew, kit: [...me.kit], skins: [...me.skins], gear: [...me.gear], wear: [...me.wear], seen: [...me.seen] }));
+      gift: me.gift, friends: [...me.friends], stamps: [...me.stamps], crew: me.crew, kit: [...me.kit], skins: [...me.skins], gear: [...me.gear], wear: [...me.wear], seen: [...me.seen] }));
   }
   const loaded = load();
 
@@ -477,6 +477,8 @@
     if (d < 62 && !me.stamps.has(city.id)) {
       if (!me.stamps.size) { qstat.greets++; chat(nearestResident().owner.name, `welcome to the quarter, ${me.tag}. tonight is ${eventNow().toLowerCase()}. press E for banners and your passport. i am a bot`, 'dim'); }
       me.stamps.add(city.id); pop('STAMP', '!#ffd95a'); stampMoment(city);
+      // your first stamp comes with a free outfit, so MY THINGS is never empty. one per player; it resells for a few pennies, not the shop price
+      if (me.stamps.size === 1 && !me.gift && !me.skins.has(SKINS[0].id)) { me.gift = SKINS[0].id; me.skins.add(me.gift); log(`a gift for your first stamp · the <b>${SKINS[0].name}</b> outfit is yours, free · play only, see MY THINGS`, 'gold'); }
       log(`passport stamped · <b>${city.name}</b> quarter · ${me.stamps.size} of ${CITIES.length}`, 'gold');
       if (me.stamps.size === CITIES.length) { me.wallet += 0.5; me.xp += 20; log(`passport full · every quarter visited · +${sol(0.5)} play coins`, 'gold'); }
       save();
@@ -1449,11 +1451,11 @@
   // ---------- MY THINGS (round 4): everything you own on one page, in play coins ----------
   // lots sell back at the city's 80% (what is still owed comes out first). used things sell back at half the shop price, so buying and
   // selling in a loop only loses coins. a crew banner and your stamps are listed so you can see them, but they are not for sale.
-  const RESALE = 0.5;
+  const RESALE = 0.5, GIFT_SALE = 0.1;
   function folioItems() {
     const out = [];
     for (const [key, l] of Object.entries(me.lots)) out.push({ key: 'l:' + key, name: (key === me.homeKey ? 'HOME' : 'LOT ' + l.n) + ' · ' + cityOf(key).name, sub: `${l.tier < 0 ? 'EMPTY' : TIERS[l.tier].name} · ${l.label}`, pic: lotPic(l), worth: lotValue(l), sale: sellFor(l) });
-    for (const i of ALL) if (owns(i.id)) out.push({ key: 'i:' + i.id, name: i.name, sub: { tools: 'TOOL', skins: 'OUTFIT', gear: 'GEAR' }[i.cat], pic: look({ item: i.id }).pic, worth: i.price, sale: +(i.price * RESALE).toFixed(2) });
+    for (const i of ALL) if (owns(i.id)) out.push({ key: 'i:' + i.id, name: i.name, sub: i.id === me.gift ? 'FREE GIFT · PLAY ONLY' : { tools: 'TOOL', skins: 'OUTFIT', gear: 'GEAR' }[i.cat], pic: look({ item: i.id }).pic, worth: i.id === me.gift ? GIFT_SALE : i.price, sale: i.id === me.gift ? GIFT_SALE : +(i.price * RESALE).toFixed(2), gift: i.id === me.gift });
     me.extras.forEach((x, n) => out.push({ key: 'x:' + n, name: x.name, sub: 'ODDITY', pic: look(x).pic, worth: 1, sale: RESALE, ref: x }));
     return out;
   }
@@ -1508,6 +1510,7 @@
           <div><span>SELLS FOR</span><b>${sol(sale)}</b></div><div><span>COINS NOW</span><b>${sol(me.wallet)}</b></div>
         </div>
         <div class="dim">play coins only: no real money, no token, no price on any chain. land sells back at 80%, used things at half the shop price.</div>
+        ${it.some(o => o.gift) ? '<div class="dim">your first thing, free for your first stamp. nothing here costs real money.</div>' : ''}
         <h4>FOR SALE</h4>
         ${it.map(row1).join('') || '<div class="dim">you own nothing to sell · the shops and the lots have plenty</div>'}
         <h4>KEPT · NOT FOR SALE</h4>

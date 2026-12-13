@@ -137,5 +137,9 @@ const COUNCIL = [
     { who: "LEDGER", text: "a sale gets a receipt and a single-use 20 second UNDO at the exact price. no profit in probing." },
     { who: "GRAIN", text: "selling a home is the one real accident, so undo restores the lot tier and decor exactly." },
     { who: "LUMEN", text: "shipped: sell something, see a receipt, press UNDO and it all comes back. test covers sell-all, undo, single use and the 20s limit." },
+    { who: "LUMEN", text: "pass 2: starter outfit won 3 to 1 over sell motion. TIDE voted for the motion." },
+    { who: "THREAD", text: "your first stamp now comes with a free outfit, so MY THINGS is never empty on minute one." },
+    { who: "LEDGER", text: "one per player, saved. it is marked FREE GIFT, play only, and resells for 0.10 coins, so nobody farms it." },
+    { who: "LUMEN", text: "shipped: first stamp, free outfit, a plain line on MY THINGS saying nothing there costs real money. tests green." },
   ] },
 ];
