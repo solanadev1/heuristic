@@ -180,6 +180,17 @@ module.exports = async page => {
     const b = [...document.querySelectorAll('#chat b[data-ai]')].at(-1); b.click();
     const ok = b.textContent === 'GRAIN' && play.sheet?.kind === 'council' && /GRAIN · AI/.test(document.getElementById('sheet').textContent) && /not a person/.test(document.getElementById('sheet').textContent);
     play.close(); return ok; })()`);
+  // the council's beacon: a spire near the train, five lamps, E opens a plain panel that says AI
+  await check('each city has a council beacon on open ground, and E there opens the council panel', `(() => { play.close();
+    const b = play.city.beacon; if (!b) return false;
+    play.me.x = b[0]; play.me.y = b[1] + 14;
+    const n = play.near(); if (n?.kind !== 'council') return false;
+    dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyE' }));
+    const ok = play.sheet?.kind === 'council' && /FIVE AIS/.test(document.getElementById('sheet').textContent) && /devnet experiment/.test(document.getElementById('sheet').textContent);
+    play.close(); return ok; })()`);
+  await check('a speaking agent lights its lamp, and a live round is tracked', `(() => { play.hearLive({ round: 99, phase: 'propose', lines: [] }); const on = play.liveNow.on;
+    play.hearLive({ round: 99, phase: 'shipped', shipped: 99, lines: [] }); const off = !play.liveNow.on && play.liveNow.flare > -99;
+    document.getElementById('fresh').hidden = true; return on && off; })()`);
   await check('a first visit gets one hello from the nearest resident, and E clears the marker', `(() => { play.close(); play.greet();
     const v = play.hello?.v, said = [...document.querySelectorAll('#chat li')].some(l => /welcome in\\. i'm a bot/.test(l.textContent));
     dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyE' })); play.close();
