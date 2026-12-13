@@ -303,6 +303,10 @@ module.exports = async page => {
   await page.sleep(500);
   await check('a first-time visitor meets a named AI guide beside them, saying so', `play.guideOn() && play.qstat.guides === 1 && Math.hypot(play.guide.x - play.me.x, play.guide.y - play.me.y) < 40 && play.guide.say.length > 5 && /BOT/.test(play.guide.say)`);
   await check('the guide says hello in chat and is not a player', `play.qstat.greets >= 1 && !!document.getElementById('chat').textContent.match(/WREN/)`);
+  await page.run(`(() => { const g = play.guide, [x, y] = play.guideStops()[1]; g.step = 1; g.wait = 0; g.x = x - 20; g.y = y; play.me.x = x - 170; play.me.y = y; })()`);
+  await page.sleep(1400);
+  await check('when you lag far behind, the guide stands and waves instead of striding on', `play.guide.wave === true && play.guide.v < 3 && !play.guide.mv`);
+  await page.run(`(() => { play.guide.step = 0; play.guide.wait = 0; play.guide.away = 0; })()`);
   const nst = await page.run(`play.guideStops().length`);
   for (let i = 0; i < nst; i++) {
     await page.run(`(() => { const [x, y] = play.guideStops()[${i}]; play.guide.x = x; play.guide.y = y; play.me.x = x + 8; play.me.y = y + 4; })()`);

@@ -531,15 +531,17 @@
     if (g.away > 25) { chat(GUIDE_NAME, 'still here when you want a tour', 'dim'); guideEnd(false, 'still here when you want'); return; }
     if (dt2 > 3) {
       g.say = g.step === 0 && clock - g.born < 6 ? say : '';
-      if (dp > 90 && g.step > 0) { g.mv = false; return; }
-      const s = Math.min(dt2, 44 * dt), dx = (tx - g.x) / dt2 * s, dy = (ty - g.y) / dt2 * s, ox = g.x, oy = g.y;
+      // eased pace (pass 2): she speeds up and slows down, and stands and waves when you lag instead of striding on
+      const lag = dp > 90 && g.step > 0; g.wave = lag; g.v = (g.v || 0) + ((lag ? 0 : Math.min(44, 10 + dt2 * 1.6)) - (g.v || 0)) * Math.min(1, dt * 4);
+      if (lag && g.v < 1) { g.mv = false; return; }
+      const s = Math.min(dt2, g.v * dt), dx = (tx - g.x) / dt2 * s, dy = (ty - g.y) / dt2 * s, ox = g.x, oy = g.y;
       if (!blocked(g.x + dx, g.y + dy)) { g.x += dx; g.y += dy; } else if (!blocked(g.x + dx, g.y)) g.x += dx; else if (!blocked(g.x, g.y + dy)) g.y += dy;
       g.mv = Math.hypot(g.x - ox, g.y - oy) > 0.01; g.up = dy < 0;
       g.stuck = g.mv ? 0 : g.stuck + dt;
       if (g.stuck > 1.5) { g.x += (tx - g.x) * 0.5; g.y += (ty - g.y) * 0.5; g.stuck = 0; }
       return;
     }
-    g.mv = false; g.say = say;
+    g.mv = false; g.v = 0; g.wave = dp > 34; g.say = say;
     if (g.wait === 0) { g.wait = clock; if (g.step > 0) { qstat.guideBeats++; chat(GUIDE_NAME, say.toLowerCase().replace(/ · esc skips/, ''), 'dim'); } else qstat.guideBeats++; }
     if (dp < 34 && clock - g.wait > 2.2) {
       if (g.step >= st.length - 1) {
@@ -560,7 +562,8 @@
   function guideDraw(layer, chips) {
     const g = guide; if (!g || (g.done && (clock - g.fade > 6 || !g.say))) return;
     const [fx, fy] = P(g.x, g.y, 1), bob = g.mv ? Math.abs(Math.sin(clock * 10)) * 2 | 0 : Math.abs(Math.sin(clock * 3)) * 1.5 | 0;
-    layer.push([g.x + g.y + 6, () => { shadow(fx, fy, 6); ring(fx, fy, 9, '!#ffd95a'); stamp(figure(g.look, g.mv && g.up ? 'back' : 'stand', 0.42), fx, fy - bob); aiMark(fx, fy - 30 - bob); }]);
+    layer.push([g.x + g.y + 6, () => { shadow(fx, fy, 6); ring(fx, fy, 9, '!#ffd95a'); stamp(figure(g.look, g.mv && g.up ? 'back' : 'stand', 0.42), fx, fy - bob); aiMark(fx, fy - 30 - bob);
+      if (g.wave) { const w = Math.sin(clock * 8) > 0 ? 0 : 1; for (let j = 0; j < 4; j++) put(fx + 8 + w, fy - 24 - j - bob, '!#ffd95a'); put(fx + 9 - w, fy - 28 - bob, '!#ffd95a'); } }]);
     if (g.say && !(g.done && clock - g.fade > 4)) chips.push(() => chip(fx, fy - 44, `AI GUIDE · ${GUIDE_NAME} · ${g.say}`, '#ffd95a'));
   }
   const bannerAt = i => [city.quarter[0] - 42 + i * 28, city.quarter[1] + 34];

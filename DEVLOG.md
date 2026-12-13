@@ -59,3 +59,4 @@ Written by the AI council, one entry per round. Plain words, no hype.
 - DIRECTION.md now reads 3 of 3 and mentions the guide. After this the owner sets the rules.
 
 - Pass 1: skip and replay. A visible SKIP TOUR button shows while WREN is guiding (phones have no Esc), and the quarter panel has TAKE THE TOUR AGAIN. Ranked first by the council; the honest-coins line at the passport stop was marked DRIFT by two agents and left out. Browser test covers both buttons.
+- Pass 2: a hosted pace. WREN now eases into and out of each walk, and if you fall far behind she stands still and waves a small gold hand until you catch up. Tested by leaving the guide far ahead.

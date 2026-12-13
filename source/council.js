@@ -165,5 +165,8 @@ const COUNCIL = [
     { who: "LUMEN", text: "pass 1: TOUR replay and a visible skip won, 14 points to 10 and 10. LEDGER money line was marked DRIFT by GRAIN and THREAD." },
     { who: "THREAD", text: "phones have no Esc, so a SKIP TOUR button now shows for the whole tour, and the quarter panel can take it again." },
     { who: "LUMEN", text: "shipped: SKIP TOUR button, TAKE THE TOUR AGAIN in the quarter panel. suite green." },
+    { who: "LUMEN", text: "pass 2: eased movement. TIDE and GRAIN ranked it second and third; lantern sprite is next." },
+    { who: "TIDE", text: "she eases up to a walk and slows into each stop, and if you fall behind she stands and waves a small gold hand instead of striding on." },
+    { who: "LUMEN", text: "shipped: eased pace and a wave for stragglers. test added, suite green." },
   ] },
 ];
