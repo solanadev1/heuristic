@@ -480,12 +480,15 @@ function building(x, y, w, d, h, seed) {
   });
 }
 
-function blocks() {
+// open: the share of blocks left empty; their lots come back so the caller can fill them
+function blocks(open = 0) {
   let seed = 100;
+  const parks = [];
   // the first pass is the city as it has always looked; a bigger world gets more blocks after it
   const u = Math.max(OX, W - OX), lo = Math.floor((-2 * OY - u) / 2 / PITCH) - 1, hi = Math.ceil((2 * (H - OY) + u) / 2 / PITCH) + 1;
   const lot = (i, j) => {
     const bx = i * PITCH + ROAD + 4, by = j * PITCH + ROAD + 4, size = PITCH - ROAD - 8;
+    if (hash(i, j, 61) < open) return parks.push([bx, by, size]);
     const split = hash(i, j, 41) > 0.4;
     const lots = split ? [[0, 0], [1, 0], [0, 1], [1, 1]].map(([a, b]) => [bx + a * 34, by + b * 34, 30, 30]) : [[bx, by, size, size]];
     for (const [x, y, w, d] of lots) {
@@ -508,6 +511,7 @@ function blocks() {
   };
   for (let i = -5; i < 14; i++) for (let j = -5; j < 14; j++) lot(i, j);
   for (let i = lo; i < hi; i++) for (let j = lo; j < hi; j++) if (i < -5 || i > 13 || j < -5 || j > 13) lot(i, j);
+  return parks;
 }
 
 function hq(team) {
@@ -748,6 +752,18 @@ function drawCity() {
   const ZOOM = 2, SPEED = 74, REACH = 20, FEE = 0.25, SCAN = 0.1;
 
   TEAM.you = { deep: '#05261a', coat: '#0b4a32', mid: '#11704b', hi: '#1aa56c', trim: '!#14f195', eye: '!#e4fff3', glow: '#14f195', ramp: ['#04211a', '#083a2a', '#0e5a40', '#158058', '#28c486', '#9effd0'] };
+  TEAM.gold = { deep: '#2a1c04', coat: '#5a3c08', mid: '#8a5e10', hi: '#c4901c', trim: '!#ffd95a', eye: '!#fff6d8', glow: '#ffd95a', ramp: ['#1e1404', '#3a2808', '#5e420e', '#8a6416', '#d4a22a', '#ffe9a0'] };
+  TEAM.violet = { deep: '#1a0c2e', coat: '#341a5a', mid: '#4e2a86', hi: '#7444c0', trim: '!#b8a8ff', eye: '!#f0eaff', glow: '#b8a8ff', ramp: ['#120822', '#24123e', '#3a1e62', '#563090', '#8a62e0', '#d6c8ff'] };
+
+  // ---------- the kit shop: tools change how a break-in goes, outfits only change how you look ----------
+  const KIT = [
+    { id: 'scanner', name: 'SCANNER', price: 1.5, says: 'every scan is free' },
+    { id: 'decoder', name: 'DECODER', price: 3, says: 'a scan also rules out three wrong moves' },
+    { id: 'gloves', name: 'SOFT GLOVES', price: 2, says: 'misses cost half and never wake the guardian' },
+    { id: 'alarm', name: 'ALARM', price: 2, says: 'a bot that cracks your vault only gets half' },
+    { id: 'gold', name: 'GOLDEN HOOD', price: 8, says: 'outfit · you, in gold', look: true },
+    { id: 'violet', name: 'VIOLET HEX', price: 4, says: 'outfit · you, in violet', look: true },
+  ];
 
   // ---------- the vault designs: each has exactly one flaw, and the parts say so if you read closely ----------
   const MOVES = {
@@ -783,11 +799,12 @@ function drawCity() {
     await progress('laying streets', 0.1);
     ground();
     await progress('raising blocks', 0.35);
-    blocks();
+    blocks(0.75).forEach(park);
     street(false, { n: 1400, k0: -9, kn: 32, t0: -900, tn: 3000 });
     hq('red'); hq('blue'); issuer(); mixer(); vault();
     stall('alley', 'SWAP', '!#ffd95a', '#c4364a');
     stall('honey', 'FREE VPN', '!#7cd0ff', '#3c86c9');
+    stall('shop', 'SHOP', '!#14f195', '#0f8a5a');
     houses.forEach(house);
     const solids = objs.filter(o => o.z <= 8 && o.dz > 8).map(o => [o.x, o.y, o.x + o.dx, o.y + o.dy]);
     await progress('lighting it up', 0.6);
@@ -797,6 +814,7 @@ function drawCity() {
     plate(SPOT.red.c[0], SPOT.red.c[1] - 148, 'RED TEAM HQ', TEAM.red.glow);
     plate(SPOT.blue.c[0], SPOT.blue.c[1] - 148, 'BLUE TEAM HQ', TEAM.blue.glow);
     plate(SPOT.vault.c[0], SPOT.vault.c[1] + 40, 'CITY BANK', '#ffd95a');
+    plate(SPOT.shop.c[0], SPOT.shop.c[1] - 58, 'KIT SHOP', '#14f195');
     await progress('developing the picture', 0.8);
     present([0.72, 0.72, 0.9], null, back);
     return { houses, solids };
@@ -820,7 +838,32 @@ function drawCity() {
       s.door = [s.x + 26, s.y + 52 + 9];
       SPOT['house' + n] = { c: [s.sx, s.sy], r: 30, keep: [s.sx - 46, s.sx + 46, s.sy - 60, s.sy] };
     });
+    // the shop sits a block or so from home, where you will find it on your first walk
+    const gap = s => Math.min(...chosen.map(c => Math.hypot(s.sx - c.sx, (s.sy - c.sy) * 2)));
+    const shop = spots.filter(s => gap(s) > 130).reduce((a, b) => Math.hypot(b.sx - home.sx, b.sy - home.sy) < Math.hypot(a.sx - home.sx, a.sy - home.sy) ? b : a);
+    SPOT.shop = { c: [shop.sx, shop.sy], r: 30, keep: [shop.sx - 30, shop.sx + 30, shop.sy - 50, shop.sy] };
     return chosen;
+  }
+
+  // an empty block becomes a little park: a lawn, a cross of paths, a few trees and a lamp
+  function park([x, y, size], n) {
+    const [sx, sy] = P(x + size / 2, y + size / 2, 0);
+    if (sx < -60 || sx > W + 60 || sy < -60 || sy > H + 60) return;
+    if (Object.values(SPOT).some(s => Math.hypot(sx - s.c[0], (sy - s.c[1]) * 2) < s.r * 2 + 70)) return;
+    const mid = size / 2;
+    obj(x, y, 0, size, size, 1, () => box(x, y, 0, size, size, 1, (u, v) =>
+      Math.abs(u - mid) < 3 || Math.abs(v - mid) < 3 ? '#2a3045' : u < 2 || v < 2 || u > size - 2 || v > size - 2 ? '#1d3a2c' : hash(u / 5 | 0, v / 5 | 0, n) > 0.5 ? '#12261d' : '#152b21'));
+    for (let k = 0; k < 4; k++) {
+      if (hash(n, k, 62) < 0.25) continue;
+      const tx = x + (k % 2 ? size * 0.72 : size * 0.12) + hash(n, k, 63) * 6, ty = y + (k < 2 ? size * 0.12 : size * 0.72) + hash(n, k, 64) * 6, t = 14 + hash(n, k, 65) * 10;
+      obj(tx, ty, 0, 10, 10, t + 10, () => {
+        box(tx + 4, ty + 4, 0, 2, 2, t, '#3a2a22');
+        box(tx, ty, t - 2, 10, 10, 10, (u, v) => hash(u / 2 | 0, v / 2 | 0, k) > 0.6 ? '#2f6a48' : '#1f4e36', (u, v) => v > 7 ? '#2a5c40' : '#1a4230', '#143626');
+      });
+    }
+    const lx = x + mid + 4, ly = y + mid + 4;
+    obj(lx, ly, 0, 2, 2, 20, () => { box(lx, ly, 0, 2, 2, 18, '#59617c'); box(lx - 1, ly - 1, 18, 4, 4, 2, '!#fff0c0'); });
+    const [px, py] = P(lx, ly, 18); light(px, py, 50, '#ffe7a8', 0.55);
   }
 
   function house(s, n) {
@@ -853,7 +896,9 @@ function drawCity() {
   // ---------- state ----------
   const people = {};
   const person = (name, wallet) => (people[name] = { name, wallet, stake: 0 });
-  const me = Object.assign(person('YOU', 5), { x: houses[0].door[0], y: houses[0].door[1] + 10, up: false, moving: false, flaw: pick(FLAWS), audited: false, patched: false, payout: null, nextBot: 0 });
+  const me = Object.assign(person('YOU', 5), { x: houses[0].door[0], y: houses[0].door[1] + 10, up: false, moving: false, flaw: pick(FLAWS), audited: false, patched: false, payout: null, nextBot: 0, kit: new Set(), look: 'you' });
+  const has = id => me.kit.has(id);
+  const fee = () => has('gloves') ? FEE / 2 : FEE, scanCost = () => has('scanner') ? 0 : SCAN;
   THIEVES.forEach(n => person(n, 20 + Math.random() * 60));
   const vaults = houses.slice(1).map((h, i) => {
     const owner = person(OWNERS[i], 4 + Math.random() * 20);
@@ -897,6 +942,8 @@ function drawCity() {
     if (Math.hypot(me.x - houses[0].door[0], me.y - houses[0].door[1]) < REACH) return { kind: 'home' };
     const v = vaults.find(v => Math.hypot(me.x - v.house.door[0], me.y - v.house.door[1]) < REACH);
     if (v) return { kind: 'vault', v };
+    const [kx, ky] = gx(...SPOT.shop.c);
+    if (Math.hypot(me.x - kx, me.y - ky - 26) < REACH + 4) return { kind: 'shop' };
     const [mx, my] = gx(...SPOT.mixer.c);
     if (Math.hypot(me.x - mx, me.y - my) < 78) return { kind: 'mixer' };
     return null;
@@ -922,9 +969,20 @@ function drawCity() {
         <div class="stake">${empty ? 'EMPTY' : sol(o.stake)}</div>
         <div class="${empty ? 'dim' : frozen ? 'bad' : 'live'}">${empty ? `drained · refills in ${Math.ceil(v.empty - clock)}s` : frozen ? `guardian froze it · ${Math.ceil(v.frozen - clock)}s` : 'opted in · open to attack'}</div>
         <div class="chain">${v.parts.map((p, i) => `${i ? '<span class="arrow">→</span>' : ''}<div class="part"><b>${p.name}</b>${p.lines.map((l, k) => `<span class="${v.scanned && p.tell === k ? 'tell' : ''}">${l}</span>`).join('')}</div>`).join('')}</div>
-        <div class="dim">one of these parts is wired wrong. pick the move that beats it. each try costs ${sol(FEE)} and the fee goes to ${o.name}. three misses and the guardian freezes the vault.</div>
+        <div class="dim">one of these parts is wired wrong. pick the move that beats it. each try costs ${sol(fee())} and the fee goes to ${o.name}. ${has('gloves') ? 'your gloves keep the guardian asleep.' : 'three misses and the guardian freezes the vault.'}</div>
         <div class="moves">${FLAWS.map(f => `<button data-move="${f}" ${v.tried.has(f) || frozen || empty ? 'disabled' : ''}>${MOVES[f]}</button>`).join('')}</div>
-        <div class="row"><button data-act="scan" ${v.scanned || empty ? 'disabled' : ''}>SCAN · ${sol(SCAN)}</button><span class="note">${note}</span><button data-act="close">LEAVE · ESC</button></div>`;
+        <div class="row"><button data-act="scan" ${v.scanned || empty ? 'disabled' : ''}>SCAN · ${scanCost() ? sol(scanCost()) : 'FREE'}</button><span class="note">${note}</span><button data-act="close">LEAVE · ESC</button></div>`;
+    } else if (sheet.kind === 'shop') {
+      return `
+        <div class="kicker">KIT SHOP</div>
+        <div class="stake">${sol(me.wallet)}</div>
+        <div class="dim">tools change how a break-in goes. outfits only change how you look. everything is paid in test SOL.</div>
+        <div class="moves">${KIT.map(k => {
+          const owned = has(k.id), worn = k.look && me.look === k.id;
+          const label = !owned ? sol(k.price) : !k.look ? 'OWNED' : worn ? 'TAKE OFF' : 'WEAR';
+          return `<button data-buy="${k.id}" ${owned && !k.look ? 'disabled' : ''}><b>${k.name}</b> · ${label}<br><span class="note">${k.says}</span></button>`;
+        }).join('')}</div>
+        <div class="row"><span class="note">${note}</span><button data-act="close">LEAVE · ESC</button></div>`;
     } else if (sheet.kind === 'home') {
       const wait = me.payout && Math.ceil(me.payout.at - clock);
       return `
@@ -953,12 +1011,23 @@ function drawCity() {
   panelEl.addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b || !sheet) return;
-    const act = b.dataset.act, move = b.dataset.move;
+    const act = b.dataset.act, move = b.dataset.move, buy = KIT.find(k => k.id === b.dataset.buy);
     if (act === 'close') return close();
+    if (buy) {
+      if (has(buy.id)) { me.look = me.look === buy.id ? 'you' : buy.id; note = me.look === 'you' ? 'back in green' : `wearing the ${buy.name.toLowerCase()}`; }
+      else if (pay(buy.price)) {
+        me.kit.add(buy.id); note = `bought the ${buy.name.toLowerCase()}`;
+        if (buy.look) me.look = buy.id;
+        log(`you bought the <b>${buy.name}</b> · ${sol(buy.price)}`, 'green');
+      }
+    }
     if (sheet.kind === 'vault') {
       const v = sheet.v, o = v.owner;
-      if (act === 'scan' && pay(SCAN)) { v.scanned = true; note = 'scan done: the weak line is lit'; }
-      if (move && pay(FEE)) {
+      if (act === 'scan' && pay(scanCost())) {
+        v.scanned = true; note = 'scan done: the weak line is lit';
+        if (has('decoder')) { FLAWS.filter(f => f !== v.flaw && !v.tried.has(f)).sort(() => Math.random() - 0.5).slice(0, 3).forEach(f => v.tried.add(f)); note += ' · decoder ruled out three moves'; }
+      }
+      if (move && pay(fee())) {
         v.tried.add(move);
         if (move === v.flaw) {
           const take = o.stake;
@@ -966,7 +1035,7 @@ function drawCity() {
           note = `cracked it · +${sol(take)}`; pop('+' + sol(take), '!#ffd95a');
           log(`<b>YOU</b> cracked <b>${o.name}</b> · ${sol(take)}`, 'gold');
         } else {
-          o.wallet += FEE; v.strikes++;
+          o.wallet += fee(); if (!has('gloves')) v.strikes++;
           note = `held · ${MOVES[move].toLowerCase()} did nothing`;
           if (v.strikes >= 3) { v.frozen = clock + 25; v.strikes = 0; v.tried.clear(); note = 'three misses · the guardian froze it'; }
         }
@@ -1012,10 +1081,11 @@ function drawCity() {
       if (me.stake > 0.01) {
         const bot = people[pick(THIEVES)], move = pick(FLAWS);
         if (!me.patched && move === me.flaw) {
-          bot.wallet += me.stake;
-          log(`<b>${bot.name}</b> cracked <b>YOUR VAULT</b> with ${MOVES[move].toLowerCase()} · −${sol(me.stake)}`, 'red');
-          pop('−' + sol(me.stake), '!#ff3b4f');
-          me.stake = 0; me.payout = null; me.flaw = pick(FLAWS); me.audited = false;
+          const take = has('alarm') ? me.stake / 2 : me.stake;
+          bot.wallet += take;
+          log(`<b>${bot.name}</b> cracked <b>YOUR VAULT</b> with ${MOVES[move].toLowerCase()} · −${sol(take)}${has('alarm') ? ' · the alarm saved half' : ''}`, 'red');
+          pop('−' + sol(take), '!#ff3b4f');
+          me.wallet += me.stake - take; me.stake = 0; me.payout = null; me.flaw = pick(FLAWS); me.audited = false;
         } else {
           bot.wallet -= FEE; me.wallet += FEE;
           log(`<b>${bot.name}</b> tried your vault · held · +${sol(FEE)}`, 'green');
@@ -1082,10 +1152,11 @@ function drawCity() {
       const hm = houses[0], [bx, by] = P(hm.x + 26, hm.y + 26, hm.h + 34);
       if (seen(bx, by)) { over.z = 1e9; chip(bx, by - 8, `YOUR VAULT · ${me.stake.toFixed(1)}`, '#14f195'); }
       if (spot && spot.kind === 'home') { const [sx, sy] = P(...hm.door, 0); over.z = 1e9; ring(sx, sy - 4, 12 + Math.sin(clock * 6) * 2, '!#14f195'); }
+      if (spot && spot.kind === 'shop') { const [kx, ky] = gx(...SPOT.shop.c), [sx, sy] = P(kx, ky + 26, 0); over.z = 1e9; ring(sx, sy - 4, 14 + Math.sin(clock * 6) * 2, '!#14f195'); }
     }
     // you
-    const [sx, sy] = P(me.x, me.y, 0), bob = me.moving ? Math.abs(Math.sin(clock * 12)) * 2 | 0 : 0, body = figure('you', me.up ? 'back' : 'stand', 0.5);
-    over.z = 1e9; ghost(body, sx, sy - bob, '#14f195');
+    const [sx, sy] = P(me.x, me.y, 0), bob = me.moving ? Math.abs(Math.sin(clock * 12)) * 2 | 0 : 0, body = figure(me.look, me.up ? 'back' : 'stand', 0.5);
+    over.z = 1e9; ghost(body, sx, sy - bob, TEAM[me.look].glow);
     over.z = me.x + me.y + 6;
     shadow(sx, sy, 8); ring(sx, sy, 10, '!#14f195');
     stamp(body, sx, sy + 1 - bob);
@@ -1114,6 +1185,7 @@ function drawCity() {
     const k = 240 / W, dot = (x, y, col, r = 2) => { const [sx, sy] = P(x, y, 0); mini.fillStyle = col; mini.fillRect(sx * k - r, sy * k - r, r * 2, r * 2); };
     for (const v of vaults) dot(...v.house.door, v.empty > clock ? '#59617c' : '#ffd95a');
     dot(...houses[0].door, '#14f195', 2.5);
+    const [kx, ky] = gx(...SPOT.shop.c); dot(kx, ky, '#7cffc4', 2.5);
     if (clock % 0.8 < 0.55) dot(me.x, me.y, '#ffffff', 2);
   }
 
@@ -1154,15 +1226,16 @@ function drawCity() {
     weather(now / 1000);
     const n = near();
     $('prompt').hidden = !n || !!sheet;
-    if (n) $('prompt').innerHTML = n.kind === 'home' ? '<kbd>E</kbd> YOUR VAULT' : n.kind === 'mixer' ? '<kbd>E</kbd> THE TORNADO' : `<kbd>E</kbd> CRACK ${n.v.owner.name}'S VAULT · ${n.v.empty > clock ? 'EMPTY' : sol(n.v.owner.stake)}`;
+    if (n) $('prompt').innerHTML = n.kind === 'home' ? '<kbd>E</kbd> YOUR VAULT' : n.kind === 'shop' ? '<kbd>E</kbd> KIT SHOP' : n.kind === 'mixer' ? '<kbd>E</kbd> THE TORNADO' : `<kbd>E</kbd> CRACK ${n.v.owner.name}'S VAULT · ${n.v.empty > clock ? 'EMPTY' : sol(n.v.owner.stake)}`;
     if (sheet && sheet.kind !== 'mixer' && !n) close();
     if (now > hudAt) { hud(); minimap(); if (sheet) render(); hudAt = now + 250; }
     requestAnimationFrame(loop);
   }
   log('you have 5 test SOL. walk with WASD or the arrows, hold shift to run.', 'dim');
   log('find a gold vault, press E, and pick the move that beats its lock.', 'dim');
+  log('the green KIT SHOP near your vault sells tools and outfits.', 'dim');
   $('loading').hidden = true;
-  window.play = { me, vaults, people, near, open, close, keys, houses, get sheet() { return sheet; }, get clock() { return clock; } };
+  window.play = { me, KIT, vaults, people, near, open, close, keys, houses, get sheet() { return sheet; }, get clock() { return clock; } };
   requestAnimationFrame(loop);
 })();
 </script>
