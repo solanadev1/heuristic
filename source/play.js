@@ -1468,12 +1468,34 @@
     me.wallet += o.sale; note = `sold ${o.name.toLowerCase()}`; log(`you sold <b>${esc(o.name)}</b> · +${sol(o.sale)}`, 'green');
     return o.sale;
   }
-  function folioSellAll() {
-    const keys = folioItems().map(o => o.key); let got = 0;
-    for (const k of keys) got += folioSell(k);
-    if (sheet) sheet.confirm = false;
-    note = `sold everything · +${sol(got)}`; log(`you sold <b>everything</b> · +${sol(got)} play coins`, 'gold'); save();
-    return got;
+  // every sale keeps a one-time receipt for 20 seconds: UNDO hands the things back and takes exactly those coins back (no profit, once)
+  const UNDO_MS = 20000;
+  function folioSale(keys) {
+    const its = folioItems(), rec = { at: Date.now(), got: 0, n: 0, lots: {}, items: [], extras: [], homeKey: me.homeKey, look: me.look, wear: [...me.wear] };
+    for (const k of keys) {
+      const o = its.find(x => x.key === k); if (!o) continue;
+      const [kind, id] = k.split(/:(.*)/);
+      if (kind === 'l') rec.lots[id] = me.lots[id]; else if (kind === 'i') rec.items.push(id); else rec.extras.push(o.ref);
+    }
+    for (const k of keys) { const g = folioSell(k); rec.got += g; if (g) rec.n++; }
+    if (sheet && rec.n) { sheet.undo = rec; sheet.confirm = false; }
+    if (rec.n > 1) { note = `sold ${rec.n} things · +${sol(rec.got)}`; log(`you sold <b>${rec.n} things</b> · +${sol(rec.got)} play coins`, 'gold'); }
+    save();
+    return rec.got;
+  }
+  const folioSellAll = () => folioSale(folioItems().map(o => o.key));
+  function folioUndo() {
+    const r = sheet?.undo;
+    if (!r || Date.now() - r.at > UNDO_MS) { if (sheet) sheet.undo = null; note = 'too late to undo'; return false; }
+    if (me.wallet < r.got - 1e-9) { note = 'not enough coins to undo'; return false; }
+    me.wallet -= r.got;
+    for (const [key, l] of Object.entries(r.lots)) me.lots[key] = l;
+    if (!me.homeKey && r.homeKey && me.lots[r.homeKey]) me.homeKey = r.homeKey;
+    for (const id of r.items) bag(itemOf(id).cat).add(id);
+    for (const x of r.extras) me.extras.push(x);
+    me.wear = new Set(r.wear.filter(id => owns(id))); if (r.look === 'you' || me.skins.has(r.look)) me.look = r.look;
+    refreshSolids(); sheet.undo = null; note = 'sale undone'; log(`you took back your sale · -${sol(r.got)}`, 'dim'); save();
+    return true;
   }
   function folioHtml() {
     const { it, worth, sale } = folioTotals(), c = me.crew, conf = sheet.confirm;
@@ -1491,6 +1513,7 @@
         <h4>KEPT · NOT FOR SALE</h4>
         ${keep('art:~medal', c ? esc(c.name) : 'NO BANNER YET', c ? 'YOUR CREW BANNER' : 'CLAIM ONE AT THE PLAZA')}
         ${keep('art:~medal', `PASSPORT · ${me.stamps.size} OF ${CITIES.length} STAMPS`, 'STAMPS ARE EARNED, NOT BOUGHT')}
+        ${sheet.undo && Date.now() - sheet.undo.at <= UNDO_MS ? `<div class="row"><span>SOLD ${sheet.undo.n} · +${sol(sheet.undo.got)} play coins · you have ${sol(me.wallet)} now</span><button data-act="folioundo">UNDO · 20 SECONDS</button></div>` : ''}
         ${conf ? `<div class="bad">sell all ${it.length} things, homes and lots included, for ${sol(sale)}? your banner and stamps stay.</div>
           <div class="row"><button data-act="folioyes">YES, SELL EVERYTHING</button><button data-act="foliono">KEEP THEM</button></div>`
           : `<div class="row"><button data-act="folioall" ${it.length ? '' : 'disabled'}>SELL EVERYTHING · ${sol(sale)}</button><span></span></div>`}
@@ -1737,7 +1760,8 @@
     if (act === 'folioall') { sheet.confirm = true; note = ''; return render(); }
     if (act === 'foliono') { sheet.confirm = false; return render(); }
     if (act === 'folioyes') { folioSellAll(); return render(); }
-    if (d.fsell) { folioSell(d.fsell); save(); return render(); }
+    if (act === 'folioundo') { folioUndo(); return render(); }
+    if (d.fsell) { folioSale([d.fsell]); return render(); }
     if (act === 'qopen') return open({ kind: 'quarter' });
     if (act === 'qcopy') { navigator.clipboard?.writeText(inviteLink()).catch(() => {}); note = 'invite link copied · it carries only your crew name and colour'; return render(); }
     if (act === 'qclaim') return claimCrew();
@@ -2212,6 +2236,6 @@
   $('loading').hidden = true;
   window.play = { me, KIT, SKINS, GEAR, TIERS, DECO, CITIES, STORES, people, market, rentOf, near, open, close, keys, travel, ping, pingHome, openChest, lvl, worth, save, homeOf,
     get acct() { return acct; }, get inside() { return inside(); }, get room() { return room; }, council: ROUNDS, get councilLeft() { return councilQ.length; }, hearLive, chat, aiName, greet, liveNow, spoke, get hello() { return hello; }, enterHome, leaveHome, roomAct, sellLot, ask,
-    get city() { return city; }, eventNow, choreoNow, stampFxAt: () => stampFx.t0, quarterCaption, get walkTo() { return walkTo; }, qreset: () => { nextCheer = 0; nextQ = 0; lastShow = null; }, showNow, markerPixel: () => { const [x, y] = P(...city.quarter, 0), k = MAPW / W; return [...mini.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data]; }, folioItems, folioTotals, folioSell, folioSellAll, EVENTS, crewInfo, invite, inviteLink, cleanCrew, nextEvent, nightness, hourWord, claimCrew, quarterPath, qstat, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
+    get city() { return city; }, eventNow, choreoNow, stampFxAt: () => stampFx.t0, quarterCaption, get walkTo() { return walkTo; }, qreset: () => { nextCheer = 0; nextQ = 0; lastShow = null; }, showNow, markerPixel: () => { const [x, y] = P(...city.quarter, 0), k = MAPW / W; return [...mini.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data]; }, folioItems, folioTotals, folioSell, folioSale, folioSellAll, folioUndo, EVENTS, crewInfo, invite, inviteLink, cleanCrew, nextEvent, nightness, hourWord, claimCrew, quarterPath, qstat, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
   requestAnimationFrame(loop);
 })();

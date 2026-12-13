@@ -133,5 +133,9 @@ const COUNCIL = [
     { who: 'LEDGER', text: "land sells at 80%, used things at half the shop price, so a buy and sell loop only loses coins. every number says play coins." },
     { who: 'GRAIN', text: "it reuses the shop pictures, so every row is already on the grid and in the palette." },
     { who: 'LUMEN', text: "shipped: MY THINGS opens from ME, BAG and the plaza panel. per-item sell, sell everything behind a yes, banner and stamps stay." },
+    { who: "LUMEN", text: "pass 1: undo won 3 to 1 over sell motion and the starter outfit. GRAIN and LEDGER both asked for it." },
+    { who: "LEDGER", text: "a sale gets a receipt and a single-use 20 second UNDO at the exact price. no profit in probing." },
+    { who: "GRAIN", text: "selling a home is the one real accident, so undo restores the lot tier and decor exactly." },
+    { who: "LUMEN", text: "shipped: sell something, see a receipt, press UNDO and it all comes back. test covers sell-all, undo, single use and the 20s limit." },
   ] },
 ];

@@ -376,6 +376,17 @@ module.exports = async page => {
   await page.run(`document.querySelector('[data-act="folioall"]').click(); document.querySelector('[data-act="folioyes"]').click()`);
   await check('confirmed, everything sells; banner and stamps stay; coins went up', `play.folioItems().length === 0 && play.me.skins.size === 0 && play.me.gear.size === 0 && play.me.kit.size === 0 && !!play.me.crew && play.me.wallet > ${fw0}`);
   await page.run(`play.close()`);
+  // pass 1: a receipt and a one-time UNDO
+  await page.run(`(() => { const p = play; p.me.skins.add(p.SKINS[0].id); p.me.look = p.SKINS[0].id; p.me.gear.add(p.GEAR[0].id); p.me.extras.push({ name: 'ODD THING', says: 'x' }); p.open({ kind: 'folio' }); })()`);
+  await page.sleep(300);
+  const uw = await page.run(`play.me.wallet`), un = await page.run(`play.folioItems().length`);
+  await page.run(`document.querySelector('[data-act="folioall"]').click(); document.querySelector('[data-act="folioyes"]').click()`);
+  await check('after a sale the page shows a receipt with an UNDO button and the total equals what was paid', `!!document.querySelector('[data-act="folioundo"]') && /SOLD ${un}/.test(document.getElementById('sheet').textContent) && Math.abs(play.sheet.undo.got - (play.me.wallet - ${uw})) < 1e-6 && play.folioItems().length === 0`);
+  await page.run(`document.querySelector('[data-act="folioundo"]').click()`);
+  await check('UNDO gives everything back, takes back exactly the coins, and is single use', `play.folioItems().length === ${un} && Math.abs(play.me.wallet - ${uw}) < 1e-6 && play.me.look === play.SKINS[0].id && !document.querySelector('[data-act="folioundo"]') && !play.folioUndo()`);
+  await page.run(`document.querySelector('[data-fsell^="x:"]').click(); play.sheet.undo.at -= 25000; document.querySelector('[data-act="folioundo"]') && document.querySelector('[data-act="folioundo"]').click(); play.folioUndo()`);
+  await check('UNDO is gone after 20 seconds', `play.me.extras.length === 0`);
+  await page.run(`play.close()`);
   await check('no page errors', `true`);
   console.log(page.errors.length ? 'ERRORS ' + page.errors.join(' | ') : 'no errors');
   console.log(bad ? `play: ${bad} failed` : 'play ok');
