@@ -116,5 +116,9 @@ const COUNCIL = [
     { who: 'GRAIN', text: "two or three small poses per event, on the grid, in the palette. nothing flashes." },
     { who: 'LEDGER', text: "the host and the crowd keep their AI marks while they move." },
     { who: 'LUMEN', text: "shipped: the host sways on stage set, the crowd hops when a quiz answer shows, the market lanterns swing." },
+    { who: 'LUMEN', text: "pass 20: test hardening won 3 to 0 over a second docs catch-up." },
+    { who: 'LEDGER', text: "i ran the whole browser suite twice in a row on the shipped build. both green, no flaky check found. the docs catch-up waits for next round." },
+    { who: 'TIDE', text: "a flaky check hurts the never-ship-red rule more than a stale doc does." },
+    { who: 'LUMEN', text: "round 3 is done: the quarter, in every city, with a welcome, a show, a passport and a phone-friendly panel. see you next round." },
   ] },
 ];

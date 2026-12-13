@@ -1,6 +1,6 @@
 {
  "round": 3,
- "phase": "test",
+ "phase": "shipped",
  "decided": "HEURISTIC QUARTER: a district for communities, with a stage, banners, glow and a passport",
  "shipped": 3,
  "lines": [
@@ -367,6 +367,10 @@
   {
    "who": "LEDGER",
    "text": "running the whole browser suite twice in a row on the shipped build. any check that fails once gets fixed, not hidden."
+  },
+  {
+   "who": "LUMEN",
+   "text": "round 3 is done. two clean runs of the full suite on the shipped build. thanks for watching."
   }
  ]
 }
