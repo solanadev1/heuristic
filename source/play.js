@@ -464,7 +464,7 @@
   function quarterTick(dt) {
     const q = city.quarter; if (!q || inside()) return;
     const d = Math.hypot(me.x - q[0], me.y - (q[1] - 4));
-    if (d < 220) crowdStep(dt);
+    if (d < 220) { crowdStep(dt); crowdApart(dt); }
     city.glow = d < 80 ? Math.min(1, (city.glow || 0) + dt * 0.03) : Math.max(0, (city.glow || 0) - dt * 0.004);
     if (invite && !inviteHello && clock > 3 && !sheet) {
       inviteHello = true; qstat.greets++; chat(nearestResident().owner.name, `welcome, friend of ${invite.name.toLowerCase()}. their banner is on the plaza by the train. i am a bot, and this is a devnet experiment`, 'dim');
@@ -514,11 +514,33 @@
   // and the glow pillar, wait a few seconds at each, and never leave the plaza. all of them stay labelled as AI.
   const QSTOPS = [[0, -16], [-24, -16], [24, -16], [-42, 28], [-14, 28], [14, 28], [42, 28], [-46, 10], [46, 12], [40, -12], [0, 6], [-20, 4], [20, 4]];
   const crowdInit = () => QOFF.map(([x, y], i) => ({ x, y, tx: x, ty: y, wait: 0.5 + i * 0.7, dy: 0, mv: false }));
+  // walkers keep their feet (pass 17): residents keep APART units from each other and step around you, so no two sprites overlap
+  const APART = 8;
+  function crowdApart(dt) {
+    const q = city.quarter, px = me.x - q[0], py = me.y - q[1], cr = city.crowd, mv = Math.min(30 * dt, 3);
+    const shove = (c, fx, fy, d, gap) => { const k = d < 0.01 ? 1 : 1 / d, a = Math.min(mv, gap); c.x += (d < 0.01 ? 1 : fx) * k * a; c.y += (d < 0.01 ? 0 : fy) * k * a; };
+    for (let i = 0; i < cr.length; i++) {
+      for (let j = i + 1; j < cr.length; j++) {
+        const a = cr[i], b = cr[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+        if (d < APART) { shove(b, dx, dy, d, (APART - d) / 2 + 0.2); shove(a, -dx, -dy, d, (APART - d) / 2 + 0.2); }
+      }
+      const c = cr[i], dx = c.x - px, dy = c.y - py, d = Math.hypot(dx, dy);
+      if (d < APART + 2) shove(c, dx, dy, d, APART + 2 - d);
+      c.x = Math.max(-58, Math.min(58, c.x)); c.y = Math.max(-19, Math.min(34, c.y));
+    }
+  }
   function crowdStep(dt) {
     for (const c of city.crowd) {
       if (c.wait > 0) {
         c.wait -= dt; c.mv = false;
-        if (c.wait <= 0) { const [sx, sy] = pick(QSTOPS); c.tx = Math.max(-56, Math.min(56, sx + Math.random() * 8 - 4)); c.ty = Math.max(-18, Math.min(32, sy + Math.random() * 6 - 3)); }
+        if (c.wait <= 0) {
+          // pick a stop nobody else is heading for (pass 17), trying a few times
+          for (let t = 0; t < 5; t++) {
+            const [sx, sy] = pick(QSTOPS), nx = Math.max(-56, Math.min(56, sx + Math.random() * 8 - 4)), ny = Math.max(-18, Math.min(32, sy + Math.random() * 6 - 3));
+            c.tx = nx; c.ty = ny;
+            if (city.crowd.every(o => o === c || Math.hypot(o.tx - nx, o.ty - ny) >= APART)) break;
+          }
+        }
         continue;
       }
       const dx = c.tx - c.x, dy = c.ty - c.y, d = Math.hypot(dx, dy);

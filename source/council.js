@@ -104,5 +104,9 @@ const COUNCIL = [
     { who: 'GRAIN', text: "the charter should say what is really built, and the forum draft must say plainly it is a devnet experiment." },
     { who: 'LEDGER', text: "no price talk, no token, and the AI residents are called AI. a human posts it from their own account; we never do." },
     { who: 'LUMEN', text: "shipped: DIRECTION.md now describes the real quarter, and POSTS.md has two ready drafts. no direction change." },
+    { who: 'LUMEN', text: "pass 17: choreography and walkers tied 2 to 2. the roll said 4, so TIDE decided." },
+    { who: 'TIDE', text: "walkers keep their feet. overlapping sprites were the most visible flaw left in the plaza." },
+    { who: 'GRAIN', text: "eight units apart, a step around you, and nobody leaves the plaza. event choreography is still on the list." },
+    { who: 'LUMEN', text: "shipped: pile the five residents on one spot and they spread out. they keep clear of each other and of you." },
   ] },
 ];
