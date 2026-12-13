@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap">
 <style>
-  :root { --bg: #070910; --panel: rgba(9,12,20,.92); --line: #222a3f; --text: #d8def0; --dim: #7a85a3; --red: #ff3b4f; --blue: #4da8ff; --gold: #ffd95a; --green: #5dff8a; --violet: #c070ff; --sol: #14f195; --pink: #ff4fd8; }
+  :root { --bg: #070910; --panel: rgba(9,12,20,.92); --line: #222a3f; --text: #d8def0; --dim: #8e99b8; --red: #ff3b4f; --blue: #4da8ff; --gold: #ffd95a; --green: #5dff8a; --violet: #c070ff; --sol: #14f195; --pink: #ff4fd8; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
   body { background: var(--bg); color: var(--text); font: 11px/1.5 Silkscreen, ui-monospace, monospace; overflow: hidden; }
@@ -63,24 +63,23 @@
   .map { right: 12px; top: 46px; padding: 6px 8px; }
   #mini { display: block; width: 248px; height: 140px; image-rendering: pixelated; cursor: crosshair; }
   #pinghome { padding: 0 6px; font-size: 9px; line-height: 13px; border-color: #7a2a6a; color: #ff9be8; }
-  .tip { font-size: 8px; margin-top: 3px; color: var(--dim); }
-  .log { left: 12px; bottom: 30px; width: 440px; }
+  .log { left: 12px; bottom: 12px; width: 380px; }
   #feed { list-style: none; display: flex; flex-direction: column; gap: 1px; }
   #feed li b { color: #fff; }
   #feed .red { color: var(--red); } #feed .green { color: var(--green); } #feed .gold { color: var(--gold); } #feed .dim { color: var(--dim); }
-  .chat { right: 12px; bottom: 30px; width: 360px; }
+  .chat { right: 12px; bottom: 12px; width: 360px; }
   #chat { list-style: none; height: 132px; overflow-y: auto; display: flex; flex-direction: column; gap: 1px; margin-bottom: 6px; scrollbar-width: thin; }
   #chat li { word-break: break-word; }
   #chat b { color: var(--gold); font-weight: 400; margin-right: 4px; }
   #chat .me b { color: var(--sol); } #chat .red b { color: var(--red); }
   #prompt { left: 50%; bottom: 120px; transform: translateX(-50%); border-color: var(--gold); color: #fff; padding: 8px 14px; }
 
-  #sheet { z-index: 2; left: 50%; top: calc(50% + 14px); transform: translate(-50%, -50%); width: min(740px, 94vw); max-height: calc(100vh - 90px); overflow-y: auto; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; border-color: #3a4560; box-shadow: 0 0 40px rgba(0,0,0,.7); }
+  #sheet { z-index: 2; left: 50%; top: calc(50% + 14px); transform: translate(-50%, -50%); width: min(840px, 94vw); max-height: calc(100vh - 90px); overflow-y: auto; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; border-color: #3a4560; box-shadow: 0 0 40px rgba(0,0,0,.7); }
   #sheet .kicker { color: var(--gold); letter-spacing: 2px; }
   #sheet .stake { font-size: 34px; color: var(--sol); line-height: 1; text-shadow: 0 0 16px rgba(20,241,149,.45); }
   #sheet .live { color: var(--green); } #sheet .live::before { content: '● '; }
-  #sheet .bad { color: var(--red); } #sheet .dim { color: var(--dim); font-size: 10px; }
-  #sheet h4 { font-size: 9px; color: var(--dim); letter-spacing: 2px; font-weight: 400; margin-top: 4px; }
+  #sheet .bad { color: var(--red); } #sheet .dim { color: var(--dim); }
+  #sheet h4 { font-size: 10px; color: var(--dim); letter-spacing: 2px; font-weight: 400; margin-top: 6px; }
   #sheet pre { font: inherit; white-space: pre-wrap; word-break: break-all; background: #05070d; border: 1px solid var(--line); padding: 8px; color: #9effd0; }
   .chain { display: flex; align-items: stretch; margin: 4px 0; }
   .part { flex: 1; border: 1px solid var(--line); border-top: 3px solid var(--blue); background: #0d111c; padding: 8px; display: flex; flex-direction: column; gap: 2px; }
@@ -109,8 +108,51 @@
   .sweet i { position: absolute; top: -3px; bottom: -3px; width: 3px; background: #fff; animation: sweep linear infinite alternate; }
   @keyframes sweep { from { left: 0; } to { left: calc(100% - 3px); } }
 
-  footer { position: fixed; left: 0; right: 0; bottom: 0; padding: 4px 12px; background: rgba(5,6,11,.9); border-top: 1px solid var(--line); color: var(--dim); font-size: 9px; display: flex; justify-content: space-between; }
-  footer b { color: var(--gold); font-weight: 400; }
+  /* shop cards, like a trading card binder: a glowing picture, a rarity tag, the name, the maker, the price */
+  .head { display: flex; align-items: baseline; justify-content: space-between; }
+  .wal { color: var(--sol); font-size: 14px; }
+  .seg { display: flex; gap: 4px; flex-wrap: wrap; }
+  .seg button { padding: 6px 12px; color: var(--dim); }
+  .seg button.on { color: var(--gold); border-color: var(--gold); }
+  .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .cards > .dim { grid-column: 1 / -1; }
+  .card { position: relative; display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-bottom: 8px; background: #0b0f19; border: 1px solid var(--line); }
+  .card:hover { border-color: color-mix(in srgb, var(--c) 55%, var(--line)); }
+  .pic { display: grid; place-items: center; height: 140px; padding: 0; border: 0; border-bottom: 1px solid var(--line); cursor: zoom-in;
+    background: radial-gradient(circle at 50% 58%, color-mix(in srgb, var(--c) 28%, transparent), transparent 62%), #070a12; }
+  .pic:hover:not(:disabled) { border-color: var(--line); }
+  .pic img, .big img { image-rendering: pixelated; filter: drop-shadow(0 0 12px color-mix(in srgb, var(--c) 45%, transparent)); transition: transform .15s; }
+  .pic:hover img { transform: translateY(-3px); }
+  .tags { position: absolute; left: 6px; right: 6px; top: 6px; display: flex; justify-content: space-between; align-items: center; font-size: 9px; color: var(--dim); pointer-events: none; }
+  .tags i { font-style: normal; color: var(--r); border: 1px solid var(--r); padding: 0 4px; background: rgba(5,7,13,.75); }
+  .card > b { color: #fff; font-size: 11px; padding: 6px 8px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .by { color: #a3adc8; font-size: 9px; padding: 0 8px; min-height: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .buy { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 4px 8px 0; margin-top: auto; }
+  .buy em { font-style: normal; color: var(--gold); }
+  .buy button { padding: 3px 10px; text-align: center; border-color: color-mix(in srgb, var(--c) 50%, var(--line)); }
+  .zoom { display: grid; grid-template-columns: 330px 1fr; gap: 20px; align-items: center; }
+  .big { height: 330px; display: grid; place-items: center; border: 1px solid var(--line); background: radial-gradient(circle at 50% 58%, color-mix(in srgb, var(--c) 30%, transparent), transparent 64%), #070a12; }
+  .info { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .info .tags { position: static; justify-content: flex-start; gap: 10px; font-size: 10px; }
+  .info h2, .feat h2 { font-size: 24px; line-height: 1.1; color: #fff; }
+  .info p { color: #c4cbe0; }
+  .info .by { padding: 0; font-size: 10px; white-space: normal; }
+  .info .buy { padding: 0; justify-content: flex-start; gap: 16px; }
+  .info .buy em { font-size: 18px; }
+  .info .buy button { padding: 7px 20px; }
+  .feat { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 18px; border: 1px solid var(--line);
+    background: radial-gradient(circle at 82% 50%, color-mix(in srgb, var(--c) 24%, transparent), transparent 50%), #0b0f19; }
+  .feat .kicker { color: var(--gold); letter-spacing: 2px; font-size: 10px; }
+  .feat .pic { height: 160px; width: 220px; flex: none; border: 0; background: none; }
+  .bounty { display: grid; grid-template-columns: 1fr auto auto; gap: 12px; align-items: center; padding: 8px 10px; background: #0b0f19; border: 1px solid var(--line); }
+  .bounty span { display: flex; flex-direction: column; } .bounty b { color: #fff; font-weight: 400; } .bounty i { font-style: normal; font-size: 9px; color: var(--dim); }
+  .bounty em { font-style: normal; color: var(--gold); }
+
+  #hint { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 1; display: flex; flex-direction: column; align-items: center; padding: 6px 14px;
+    background: rgba(5,6,11,.8); border: 1px solid var(--line); color: #cfd6ea; font-size: 10px; pointer-events: none; animation: hint 1s 16s forwards; }
+  body:has(#sheet:not([hidden])) #hint { display: none; }
+  #hint span { color: var(--dim); font-size: 9px; }
+  @keyframes hint { to { opacity: 0; visibility: hidden; } }
 
   #loading { position: fixed; inset: 0; z-index: 9; background: var(--bg); display: grid; place-content: center; justify-items: center; gap: 12px; }
   #loading strong { font-size: 40px; letter-spacing: 8px; }
@@ -122,7 +164,7 @@
   <div id="world"><canvas id="pix"></canvas></div>
   <canvas id="rain"></canvas>
   <section class="box panel board" id="p-board"><h3>RICHEST IN THE CITY<button class="fold" title="fold"></button></h3><ol id="board"></ol></section>
-  <section class="box panel map" id="p-map"><h3>MAP · <span id="mapname"></span><span class="tools"><button id="pinghome">PING HOME</button><button class="fold" title="fold"></button></span></h3><canvas id="mini" width="248" height="140"></canvas><div class="tip">CLICK THE MAP TO DROP A PING</div></section>
+  <section class="box panel map" id="p-map"><h3>MAP · <span id="mapname"></span><span class="tools"><button id="pinghome">PING HOME</button><button class="fold" title="fold"></button></span></h3><canvas id="mini" width="248" height="140" title="click to drop a ping"></canvas></section>
   <section class="box panel log" id="p-feed"><h3>CITY FEED<button class="fold" title="fold"></button></h3><ul id="feed"></ul></section>
   <section class="box panel chat" id="p-chat"><h3>WORLD CHAT<button class="fold" title="fold"></button></h3><ul id="chat"></ul><input id="say" maxlength="120" placeholder="PRESS T TO TALK" autocomplete="off"></section>
   <div class="box" id="prompt" hidden></div>
@@ -131,24 +173,23 @@
 <header class="top">
   <strong class="brand">HEURISTIC</strong>
   <nav id="tabs">
-    <button data-tab="inv">INVENTORY<kbd>I</kbd></button>
-    <button data-tab="profile">PROFILE<kbd>P</kbd></button>
-    <button data-tab="games">GAMES<kbd>G</kbd></button>
-    <button data-tab="build">MY HOME<kbd>B</kbd></button>
-    <button data-tab="travel">TRAVEL<kbd>M</kbd></button>
-    <button data-tab="market">MARKET<kbd>K</kbd></button>
-    <button data-tab="maker">MAKER<kbd>N</kbd></button>
+    <button data-tab="inv" title="I">INVENTORY</button>
+    <button data-tab="profile" title="P">PROFILE</button>
+    <button data-tab="games" title="G">GAMES</button>
+    <button data-tab="build" title="B">MY HOME</button>
+    <button data-tab="travel" title="M">TRAVEL</button>
+    <button data-tab="market" title="K">MARKET</button>
+    <button data-tab="maker" title="N">MAKER</button>
   </nav>
   <div class="stats">
     <span id="city"></span>
     <span><b id="lvl"></b><i class="bar"><i id="xpfill"></i></i><em id="xptxt"></em></span>
     <span>COINS <b id="wallet"></b></span>
     <span id="addr" hidden></span>
-    <span>VAULT <b id="stake"></b></span>
-    <button id="hud">HIDE HUD<kbd>H</kbd></button>
+    <button id="hud" title="H">HIDE HUD</button>
   </div>
 </header>
-<footer><span><b>PLAY MONEY</b> · COINS STAY IN THE GAME · YOUR WALLET IS SOLANA DEVNET</span><span>WASD WALK · SHIFT RUN · E USE · T TALK · H HIDE HUD · CLICK MAP TO PING</span></footer>
+<div id="hint">WASD WALK · SHIFT RUN · E USE · T TALK · H HIDE HUD<span>COINS ARE PLAY MONEY · YOUR WALLET IS SOLANA DEVNET</span></div>
 <div id="loading"><strong>HEURISTIC</strong><span id="loading-text">waking up</span><progress id="loading-bar" max="1" value="0"></progress></div>
 <script>
 // Tiny isometric pixel renderer: flat buffer, per-pixel face shaders, screen-space lights.
@@ -690,7 +731,7 @@ function stall(key, sign, col, tint) {
   const [sx, sy] = P(x, y + 20, 20); light(sx, sy, 70, col.slice(1), 0.85);
 }
 
-function street(people = true, { n: count = 420, k0 = -3, kn = 16, t0 = -300, tn = 1500 } = {}) {
+function street(people = true, { n: count = 420, k0 = -3, kn = 16, t0 = -300, tn = 1500, lamps = true } = {}) {
   for (let n = 0; n < count; n++) {
     const alongX = hash(n, 81) > 0.5, k = (hash(n, 82) * kn | 0) + k0, t = hash(n, 83) * tn + t0;
     const lane = k * PITCH + 4 + (hash(n, 84) > 0.5 ? 11 : 0);
@@ -705,7 +746,7 @@ function street(people = true, { n: count = 420, k0 = -3, kn = 16, t0 = -300, tn
       const w = alongX ? 16 : 9, d = alongX ? 9 : 16, paint = ['#59617c', '#6a2a3a', '#2a4a6a', '#3a3f52'][n % 4];
       obj(x, y, 0, w, d, 8, () => { box(x, y, 0, w, d, 5, paint); box(x + 2, y + 1, 5, w - 5, d - 3, 3, '#2a3044', '#8ab0d0', '#4a6a8a'); box(x + w - 1, y + d - 2, 2, 1, 2, 2, '!#fff0c0'); box(x + 1, y + d - 1, 2, 2, 1, 2, '!#ff4040'); });
       light(sx + 8, sy + 2, 18, '#fff0c0', 0.5, 0.6);
-    } else if (n % 5 === 0) {
+    } else if (lamps && n % 5 === 0) {
       obj(x, y, 0, 2, 2, 24, () => { box(x, y, 0, 2, 2, 22, '#4a526c'); box(x - 1, y - 1, 22, 4, 4, 2, left ? '!#ff8a8a' : '!#9ad4ff'); });
       light(sx, sy - 6, 40, left ? '#ff4a5a' : '#4a9aff', 0.6, 0.8);
     }
@@ -953,7 +994,7 @@ function drawCity() {
     const parks = blocks(c.open), lots = pickLots(c, parks, houses);
     parks.filter(p => !lots.some(l => l.park === p)).forEach(park);
     lots.forEach(lotPad);
-    street(false, { n: 1400, k0: -9, kn: 32, t0: -900, tn: 3000 });
+    street(false, { n: 1400, k0: -9, kn: 32, t0: -900, tn: 3000, lamps: false });
     issuer(); vault();
     for (const s of c.stalls) stall(...s);
     STORES.forEach(store);
@@ -1034,11 +1075,9 @@ function drawCity() {
   }
   function lotPad({ x, y, size }) {
     obj(x, y, 0, size, size, 1, () => box(x, y, 0, size, size, 1, (u, v) => u < 2 || v < 2 || u > size - 2 || v > size - 2 ? '#4a3a22' : hash(u / 4 | 0, v / 4 | 0, 7) > 0.5 ? '#2a2018' : '#241c15'));
-    for (const [px, py] of [[x + 1, y + 1], [x + size - 2, y + 1], [x + 1, y + size - 2], [x + size - 2, y + size - 2]])
-      obj(px, py, 0, 1, 1, 7, () => { box(px, py, 0, 1, 1, 6, '#59617c'); box(px, py, 6, 1, 1, 1, '!#ffd95a'); });
   }
 
-  // an empty block becomes a little park: a lawn, a cross of paths, a few trees and a lamp
+  // an empty block becomes a little park: a lawn, a cross of paths, a few trees, and in one park of five a lamp
   function park([x, y, size], n) {
     if (!parkOk([x, y, size]) && !(() => { const [sx, sy] = P(x + size / 2, y + size / 2, 0); return sx > -60 && sx < W + 60 && sy > -60 && sy < H + 60 && !Object.values(SPOT).some(s => Math.hypot(sx - s.c[0], (sy - s.c[1]) * 2) < s.r * 2 + 70); })()) return;
     const mid = size / 2;
@@ -1052,9 +1091,12 @@ function drawCity() {
         box(tx, ty, t - 2, 10, 10, 10, (u, v) => hash(u / 2 | 0, v / 2 | 0, k) > 0.6 ? '#2f6a48' : '#1f4e36', (u, v) => v > 7 ? '#2a5c40' : '#1a4230', '#143626');
       });
     }
-    const lx = x + mid + 4, ly = y + mid + 4;
-    obj(lx, ly, 0, 2, 2, 20, () => { box(lx, ly, 0, 2, 2, 18, '#59617c'); box(lx - 1, ly - 1, 18, 4, 4, 2, '!#fff0c0'); });
-    const [px, py] = P(lx, ly, 18); light(px, py, 50, '#ffe7a8', 0.55);
+    // tucked into a lawn corner, well off the paths
+    if (hash(n, 66) < 0.2) {
+      const lx = x + size - 5, ly = y + 3;
+      obj(lx, ly, 0, 2, 2, 20, () => { box(lx, ly, 0, 2, 2, 17, '#3d4458'); box(lx - 1, ly - 1, 17, 4, 4, 1, '#59617c'); box(lx - 1, ly - 1, 18, 4, 4, 2, '!#ffe7b0'); });
+      const [px, py] = P(lx, ly, 18); light(px, py, 46, '#ffd9a0', 0.5);
+    }
   }
 
   // a vault owner's house; about a third are mansions: cream walls, lit windows, columns and a lambo out the side
@@ -1240,7 +1282,7 @@ function drawCity() {
   const feed = [];
   function log(html, kind = '') {
     feed.unshift({ html, kind });
-    feed.length = Math.min(feed.length, 7);
+    feed.length = Math.min(feed.length, 5);
     $('feed').innerHTML = feed.map(f => `<li class="${f.kind}">${f.html}</li>`).join('');
   }
   const floats = [];
@@ -1415,6 +1457,13 @@ function drawCity() {
   const lockOr = (lvlNeed, str) => lvlNeed > lvl() ? `LVL ${lvlNeed}` : str;
 
   function sheetHtml() {
+    cards.clear();
+    const body = sheetBody(), z = sheet.zoom && cards.get(sheet.zoom);
+    if (!z) sheet.zoom = null;
+    return z ? zoomHtml(z) : body;
+  }
+  const head = t => `<div class="head"><span class="kicker">${t}</span><span class="wal">${sol(me.wallet)}</span></div>`;
+  function sheetBody() {
     const k = sheet.kind;
     if (k === 'vault') {
       const v = sheet.v, o = v.owner, frozen = v.frozen > clock, empty = v.empty > clock;
@@ -1428,10 +1477,8 @@ function drawCity() {
         ${row(`<button data-act="scan" ${v.scanned || empty ? 'disabled' : ''}>SCAN · ${scanCost() ? sol(scanCost()) : 'FREE'}</button>`)}`;
     }
     if (k === 'store') return `
-        <div class="kicker">${sheet.s.name} · ${city.name}</div>
-        <div class="stake">${sol(me.wallet)}</div>
+        ${head(`${sheet.s.name} · ${city.name}`)}
         ${sheet.s.sells.map(shelf).join('')}
-        <div class="dim">got something you don't need? list it on the MARKET (K). listing is free, no cut.</div>
         ${row()}`;
     if (k === 'home') {
       const wait = me.payout && Math.ceil(me.payout.at - clock);
@@ -1488,17 +1535,18 @@ function drawCity() {
     if (k === 'inv') {
       const land = Object.entries(me.lots);
       return `
-        <div class="kicker">INVENTORY</div>
-        <div class="stake">${sol(me.wallet)}</div>
-        <h4>TOOLS</h4>
-        <div class="moves">${KIT.map(t => `<div class="item ${has(t.id) ? '' : 'off'}"><b>${t.name}</b><span>${has(t.id) ? t.says : 'not owned · corner shop or tool depot'}</span></div>`).join('')}</div>
+        ${head('INVENTORY')}
         <h4>OUTFITS</h4>
-        <div class="moves"><button data-wear="you" ${me.look === 'you' ? 'disabled' : ''} style="border-left:3px solid #14f195"><b>RUNNER GREEN</b> · ${me.look === 'you' ? 'WORN' : 'WEAR'}</button>${SKINS.filter(s => me.skins.has(s.id)).map(s => `<button data-wear="${s.id}" ${me.look === s.id ? 'disabled' : ''} style="border-left:3px solid ${s.g}"><b>${s.name}</b> · ${me.look === s.id ? 'WORN' : 'WEAR'}</button>`).join('')}</div>
+        <div class="cards">${[{ id: 'you', name: 'RUNNER GREEN', g: '#14f195' }, ...SKINS.filter(s => me.skins.has(s.id))].map(s => card({ key: 'w:' + s.id, pic: 'skin:' + s.id, col: s.g, cat: 'OUTFIT', name: s.name, sub: me.look === s.id ? 'WEARING' : '', tag: '',
+          btn: `<button data-wear="${s.id}" ${me.look === s.id ? 'disabled' : ''}>${me.look === s.id ? 'WORN' : 'WEAR'}</button>` })).join('')}</div>
+        <h4>TOOLS</h4>
+        <div class="cards">${KIT.filter(t => has(t.id)).map(t => card({ key: 't:' + t.id, pic: 'art:' + t.id, col: ART[t.id][0], cat: 'TOOL', name: t.name, sub: t.says, says: t.says, tag: '', btn: '' })).join('') || '<div class="dim">no tools yet · the corner shop and the tool depot sell them</div>'}</div>
         <h4>GEAR</h4>
-        <div class="moves">${GEAR.filter(g => me.gear.has(g.id)).map(g => `<button data-gear="${g.id}"><b>${g.name}</b> · ${me.wear.has(g.id) ? 'TAKE OFF' : 'WEAR'}</button>`).join('') || '<span class="dim">none yet · the outfitter and tool depot sell gear</span>'}</div>
+        <div class="cards">${GEAR.filter(g => me.gear.has(g.id)).map(gearCard).join('') || '<div class="dim">none yet · the outfitter and the tool depot sell gear</div>'}</div>
         <h4>MADE BY YOU</h4>
-        <div class="moves">${me.made.map(m => `<button data-mwear="${m.id}">${iconImg(m.px)}<b>${esc(m.name)}</b> · ${me.wearMade === m.id ? 'TAKE OFF' : 'WEAR'}</button>`).join('') || '<span class="dim">nothing yet · draw something in the MAKER (N)</span>'}</div>
-        ${me.extras.length ? `<h4>OTHER STUFF</h4><div class="moves">${me.extras.map(x => `<div class="item">${x.px ? iconImg(x.px) : ''}<b>${esc(x.name)}</b><span>${esc(x.says || '')}</span></div>`).join('')}</div>` : ''}
+        <div class="cards">${me.made.map(m => card({ key: 'mine:' + m.id, ...look(m), name: m.name, by: me.tag, price: m.price, tag: '',
+          btn: `<button data-mwear="${m.id}">${me.wearMade === m.id ? 'TAKE OFF' : 'WEAR'}</button>` })).join('') || '<div class="dim">nothing yet · draw something in the MAKER</div>'}</div>
+        ${me.extras.length ? `<h4>OTHER STUFF</h4><div class="cards">${me.extras.map((x, n) => card({ key: 'x:' + n, ...look(x), name: x.name, sub: x.says, says: x.says, tag: '', btn: '' })).join('')}</div>` : ''}
         <h4>PROPERTY</h4>
         <div class="moves">${land.map(([key, st]) => `<div class="item"><b>${key === me.homeKey ? 'HOME' : 'LOT'} · ${st.tier < 0 ? 'EMPTY' : TIERS[st.tier].name}</b><span>${cityOf(key).name} · ${st.label}</span></div>`).join('') || '<span class="dim">no land yet · walk up to a lot for sale</span>'}</div>
         <h4>BADGES</h4>
@@ -1546,18 +1594,22 @@ function drawCity() {
     return gamesHtml();
   }
 
-  // a store's shelves: tools, outfits, gear
-  const shelf = cat => cat === 'tools'
-    ? `<h4>TOOLS · CHANGE HOW THINGS GO</h4><div class="moves">${KIT.map(t => `<button data-buy="${t.id}" ${has(t.id) || t.lvl > lvl() ? 'disabled' : ''}><b>${t.name}</b> · ${has(t.id) ? 'OWNED' : lockOr(t.lvl, sol(t.price))}<br><span class="note">${t.says}</span></button>`).join('')}</div>`
-    : cat === 'skins'
-    ? `<h4>OUTFITS</h4><div class="moves">${SKINS.map(s => {
-        const owned = me.skins.has(s.id), label = !owned ? lockOr(s.lvl, sol(s.price)) : me.look === s.id ? 'TAKE OFF' : 'WEAR';
-        return `<button data-skin="${s.id}" ${!owned && s.lvl > lvl() ? 'disabled' : ''} style="border-left:3px solid ${s.g}"><b>${s.name}</b> · ${label}</button>`;
-      }).join('')}</div>`
-    : `<h4>GEAR · WEAR AS MANY AS YOU LIKE</h4><div class="moves">${GEAR.map(g => {
-        const owned = me.gear.has(g.id);
-        return `<button data-gear="${g.id}" ${!owned && g.lvl > lvl() ? 'disabled' : ''}><b>${g.name}</b> · ${!owned ? lockOr(g.lvl, sol(g.price)) : me.wear.has(g.id) ? 'TAKE OFF' : 'WEAR'}</button>`;
-      }).join('')}</div>`;
+  // a store's shelves: every thing on its own card
+  const gearCard = g => {
+    const own = me.gear.has(g.id);
+    return card({ key: 'g:' + g.id, pic: 'gear:' + g.id, col: '#ffd95a', cat: 'GEAR', name: g.name, sub: own ? (me.wear.has(g.id) ? 'WEARING' : 'IN YOUR BAG') : '', price: g.price, tag: own ? '' : null,
+      btn: `<button data-gear="${g.id}" ${!own && g.lvl > lvl() ? 'disabled' : ''}>${!own ? (g.lvl > lvl() ? 'LVL ' + g.lvl : 'BUY') : me.wear.has(g.id) ? 'TAKE OFF' : 'WEAR'}</button>` });
+  };
+  function shelf(cat) {
+    if (cat === 'tools') return `<h4>TOOLS</h4><div class="cards">${KIT.map(t => card({ key: 't:' + t.id, pic: 'art:' + t.id, col: ART[t.id][0], cat: 'TOOL', name: t.name, sub: t.says, says: t.says, price: t.price, tag: has(t.id) ? '' : null,
+      btn: `<button data-buy="${t.id}" ${has(t.id) || t.lvl > lvl() ? 'disabled' : ''}>${has(t.id) ? 'OWNED' : t.lvl > lvl() ? 'LVL ' + t.lvl : 'BUY'}</button>` })).join('')}</div>`;
+    if (cat === 'skins') return `<h4>OUTFITS</h4><div class="cards">${SKINS.map(s => {
+      const own = me.skins.has(s.id);
+      return card({ key: 's:' + s.id, pic: 'skin:' + s.id, col: s.g, cat: 'OUTFIT', name: s.name, sub: own ? (me.look === s.id ? 'WEARING' : 'IN YOUR CLOSET') : '', price: s.price, tag: own ? '' : null,
+        btn: `<button data-skin="${s.id}" ${!own && s.lvl > lvl() ? 'disabled' : ''}>${!own ? (s.lvl > lvl() ? 'LVL ' + s.lvl : 'BUY') : me.look === s.id ? 'TAKE OFF' : 'WEAR'}</button>` });
+    }).join('')}</div>`;
+    return `<h4>GEAR · WEAR AS MANY AS YOU LIKE</h4><div class="cards">${GEAR.map(gearCard).join('')}</div>`;
+  }
 
   // ---------- the market: anyone lists anything, free, no cut (the other traders are bots until there is a server) ----------
   const market = { list: [], bounties: [] };
@@ -1579,33 +1631,47 @@ function drawCity() {
   for (let i = 0; i < 3; i++) botBounty();
   const owns = id => { const it = itemOf(id); return it && bag(it.cat).has(id); };
   // what you could list: store things you own and the things you made
-  const sellable = () => [...ALL.filter(i => owns(i.id)).map(i => ({ key: 'i:' + i.id, name: i.name, ref: i.price })),
-    ...me.extras.map((x, n) => ({ key: 'x:' + n, name: x.name, ref: 1 })), ...me.made.map(m => ({ key: 'm:' + m.id, name: m.name, ref: m.price }))];
+  const sellable = () => [...ALL.filter(i => owns(i.id)).map(i => ({ key: 'i:' + i.id, name: i.name, ref: i.price, src: { item: i.id } })),
+    ...me.extras.map((x, n) => ({ key: 'x:' + n, name: x.name, ref: 1, src: x })), ...me.made.map(m => ({ key: 'm:' + m.id, name: m.name, ref: m.price, src: m }))];
+  const CATS = { ALL: 'ALL', TOOL: 'TOOLS', OUTFIT: 'OUTFITS', GEAR: 'GEAR', MADE: 'HANDMADE', EXTRA: 'ODDITIES' };
+  const owned = l => l.item && owns(l.item);
+  const listSpec = l => ({ key: 'l:' + l.id, ...look(l), name: l.name, by: l.seller, says: l.says, price: l.price, tag: owned(l) ? '' : null,
+    btn: `<button data-mbuy="${l.id}" ${owned(l) ? 'disabled' : ''}>${owned(l) ? 'OWNED' : 'BUY'}</button>` });
+  function featured(c) {
+    cards.set(c.key, c);
+    return `<div class="feat" style="--c:${c.col}"><div class="info"><div class="kicker">FEATURED · ${c.cat}</div><h2>${esc(c.name)}</h2>
+      <span class="by">BY ${esc(c.by)}${c.says ? ' · ' + esc(c.says) : ''}</span><div class="buy"><em>${c.tag ?? sol(c.price)}</em>${c.btn}</div></div>
+      <button class="pic" data-zoom="${c.key}" title="look closer">${img(c.pic, 150)}</button></div>`;
+  }
   function marketHtml() {
     const v = ['sell', 'bounties'].includes(sheet.view) ? sheet.view : 'buy';
-    const nav = `<div class="moves" style="grid-template-columns:repeat(3,1fr)">${['buy', 'sell', 'bounties'].map(x => `<button data-view="${x}" ${x === v ? 'disabled' : ''}>${x.toUpperCase()}</button>`).join('')}</div>`;
+    const nav = `<div class="seg">${['buy', 'sell', 'bounties'].map(x => `<button data-view="${x}" class="${x === v ? 'on' : ''}">${x.toUpperCase()}</button>`).join('')}</div>`;
     let body;
-    if (v === 'buy') body = `<h4>FOR SALE · ${market.list.length}</h4>` + (market.list.map(l => `<div class="row"><span>${l.px ? iconImg(l.px) : ''}<b>${esc(l.name)}</b> <span class="note">${esc(l.says || '')} · ${esc(l.seller)}</span></span><button data-mbuy="${l.id}" ${l.item && owns(l.item) ? 'disabled' : ''}>${l.item && owns(l.item) ? 'OWNED' : sol(l.price)}</button></div>`).join('') || '<div class="dim">nothing listed right now</div>');
-    else if (v === 'sell') body = `
+    if (v === 'buy') {
+      const cat = sheet.cat || 'ALL', list = market.list.filter(l => cat === 'ALL' || look(l).cat === cat);
+      const top = market.list.reduce((a, l) => !a || l.price > a.price ? l : a, null);
+      body = (top ? featured(listSpec(top)) : '')
+        + `<div class="seg">${Object.entries(CATS).map(([k, n]) => `<button data-cat="${k}" class="${k === cat ? 'on' : ''}">${n}</button>`).join('')}</div>`
+        + `<div class="cards">${list.map(l => card(listSpec(l))).join('') || '<div class="dim">nothing like that for sale right now</div>'}</div>`;
+    } else if (v === 'sell') body = `
         <h4>LIST ANYTHING · FREE, NO CUT</h4>
-        <div class="row"><input id="lt" maxlength="24" placeholder="what is it" style="max-width:170px"><input id="lp" maxlength="6" placeholder="price" style="max-width:70px"><button data-act="mlist">LIST IT</button></div>
-        <h4>LIST SOMETHING YOU OWN · USES THE PRICE BOX, OR ITS USUAL PRICE</h4>
-        <div class="moves">${sellable().map(o => `<button data-msell="${o.key}"><b>${esc(o.name)}</b> · ${sol(o.ref)}</button>`).join('') || '<span class="dim">you own nothing to list yet</span>'}</div>
+        <div class="row"><input id="lt" maxlength="24" placeholder="what is it" style="max-width:200px"><input id="lp" maxlength="6" placeholder="price" style="max-width:80px"><button data-act="mlist">LIST IT</button><span></span></div>
+        <h4>OR LIST SOMETHING YOU OWN · AT THE PRICE ABOVE, OR ITS USUAL PRICE</h4>
+        <div class="cards">${sellable().map(o => card({ key: 'o:' + o.key, ...look(o.src), name: o.name, price: o.ref, btn: `<button data-msell="${o.key}">LIST IT</button>` })).join('') || '<div class="dim">you own nothing to list yet</div>'}</div>
         <h4>YOUR LISTINGS · ${me.listings.length}/8</h4>
-        ${me.listings.map(l => `<div class="row"><span>${l.px ? iconImg(l.px) : ''}<b>${esc(l.name)}</b> · ${sol(l.price)}</span><button data-mcancel="${l.id}">TAKE DOWN</button></div>`).join('') || '<div class="dim">nothing listed</div>'}`;
+        <div class="cards">${me.listings.map(l => card({ key: 'y:' + l.id, ...look(l), name: l.name, by: me.tag, says: l.says, price: l.price, btn: `<button data-mcancel="${l.id}">TAKE DOWN</button>` })).join('') || '<div class="dim">nothing listed</div>'}</div>`;
     else body = `
         <h4>OPEN BOUNTIES</h4>
-        ${market.bounties.map(b => `<div class="row"><span><b>${esc(b.text)}</b> <span class="note">${esc(b.by)}</span></span><button data-mtake="${b.id}" ${me.jobs.length >= 3 ? 'disabled' : ''}>TAKE · ${sol(b.reward)}</button></div>`).join('') || '<div class="dim">no bounties up right now</div>'}
+        ${market.bounties.map(b => `<div class="bounty"><span><b>${esc(b.text)}</b><i>POSTED BY ${esc(b.by)}</i></span><em>${sol(b.reward)}</em><button data-mtake="${b.id}" ${me.jobs.length >= 3 ? 'disabled' : ''}>TAKE</button></div>`).join('') || '<div class="dim">no bounties up right now</div>'}
         <h4>YOUR JOBS · ${me.jobs.length}/3</h4>
-        ${me.jobs.map(j => `<div class="row"><span>${esc(j.text)} · ${Math.min(j.n, me.stats[j.stat] - j.base)}/${j.n} · ${sol(j.reward)}</span><button data-mdrop="${j.id}">DROP</button></div>`).join('') || '<div class="dim">take a bounty and finish it to get paid</div>'}
+        ${me.jobs.map(j => `<div class="bounty"><span><b>${esc(j.text)}</b><i>${Math.min(j.n, me.stats[j.stat] - j.base)} OF ${j.n} DONE</i></span><em>${sol(j.reward)}</em><button data-mdrop="${j.id}">DROP</button></div>`).join('') || '<div class="dim">take a bounty and finish it to get paid</div>'}
         <h4>POST A BOUNTY · THE REWARD IS HELD UNTIL SOMEONE FINISHES</h4>
-        <div class="row"><input id="bt" maxlength="40" placeholder="what do you want done" style="max-width:200px"><input id="br" maxlength="6" placeholder="reward" style="max-width:70px"><button data-act="mpost">POST</button></div>
-        ${me.posted.map(b => `<div class="row"><span>${esc(b.text)} · ${sol(b.reward)} · ${b.taker ? 'taken by ' + esc(b.taker) : 'open'}</span>${b.taker ? '' : `<button data-munpost="${b.id}">TAKE DOWN</button>`}</div>`).join('')}`;
+        <div class="row"><input id="bt" maxlength="40" placeholder="what do you want done" style="max-width:240px"><input id="br" maxlength="6" placeholder="reward" style="max-width:80px"><button data-act="mpost">POST</button><span></span></div>
+        ${me.posted.map(b => `<div class="bounty"><span><b>${esc(b.text)}</b><i>${b.taker ? 'TAKEN BY ' + esc(b.taker) : 'OPEN'}</i></span><em>${sol(b.reward)}</em>${b.taker ? '<span></span>' : `<button data-munpost="${b.id}">TAKE DOWN</button>`}</div>`).join('')}`;
     return `
-        <div class="kicker">MARKET · ${city.name}</div>
-        <div class="stake">${sol(me.wallet)}</div>
+        ${head(`MARKET · ${city.name}`)}
         ${nav}${body}
-        <div class="dim">listing, buying and bounties are free: no fee, no cut. the other traders are bots until the game has a server.</div>
+        <div class="dim">free to list, free to buy, no cut. the other traders are bots until the game has a server.</div>
         ${row()}`;
   }
   function marketClick(d, act) {
@@ -1690,6 +1756,79 @@ function drawCity() {
   const MKPAL = ['#ffd95a', '#c0c6d8', '#ff3b4f', '#14f195', '#4da8ff', '#ff4fd8', '#f4f4f4', '#1a1a22'];
   const mk = { px: Array(144).fill('.'), col: 0, down: false };
   const icons = new Map();
+
+  // ---------- pictures: every thing you can own gets a little pixel portrait ----------
+  const ramp = c => [0.3, 0.5, 0.7, 0.9, 1.15, 1.5].map(k => shade(c, k));
+  const lit = (c, cx, cy, rx, ry) => sphere(ramp(c), cx, cy, rx, ry);
+  const flat = (c, cx = 12, cy = 12) => slope(ramp(c), 0.62, 0.025, 0.03, cx, cy);
+  const dots = (s, pts, c) => pts.forEach(([x, y]) => s.px(x, y, c));
+  const ART = {
+    scanner: ['#14f195', s => { s.rect(15, 1, 1.5, 6, '#7c87a3'); s.oval(15.7, 1.5, 1.4, 1.4, '#ff3b4f'); s.rect(6, 5, 12, 17, flat('#4a5470')); s.rect(8, 7, 8, 7, (X, Y, x, y) => y % 2 ? '#0e8a58' : '#14f195'); s.rect(8, 16, 3, 2, '#ffd95a'); s.rect(13, 16, 3, 2, '#ff3b4f'); s.rect(8, 19, 8, 1, '#2a3044'); }],
+    gloves: ['#b8a8ff', s => { const c = '#7a5ac8'; [5, 8.5, 12, 15.5].forEach((x, i) => s.rect(x, 3 + (i % 3 ? 0 : 2), 3, 10, flat(c, x + 1, 6))); s.oval(11.5, 14, 7.5, 6, lit(c, 10, 12, 8, 7)); s.poly([[17, 13], [22, 9], [23, 11], [19, 17]], flat(c)); s.rect(5, 18, 13, 4, flat('#2a3044')); s.rect(5, 18, 13, 1, '#ffd95a'); }],
+    alarm: ['#ffd95a', s => { s.rect(11, 1, 2, 3, '#7c87a3'); s.poly([[12, 3], [17, 7], [18, 16], [21, 18], [3, 18], [6, 16], [7, 7]], lit('#ffc83c', 10, 8, 9, 10)); s.rect(3, 18, 18, 2, flat('#d99a20')); s.oval(12, 21.5, 2, 1.8, '#9a6a12'); dots(s, [[1, 7], [1, 9], [0, 11], [22, 7], [22, 9], [23, 11]], '#ff3b4f'); }],
+    decoder: ['#14f195', s => { s.rect(4, 2, 16, 20, flat('#3b4256')); s.rect(6, 4, 12, 5, '#06140e'); s.rect(7, 6, 7, 1, '#14f195'); s.rect(15, 6, 2, 1, '#14f195'); for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) s.rect(7 + i * 4, 11 + j * 3.5, 2.5, 2.5, j === 2 && i === 2 ? '#ffd95a' : '#7c87a3'); }],
+    sneakers: ['#4da8ff', s => { s.poly([[3, 9], [9, 8], [13, 12], [20, 13], [22, 16], [22, 18], [3, 18]], flat('#4da8ff', 10, 12)); s.rect(2, 18, 21, 3, flat('#e8ecf6')); s.rect(3, 9, 3, 9, '#ff4fd8'); for (let i = 0; i < 3; i++) s.rect(9 + i * 2, 10 + i, 1.5, 1, '#ffffff'); s.rect(13, 15, 8, 1, '#2a6aaa'); }],
+    detector: ['#ffd95a', s => { s.poly([[16, 2], [18, 3], [9, 17], [7, 16]], flat('#7c87a3')); s.rect(15, 1, 5, 4, flat('#2a3044')); s.oval(7, 19, 6.5, 2.8, lit('#ffd95a', 6, 18, 6.5, 3)); s.oval(7, 19, 3.5, 1.4, '#5a3a08'); s.rect(11, 9, 4, 3, '#14f195'); }],
+    lockpick: ['#c0c6d8', s => { s.oval(6, 18, 4, 4, lit('#ffd95a', 5, 17, 4, 4)); s.oval(6, 18, 1.8, 1.8, null); s.poly([[8, 15], [20, 3], [21, 4], [9, 16]], flat('#c0c6d8')); s.rect(19, 3, 1.5, 3, '#c0c6d8'); s.poly([[9, 19], [21, 9], [21.6, 10.2], [9.6, 20]], flat('#7c87a3')); s.rect(20, 10, 2, 1.2, '#7c87a3'); }],
+    lambo: ['#ffd95a', s => { s.poly([[1, 15], [6, 11], [12, 9], [17, 10], [23, 14], [23, 18], [1, 18]], flat('#ffd95a', 12, 12)); s.poly([[8, 11.5], [12, 10], [16, 11], [18, 13], [7, 13]], '#1a2a3a'); s.rect(1, 15, 3, 1.5, '#ff3b4f'); s.rect(21, 14.5, 2, 1.5, '#fff0c0'); [6, 18].forEach(x => { s.oval(x, 18, 3, 3, lit('#2a3044', x - 1, 17, 3, 3)); s.oval(x, 18, 1.2, 1.2, '#c0c6d8'); }); }],
+    'CHEST MAP': ['#e0c690', s => { s.rect(3, 4, 18, 16, (X, Y, x, y) => hash(x, y, 3) > 0.8 ? '#c8a874' : '#e0c690'); s.rect(3, 4, 18, 1, '#a88a5a'); s.rect(3, 19, 18, 1, '#a88a5a'); dots(s, [[6, 16], [8, 14], [10, 13], [12, 11], [14, 10]], '#7a5a3a'); for (let k = -2; k <= 2; k++) dots(s, [[17 + k, 8 + k], [17 + k, 8 - k]], '#ff3b4f'); }],
+    'HOUSE TOUR': ['#ff8a8a', s => { s.poly([[12, 2], [22, 11], [2, 11]], flat('#ff3b4f', 12, 6)); s.rect(4, 11, 16, 11, flat('#cfc2a4')); s.rect(10, 15, 4, 7, '#3a2a22'); s.rect(5.5, 13, 3, 3, '#ffd95a'); s.rect(15.5, 13, 3, 3, '#ffd95a'); s.rect(16, 3, 2, 5, '#59617c'); }],
+    'LUCKY COIN': ['#ffd95a', s => { s.oval(12, 12, 9, 9, lit('#ffc83c', 10, 9, 9, 9)); s.oval(12, 12, 6.5, 6.5, '#d99a20'); s.oval(12, 12, 5.5, 5.5, lit('#ffe27a', 11, 10, 6, 6)); [[12, 9.5], [9.5, 12], [14.5, 12], [12, 14.5]].forEach(([x, y]) => s.oval(x, y, 1.8, 1.8, '#14a05a')); }],
+    'SIGNED SCREENSHOT': ['#4da8ff', s => { s.rect(2, 4, 20, 16, flat('#8a6a3a')); s.rect(4, 6, 16, 12, (X, Y) => Y > 14 ? '#1f4e36' : Y > 11 ? '#4da8ff' : '#2a4a8a'); s.oval(16, 9, 1.6, 1.6, '#ffe27a'); dots(s, [[6, 16], [7, 15], [8, 16], [9, 15], [10, 15], [11, 16], [12, 15]], '#ffffff'); }],
+    'CODE CRACK TIPS': ['#ff4fd8', s => { s.rect(4, 2, 14, 20, '#e8ecf6'); s.rect(4, 2, 14, 2, '#ff4fd8'); for (let y = 6; y < 20; y += 3) s.rect(6, y, y % 2 ? 8 : 10, 1, '#7c87a3'); s.poly([[19, 6], [21, 7], [15, 20], [13.5, 21], [13.5, 19]], flat('#ffd95a')); }],
+    'MYSTERY BOX': ['#c070ff', s => { s.rect(3, 8, 18, 14, flat('#7a4ac0')); s.rect(2, 6, 20, 4, flat('#9a6ae0')); s.rect(10.5, 6, 3, 16, '#ffd95a'); s.oval(9, 4.5, 3, 2, '#ffd95a'); s.oval(15, 4.5, 3, 2, '#ffd95a'); dots(s, [[5, 12], [6, 11], [7, 11], [8, 12], [8, 13], [7, 14], [7, 16]], '#ffffff'); }],
+  };
+  const TINTS = ['#c0843a', '#4a8ac0', '#a04a8a', '#4aa070', '#c0a03a'];
+  const parcel = c => s => { s.rect(3, 9, 18, 13, flat(c)); s.rect(2, 6, 20, 4, flat(shade(c, 1.25))); s.rect(11, 6, 2, 16, '#e0c690'); s.rect(3, 14, 18, 1.5, '#e0c690'); };
+  const tint = name => TINTS[[...name].reduce((a, ch) => a + ch.charCodeAt(0), 0) % TINTS.length];
+  const pics = new Map();
+  function sprite(key) {
+    let p = pics.get(key);
+    if (p) return p;
+    const at = key.indexOf(':'), kind = key.slice(0, at), id = key.slice(at + 1);
+    let s;
+    if (kind === 'skin') s = operator(id, 'stand', [], 1);
+    else if (kind === 'gear') s = operator('you', 'stand', [id], 1);
+    else {
+      s = grid(kind === 'mk' ? 14 : 26, kind === 'mk' ? 14 : 26, 1, -1);
+      if (kind === 'mk') [...id].forEach((c, i) => c !== '.' && s.px(1 + i % 12, 1 + (i / 12 | 0), MKPAL[c]));
+      else (ART[id]?.[1] || parcel(tint(id)))(s);
+      outline(s);
+    }
+    const { g } = s;
+    let x0 = 1e9, y0 = 1e9, x1 = 0, y1 = 0;
+    g.forEach((r, y) => r.forEach((c, x) => { if (c) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } }));
+    if (x0 > x1) x0 = y0 = 0;
+    const cv = document.createElement('canvas'), cx = cv.getContext('2d');
+    cv.width = x1 - x0 + 1; cv.height = y1 - y0 + 1;
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (g[y][x]) { cx.fillStyle = g[y][x].replace('!', ''); cx.fillRect(x - x0, y - y0, 1, 1); }
+    pics.set(key, p = { u: cv.toDataURL(), w: cv.width, h: cv.height });
+    return p;
+  }
+  const img = (key, size) => { const p = sprite(key), k = Math.max(1, Math.round(size / Math.max(p.w, p.h))); return `<img src="${p.u}" width="${p.w * k}" height="${p.h * k}" alt="">`; };
+  // what a thing looks like: its picture, its glow and its kind
+  function look(o) {
+    if (o.px) return { pic: 'mk:' + o.px, col: MKPAL[[...o.px].find(c => c !== '.') || 0], cat: 'MADE' };
+    const it = o.item && itemOf(o.item);
+    if (it) return it.cat === 'skins' ? { pic: 'skin:' + it.id, col: it.g, cat: 'OUTFIT' } : it.cat === 'gear' ? { pic: 'gear:' + it.id, col: '#ffd95a', cat: 'GEAR' } : { pic: 'art:' + it.id, col: ART[it.id][0], cat: 'TOOL' };
+    return { pic: 'art:' + o.name, col: ART[o.name]?.[0] || tint(o.name), cat: 'EXTRA' };
+  }
+  const RARITY = [[2, 'COMMON', '#9aa3bd'], [5, 'RARE', '#4da8ff'], [12, 'EPIC', '#c070ff'], [1e9, 'LEGENDARY', '#ffd95a']];
+  const tags = c => { const r = c.price != null && RARITY.find(r => c.price < r[0]); return `<div class="tags">${r ? `<i style="--r:${r[2]}">${r[1]}</i>` : '<span></span>'}<span>${c.cat}</span></div>`; };
+  const priceTag = c => c.tag ?? (c.price != null ? sol(c.price) : '');
+  // a card: a picture box (click it for the big view), rarity and kind, name, who made it, price, one button
+  const cards = new Map();
+  function card(c) {
+    cards.set(c.key, c);
+    return `<div class="card" style="--c:${c.col}"><button class="pic" data-zoom="${c.key}" title="look closer">${img(c.pic, 112)}</button>${tags(c)}
+      <b>${esc(c.name)}</b><span class="by">${c.by ? 'BY ' + esc(c.by) : esc(c.sub || '')}</span><div class="buy"><em>${priceTag(c)}</em>${c.btn}</div></div>`;
+  }
+  function zoomHtml(c) {
+    return `<div class="zoom" style="--c:${c.col}"><div class="big">${img(c.pic, 300)}</div>
+      <div class="info">${tags(c)}<h2>${esc(c.name)}</h2>${c.by ? `<span class="by">BY ${esc(c.by)}</span>` : ''}${c.says ? `<p>${esc(c.says)}</p>` : ''}
+      <div class="buy"><em>${priceTag(c)}</em>${c.btn}</div></div></div>
+      <div class="row"><button data-act="unzoom">BACK</button><span class="note">${note}</span><button data-act="close">CLOSE · ESC</button></div>`;
+  }
   function iconImg(px) {
     let u = icons.get(px);
     if (!u) {
@@ -1868,6 +2007,9 @@ function drawCity() {
     if (!b || !sheet || b.disabled) return;
     const d = b.dataset, act = d.act;
     if (act === 'close') return close();
+    if (d.zoom) { sheet.zoom = d.zoom; note = ''; return render(); }
+    if (act === 'unzoom') { sheet.zoom = null; note = ''; return render(); }
+    if (d.cat) { sheet.cat = d.cat; return render(); }
     if (d.city) return travel(CITIES.find(c => c.id === d.city));
     if (act === 'build') return open({ kind: 'build', tab: true });
     if (act === 'pinghome') { close(); return pingHome(); }
@@ -1971,7 +2113,7 @@ function drawCity() {
     if (busy) return;
     if (e.code.startsWith('Arrow') || e.code === 'Space' || e.code === 'Enter') e.preventDefault();
     if (e.code === 'Space' && !e.repeat && sheet?.view === 'sweet') return sweetStop();
-    if (e.code === 'Escape') { if (sheet) close(); return; }
+    if (e.code === 'Escape') { if (sheet?.zoom) { sheet.zoom = null; note = ''; render(); } else if (sheet) close(); return; }
     if (!e.repeat) {
       if (TABKEYS[e.code]) return toggleTab(TABKEYS[e.code]);
       if (e.code === 'KeyH') return hideHud();
@@ -2161,7 +2303,7 @@ function drawCity() {
         if (spot && spot.v === v) ring(sx, sy - 4, 12 + Math.sin(clock * 6) * 2, '!#ffd95a');
         const [bx, by] = P(v.house.x + 26, v.house.y + 26, v.house.h + 34 + Math.sin(clock * 2 + v.house.x) * 2);
         for (let j = -4; j <= 4; j++) for (let i = -4; i <= 4; i++) if (Math.abs(i) + Math.abs(j) <= 4) put(bx + i, by + j, empty ? '#59617c' : v.frozen > clock ? '!#4da8ff' : '!#ffd95a');
-        chip(bx, by - 22, `${v.owner.name} · ${empty ? 'EMPTY' : v.owner.stake.toFixed(1)}`, empty ? '#59617c' : '#ffd95a', empty ? '#9aa3bd' : '#ffffff');
+        if (Math.hypot(me.x - dx, me.y - dy) < 110) chip(bx, by - 22, `${v.owner.name} · ${empty ? 'EMPTY' : v.owner.stake.toFixed(1)}`, empty ? '#59617c' : '#ffd95a', empty ? '#9aa3bd' : '#ffffff');
       });
     }
     // your home and the lots
@@ -2173,6 +2315,7 @@ function drawCity() {
       const [tx, ty] = P(g.x + g.size / 2, g.y + g.size / 2, (st ? lotTop(st) : 4) + 22);
       chips.push(() => {
         if (spot && spot.p === g) { const [sx, sy] = P(...g.door, 0); ring(sx, sy - 4, 12 + Math.sin(clock * 6) * 2, '!#14f195'); }
+        if (Math.hypot(me.x - g.door[0], me.y - g.door[1]) > 110) return;
         if (home) chip(tx, ty, `${me.tag}'S ${homeTier()} · ${me.stake.toFixed(1)}`, '#14f195');
         else chip(tx, ty, st ? `YOUR ${TIERS[st.tier]?.name || 'LOT'}` : `${g.tag} LOT · ${g.price.toFixed(1)}`, st ? '#14f195' : '#b9823e', st ? '#ffffff' : '#ffe0a0');
       });
@@ -2196,7 +2339,6 @@ function drawCity() {
     layer.sort((a, b) => a[0] - b[0]).forEach(([z, f]) => { over.z = z; f(); });
     over.z = 1e9;
     chips.forEach(f => f());
-    chip(sx, sy - body.h - 20, me.tag, '#14f195');
     // the ping: a pillar where it is, an arrow by you that points there
     if (me.ping) {
       const [px, py] = P(me.ping.x, me.ping.y, 0), t = clock * 1.5 % 1;
@@ -2222,7 +2364,6 @@ function drawCity() {
   function hud() {
     const L = lvl(), into = me.xp - need(L), span = need(L + 1) - need(L);
     $('wallet').textContent = sol(me.wallet);
-    $('stake').textContent = sol(me.stake);
     $('lvl').textContent = 'LVL ' + L;
     $('xpfill').style.width = into / span * 100 + '%';
     $('xptxt').textContent = `${into}/${span} XP`;
@@ -2302,7 +2443,7 @@ function drawCity() {
   }
 
   show(NEON); spawn(); showAddr();
-  chat('SYSTEM', 'world chat is simulated for now: the other runners are bots until the game has a server.', 'red');
+  chat('SYSTEM', 'the other runners are bots for now · no server yet', 'red');
   if (loaded) log(`welcome back, <b>${esc(me.tag)}</b> · LVL ${lvl()} · ${sol(me.wallet)} in your wallet`, 'gold');
   else {
     log('you have 5 coins and no home yet. walk with WASD or the arrows, hold shift to run.', 'dim');
