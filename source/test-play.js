@@ -334,6 +334,18 @@ module.exports = async page => {
   await page.run(`document.getElementById('skiptour').click()`);
   await check('SKIP TOUR works by click and saves it', `!play.guideOn() && play.me.guided === true && !document.getElementById('skiptour')`);
   await check('taking the tour again, or skipping it, never pays anything', `play.me.wallet === 5 && play.me.stamps.size === 0`);
+  // the guide in the other cities: a new tour starts in each, and every stop is reachable
+  for (const [ci, id] of [[1, 'sun'], [2, 'frost']]) {
+    await page.run(`play.me.guided = false; void play.travel(play.CITIES[${ci}])`);
+    await page.until(`play.city.id === '${id}' && document.getElementById('loading').hidden`);
+    await page.sleep(800);
+    await check(`${id}: a new guide meets you in this city's quarter`, `play.guideOn() && play.guide.city === '${id}'`);
+    for (let i = 0; i < nst; i++) {
+      await page.run(`(() => { const [x, y] = play.guideStops()[${i}]; play.guide.step = ${i}; play.guide.wait = 0; play.guide.x = x; play.guide.y = y; play.me.x = x + 8; play.me.y = y + 4; })()`);
+      await page.sleep(2800);
+    }
+    await check(`${id}: the whole tour runs and ends`, `play.guide.done && play.me.guided === true`);
+  }
   // the invite link: a friend arrives with ?crew=...
   await page.open(pathToFileURL(shot('play.html')).href + '?fresh&crew=' + encodeURIComponent('<b>Sky Crew</b> xxxxxxxxxxxxxxxx') + '&c=4');
   await page.until('!!window.play && document.getElementById("loading").hidden');
