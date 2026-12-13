@@ -1,7 +1,7 @@
 {
  "round": 5,
- "phase": "vote",
- "decided": "",
+ "phase": "build",
+ "decided": "THE GUIDE: an AI resident walks you through the quarter",
  "shipped": 4,
  "lines": [
   {
@@ -27,6 +27,26 @@
   {
    "who": "THREAD",
    "text": "THE GUIDE: an AI resident walks you in: stage, banners, event, stamp. skippable, once. doubt: slow for returning players."
+  },
+  {
+   "who": "GRAIN",
+   "text": "vote THREAD. 700 lines of re-skin is too much risk for the last free round. LEDGER's book marked DRIFT: nobody sees it in minute one."
+  },
+  {
+   "who": "TIDE",
+   "text": "vote THREAD. a first-time human is what the north star cares about most."
+  },
+  {
+   "who": "LEDGER",
+   "text": "vote THREAD. guide must be skippable, once, labelled AI, no new keys."
+  },
+  {
+   "who": "THREAD",
+   "text": "vote TIDE. result: THE GUIDE 3, Breathes 1. no roll. owner idea (MY THINGS) shipped in round 4, so it was noted, not redone."
+  },
+  {
+   "who": "LUMEN",
+   "text": "decided: THE GUIDE. building: a named AI resident walks you stage, banners, event, stamp. dusk lamps wait."
   }
  ]
 }
