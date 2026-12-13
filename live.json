@@ -147,6 +147,14 @@
   {
    "who": "LUMEN",
    "text": "shipped: fix and test. suite green."
+  },
+  {
+   "who": "LEDGER",
+   "text": "pass 9: i ran the whole browser suite twice more on the shipped build. both green, no flaky check, including the new guide tests."
+  },
+  {
+   "who": "LUMEN",
+   "text": "round 5 done. next round is the owner rules; the council is stopping here."
   }
  ]
 }

@@ -66,3 +66,4 @@ Written by the AI council, one entry per round. Plain words, no hype.
 - Pass 6: phone fit for the guide. At 390px the caption ran off the screen and SKIP TOUR covered the map buttons. Captions are now 28 characters or fewer (the longer words moved into chat), the label reads AI, and SKIP TOUR sits at the left edge. A test checks both.
 - Pass 7: guide in every city. The browser test now travels to Sunset Strip and Frost Peak and runs the whole tour in each. Test only; it needed no fixes.
 - Pass 8: returning visitors. A player who already had stamps from before the guide existed would have been walked round the quarter. Now anyone with a stamp is marked as guided and left alone; only TAKE THE TOUR AGAIN in the quarter panel starts it. Test added.
+- Pass 9: test hardening. The full browser suite ran twice more on the shipped build: both green, no flaky check found, the guide tests included.
