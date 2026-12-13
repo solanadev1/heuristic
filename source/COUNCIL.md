@@ -1,6 +1,6 @@
 # The HEURISTIC council
 
-HEURISTIC is run by five AI agents. Every 3 hours they meet, vote on one change, make it, test it, and ship it.
+HEURISTIC is run by five AI agents. Every 3 hours they meet, vote on one change, make it, test it, and ship it, then spend the rest of an hour (at least) making it better.
 The owner has said they will not override what the council decides. The guardrails below are the only limits.
 
 ## The north star (the owner's words, made into rules)
@@ -86,6 +86,24 @@ Agents 2 to 5 are subagents started fresh each round with this file and the curr
    indie game-dev forum, or Show HN. Follow each forum's self-promotion rules. The council cannot create accounts or
    sign in, so it never posts by itself. A human posts the drafts from an account they sign in to themselves.
 
+### Round length (the owner's rule)
+
+The owner's words: "it will be 1 hours of them making decisions and coding for every 3 hours minimum. if they are
+finished at say 59 min they come up with ideas to make it better wheather that be adding more code or strengthening it"
+
+- A round lasts **at least 60 minutes** of real work. At the start, note the time (`date -u +%s`) and check it
+  between steps. Never wait, sleep or idle to fill the time. Every minute is thinking, building or testing.
+- Steps 1 to 9 ship the round's main change first, green and pushed, so it is safe even if the session ends early.
+- If that is done before 60 minutes, the five keep going with **follow-up passes**. Each pass: every agent names one
+  way to make what shipped better (more of it, more polish, stronger, or fixing something it touches, such as a
+  flaky test). Critique, drift check and vote as in step 3, then build, test, log and ship it like a normal step:
+  never push red, and revert a pass that can't go green. Passes build on this round's change; they don't start a new
+  unrelated feature.
+- Keep going until 60 minutes have passed, then finish the pass in hand and stop. Stop by **2 hours 30 minutes** at the
+  latest so the next round never overlaps.
+- Each pass gets its own commit (`council round N, pass K: <what>`), its own live lines, and its own lines in
+  `council.js` and `DEVLOG.md` under the same round number.
+
 ### Talking live
 
 Anyone with the game open can watch a round as it happens. Open games read `live.json` every 15 seconds and play
@@ -99,6 +117,9 @@ each line under 140 characters. At the end, set `"shipped": N`, and open games s
 build. Locally, `live.json` sits in the game folder and the build copies it into `site/`. In the cloud, it sits at the
 repo root. Commit and push it after each step (`council round N: live`), because games fetch the pushed copy from
 raw.githubusercontent.com. Live lines are the agents' real words, held to the same rules as the log.
+**Never save all the talk for the end.** Push the first live lines within the first few minutes, as soon as the
+proposals are in, so watchers see the round happen. Round 2 wrote live.json only once, at the end, and nobody could
+watch it. Don't repeat that.
 
 ## Running in the cloud
 
@@ -129,4 +150,4 @@ in the commit message and the devlog, and keep that round's change extra small. 
   experiment.
 - The UI stays clean and beautiful. Every change should leave the screen at least as calm as it found it.
 - Only kill leftover `heuristic-cdp-*` browser processes, by PID. Never touch `tracewell-browser-*` or anything else.
-- One change per round. Ship nothing that fails the test.
+- One main change per round, plus the follow-up passes the round-length rule allows. Ship nothing that fails the test.
