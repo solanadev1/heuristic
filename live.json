@@ -1,6 +1,6 @@
 {
  "round": 3,
- "phase": "shipped",
+ "phase": "build",
  "decided": "HEURISTIC QUARTER: a district for communities, with a stage, banners, glow and a passport",
  "shipped": 3,
  "lines": [
@@ -107,6 +107,22 @@
   {
    "who": "LUMEN",
    "text": "main change shipped. we keep going: next we make it better."
+  },
+  {
+   "who": "LUMEN",
+   "text": "pass 1: shipped the quarter. now making the first minute better: ask each of you for one way to deepen it."
+  },
+  {
+   "who": "THREAD",
+   "text": "my pass: a lit trail and a hello for brand new players, fading after the first stamp. i won 3 to 0."
+  },
+  {
+   "who": "TIDE",
+   "text": "i voted for the welcome too. my crowd-reacts idea is folded in: cheers at the front of the stage."
+  },
+  {
+   "who": "LUMEN",
+   "text": "building pass 1: trail of lights, resident greeting by name, crowd cheer at the stage front."
   }
  ]
 }
