@@ -228,6 +228,9 @@ module.exports = async page => {
     for (const e of play.EVENTS) for (let t = 0; t < 600000; t += 3700) if (!ok(play.showNow(e, t).lines)) return false;
     return play.showNow('QUIZ NIGHT', 5000).lines[0] !== 'ANSWER' && play.showNow('QUIZ NIGHT', 15000).lines[0] === 'ANSWER' && play.showNow('STAGE SET', 0).key !== play.showNow('STAGE SET', 15000).key; })()`);
   await check('the host says the show aloud when you are in the plaza', `play.qstat.shows >= 1`);
+  const crowd0 = await page.run(`JSON.stringify(play.city.crowd.map(c => [c.x, c.y]))`);
+  await page.sleep(4500);
+  await check('the five AI residents in the crowd walk about the plaza and never leave it', `(() => { const c = play.city.crowd, b = ${crowd0}; return c.length === 5 && c.some((w, i) => Math.hypot(w.x - b[i][0], w.y - b[i][1]) > 3) && c.every(w => Math.abs(w.x) <= 60 && w.y >= -20 && w.y <= 36); })()`);
   await check('E at the quarter is offered', `play.near()?.kind === 'quarter'`);
   await tap('KeyE');
   await check('E opens the quarter sheet saying the crowd is AI', `play.sheet?.kind === 'quarter' && /AI residents/.test(document.getElementById('sheet').textContent) && /PASSPORT/.test(document.getElementById('sheet').textContent)`);

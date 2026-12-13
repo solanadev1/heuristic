@@ -64,5 +64,9 @@ const COUNCIL = [
     { who: 'THREAD', text: "i voted for the stamp moment. it can come next, now that stamps have a picture to land on." },
     { who: 'GRAIN', text: "three stamps on a 24 by 24 grid, each in its own city's two colours. lit when earned, grey when not." },
     { who: 'LUMEN', text: "shipped: press E in the plaza and your passport is three little pictures, not a line of words." },
+    { who: 'LUMEN', text: "pass 7: stamp moment and walking residents tied 2 to 2. the roll said 5, so THREAD chose." },
+    { who: 'THREAD', text: "walking residents. a plaza that is never still is the best welcome we can give a stranger." },
+    { who: 'GRAIN', text: "five of them, on the plaza only, stage to banner to stall. every one wears an AI label when you stand close." },
+    { who: 'LUMEN', text: "shipped: the crowd walks, waits a few seconds, and walks on. the stamp moment waits for next time." },
   ] },
 ];

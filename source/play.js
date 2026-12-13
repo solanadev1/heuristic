@@ -428,7 +428,7 @@
     if (!c.quarter) c.quarter = [c.beacon[0] - 70, c.beacon[1] + 40];
     const [x, y] = c.quarter;
     c.solids.push([x - 34, y - 41, x + 34, y - 25]);
-    c.glow = 0;
+    c.glow = 0; c.crowd = crowdInit();
   }
   function drawQuarter(x, y) {
     const e = eventNow(), lamp = ['#ff4fd8', '#7cd0ff', '#ffd95a'][EVENTS.indexOf(e)];
@@ -463,6 +463,7 @@
   function quarterTick(dt) {
     const q = city.quarter; if (!q || inside()) return;
     const d = Math.hypot(me.x - q[0], me.y - (q[1] - 4));
+    if (d < 220) crowdStep(dt);
     city.glow = d < 80 ? Math.min(1, (city.glow || 0) + dt * 0.03) : Math.max(0, (city.glow || 0) - dt * 0.004);
     if (invite && !inviteHello && clock > 3 && !sheet) {
       inviteHello = true; qstat.greets++; chat(nearestResident().owner.name, `welcome, friend of ${invite.name.toLowerCase()}. their banner is on the plaza by the train. i am a bot, and this is a devnet experiment`, 'dim');
@@ -506,6 +507,22 @@
       return shown ? { key: 'A' + n, lines: ['ANSWER', q[2]], say: `the answer is ${q[2].toLowerCase()}` } : { key: 'Q' + n, lines: [q[0], q[1]], say: `${q[0].toLowerCase()} ${q[1].toLowerCase()}` };
     }
     return { key: 'M', lines: ['MARKET NIGHT', 'STALLS OPEN'], say: 'the stalls are open. play coins only' };
+  }
+  // residents with routines (pass 7): the five AI residents in the crowd walk between the stage front, the banners, the stalls
+  // and the glow pillar, wait a few seconds at each, and never leave the plaza. all of them stay labelled as AI.
+  const QSTOPS = [[0, -16], [-24, -16], [24, -16], [-42, 28], [-14, 28], [14, 28], [42, 28], [-46, 10], [46, 12], [40, -12], [0, 6], [-20, 4], [20, 4]];
+  const crowdInit = () => QOFF.map(([x, y], i) => ({ x, y, tx: x, ty: y, wait: 0.5 + i * 0.7, dy: 0, mv: false }));
+  function crowdStep(dt) {
+    for (const c of city.crowd) {
+      if (c.wait > 0) {
+        c.wait -= dt; c.mv = false;
+        if (c.wait <= 0) { const [sx, sy] = pick(QSTOPS); c.tx = Math.max(-56, Math.min(56, sx + Math.random() * 8 - 4)); c.ty = Math.max(-18, Math.min(32, sy + Math.random() * 6 - 3)); }
+        continue;
+      }
+      const dx = c.tx - c.x, dy = c.ty - c.y, d = Math.hypot(dx, dy);
+      if (d < 1.5) { c.wait = 4 + Math.random() * 7; c.mv = false; continue; }
+      const st = Math.min(d, 14 * dt); c.x += dx / d * st; c.y += dy / d * st; c.dy = dy; c.mv = true;
+    }
   }
   // the passport card (pass 6): each city's stamp is a small picture on a 24 by 24 grid, in the city's own two colours.
   // earned stamps are lit, the rest are grey outlines. drawn once and kept.
@@ -1906,7 +1923,9 @@
         [[-54, 12, '#ff8a3a'], [54, 14, '#4da8ff']].forEach(([ox, oy, col]) => layer.push([qx + ox + qy + oy, () => drawStall(qx + ox, qy + oy, col, eventNow() === 'MARKET NIGHT')]));
         layer.push([qx + qy + 20, () => drawGlowPillar(qx + 52, qy - 20, city.glow || 0)]);
         crews.forEach(([nm, col], i) => { const bx = qx - 42 + i * 28, by = qy + 34; layer.push([bx + by, () => drawBanner(bx, by, col, i > 0 || c0[2] !== false)]); });
-        QOFF.forEach(([ox, oy], i) => { const v = crowd[i]; if (!v) return; const [fx, fy] = P(qx + ox, qy + oy, 1), bob = Math.abs(Math.sin(clock * 3 + i * 1.7)) * 1.5 | 0; layer.push([qx + ox + qy + oy + 6, () => { shadow(fx, fy, 6); stamp(figure(v.look, 'stand', 0.42), fx, fy - bob); }]); });
+        city.crowd.forEach((w, i) => { const v = crowd[i]; if (!v) return; const [fx, fy] = P(qx + w.x, qy + w.y, 1), bob = w.mv ? Math.abs(Math.sin(clock * 10 + i)) * 2 | 0 : Math.abs(Math.sin(clock * 3 + i * 1.7)) * 1.5 | 0;
+          layer.push([qx + w.x + qy + w.y + 6, () => { shadow(fx, fy, 6); stamp(figure(v.look, w.mv && w.dy < 0 ? 'back' : 'stand', 0.42), fx, fy - bob); }]);
+          if (Math.hypot(me.x - (qx + w.x), me.y - (qy + w.y)) < 26) chips.push(() => chip(fx, fy - 34, `AI · ${v.owner.name}`, '#8fd3ff')); });
         chips.push(() => {
           const [cx, cy] = P(qx, qy - 40, 44);
           const dq = Math.hypot(me.x - qx, me.y - qy); if (dq < 150 && dq > 70) chip(cx, cy - 8, `THE QUARTER · ${eventNow()} · ${hourWord()}`, '#ffd95a');
