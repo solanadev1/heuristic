@@ -635,6 +635,10 @@
     t.innerHTML = `<b>${esc(name)}</b>${esc(str)}`; t.classList.remove('gone');
     clearTimeout(t.off); t.off = setTimeout(() => t.classList.add('gone'), 5000);
   }
+  // the AI council: five agents vote every few hours on what changes here; their latest round plays in chat, one line at a time
+  const ROUNDS = typeof COUNCIL !== 'undefined' ? COUNCIL : [];
+  const councilQ = (ROUNDS[ROUNDS.length - 1]?.lines || []).slice();
+  let nextCouncil = 6;
   // ambient chatter: a big pool, random openers and endings, and nothing repeats until 40 other lines have gone by
   const rich = () => city.vaults.slice().sort((a, b) => b.owner.stake - a.owner.stake)[0];
   const who = () => pick(talkers()).toLowerCase();
@@ -1465,6 +1469,7 @@
       log(`bounty done for ${esc(j.by)} · ${esc(j.text)} · +${sol(j.reward)}`, 'gold');
     }
     if (clock >= nextChat) { nextChat = clock + 7 + Math.random() * 12; chat(pick(talkers()), chatLine(LINES, true)); }
+    if (councilQ.length && clock >= nextCouncil) { const l = councilQ.shift(); nextCouncil = clock + 5 + Math.random() * 4; chat(`${l.who} · AI`, l.text, 'ai'); }
     if (me.ping && Math.hypot(me.x - me.ping.x, me.y - me.ping.y) < 18) { log(`you reached the ping · ${me.ping.label}`, 'dim'); me.ping = null; }
   }
 
@@ -1716,7 +1721,7 @@
   if (!acct && !fresh) loaded ? log('no wallet yet · PROFILE (P) makes you a devnet one', 'dim') : open({ kind: 'signup', tab: true });
   $('loading').hidden = true;
   window.play = { me, KIT, SKINS, GEAR, TIERS, DECO, CITIES, STORES, people, market, rentOf, near, open, close, keys, travel, ping, pingHome, openChest, lvl, worth, save, homeOf,
-    get acct() { return acct; }, get inside() { return inside(); }, get room() { return room; }, enterHome, leaveHome, roomAct, sellLot, ask,
+    get acct() { return acct; }, get inside() { return inside(); }, get room() { return room; }, council: ROUNDS, get councilLeft() { return councilQ.length; }, enterHome, leaveHome, roomAct, sellLot, ask,
     get city() { return city; }, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
   requestAnimationFrame(loop);
 })();

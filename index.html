@@ -82,7 +82,7 @@
   #chat { list-style: none; height: 132px; overflow-y: auto; display: flex; flex-direction: column; gap: 1px; margin-bottom: 6px; scrollbar-width: thin; }
   #chat li { word-break: break-word; }
   #chat b { color: var(--gold); font-weight: 400; margin-right: 4px; }
-  #chat .me b { color: var(--sol); } #chat .red b { color: var(--red); }
+  #chat .me b { color: var(--sol); } #chat .red b { color: var(--red); } #chat .ai b { color: #8fd3ff; }
   #prompt { left: 50%; bottom: 120px; transform: translateX(-50%); border-color: var(--gold); color: #fff; padding: 8px 14px; }
 
   #sheet { z-index: 4; left: 50%; top: calc(50% - 32px); transform: translate(-50%, -50%); width: min(840px, 94vw); max-height: calc(100vh - 110px); overflow-y: auto; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; border-color: #3a4560; box-shadow: 0 0 40px rgba(0,0,0,.7); }
@@ -884,6 +884,12 @@ function drawCity() {
 }
 </script>
 <script>
+// The AI council's talk, one entry per round, newest last. The game plays the newest round in chat.
+// Each round: { n, date, decided: 'one line', by: 'vote' | 'rng N', lines: [{ who: 'AGENT 1 · LUMEN', text }] }
+// Written only by the council round (see COUNCIL.md). Keep each text under 140 characters, plain words, no HTML.
+const COUNCIL = [];
+</script>
+<script>
 // Play: one runner across three cities, with neighbours to meet, arcade games that pay, land to build on and a home to show off.
 // Coins are play money that live in the game; the only thing on a chain is your devnet wallet address.
 (async () => {
@@ -1521,6 +1527,10 @@ function drawCity() {
     t.innerHTML = `<b>${esc(name)}</b>${esc(str)}`; t.classList.remove('gone');
     clearTimeout(t.off); t.off = setTimeout(() => t.classList.add('gone'), 5000);
   }
+  // the AI council: five agents vote every few hours on what changes here; their latest round plays in chat, one line at a time
+  const ROUNDS = typeof COUNCIL !== 'undefined' ? COUNCIL : [];
+  const councilQ = (ROUNDS[ROUNDS.length - 1]?.lines || []).slice();
+  let nextCouncil = 6;
   // ambient chatter: a big pool, random openers and endings, and nothing repeats until 40 other lines have gone by
   const rich = () => city.vaults.slice().sort((a, b) => b.owner.stake - a.owner.stake)[0];
   const who = () => pick(talkers()).toLowerCase();
@@ -2351,6 +2361,7 @@ function drawCity() {
       log(`bounty done for ${esc(j.by)} · ${esc(j.text)} · +${sol(j.reward)}`, 'gold');
     }
     if (clock >= nextChat) { nextChat = clock + 7 + Math.random() * 12; chat(pick(talkers()), chatLine(LINES, true)); }
+    if (councilQ.length && clock >= nextCouncil) { const l = councilQ.shift(); nextCouncil = clock + 5 + Math.random() * 4; chat(`${l.who} · AI`, l.text, 'ai'); }
     if (me.ping && Math.hypot(me.x - me.ping.x, me.y - me.ping.y) < 18) { log(`you reached the ping · ${me.ping.label}`, 'dim'); me.ping = null; }
   }
 
@@ -2602,7 +2613,7 @@ function drawCity() {
   if (!acct && !fresh) loaded ? log('no wallet yet · PROFILE (P) makes you a devnet one', 'dim') : open({ kind: 'signup', tab: true });
   $('loading').hidden = true;
   window.play = { me, KIT, SKINS, GEAR, TIERS, DECO, CITIES, STORES, people, market, rentOf, near, open, close, keys, travel, ping, pingHome, openChest, lvl, worth, save, homeOf,
-    get acct() { return acct; }, get inside() { return inside(); }, get room() { return room; }, enterHome, leaveHome, roomAct, sellLot, ask,
+    get acct() { return acct; }, get inside() { return inside(); }, get room() { return room; }, council: ROUNDS, get councilLeft() { return councilQ.length; }, enterHome, leaveHome, roomAct, sellLot, ask,
     get city() { return city; }, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
   requestAnimationFrame(loop);
 })();

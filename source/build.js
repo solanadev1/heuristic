@@ -12,7 +12,7 @@ const bundle = (shell, names, out) => {
   console.log(`${out} ${Math.round(page.length / 1024)} KB`);
 };
 bundle('shell.html', ['engine', 'sprites', 'city', 'bigroom', 'chain', 'sim', 'replay', 'chat', 'views', 'app'], 'heuristic.html');
-bundle('play-shell.html', ['engine', 'sprites', 'city', 'play'], 'play.html');
+bundle('play-shell.html', ['engine', 'sprites', 'city', 'council', 'play'], 'play.html');
 // site/ is its own git repo, published by GitHub Pages
 fs.mkdirSync(path.join(__dirname, 'site'), { recursive: true });
 fs.copyFileSync(path.join(__dirname, 'play.html'), path.join(__dirname, 'site', 'index.html'));

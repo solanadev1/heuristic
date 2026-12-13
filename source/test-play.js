@@ -105,7 +105,7 @@ module.exports = async page => {
   await page.shot(shot('play-zoom.png'));
   await tap('Escape');
   await check('esc goes back from the big picture to the market', `play.sheet?.kind === 'market' && !document.querySelector('#sheet .zoom')`);
-  await page.run(`document.querySelector('[data-mbuy]:not([disabled])').click()`);
+  await page.run(`play.me.wallet += 50, document.querySelector('[data-mbuy]:not([disabled])').click()`);
   await check('buying a listing', `play.market.list.length === ${n0} - 1`);
   await click('[data-view="sell"]');
   await fill('lt', 'golden duck'); await fill('lp', '3');
@@ -167,6 +167,8 @@ module.exports = async page => {
   await page.sleep(300);
   await tap('KeyE');
   await check('E opens a chest for coins', `play.me.stats.chests === 1`);
+  // the council's newest round plays in chat (or there is no round yet)
+  await check('the council log loads and its lines play', `Array.isArray(play.council) && (!play.council.length || play.councilLeft < play.council.at(-1).lines.length)`);
 
   // sign-up wallet
   await page.run(`play.open({ kind: 'signup', tab: true })`);
@@ -183,12 +185,12 @@ module.exports = async page => {
   await page.run(`play.close()`);
 
   // another city, then home
-  await page.run(`play.travel(play.CITIES[2])`);
+  await page.run(`void play.travel(play.CITIES[2])`);
   await page.until(`play.city.id === 'frost' && document.getElementById('loading').hidden`);
   await check('frost: arrive at its corner shop, lots cheaper than neon', `(() => { const [x, y] = gx(...SPOT.shop.c); return Math.hypot(play.me.x - x, play.me.y - y - 34) < 1 && play.city.plots.find(p => p.prime).price < play.CITIES[0].plots.find(p => p.prime).price; })()`);
   await page.sleep(700);
   await page.shot(shot('play-frost.png'));
-  await page.run(`play.pingHome()`);
+  await page.run(`void play.pingHome()`);
   await page.until(`play.city.id === 'neon' && document.getElementById('loading').hidden`);
   await check('ping home takes the train home', `!!play.me.ping`);
   const w4 = await page.run(`play.me.wallet`);
