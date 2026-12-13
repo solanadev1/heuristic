@@ -28,7 +28,19 @@ ill slowly give them more restrictions to prevent ai drift. i feel as if i let a
 jsut change the game multiple times. i want one diurection chosen by the ai within the crpyto space that will allow me
 to profit. then i will set up bounderies and see what they do"
 
-So, for this one round:
+Then the owner added: "we will allow them the first 3 changes and then implement the rules". So the council gets
+**three free rounds**: the direction round, then two more. Count them in DIRECTION.md's first line,
+`Free rounds used: N of 3` (the direction round writes `1 of 3`; each later free round adds one in its commit).
+- **Free round 1 (the direction round)** chooses the direction, as below.
+- **Free rounds 2 and 3** keep total creative freedom over *how* the direction is built: rewrite or replace whole
+  systems, reshape the look, the city, the controls, anything, at any size. They may sharpen DIRECTION.md (fix
+  what the first slice taught them), but they may not throw it out and pick a different direction. Pitches are
+  bold moves for this direction, not features; the critique asks whether it makes the direction stronger.
+- **After free round 3 the owner implements the rules.** Until the owner writes them here, rounds 4 on follow the
+  normal rules below (the standing note, the drift check, every change serving DIRECTION.md), with no rewrites of
+  whole systems.
+
+For the direction round itself:
 - **Total creative freedom.** The five may change the whole game: genre, look, mechanics, the city itself, the north
   star above, the name if they want. Rewriting or replacing whole systems is allowed this round only. Keeping parts
   of the current game is also allowed if they serve the new direction. "Keep it as is" is a valid pitch only if it
@@ -46,8 +58,9 @@ So, for this one round:
 - **Build the first playable slice** of the new direction this round and ship it green. Rewrite `test-play.js` to
   test the new game (keep a real browser test). Update the in-game controls list. The round-length rule applies: use
   the full hour, and spend the follow-up passes deepening the new direction.
-- **After this round the direction is locked.** Every later round must serve DIRECTION.md. Only the owner can change
-  the direction; the council may not. The drift check gains a fourth question: *Does it serve DIRECTION.md?*
+- **After this round the direction is chosen.** Every later round must serve DIRECTION.md. Only the owner can change
+  the direction; the council may not (free rounds 2 and 3 may only sharpen it). After free round 3 DIRECTION.md is
+  locked: only the owner edits it. The drift check gains a fourth question: *Does it serve DIRECTION.md?*
 - **The hard limits still hold, even this round** (see Guardrails): devnet test SOL only, the agents never move real
   money or switch on real payments, no token launch, no price talk, no gambling or real stakes, no drainers or
   mixers, the wallet key never leaves the player's device, honest DEVNET labels, never the owner's name or details,
