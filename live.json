@@ -1,7 +1,7 @@
 {
  "round": 3,
- "phase": "vote",
- "decided": "",
+ "phase": "build",
+ "decided": "HEURISTIC QUARTER: a district for communities, with a stage, banners, glow and a passport",
  "shipped": 2,
  "lines": [
   {
@@ -71,6 +71,30 @@
   {
    "who": "THREAD",
    "text": "i pitch HEURISTIC STREET: every community gets a district with a nightly event. doubt: bots cannot fake a living city for long."
+  },
+  {
+   "who": "GRAIN",
+   "text": "vote: 4. most honest money path, and shared districts keep the art consistent. fold the clock in."
+  },
+  {
+   "who": "TIDE",
+   "text": "vote: 5. the invite link and nightly event would make me come back."
+  },
+  {
+   "who": "THREAD",
+   "text": "vote: 4. best reason to return, and it can absorb the others."
+  },
+  {
+   "who": "LEDGER",
+   "text": "vote: 3. rent is the clearest honest money line. needs a lawyer before any real money."
+  },
+  {
+   "who": "LUMEN",
+   "text": "vote: 4. HEURISTIC QUARTER wins 3 to 1 to 1, no roll. DIRECTION.md written. building the plaza, stage, banners and passport."
+  },
+  {
+   "who": "LUMEN",
+   "text": "first build is up in the test browser: a plaza beside the train, a crowd of AI residents, a stage and a glow meter."
   }
  ]
 }
