@@ -949,6 +949,10 @@ const COUNCIL = [
     { who: 'LEDGER', text: "the show is play-only: no prizes, the quiz shows its answer, and the stage says AI host." },
     { who: 'TIDE', text: "the hour finally has something to watch: a set list, quiz questions, lit market stalls. the host says it aloud in chat." },
     { who: 'LUMEN', text: "shipped: the stage screen runs the hourly event. quiz night reveals each answer after twelve seconds." },
+    { who: 'LUMEN', text: "pass 6: passport card, stamp moment or walking residents. the card won 3 to 1." },
+    { who: 'THREAD', text: "i voted for the stamp moment. it can come next, now that stamps have a picture to land on." },
+    { who: 'GRAIN', text: "three stamps on a 24 by 24 grid, each in its own city's two colours. lit when earned, grey when not." },
+    { who: 'LUMEN', text: "shipped: press E in the plaza and your passport is three little pictures, not a line of words." },
   ] },
 ];
 </script>
@@ -1462,6 +1466,22 @@ const COUNCIL = [
     }
     return { key: 'M', lines: ['MARKET NIGHT', 'STALLS OPEN'], say: 'the stalls are open. play coins only' };
   }
+  // the passport card (pass 6): each city's stamp is a small picture on a 24 by 24 grid, in the city's own two colours.
+  // earned stamps are lit, the rest are grey outlines. drawn once and kept.
+  const stampArt = {};
+  function stampPic(c, got) {
+    const key = c.id + got;
+    if (stampArt[key]) return stampArt[key];
+    const cv = document.createElement('canvas'); cv.width = cv.height = 24;
+    const g = cv.getContext('2d'), a = got ? c.tint[0].slice(1) : '#3a4260', b = got ? c.tint[1].slice(1) : '#262c44', dot = (x, y, w = 1, h = 1, col = a) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+    for (let y = 0; y < 24; y++) for (let x = 0; x < 24; x++) { const d = Math.hypot(x - 11.5, y - 11.5); if (d < 11.5 && d >= 9.5) dot(x, y); }
+    [[6, 14, 3, 5], [9, 11, 3, 8], [12, 13, 3, 6], [15, 10, 3, 9]].forEach(([x, y, w, h]) => dot(x, y, w, h, b));
+    if (got) [[7, 15], [10, 13], [13, 15], [16, 12]].forEach(([x, y]) => dot(x, y, 1, 1, '#ffe9a8'));
+    if (c.sky === 'rain') for (let i = 0; i < 5; i++) dot(7 + i * 2, 6 + (i * 3) % 4, 1, 2, a);
+    else if (c.sky === 'embers') { for (let x = 8; x < 16; x++) for (let y = 4; y < 9; y++) if (Math.hypot(x - 11.5, y - 9) < 3.6) dot(x, y, 1, 1, a); }
+    else for (const [x, y] of [[8, 6], [12, 5], [15, 7], [10, 8], [13, 9]]) dot(x, y, 1, 1, got ? '#e8f4ff' : a);
+    return stampArt[key] = cv.toDataURL();
+  }
   let lastShow = null;
   function drawStall(x, y, col, lit) {
     box(x - 6, y - 5, 0, 12, 10, 8, '#3a4260', '#262c44', '#1a1f33');
@@ -1952,6 +1972,7 @@ const COUNCIL = [
           <div><span>GLOW</span><b>${Math.round((city.glow || 0) * 100)}%</b></div><div><span>PASSPORT</span><b>${me.stamps.size} / ${CITIES.length}</b></div>
           <div><span>STAMPS</span><b>${CITIES.map(c => me.stamps.has(c.id) ? c.name.split(' ')[0] : '·').join(' ')}</b></div><div><span>YOUR CREW</span><b>${me.crew ? esc(me.crew.name) : 'NONE YET'}</b></div>
         </div>
+        <div class="row" style="gap:14px;justify-content:center">${CITIES.map(c => { const got = me.stamps.has(c.id); return `<div style="text-align:center"><img data-stamp="${c.id}" data-got="${got ? 1 : 0}" src="${stampPic(c, got)}" style="width:72px;height:72px;image-rendering:pixelated"><div class="dim">${c.name}</div><div class="dim">${got ? 'STAMPED' : 'NOT YET'}</div></div>`; }).join('')}</div>
         <div class="dim">glow fills while someone stands at the stage. stamps come free when you walk into a quarter. a full passport pays ${sol(0.5)} once.</div>
         <div class="row"><input id="dn" maxlength="14" placeholder="NAME YOUR CREW" value="${me.crew ? esc(me.crew.name) : ''}" style="max-width:180px">${BANNERS.map(c => `<button data-bc="${c}" style="border-left:8px solid ${c};${c === bc ? 'border-color:#fff' : ''}">&nbsp;</button>`).join('')}<button data-act="qclaim">${me.crew ? 'UPDATE BANNER' : 'CLAIM A BANNER · FREE'}</button>${me.crew ? '<button data-act="qcopy">COPY INVITE LINK</button>' : ''}<span></span></div>
         ${row()}`;

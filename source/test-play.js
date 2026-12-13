@@ -231,6 +231,7 @@ module.exports = async page => {
   await check('E at the quarter is offered', `play.near()?.kind === 'quarter'`);
   await tap('KeyE');
   await check('E opens the quarter sheet saying the crowd is AI', `play.sheet?.kind === 'quarter' && /AI residents/.test(document.getElementById('sheet').textContent) && /PASSPORT/.test(document.getElementById('sheet').textContent)`);
+  await check('the passport shows one picture per city, lit only where you have a stamp', `(() => { const im = [...document.querySelectorAll('#sheet img[data-stamp]')]; return im.length === play.CITIES.length && im.every(i => i.src.startsWith('data:image/png')) && im.find(i => i.dataset.stamp === 'neon').dataset.got === '1' && im.filter(i => i.dataset.got === '1').length === play.me.stamps.size; })()`);
   await page.sleep(300);
   await page.shot(shot('play-quarter-sheet.png'));
   await fill('dn', 'Test Crew!!');
