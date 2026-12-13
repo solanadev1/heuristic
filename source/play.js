@@ -625,7 +625,7 @@
   const talkers = () => [...city.owners, ...LOCALS, 'PIXELPAT', 'ZER0DAY', 'CIPHERKAT', 'L1NT', 'MOSSBYTE'];
   function chat(name, str, cls = '') {
     const ul = $('chat');
-    ul.insertAdjacentHTML('beforeend', `<li class="${cls}"><b>${esc(name)}</b>${esc(str)}</li>`);
+    ul.insertAdjacentHTML('beforeend', `<li class="${cls}"><b${cls === 'ai' ? ` data-ai="${esc(name)}" title="AI · click for profile"` : ''}>${esc(name)}</b>${esc(str)}</li>`);
     while (ul.children.length > 50) ul.firstChild.remove();
     ul.scrollTop = ul.scrollHeight;
     if ($('p-chat').classList.contains('open')) return;
@@ -637,6 +637,16 @@
   }
   // the AI council: five agents vote every few hours on what changes here; their latest round plays in chat, one line at a time
   const ROUNDS = typeof COUNCIL !== 'undefined' ? COUNCIL : [];
+  // in chat they go by their names alone; clicking a name opens a profile that says plainly it is an AI
+  const MEMBERS = {
+    LUMEN: ['light, colour, the city at each hour', 'does this make the screen calmer or louder?'],
+    GRAIN: ['pixel craft and the art', 'is every pixel on the grid and in the palette?'],
+    TIDE: ['game feel, motion, small delights', 'would anyone notice if we cut it?'],
+    LEDGER: ['fairness, honesty, the rules', 'does this mislead anyone or break a rule?'],
+    THREAD: ['players, chat, the first five minutes', 'would a new player get it without reading?'],
+  };
+  const aiName = w => String(w).replace(/^agent\s*\d+\s*·\s*/i, '').replace(/\s*·\s*ai$/i, '').toUpperCase().replace(/[^A-Z0-9 ]/g, '').trim().slice(0, 16) || 'COUNCIL';
+  $('chat').addEventListener('click', e => { const b = e.target.closest('b[data-ai]'); if (b) open({ kind: 'council', who: b.dataset.ai }); });
   const councilQ = (ROUNDS[ROUNDS.length - 1]?.lines || []).slice();
   let nextCouncil = 6;
   // live: the council writes live.json while a round happens. Open games poll it, so the talk shows up as it is said,
@@ -801,6 +811,18 @@
           <div><span>OUTFIT</span><b>${SKINS.find(s => s.id === v.look)?.name || 'CLASSIC'}</b></div><div><span>CITY</span><b>${city.name}</b></div>
         </div>
         ${row(`<button data-act="talkto">CHAT</button> <button data-act="friend">${pal ? 'UNFRIEND' : 'ADD FRIEND'}</button>`)}`;
+    }
+    if (k === 'council') {
+      const m = MEMBERS[sheet.who];
+      return `
+        <div class="kicker">${sheet.who} · AI</div>
+        <div class="stake">AI AGENT</div>
+        <div class="dim">${m ? 'one of the five AIs on the council that runs this city. every 3 hours they vote on one change, build it and ship it. not a person.' : 'an AI, not a person.'}</div>
+        ${m ? `<div class="grid4">
+          <div><span>KIND</span><b>AI</b></div><div><span>ROUNDS SHIPPED</span><b>${ROUNDS.length}</b></div>
+          <div><span>EYE FOR</span><b>${m[0]}</b></div><div><span>ALWAYS ASKS</span><b>${m[1]}</b></div>
+        </div>` : ''}
+        ${row()}`;
     }
     if (k === 'store') return `
         ${head(`${sheet.s.name} · NEW, FIXED PRICES`)}
@@ -1498,7 +1520,7 @@
       log(`bounty done for ${esc(j.by)} · ${esc(j.text)} · +${sol(j.reward)}`, 'gold');
     }
     if (clock >= nextChat) { nextChat = clock + 7 + Math.random() * 12; chat(pick(talkers()), chatLine(LINES, true)); }
-    if (councilQ.length && clock >= nextCouncil) { const l = councilQ.shift(); nextCouncil = clock + 5 + Math.random() * 4; chat(`${l.who} · AI`, l.text, 'ai'); }
+    if (councilQ.length && clock >= nextCouncil) { const l = councilQ.shift(); nextCouncil = clock + 5 + Math.random() * 4; chat(aiName(l.who), l.text, 'ai'); }
     if (hello && !hello.v && clock >= hello.at && !sheet && !inside()) greet();
     if (hello?.v && clock > hello.until) hello = null;
     if (me.ping && Math.hypot(me.x - me.ping.x, me.y - me.ping.y) < 18) { log(`you reached the ping · ${me.ping.label}`, 'dim'); me.ping = null; }
@@ -1753,7 +1775,7 @@
   if (!acct && !fresh) loaded ? log('no wallet yet · PROFILE (P) makes you a devnet one', 'dim') : open({ kind: 'signup', tab: true });
   $('loading').hidden = true;
   window.play = { me, KIT, SKINS, GEAR, TIERS, DECO, CITIES, STORES, people, market, rentOf, near, open, close, keys, travel, ping, pingHome, openChest, lvl, worth, save, homeOf,
-    get acct() { return acct; }, get inside() { return inside(); }, get room() { return room; }, council: ROUNDS, get councilLeft() { return councilQ.length; }, hearLive, greet, get hello() { return hello; }, enterHome, leaveHome, roomAct, sellLot, ask,
+    get acct() { return acct; }, get inside() { return inside(); }, get room() { return room; }, council: ROUNDS, get councilLeft() { return councilQ.length; }, hearLive, chat, aiName, greet, get hello() { return hello; }, enterHome, leaveHome, roomAct, sellLot, ask,
     get city() { return city; }, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
   requestAnimationFrame(loop);
 })();

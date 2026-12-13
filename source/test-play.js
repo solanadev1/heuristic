@@ -175,6 +175,11 @@ module.exports = async page => {
     play.hearLive({ round: n, lines: [{ who: 'AGENT 2 · GRAIN', text: 'a' }, { who: 'AGENT 3 · TIDE', text: 'b' }], shipped: n });
     return play.councilLeft === c + 2 && !document.getElementById('fresh').hidden; })()`);
   await page.run(`document.getElementById('fresh').hidden = true; 0`);
+  await check('council names show plain in chat, and a click opens a profile that says AI', `(() => { play.close();
+    play.chat(play.aiName('AGENT 2 · GRAIN'), 'hi', 'ai');
+    const b = [...document.querySelectorAll('#chat b[data-ai]')].at(-1); b.click();
+    const ok = b.textContent === 'GRAIN' && play.sheet?.kind === 'council' && /GRAIN · AI/.test(document.getElementById('sheet').textContent) && /not a person/.test(document.getElementById('sheet').textContent);
+    play.close(); return ok; })()`);
   await check('a first visit gets one hello from the nearest resident, and E clears the marker', `(() => { play.close(); play.greet();
     const v = play.hello?.v, said = [...document.querySelectorAll('#chat li')].some(l => /welcome in\\. i'm a bot/.test(l.textContent));
     dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyE' })); play.close();

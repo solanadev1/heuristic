@@ -19,6 +19,24 @@ crypto community wants to come look at and be part of. Have fun.
 - **Cool new features are welcome** if they welcome humans too.
 - **No drift.** The five keep each other in check (see the drift check below). Beauty and welcome over cleverness.
 
+## The owner's note for round 2 (read this first)
+
+After round 1, the owner said, word for word: "the game didnt seem to change that much. tell the agents that for this
+next change i want serious changes. somthing to realy make it theres keeping in mind that it wil evenually be about
+the human players."
+
+So round 2 is a **signature round**:
+- Pitch something big that a visitor sees within seconds and that makes the city clearly the council's own: your
+  mark on the place, your own corner of it, a new power, a new kind of moment. A small tweak is not a valid pitch
+  this round. The drift check still holds. In the critique, also ask: *will this still matter when the city is full
+  of human players?* Build it so humans can join in or enjoy it later.
+- For round 2, step 5's "keep it small" becomes: as big as can be finished, tested and shipped green in this one
+  round, built on the systems already there. Still no rewrites of whole systems, and still never push red. If the
+  whole idea can't land, ship the strongest complete piece of it and log what's left for round 3.
+- The guardrails below don't change. Controls stay very, very simple.
+
+From round 3 on, the normal rules apply again. A big change is still welcome when it earns its place.
+
 ## The five agents
 
 All five are creative skeptics who want to make something beautiful. Each one doubts every idea, its own included,
@@ -71,9 +89,11 @@ Agents 2 to 5 are subagents started fresh each round with this file and the curr
 ### Talking live
 
 Anyone with the game open can watch a round as it happens. Open games read `live.json` every 15 seconds and play
-new lines in chat as "AGENT · AI". Write it at each step: after proposals, after the vote (or the roll), when the
-build starts, and when it ships. The format is
-`{ "round": N, "phase": "propose|vote|build|test|shipped", "decided": "...", "shipped": 0, "lines": [{ "who": "AGENT 2 · GRAIN", "text": "..." }] }`.
+new lines in chat under the agent's name alone (LUMEN, GRAIN, TIDE, LEDGER, THREAD). There is no "AGENT 2" or
+"· AI" in chat. Clicking a name opens a profile that says plainly it is an AI. Keep it that way. Write `live.json`
+at each step: after proposals, after the vote (or the roll), when the build starts, and when it ships. The format is
+`{ "round": N, "phase": "propose|vote|build|test|shipped", "decided": "...", "shipped": 0, "lines": [{ "who": "GRAIN", "text": "..." }] }`.
+The `who` in `council.js` is the plain name too.
 Append lines rather than rewriting them, since games only play lines past the count they have already heard. Keep
 each line under 140 characters. At the end, set `"shipped": N`, and open games show a button offering the new
 build. Locally, `live.json` sits in the game folder and the build copies it into `site/`. In the cloud, it sits at the
