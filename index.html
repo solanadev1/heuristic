@@ -4,51 +4,84 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HEURISTIC · PLAY</title>
-<meta name="claude:search" content="A single-player pixel-art isometric city game. Walk a neon city at night, crack other players' vault houses by picking the move that beats each vault's flaw, and guard your own vault from bots. Simulated test SOL only; nothing touches a chain. A heist game in the style of an isometric open-world arcade.">
+<meta name="claude:search" content="A single-player pixel-art isometric city game across three cities. Crack vault houses by picking the move that beats each vault's flaw, play minigames for coins, level up, buy outfits and land, and build a home to show off. Simulated test SOL only; nothing touches a chain.">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap">
 <style>
-  :root { --bg: #070910; --panel: rgba(9,12,20,.92); --line: #222a3f; --text: #d8def0; --dim: #7a85a3; --red: #ff3b4f; --blue: #4da8ff; --gold: #ffd95a; --green: #5dff8a; --violet: #c070ff; --sol: #14f195; }
+  :root { --bg: #070910; --panel: rgba(9,12,20,.92); --line: #222a3f; --text: #d8def0; --dim: #7a85a3; --red: #ff3b4f; --blue: #4da8ff; --gold: #ffd95a; --green: #5dff8a; --violet: #c070ff; --sol: #14f195; --pink: #ff4fd8; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
   body { background: var(--bg); color: var(--text); font: 11px/1.5 Silkscreen, ui-monospace, monospace; overflow: hidden; }
   button { font: inherit; color: inherit; background: #0d111c; border: 1px solid var(--line); padding: 7px 10px; cursor: pointer; text-align: left; }
   button:hover:not(:disabled) { border-color: var(--gold); color: #fff; }
   button:disabled { opacity: .35; cursor: default; }
+  input { font: inherit; color: #fff; background: #05070d; border: 1px solid var(--line); padding: 6px 8px; width: 100%; outline: none; }
+  input:focus { border-color: var(--sol); }
   [hidden] { display: none !important; }
+  kbd { font: inherit; background: var(--gold); color: #070910; padding: 0 5px; margin-right: 6px; }
 
   .stage { position: fixed; inset: 0; overflow: hidden; background: #020205; }
   #world { position: absolute; left: 0; top: 0; will-change: transform; }
   #world canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
   #rain { position: absolute; inset: 0; pointer-events: none; }
 
-  .box { position: absolute; background: var(--panel); border: 1px solid var(--line); padding: 8px 10px; }
-  .me-card { left: 12px; top: 12px; display: grid; grid-template-columns: auto auto; gap: 2px 14px; }
-  .me-card .who { grid-column: 1 / -1; color: var(--sol); letter-spacing: 2px; }
-  .me-card span { color: var(--dim); } .me-card b { color: #fff; text-align: right; }
+  /* the bar along the top, like any other site */
+  .top { position: fixed; left: 0; right: 0; top: 0; height: 36px; z-index: 3; display: flex; align-items: center; gap: 16px; padding: 0 12px; background: rgba(5,6,11,.95); border-bottom: 1px solid var(--line); }
+  .brand { letter-spacing: 4px; color: #fff; }
+  #tabs { display: flex; height: 100%; }
+  #tabs button { border: 0; border-bottom: 2px solid transparent; background: none; padding: 0 12px; color: var(--dim); }
+  #tabs button:hover { color: #fff; }
+  #tabs button.on { color: var(--sol); border-bottom-color: var(--sol); }
+  .top kbd { margin: 0 0 0 5px; font-size: 8px; }
+  .stats { margin-left: auto; display: flex; gap: 14px; align-items: center; color: var(--dim); white-space: nowrap; }
+  .stats b { color: #fff; font-weight: 400; }
+  #city { color: var(--gold); letter-spacing: 2px; }
   #wallet { color: var(--sol); }
-  .board { right: 12px; top: 12px; width: 220px; }
-  .board h3, .log h3 { font-size: 9px; color: var(--gold); letter-spacing: 2px; font-weight: 400; margin-bottom: 4px; }
+  .bar { display: inline-block; width: 70px; height: 6px; background: #1a2030; margin: 0 6px; vertical-align: middle; }
+  #xpfill { display: block; height: 100%; width: 0; background: var(--violet); }
+  .stats em { font-style: normal; font-size: 9px; }
+  #hud { padding: 3px 8px; }
+
+  /* panels: every one folds, H hides them all */
+  .box { position: absolute; background: var(--panel); border: 1px solid var(--line); padding: 8px 10px; }
+  .panel h3 { display: flex; align-items: center; gap: 6px; font-size: 9px; color: var(--gold); letter-spacing: 2px; font-weight: 400; margin-bottom: 4px; }
+  .panel h3 .tools { margin-left: auto; display: flex; gap: 4px; }
+  .fold { margin-left: auto; padding: 0 5px; line-height: 13px; font-size: 9px; }
+  .tools .fold { margin-left: 0; }
+  .fold::after { content: '–'; }
+  .folded .fold::after { content: '+'; }
+  .folded > :not(h3) { display: none !important; }
+  .folded h3 { margin-bottom: 0; }
+  .clean .panel { display: none; }
+
+  .board { right: 278px; top: 46px; width: 220px; }
   #board { list-style: none; }
   #board li { display: grid; grid-template-columns: 18px 1fr auto; gap: 6px; padding: 1px 0; }
   #board li span { color: var(--dim); } #board li em { font-style: normal; color: var(--sol); }
   #board li.me b { color: var(--sol); }
-  .mini { right: 12px; top: 196px; padding: 4px; }
-  #mini { display: block; width: 240px; height: 135px; image-rendering: pixelated; }
-  .log { left: 12px; bottom: 30px; width: 460px; }
+  .map { right: 12px; top: 46px; padding: 6px 8px; }
+  #mini { display: block; width: 248px; height: 140px; image-rendering: pixelated; cursor: crosshair; }
+  #pinghome { padding: 0 6px; font-size: 9px; line-height: 13px; border-color: #7a2a6a; color: #ff9be8; }
+  .tip { font-size: 8px; margin-top: 3px; color: var(--dim); }
+  .log { left: 12px; bottom: 30px; width: 440px; }
   #feed { list-style: none; display: flex; flex-direction: column; gap: 1px; }
   #feed li b { color: #fff; }
   #feed .red { color: var(--red); } #feed .green { color: var(--green); } #feed .gold { color: var(--gold); } #feed .dim { color: var(--dim); }
+  .chat { right: 12px; bottom: 30px; width: 360px; }
+  #chat { list-style: none; height: 132px; overflow-y: auto; display: flex; flex-direction: column; gap: 1px; margin-bottom: 6px; scrollbar-width: thin; }
+  #chat li { word-break: break-word; }
+  #chat b { color: var(--gold); font-weight: 400; margin-right: 4px; }
+  #chat .me b { color: var(--sol); } #chat .red b { color: var(--red); }
   #prompt { left: 50%; bottom: 120px; transform: translateX(-50%); border-color: var(--gold); color: #fff; padding: 8px 14px; }
-  kbd { font: inherit; background: var(--gold); color: #070910; padding: 0 5px; margin-right: 6px; }
-  .keys { right: 12px; bottom: 30px; color: var(--dim); font-size: 9px; }
 
-  #sheet { left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(720px, 94vw); padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; border-color: #3a4560; box-shadow: 0 0 40px rgba(0,0,0,.7); }
+  #sheet { z-index: 2; left: 50%; top: calc(50% + 14px); transform: translate(-50%, -50%); width: min(740px, 94vw); max-height: calc(100vh - 90px); overflow-y: auto; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; border-color: #3a4560; box-shadow: 0 0 40px rgba(0,0,0,.7); }
   #sheet .kicker { color: var(--gold); letter-spacing: 2px; }
   #sheet .stake { font-size: 34px; color: var(--sol); line-height: 1; text-shadow: 0 0 16px rgba(20,241,149,.45); }
   #sheet .live { color: var(--green); } #sheet .live::before { content: '● '; }
   #sheet .bad { color: var(--red); } #sheet .dim { color: var(--dim); font-size: 10px; }
+  #sheet h4 { font-size: 9px; color: var(--dim); letter-spacing: 2px; font-weight: 400; margin-top: 4px; }
+  #sheet pre { font: inherit; white-space: pre-wrap; word-break: break-all; background: #05070d; border: 1px solid var(--line); padding: 8px; color: #9effd0; }
   .chain { display: flex; align-items: stretch; margin: 4px 0; }
   .part { flex: 1; border: 1px solid var(--line); border-top: 3px solid var(--blue); background: #0d111c; padding: 8px; display: flex; flex-direction: column; gap: 2px; }
   .part b { color: #fff; } .part span { color: var(--dim); font-size: 10px; }
@@ -57,6 +90,24 @@
   .moves { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .row { display: flex; gap: 8px; align-items: center; justify-content: space-between; margin-top: 4px; }
   .note { color: var(--gold); flex: 1; text-align: center; }
+  .swatches { display: flex; gap: 6px; }
+  .sw { width: 28px; height: 20px; padding: 0; }
+  .sw.on { outline: 2px solid #fff; outline-offset: 1px; }
+  .item { border: 1px solid var(--line); background: #0d111c; padding: 6px 8px; display: flex; flex-direction: column; }
+  .item.off { opacity: .4; } .item span { color: var(--dim); font-size: 10px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px 12px; }
+  .grid4 span { color: var(--dim); } .grid4 b { color: #fff; font-weight: 400; display: block; }
+  .badge { display: inline-block; border: 1px solid var(--gold); color: var(--gold); padding: 1px 6px; margin: 0 4px 4px 0; font-size: 9px; }
+  .xp { height: 8px; background: #1a2030; } .xp i { display: block; height: 100%; background: var(--violet); }
+  .tries { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  .tries span { border: 1px solid var(--line); padding: 4px 6px; }
+  #sheet code { display: block; margin: 6px 0; padding: 6px 8px; background: #0a0d16; border: 1px solid var(--line); word-break: break-all; color: var(--green); font-size: 11px; }
+  #addr { color: var(--green); border: 1px solid var(--line); padding: 2px 6px; }
+  #mk { width: 240px; height: 240px; image-rendering: pixelated; border: 1px solid var(--line); cursor: crosshair; touch-action: none; }
+  .sweet { position: relative; height: 22px; background: #0a0d16; border: 1px solid var(--line); margin: 8px 0; }
+  .sweet b { position: absolute; top: 0; bottom: 0; background: rgba(20, 241, 149, 0.35); border: 1px solid var(--green); }
+  .sweet i { position: absolute; top: -3px; bottom: -3px; width: 3px; background: #fff; animation: sweep linear infinite alternate; }
+  @keyframes sweep { from { left: 0; } to { left: calc(100% - 3px); } }
 
   footer { position: fixed; left: 0; right: 0; bottom: 0; padding: 4px 12px; background: rgba(5,6,11,.9); border-top: 1px solid var(--line); color: var(--dim); font-size: 9px; display: flex; justify-content: space-between; }
   footer b { color: var(--gold); font-weight: 400; }
@@ -68,17 +119,36 @@
 </head>
 <body>
 <div class="stage" id="stage">
-  <div id="world"><canvas id="back"></canvas><canvas id="pix"></canvas></div>
+  <div id="world"><canvas id="pix"></canvas></div>
   <canvas id="rain"></canvas>
-  <div class="box me-card"><div class="who">YOU</div><span>WALLET</span><b id="wallet">-</b><span>YOUR VAULT</span><b id="stake">-</b></div>
-  <div class="box board"><h3>RICHEST IN THE CITY</h3><ol id="board"></ol></div>
-  <div class="box mini"><canvas id="mini" width="240" height="135"></canvas></div>
-  <div class="box log"><h3>CITY FEED</h3><ul id="feed"></ul></div>
-  <div class="box keys">WASD / ARROWS WALK · SHIFT RUN · E USE · ESC LEAVE</div>
+  <section class="box panel board" id="p-board"><h3>RICHEST IN THE CITY<button class="fold" title="fold"></button></h3><ol id="board"></ol></section>
+  <section class="box panel map" id="p-map"><h3>MAP · <span id="mapname"></span><span class="tools"><button id="pinghome">PING HOME</button><button class="fold" title="fold"></button></span></h3><canvas id="mini" width="248" height="140"></canvas><div class="tip">CLICK THE MAP TO DROP A PING</div></section>
+  <section class="box panel log" id="p-feed"><h3>CITY FEED<button class="fold" title="fold"></button></h3><ul id="feed"></ul></section>
+  <section class="box panel chat" id="p-chat"><h3>WORLD CHAT<button class="fold" title="fold"></button></h3><ul id="chat"></ul><input id="say" maxlength="120" placeholder="PRESS T TO TALK" autocomplete="off"></section>
   <div class="box" id="prompt" hidden></div>
   <div class="box" id="sheet" hidden></div>
 </div>
-<footer><span><b>SIMULATED</b> · DEVNET TEST SOL ONLY · NOTHING HERE TOUCHES A CHAIN</span><span>HEURISTIC · PLAY</span></footer>
+<header class="top">
+  <strong class="brand">HEURISTIC</strong>
+  <nav id="tabs">
+    <button data-tab="inv">INVENTORY<kbd>I</kbd></button>
+    <button data-tab="profile">PROFILE<kbd>P</kbd></button>
+    <button data-tab="games">GAMES<kbd>G</kbd></button>
+    <button data-tab="build">MY HOME<kbd>B</kbd></button>
+    <button data-tab="travel">TRAVEL<kbd>M</kbd></button>
+    <button data-tab="market">MARKET<kbd>K</kbd></button>
+    <button data-tab="maker">MAKER<kbd>N</kbd></button>
+  </nav>
+  <div class="stats">
+    <span id="city"></span>
+    <span><b id="lvl"></b><i class="bar"><i id="xpfill"></i></i><em id="xptxt"></em></span>
+    <span>COINS <b id="wallet"></b></span>
+    <span id="addr" hidden></span>
+    <span>VAULT <b id="stake"></b></span>
+    <button id="hud">HIDE HUD<kbd>H</kbd></button>
+  </div>
+</header>
+<footer><span><b>PLAY MONEY</b> · COINS STAY IN THE GAME · YOUR WALLET IS SOLANA DEVNET</span><span>WASD WALK · SHIFT RUN · E USE · T TALK · H HIDE HUD · CLICK MAP TO PING</span></footer>
 <div id="loading"><strong>HEURISTIC</strong><span id="loading-text">waking up</span><progress id="loading-bar" max="1" value="0"></progress></div>
 <script>
 // Tiny isometric pixel renderer: flat buffer, per-pixel face shaders, screen-space lights.
@@ -409,7 +479,11 @@ function stamp(s, cx, footY, k = 1, flag = 2, rows = 1e9) {
 // The dark city: red turf on the left, blue on the right, schemes drawn as light over the streets.
 const PITCH = 96, ROAD = 24;
 const mod = (a, b) => ((a % b) + b) % b;
-const RED = '!#ff3b4f', BLUE = '!#4da8ff', GOLDL = '!#ffd95a';
+const GOLDL = '!#ffd95a';
+// a city's look: its two neon tints, wall colors, shop words, and a salt that reshuffles its blocks
+let RED = '!#ff3b4f', BLUE = '!#4da8ff', SALT = 0;
+let BASES = [['#2b2133', '#33202c', '#262238'], ['#1e2a40', '#222c46', '#1b2736']];
+let WORDS = [['PAWN', 'ATM', 'BAR', 'CASH', 'LOANS'], ['24H', 'CAFE', 'HOTEL', 'NOODLE', 'DINER']];
 const gx = (sx, sy) => { const u = sx - OX, s = 2 * (sy - OY); return [(s + u) / 2, (s - u) / 2]; };
 
 const SPOT = {
@@ -466,8 +540,8 @@ function facade(seed, len, h, base, tint, sign, flip) {
 
 function building(x, y, w, d, h, seed) {
   const left = x + w / 2 - y - d / 2 < 0, tint = left ? RED : BLUE;
-  const base = (left ? ['#2b2133', '#33202c', '#262238'] : ['#1e2a40', '#222c46', '#1b2736'])[hash(seed, 1) * 3 | 0];
-  const words = left ? ['PAWN', 'ATM', 'BAR', 'CASH', 'LOANS'] : ['24H', 'CAFE', 'HOTEL', 'NOODLE', 'DINER'];
+  const base = BASES[left ? 0 : 1][hash(seed, 1) * 3 | 0];
+  const words = WORDS[left ? 0 : 1];
   const t = words[hash(seed, 2) * words.length | 0];
   const sign = hash(seed, 3) > 0.62 && h > 34 && w > textBits(t, 8, 700).w + 6 ? { t, u: (w - textBits(t, 8, 700).w) / 2, v: 22 + (hash(seed, 4) * (h - 30) | 0), c: hash(seed, 5) > 0.5 ? (left ? '!#ff7a8a' : '!#7cd0ff') : '!#ffd95a' } : null;
   obj(x, y, 0, w, d, h, () => {
@@ -482,14 +556,14 @@ function building(x, y, w, d, h, seed) {
 
 // open: the share of blocks left empty; their lots come back so the caller can fill them
 function blocks(open = 0) {
-  let seed = 100;
+  let seed = 100 + SALT * 7919;
   const parks = [];
   // the first pass is the city as it has always looked; a bigger world gets more blocks after it
   const u = Math.max(OX, W - OX), lo = Math.floor((-2 * OY - u) / 2 / PITCH) - 1, hi = Math.ceil((2 * (H - OY) + u) / 2 / PITCH) + 1;
   const lot = (i, j) => {
     const bx = i * PITCH + ROAD + 4, by = j * PITCH + ROAD + 4, size = PITCH - ROAD - 8;
-    if (hash(i, j, 61) < open) return parks.push([bx, by, size]);
-    const split = hash(i, j, 41) > 0.4;
+    if (hash(i, j, 61 + SALT) < open) return parks.push([bx, by, size]);
+    const split = hash(i, j, 41 + SALT) > 0.4;
     const lots = split ? [[0, 0], [1, 0], [0, 1], [1, 1]].map(([a, b]) => [bx + a * 34, by + b * 34, 30, 30]) : [[bx, by, size, size]];
     for (const [x, y, w, d] of lots) {
       seed += 13;
@@ -742,27 +816,68 @@ function drawCity() {
 }
 </script>
 <script>
-// Play: one runner loose in a bigger city, with vaults to crack and one of your own to guard.
-// Everything here is simulated with test SOL; nothing touches a chain.
+// Play: one runner across three cities, with vaults to crack, arcade games that pay, land to build on and a home to show off.
+// Coins are play money that live in the game; the only thing on a chain is your devnet wallet address.
 (async () => {
   const $ = id => document.getElementById(id);
   const frame = () => new Promise(r => requestAnimationFrame(() => setTimeout(r)));
   const pick = a => a[Math.random() * a.length | 0];
-  const sol = v => v.toFixed(2) + ' SOL';
-  const ZOOM = 2, SPEED = 74, REACH = 20, FEE = 0.25, SCAN = 0.1;
+  const sol = v => v.toFixed(2) + ' COINS';
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const ZOOM = 2, SPEED = 74, REACH = 20, FEE = 0.25, SCAN = 0.1, MAPW = 248;
 
+  // ---------- outfits: one colour makes a whole palette ----------
+  const skin = g => ({ deep: shade(g, 0.1), coat: shade(g, 0.22), mid: shade(g, 0.34), hi: shade(g, 0.52), trim: '!' + g, eye: '!#ffffff', glow: g, ramp: [0.08, 0.15, 0.24, 0.36, 0.58, 0.9].map(k => shade(g, k)) });
   TEAM.you = { deep: '#05261a', coat: '#0b4a32', mid: '#11704b', hi: '#1aa56c', trim: '!#14f195', eye: '!#e4fff3', glow: '#14f195', ramp: ['#04211a', '#083a2a', '#0e5a40', '#158058', '#28c486', '#9effd0'] };
-  TEAM.gold = { deep: '#2a1c04', coat: '#5a3c08', mid: '#8a5e10', hi: '#c4901c', trim: '!#ffd95a', eye: '!#fff6d8', glow: '#ffd95a', ramp: ['#1e1404', '#3a2808', '#5e420e', '#8a6416', '#d4a22a', '#ffe9a0'] };
-  TEAM.violet = { deep: '#1a0c2e', coat: '#341a5a', mid: '#4e2a86', hi: '#7444c0', trim: '!#b8a8ff', eye: '!#f0eaff', glow: '#b8a8ff', ramp: ['#120822', '#24123e', '#3a1e62', '#563090', '#8a62e0', '#d6c8ff'] };
+  const SKINS = [
+    { id: 'crimson', name: 'CRIMSON', g: '#ff3b4f', price: 3, lvl: 1 },
+    { id: 'violet', name: 'VIOLET HEX', g: '#b8a8ff', price: 4, lvl: 2 },
+    { id: 'ice', name: 'ICE', g: '#7cd0ff', price: 5, lvl: 3 },
+    { id: 'shadow', name: 'SHADOW', g: '#8890b0', price: 6, lvl: 4 },
+    { id: 'gold', name: 'GOLDEN HOOD', g: '#ffd95a', price: 8, lvl: 5 },
+    { id: 'neon', name: 'NEON', g: '#ff4fd8', price: 10, lvl: 6 },
+  ];
+  SKINS.forEach(s => TEAM[s.id] = skin(s.g));
 
-  // ---------- the kit shop: tools change how a break-in goes, outfits only change how you look ----------
+  // ---------- tools change how a break-in goes ----------
   const KIT = [
-    { id: 'scanner', name: 'SCANNER', price: 1.5, says: 'every scan is free' },
-    { id: 'decoder', name: 'DECODER', price: 3, says: 'a scan also rules out three wrong moves' },
-    { id: 'gloves', name: 'SOFT GLOVES', price: 2, says: 'misses cost half and never wake the guardian' },
-    { id: 'alarm', name: 'ALARM', price: 2, says: 'a bot that cracks your vault only gets half' },
-    { id: 'gold', name: 'GOLDEN HOOD', price: 8, says: 'outfit · you, in gold', look: true },
-    { id: 'violet', name: 'VIOLET HEX', price: 4, says: 'outfit · you, in violet', look: true },
+    { id: 'scanner', name: 'SCANNER', price: 1.5, lvl: 1, says: 'every scan is free' },
+    { id: 'gloves', name: 'SOFT GLOVES', price: 2, lvl: 2, says: 'misses cost half and never wake the guardian' },
+    { id: 'alarm', name: 'ALARM', price: 2, lvl: 2, says: 'a bot that cracks your vault only gets half' },
+    { id: 'decoder', name: 'DECODER', price: 3, lvl: 3, says: 'a scan also rules out three wrong moves' },
+    { id: 'sneakers', name: 'SPEED SNEAKERS', price: 2, lvl: 1, says: 'you walk a third faster' },
+    { id: 'detector', name: 'COIN DETECTOR', price: 2.5, lvl: 2, says: 'chests show up on your minimap' },
+    { id: 'lockpick', name: 'LOCKPICK', price: 3, lvl: 3, says: 'opens gold chests' },
+    { id: 'lambo', name: 'LAMBO', price: 20, lvl: 4, says: 'parks in the driveway of every place you own. pure flex' },
+  ];
+  // ---------- gear you wear: as many pieces as you like ----------
+  const GEAR = [
+    { id: 'headset', name: 'HEADSET', price: 1, lvl: 1 },
+    { id: 'phone', name: 'PHONE', price: 1, lvl: 1 },
+    { id: 'bag', name: 'DUFFEL BAG', price: 1.5, lvl: 1 },
+    { id: 'goggles', name: 'GOGGLES', price: 2, lvl: 2 },
+    { id: 'tablet', name: 'TABLET', price: 2, lvl: 2 },
+    { id: 'antenna', name: 'ANTENNA', price: 3, lvl: 3 },
+    { id: 'crown', name: 'CROWN', price: 15, lvl: 5 },
+  ];
+
+  // ---------- what you can build: on your home and on any lot you buy ----------
+  const TIERS = [
+    { name: 'SHACK', price: 1, lvl: 1, h: 14, w: 0.5, rent: 0.1, flex: 'a tin roof and a dream' },
+    { name: 'HOUSE', price: 4, lvl: 2, h: 26, w: 0.66, rent: 0.3, flex: 'two floors, lit windows' },
+    { name: 'VILLA', price: 10, lvl: 3, h: 30, w: 0.78, rent: 0.5, flex: 'wide, with a penthouse on top' },
+    { name: 'TOWER', price: 25, lvl: 5, h: 84, w: 0.56, rent: 0.8, flex: 'the skyline, with a spire' },
+    { name: 'MANSION', price: 40, lvl: 6, h: 34, w: 0.9, rent: 1.2, flex: 'gates, columns, the whole lot' },
+  ];
+  const PAINT = ['#262c3f', '#3a1c2a', '#163a2c', '#2a2350', '#4a3a1c', '#0c0e14', '#9ea3b8'];
+  const DECO = [
+    { id: 'lamp', name: 'STREET LAMPS', price: 1, lvl: 1 },
+    { id: 'garden', name: 'GARDEN', price: 1.5, lvl: 1 },
+    { id: 'sign', name: 'NEON NAME SIGN', price: 2, lvl: 2 },
+    { id: 'trim', name: 'GOLD TRIM', price: 3, lvl: 2 },
+    { id: 'fountain', name: 'FOUNTAIN', price: 4, lvl: 3 },
+    { id: 'beacon', name: 'SKY BEACON', price: 6, lvl: 4 },
+    { id: 'statue', name: 'GOLD STATUE OF YOU', price: 12, lvl: 5 },
   ];
 
   // ---------- the vault designs: each has exactly one flaw, and the parts say so if you read closely ----------
@@ -776,7 +891,7 @@ function drawCity() {
   };
   const part = (name, lines, tell) => ({ name, lines, tell });
   const DESIGNS = {
-    replay: () => [part('SIGNATURE LOCK', ['owner signs every withdraw', 'checks signer and amount', 'used signatures: not stored'], 2), part('RATE LIMIT', ['10 SOL an hour at most', 'counted per vault'])],
+    replay: () => [part('SIGNATURE LOCK', ['owner signs every withdraw', 'checks signer and amount', 'used signatures: not stored'], 2), part('RATE LIMIT', ['10 coins an hour at most', 'counted per vault'])],
     twice: () => [part('MULTISIG 2 OF 3', ['keys: owner, phone, backup', 'counts signatures, not keys'], 1), part('TIMELOCK', ['24h between request and payout'])],
     guardian: () => [part('TIMELOCK', ['24h between request and payout', 'clock: network time']), part('GUARDIAN', ['can freeze any withdraw', 'can also release one early'], 1)],
     clock: () => [part('SIGNATURE LOCK', ['owner signs every withdraw', 'used signatures: stored']), part('TIMELOCK', ['24h between request and payout', 'clock: read from an account you pass'], 1)],
@@ -784,77 +899,153 @@ function drawCity() {
     empty: () => [part('MULTISIG 2 OF 3', ['keys: owner, phone, backup', 'each key counted once']), part('RATE LIMIT', ['adds up the accounts you list', 'a list of none adds up to 0'], 1)],
   };
   const FLAWS = Object.keys(MOVES);
-
-  const OWNERS = ['R4VEN', 'NYXX', 'HEXLORD', 'BYTEWOLF', 'QUILL', 'VIPER_MAIN', 'COLDCASE', 'MOTHMAN', 'SABLE', 'GLASSJAW'];
   const THIEVES = ['ROOK', 'LOWKEY', 'PALEHORSE', 'KITEFLY', 'D3CAY'];
 
-  // ---------- the world, baked once ----------
-  async function bake(back, progress) {
+  // ---------- three cities, three moods ----------
+  const CITIES = [
+    { id: 'neon', name: 'NEON BAY', vibe: 'rain, red and blue neon, the old town', shift: [480, 270], salt: 0, open: 0.75, rich: 1.3,
+      tint: ['!#ff3b4f', '!#4da8ff'], glow: ['#ff2a48', '#2a78ff'], amb: [0.72, 0.72, 0.9], sky: 'rain',
+      bases: [['#2b2133', '#33202c', '#262238'], ['#1e2a40', '#222c46', '#1b2736']],
+      words: [['PAWN', 'ATM', 'BAR', 'CASH', 'LOANS'], ['24H', 'CAFE', 'HOTEL', 'NOODLE', 'DINER']],
+      stalls: [['alley', 'SWAP', '!#ffd95a', '#c4364a'], ['honey', 'FREE VPN', '!#7cd0ff', '#3c86c9']],
+      owners: ['R4VEN', 'NYXX', 'HEXLORD', 'BYTEWOLF', 'QUILL', 'VIPER_MAIN', 'COLDCASE', 'MOTHMAN', 'SABLE', 'GLASSJAW'] },
+    { id: 'sun', name: 'SUNSET STRIP', vibe: 'warm dusk, embers, boardwalk arcades', shift: [260, 180], salt: 3, open: 0.6, rich: 1,
+      tint: ['!#ff8a3a', '!#ff4fd8'], glow: ['#ff7a2a', '#ff3fc8'], amb: [1.0, 0.74, 0.62], sky: 'embers',
+      bases: [['#3a2420', '#40281e', '#33221c'], ['#3a2036', '#2e1c34', '#40243a']],
+      words: [['TACOS', 'MOTEL', 'SURF', 'JUICE', 'BBQ'], ['CLUB', 'PIER', 'DISCO', 'VINYL', 'ARCADE']],
+      stalls: [['alley', 'TACOS', '!#ffb85a', '#c4602a'], ['honey', 'ARCADE', '!#ff7ae8', '#a03c8a']],
+      owners: ['SOLSTICE', 'DUSTY', 'MIRAGE', 'HALCYON', 'TANLINES', 'BOARDWALK', 'EMBER', 'CORAL', 'VEGAZ', 'DRIFTER'] },
+    { id: 'frost', name: 'FROST PEAK', vibe: 'snow, ice-blue glass, quiet money', shift: [700, 360], salt: 5, open: 0.85, rich: 0.7,
+      tint: ['!#7cd0ff', '!#e8f4ff'], glow: ['#5ac8ff', '#dff0ff'], amb: [0.78, 0.9, 1.08], sky: 'snow',
+      bases: [['#28323e', '#2c3644', '#24303a'], ['#2e3848', '#344050', '#2a3442']],
+      words: [['SKI', 'LODGE', 'TEA', 'FURS', 'COCOA'], ['SPA', 'INN', 'RAMEN', 'VAULT', 'SAUNA']],
+      stalls: [['alley', 'COCOA', '!#ffe0b0', '#8a5a3a'], ['honey', 'SKI RENT', '!#bfe6ff', '#3a6a9a']],
+      owners: ['GLACIER', 'NORTHSTAR', 'WHITEOUT', 'ICEPICK', 'PERMAFROST', 'YETI', 'FLURRY', 'TUNDRA', 'AURORA', 'COLDSNAP'] },
+  ];
+  // ---------- every city has the same four stores, where the old landmarks stood ----------
+  const STORES = [
+    { key: 'shop', name: 'CORNER SHOP', col: '!#14f195', tint: '#0f8a5a', sells: ['tools', 'skins'] },
+    { key: 'red', name: 'OUTFITTER', col: '!#ff4fd8', tint: '#a03c8a', sells: ['skins', 'gear'] },
+    { key: 'blue', name: 'TOOL DEPOT', col: '!#ffd95a', tint: '#b9801a', sells: ['tools', 'gear'] },
+    { key: 'mixer', name: 'MARKET', col: '!#7cd0ff', tint: '#3c86c9', market: true },
+  ];
+  // everything a store sells, so the market can trade any of it
+  const ALL = [...KIT.map(t => ({ ...t, cat: 'tools' })), ...SKINS.map(s => ({ ...s, cat: 'skins' })), ...GEAR.map(g => ({ ...g, cat: 'gear' }))];
+  const itemOf = id => ALL.find(i => i.id === id);
+  // things players sell that are not store items: anything they can think of
+  const ODD = [['CHEST MAP', 'pings the nearest chest'], ['HOUSE TOUR', 'a walk through a tower penthouse'], ['LUCKY COIN', 'does nothing. looks great'],
+    ['SIGNED SCREENSHOT', 'of the first vault ever cracked'], ['CODE CRACK TIPS', 'start with 0123, trust'], ['MYSTERY BOX', 'could be anything (it is a box)']];
+  const JOBS = [['chests', n => `open ${n} chests`, 2, 4, 0.25], ['games', n => `play ${n} arcade games`, 2, 4, 0.2],
+    ['cracks', n => `crack ${n} vault${n > 1 ? 's' : ''}`, 1, 2, 0.8], ['pins', n => `crack the code ${n} time${n > 1 ? 's' : ''}`, 1, 2, 0.4]];
+  const SPOT0 = structuredClone(SPOT);
+
+  // ---------- a city, baked once the first time you go there ----------
+  async function bake(c, progress) {
+    for (const k in SPOT) delete SPOT[k];
+    const [ax, ay] = c.shift;
+    for (const [k, s] of Object.entries(SPOT0)) SPOT[k] = { c: [s.c[0] + ax, s.c[1] + ay], r: s.r, keep: [s.keep[0] + ax, s.keep[1] + ax, s.keep[2] + ay, s.keep[3] + ay] };
+    [RED, BLUE] = c.tint; BASES = c.bases; WORDS = c.words; SALT = c.salt;
     init(1920, 1080, ZOOM); OX = 960; OY = 230; lights.length = 0;
-    for (const s of Object.values(SPOT)) {   // the old city keeps its shape in the middle
-      s.c = [s.c[0] + 480, s.c[1] + 270];
-      s.keep = [s.keep[0] + 480, s.keep[1] + 480, s.keep[2] + 270, s.keep[3] + 270];
-    }
-    const houses = placeHouses();
-    await progress('laying streets', 0.1);
+    const houses = placeHouses(c);
+    await progress(`laying ${c.name.toLowerCase()}`, 0.1);
     ground();
     await progress('raising blocks', 0.35);
-    blocks(0.75).forEach(park);
+    const parks = blocks(c.open), lots = pickLots(c, parks, houses);
+    parks.filter(p => !lots.some(l => l.park === p)).forEach(park);
+    lots.forEach(lotPad);
     street(false, { n: 1400, k0: -9, kn: 32, t0: -900, tn: 3000 });
-    hq('red'); hq('blue'); issuer(); mixer(); vault();
-    stall('alley', 'SWAP', '!#ffd95a', '#c4364a');
-    stall('honey', 'FREE VPN', '!#7cd0ff', '#3c86c9');
-    stall('shop', 'SHOP', '!#14f195', '#0f8a5a');
-    houses.forEach(house);
+    issuer(); vault();
+    for (const s of c.stalls) stall(...s);
+    STORES.forEach(store);
+    houses.forEach((h, n) => n && house(h));
     const solids = objs.filter(o => o.z <= 8 && o.dz > 8).map(o => [o.x, o.y, o.x + o.dx, o.y + o.dy]);
     await progress('lighting it up', 0.6);
     flush();
-    for (let i = 0; i < 24; i++) { light(hash(i, 95) * 900, hash(i, 96) * H, 160, '#ff2a48', 0.3, 0.7); light(1020 + hash(i, 97) * 900, hash(i, 98) * H, 160, '#2a78ff', 0.3, 0.7); }
-    plate(SPOT.mixer.c[0], SPOT.mixer.c[1] + 56, 'THE TORNADO', '#b8a8ff');
-    plate(SPOT.red.c[0], SPOT.red.c[1] - 148, 'RED TEAM HQ', TEAM.red.glow);
-    plate(SPOT.blue.c[0], SPOT.blue.c[1] - 148, 'BLUE TEAM HQ', TEAM.blue.glow);
-    plate(SPOT.vault.c[0], SPOT.vault.c[1] + 40, 'CITY BANK', '#ffd95a');
-    plate(SPOT.shop.c[0], SPOT.shop.c[1] - 58, 'KIT SHOP', '#14f195');
+    for (let i = 0; i < 24; i++) { light(hash(i, 95) * 900, hash(i, 96) * H, 160, c.glow[0], 0.3, 0.7); light(1020 + hash(i, 97) * 900, hash(i, 98) * H, 160, c.glow[1], 0.3, 0.7); }
+    plate(SPOT.vault.c[0], SPOT.vault.c[1] + 40, c.name + ' BANK', '#ffd95a');
+    for (const s of STORES) plate(SPOT[s.key].c[0], SPOT[s.key].c[1] - 58, s.name, s.col.slice(1));
     await progress('developing the picture', 0.8);
-    present([0.72, 0.72, 0.9], null, back);
-    return { houses, solids };
+    c.img = document.createElement('canvas');
+    present(c.amb, null, c.img);
+    c.map = document.createElement('canvas'); c.map.width = MAPW; c.map.height = MAPW * H / W | 0;
+    c.map.getContext('2d').drawImage(c.img, 0, 0, c.map.width, c.map.height);
+    Object.assign(c, { depth, solids, houses, spot: structuredClone(SPOT) });
+    // price: bigger costs more, near a store costs more, richer cities cost more, the outskirts are cheap
+    const doors = STORES.map(s => { const [x, y] = gx(...SPOT[s.key].c); return [x, y + 26]; });
+    c.plots = lots.map((l, i) => {
+      const door = [l.x + l.size / 2, l.y + l.size + 6], d = Math.min(...doors.map(([x, y]) => Math.hypot(x - door[0], y - door[1])));
+      const close = Math.max(0, Math.min(1, 1 - d / 500));
+      const price = Math.max(1, Math.round(3 * (l.size / 48) ** 2 * (1 + 1.5 * close) * c.rich * (l.prime ? 1.4 : 1) * 2) / 2);
+      const size = l.prime ? 'PRIME' : l.size < 40 ? 'SMALL' : l.size < 56 ? 'MID' : 'BIG';
+      return { key: `${c.id}:${i}`, n: i + 1, x: l.x, y: l.y, size: l.size, door, price, prime: l.prime, tag: size,
+        label: `${size} · ${close > 0.6 ? 'DOWNTOWN' : close > 0.25 ? 'TOWN' : 'OUTSKIRTS'}` };
+    });
+    c.vaults = houses.slice(1).map((h, i) => restock({ owner: person(c.owners[i], 4 + Math.random() * 20, c.id), house: h, look: pick(SKINS).id, gear: Math.random() < 0.5 ? [pick(GEAR).id] : [] }));
+  }
+
+  // a store: a tiled plaza (except the corner shop, which sits in a block) with a striped stall on it
+  function store(s) {
+    const [x, y] = gx(...SPOT[s.key].c), r = 44;
+    if (s.key !== 'shop') obj(x - r, y - r, 0, r * 2, r * 2, 1, () => box(x - r, y - r, 0, r * 2, r * 2, 1,
+      (u, v) => u < 2 || v < 2 || u > r * 2 - 2 || v > r * 2 - 2 ? shade(s.tint, 0.7) : (u >> 3) + (v >> 3) & 1 ? '#2e3448' : '#283043'));
+    stall(s.key, s.name, s.col, s.tint);
   }
 
   // spread the houses over whole blocks, away from the landmarks and from each other
-  function placeHouses() {
-    const spots = [];
+  function placeHouses(c) {
+    const spots = [], ax = c.shift[0] + 240, ay = c.shift[1] + 530;
     for (let i = -9; i < 22; i++) for (let j = -9; j < 22; j++) {
       const x = i * PITCH + ROAD + 10, y = j * PITCH + ROAD + 10, [sx, sy] = P(x + 26, y + 26, 0);
       if (sx < 110 || sx > W - 110 || sy < 150 || sy > H - 70) continue;
       if (Object.values(SPOT).some(s => Math.hypot(sx - s.c[0], (sy - s.c[1]) * 2) < s.r * 2 + 150)) continue;
-      spots.push({ x, y, sx, sy, r: hash(i, j, 77) });
+      spots.push({ x, y, sx, sy, r: hash(i, j, 77 + c.salt) });
     }
     spots.sort((a, b) => a.r - b.r);
-    const home = spots.reduce((a, b) => Math.hypot(b.sx - 720, b.sy - 800) < Math.hypot(a.sx - 720, a.sy - 800) ? b : a);
+    const home = spots.reduce((a, b) => Math.hypot(b.sx - ax, b.sy - ay) < Math.hypot(a.sx - ax, a.sy - ay) ? b : a);
     const chosen = [home];
-    for (const s of spots) if (chosen.length < OWNERS.length + 1 && chosen.every(c => Math.hypot(s.sx - c.sx, (s.sy - c.sy) * 2) > 300)) chosen.push(s);
+    for (const s of spots) if (chosen.length < c.owners.length + 1 && chosen.every(o => Math.hypot(s.sx - o.sx, (s.sy - o.sy) * 2) > 300)) chosen.push(s);
     chosen.forEach((s, n) => {
-      s.h = 26 + (hash(n, 78) * 14 | 0);
+      s.mansion = n > 0 && hash(n, 79 + c.salt) < 0.35;
+      s.h = s.mansion ? 36 + (hash(n, 78) * 8 | 0) : 26 + (hash(n, 78) * 14 | 0);
       s.door = [s.x + 26, s.y + 52 + 9];
       SPOT['house' + n] = { c: [s.sx, s.sy], r: 30, keep: [s.sx - 46, s.sx + 46, s.sy - 60, s.sy] };
     });
     // the shop sits a block or so from home, where you will find it on your first walk
-    const gap = s => Math.min(...chosen.map(c => Math.hypot(s.sx - c.sx, (s.sy - c.sy) * 2)));
+    const gap = s => Math.min(...chosen.map(o => Math.hypot(s.sx - o.sx, (s.sy - o.sy) * 2)));
     const shop = spots.filter(s => gap(s) > 130).reduce((a, b) => Math.hypot(b.sx - home.sx, b.sy - home.sy) < Math.hypot(a.sx - home.sx, a.sy - home.sy) ? b : a);
     SPOT.shop = { c: [shop.sx, shop.sy], r: 30, keep: [shop.sx - 30, shop.sx + 30, shop.sy - 50, shop.sy] };
     return chosen;
   }
 
+  // the prime lot downtown, plus up to seven empty blocks spread over town, become lots for sale; the rest stay parks
+  const parkOk = ([x, y, size]) => {
+    const [sx, sy] = P(x + size / 2, y + size / 2, 0);
+    return sx > 110 && sx < W - 110 && sy > 150 && sy < H - 70 && !Object.values(SPOT).some(s => Math.hypot(sx - s.c[0], (sy - s.c[1]) * 2) < s.r * 2 + 70);
+  };
+  function pickLots(c, parks, houses) {
+    const h = houses[0], lots = [{ x: h.x - 4, y: h.y - 4, size: 60, prime: true }], r = p => hash(p[0], p[1], 81 + c.salt);
+    for (const p of parks.filter(parkOk).sort((a, b) => r(a) - r(b))) {
+      if (lots.length >= 8) break;
+      if (lots.some(l => Math.hypot(l.x - p[0], l.y - p[1]) < 150)) continue;
+      const size = [36, 48, 64][hash(p[0], p[1], 82 + c.salt) * 3 | 0], off = (p[2] - size) / 2;
+      lots.push({ x: p[0] + off, y: p[1] + off, size, park: p });
+    }
+    return lots;
+  }
+  function lotPad({ x, y, size }) {
+    obj(x, y, 0, size, size, 1, () => box(x, y, 0, size, size, 1, (u, v) => u < 2 || v < 2 || u > size - 2 || v > size - 2 ? '#4a3a22' : hash(u / 4 | 0, v / 4 | 0, 7) > 0.5 ? '#2a2018' : '#241c15'));
+    for (const [px, py] of [[x + 1, y + 1], [x + size - 2, y + 1], [x + 1, y + size - 2], [x + size - 2, y + size - 2]])
+      obj(px, py, 0, 1, 1, 7, () => { box(px, py, 0, 1, 1, 6, '#59617c'); box(px, py, 6, 1, 1, 1, '!#ffd95a'); });
+  }
+
   // an empty block becomes a little park: a lawn, a cross of paths, a few trees and a lamp
   function park([x, y, size], n) {
-    const [sx, sy] = P(x + size / 2, y + size / 2, 0);
-    if (sx < -60 || sx > W + 60 || sy < -60 || sy > H + 60) return;
-    if (Object.values(SPOT).some(s => Math.hypot(sx - s.c[0], (sy - s.c[1]) * 2) < s.r * 2 + 70)) return;
+    if (!parkOk([x, y, size]) && !(() => { const [sx, sy] = P(x + size / 2, y + size / 2, 0); return sx > -60 && sx < W + 60 && sy > -60 && sy < H + 60 && !Object.values(SPOT).some(s => Math.hypot(sx - s.c[0], (sy - s.c[1]) * 2) < s.r * 2 + 70); })()) return;
     const mid = size / 2;
     obj(x, y, 0, size, size, 1, () => box(x, y, 0, size, size, 1, (u, v) =>
       Math.abs(u - mid) < 3 || Math.abs(v - mid) < 3 ? '#2a3045' : u < 2 || v < 2 || u > size - 2 || v > size - 2 ? '#1d3a2c' : hash(u / 5 | 0, v / 5 | 0, n) > 0.5 ? '#12261d' : '#152b21'));
     for (let k = 0; k < 4; k++) {
-      if (hash(n, k, 62) < 0.25) continue;
+      if (hash(n, k, 62) < 0.8) continue;
       const tx = x + (k % 2 ? size * 0.72 : size * 0.12) + hash(n, k, 63) * 6, ty = y + (k < 2 ? size * 0.12 : size * 0.72) + hash(n, k, 64) * 6, t = 14 + hash(n, k, 65) * 10;
       obj(tx, ty, 0, 10, 10, t + 10, () => {
         box(tx + 4, ty + 4, 0, 2, 2, t, '#3a2a22');
@@ -866,49 +1057,186 @@ function drawCity() {
     const [px, py] = P(lx, ly, 18); light(px, py, 50, '#ffe7a8', 0.55);
   }
 
-  function house(s, n) {
-    const { x, y, h } = s, mine = n === 0, trim = mine ? '!#14f195' : '!#ffd95a';
+  // a vault owner's house; about a third are mansions: cream walls, lit windows, columns and a lambo out the side
+  function house(s) {
+    const { x, y, h, mansion: m } = s, trim = '!#ffd95a', wallC = m ? '#cfc2a4' : '#2b3144', rib = m ? '#efe6d0' : '#59617c';
     obj(x - 4, y - 4, 0, 60, 60, h + 10, () => {
-      box(x - 4, y - 4, 0, 60, 60, 3, '#3a4157');
-      const wall = k => (u, v) => v > h - 4 ? shade(trim, 0.8) : mod(u, 13) < 2 ? shade('#59617c', k) : shade('#2b3144', k);
-      box(x, y, 3, 52, 52, h, (u, v) => u < 2 || v < 2 || u > 49 || v > 49 ? shade(trim, 0.7) : '#262c3f', (u, v) => {
+      box(x - 4, y - 4, 0, 60, 60, 3, m ? '#3c4a30' : '#3a4157');
+      const wall = k => (u, v) => {
+        if (v > h - 4) return shade(trim, 0.8);
+        if (mod(u, 13) < 2) return shade(rib, k);
+        if (m && mod(u, 13) > 4 && mod(u, 13) < 10 && mod(v, 11) > 3 && mod(v, 11) < 9) return hash(u / 13 | 0, v / 11 | 0, x) > 0.3 ? '!#ffcf70' : '#14141c';
+        return shade(wallC, k);
+      };
+      box(x, y, 3, 52, 52, h, (u, v) => u < 2 || v < 2 || u > 49 || v > 49 ? shade(trim, 0.7) : m ? '#e8dcc0' : '#262c3f', (u, v) => {
         const d = Math.hypot(u - 26, v - 11);
         if (d < 10) return d > 8 ? trim : Math.abs(u - 26) < 1 || Math.abs(v - 11) < 1 ? '#fff0b0' : '#05060a';
         return wall(1)(u, v);
       }, wall(0.65));
-      box(x + 14, y + 14, h + 3, 24, 24, 6, '#3a4157', (u, v) => v > 2 && v < 4 ? trim : '#2b3144', '#1c2130');
+      if (m) {
+        for (const cx of [x + 4, x + 12, x + 38, x + 46]) box(cx, y + 52, 3, 2, 2, h - 2, '#f4ecd8', '#e0d4b8', '#c8bc9c');
+        box(x + 2, y + 51, h + 1, 48, 5, 2, trim, shade(trim, 0.85), shade(trim, 0.6));
+        box(x + 10, y + 10, h + 3, 32, 32, 4, '#e8dcc0', (u, v) => v > 1 ? trim : '#cfc2a4', '#b0a488');
+      } else box(x + 14, y + 14, h + 3, 24, 24, 6, '#3a4157', (u, v) => v > 2 && v < 4 ? trim : '#2b3144', '#1c2130');
     });
     const [sx, sy] = P(x + 26, y + 52, 14);
-    light(sx, sy, 60, mine ? '#14f195' : '#ffc04a', 0.8);
+    light(sx, sy, m ? 80 : 60, '#ffc04a', 0.8);
   }
 
-  // ---------- page ----------
-  await Promise.race([Promise.all(['8px', '700 8px'].map(f => document.fonts.load(`${f} Silkscreen`))).catch(() => {}), new Promise(r => setTimeout(r, 3000))]);
-  const stage = $('stage'), world = $('world'), back = $('back');
-  const progress = async (msg, f) => { $('loading-text').textContent = msg; $('loading-bar').value = f; await frame(); };
-  const { houses, solids } = await bake(back, progress);
-  const base = { W, H, SC, OX, OY, depth };
-  world.style.width = W * ZOOM + 'px'; world.style.height = H * ZOOM + 'px';
-
-  const pix = $('pix'); pix.width = W; pix.height = H;
-  const paint = pix.getContext('2d'), rgba = new ImageData(W, H);
-
-  // ---------- state ----------
+  // ---------- people and their money ----------
   const people = {};
-  const person = (name, wallet) => (people[name] = { name, wallet, stake: 0 });
-  const me = Object.assign(person('YOU', 5), { x: houses[0].door[0], y: houses[0].door[1] + 10, up: false, moving: false, flaw: pick(FLAWS), audited: false, patched: false, payout: null, nextBot: 0, kit: new Set(), look: 'you' });
-  const has = id => me.kit.has(id);
-  const fee = () => has('gloves') ? FEE / 2 : FEE, scanCost = () => has('scanner') ? 0 : SCAN;
-  THIEVES.forEach(n => person(n, 20 + Math.random() * 60));
-  const vaults = houses.slice(1).map((h, i) => {
-    const owner = person(OWNERS[i], 4 + Math.random() * 20);
-    return restock({ owner, house: h, team: i % 2 ? 'blue' : 'red' });
-  });
+  const person = (name, wallet, city) => (people[name] = { name, wallet, stake: 0, city });
   function restock(v) {
     v.owner.stake = Math.round(6 + Math.random() ** 2 * 70);
     v.flaw = pick(FLAWS); v.parts = DESIGNS[v.flaw](); v.tried = new Set(); v.scanned = false; v.strikes = 0; v.frozen = 0; v.empty = 0;
     return v;
   }
+  THIEVES.forEach(n => person(n, 20 + Math.random() * 60));
+
+  // ---------- page ----------
+  await Promise.race([Promise.all(['8px', '700 8px'].map(f => document.fonts.load(`${f} Silkscreen`))).catch(() => {}), new Promise(r => setTimeout(r, 3000))]);
+  const stage = $('stage'), world = $('world');
+  const progress = async (msg, f) => { $('loading-text').textContent = msg; $('loading-bar').value = f; await frame(); };
+  const NEON = CITIES[0];
+  await bake(NEON, progress);
+  const base = { W, H, SC, OX, OY, depth };
+  world.style.width = W * ZOOM + 'px'; world.style.height = H * ZOOM + 'px';
+  const pix = $('pix'); pix.width = W; pix.height = H;
+  const paint = pix.getContext('2d'), rgba = new ImageData(W, H);
+
+  // ---------- you ----------
+  const me = Object.assign(person('YOU', 5), {
+    tag: 'YOU', x: 0, y: 0, up: false, moving: false, flaw: pick(FLAWS), audited: false, patched: false, payout: null, nextBot: 0,
+    xp: 0, kit: new Set(), skins: new Set(), gear: new Set(), wear: new Set(), look: 'you', seen: new Set(['neon']), lots: {}, homeKey: null, ping: null,
+    listings: [], posted: [], jobs: [], extras: [], made: [], wearMade: null,
+    stats: { cracks: 0, misses: 0, held: 0, lost: 0, pins: 0, games: 0, best: 0, chests: 0, sold: 0 },
+  });
+  const has = id => me.kit.has(id);
+  const bag = cat => ({ tools: me.kit, skins: me.skins, gear: me.gear })[cat];
+  const fee = () => has('gloves') ? FEE / 2 : FEE, scanCost = () => has('scanner') ? 0 : SCAN;
+  const need = n => 25 * n * (n - 1), levelOf = xp => Math.floor((1 + Math.sqrt(1 + 4 * xp / 25)) / 2), lvl = () => levelOf(me.xp);
+  const lotValue = l => l.price + TIERS.slice(0, l.tier + 1).reduce((a, t) => a + t.price, 0) + (l.deco || []).reduce((a, id) => a + DECO.find(d => d.id === id).price, 0);
+  const landValue = () => Object.values(me.lots).reduce((a, l) => a + lotValue(l), 0);
+  const worth = () => me.wallet + me.stake + landValue();
+  const homeOf = () => me.homeKey && me.lots[me.homeKey];
+  const cityOf = key => CITIES.find(c => key.startsWith(c.id + ':'));
+  const homeTier = () => !homeOf() ? 'NO HOME' : TIERS[homeOf().tier]?.name || 'EMPTY LOT';
+
+  // ---------- saving: your progress stays in this browser ----------
+  const SAVE = 'heuristic-save-2', OLD = 'heuristic-save-1', UI = 'heuristic-ui-1', fresh = /fresh/.test(location.search);
+  function common(s) {
+    Object.assign(me, { xp: s.xp, tag: s.tag, look: s.look });
+    Object.assign(me.stats, s.stats);
+    me.kit = new Set(s.kit); me.skins = new Set(s.skins); me.seen = new Set(s.seen);
+    me.gear = new Set(s.gear || []); me.wear = new Set(s.wear || []);
+    if (!TEAM[me.look]) me.look = 'you';
+  }
+  function load() {
+    if (fresh) return false;
+    try {
+      const s = JSON.parse(localStorage.getItem(SAVE));
+      if (!s) return migrate();
+      common(s);
+      Object.assign(me, { wallet: s.wallet, stake: s.stake, audited: s.audited, patched: s.patched, flaw: s.flaw, lots: s.lots || {}, homeKey: s.homeKey || null,
+        listings: s.listings || [], posted: s.posted || [], jobs: s.jobs || [], extras: s.extras || [], made: s.made || [], wearMade: s.wearMade || null });
+      return true;
+    } catch { return false; }
+  }
+  // homes used to be free: the old save gets its land, home builds and vault back as coins
+  function migrate() {
+    const s = JSON.parse(localStorage.getItem(OLD));
+    if (!s) return false;
+    common(s);
+    const cost = (a, b) => TIERS.slice(a, b + 1).reduce((n, t) => n + t.price, 0);
+    me.migrated = s.stake + Object.values(s.lots || {}).reduce((a, l) => a + l.price + cost(0, l.tier), 0) + cost(2, s.home.tier) + s.home.deco.reduce((a, id) => a + DECO.find(d => d.id === id).price, 0);
+    me.wallet = s.wallet + me.migrated;
+    return true;
+  }
+  function save() {
+    if (fresh) return;
+    const { wallet, stake, xp, tag, look, audited, patched, flaw, lots, homeKey, stats, listings, posted, jobs, extras, made, wearMade } = me;
+    localStorage.setItem(SAVE, JSON.stringify({ wallet, stake, xp, tag, look, audited, patched, flaw, lots, homeKey, stats, listings, posted, jobs, extras, made, wearMade,
+      kit: [...me.kit], skins: [...me.skins], gear: [...me.gear], wear: [...me.wear], seen: [...me.seen] }));
+  }
+  const loaded = load();
+
+  // ---------- the wallet: a real solana devnet keypair, made in this browser at sign-up ----------
+  // the secret key is sealed with your passphrase (PBKDF2 → AES-GCM) and never leaves the device; the game only reads the address
+  const WALLET = 'heuristic-wallet-1', B58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+  let acct = null, secret = '';
+  if (!fresh) try { acct = JSON.parse(localStorage.getItem(WALLET)); } catch {}
+  const b58 = bytes => {
+    let n = 0n, s = '';
+    for (const b of bytes) n = n * 256n + BigInt(b);
+    for (; n > 0n; n /= 58n) s = B58[Number(n % 58n)] + s;
+    for (const b of bytes) { if (b) break; s = '1' + s; }
+    return s;
+  };
+  const b64 = u => btoa(String.fromCharCode(...u)), unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const short = a => a.slice(0, 4) + '…' + a.slice(-4);
+  async function sealKey(pass, salt) {
+    const raw = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 310000, hash: 'SHA-256' }, raw, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  }
+  async function makeWallet(pass) {
+    const kp = await crypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
+    const pub = new Uint8Array(await crypto.subtle.exportKey('raw', kp.publicKey));
+    const pk8 = new Uint8Array(await crypto.subtle.exportKey('pkcs8', kp.privateKey)), seed = pk8.slice(-32);
+    pk8.fill(0);
+    const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await sealKey(pass, salt), seed));
+    seed.fill(0);
+    return { address: b58(pub), pub: b64(pub), salt: b64(salt), iv: b64(iv), ct: b64(ct) };
+  }
+  // the 64-byte secret wallets import (seed then public key), shown only while the profile is open
+  async function revealKey(pass) {
+    const seed = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(acct.iv) }, await sealKey(pass, unb64(acct.salt)), unb64(acct.ct)));
+    const full = new Uint8Array(64);
+    full.set(seed); full.set(unb64(acct.pub), 32); seed.fill(0);
+    const s = b58(full); full.fill(0);
+    return s;
+  }
+  setInterval(save, 5000); addEventListener('beforeunload', save);
+
+  // ---------- the city you are in ----------
+  let city = null, busy = false, cam = null, dirty = [0, 0, 0, 0];
+  function show(c) {
+    city = c;
+    for (const k in SPOT) delete SPOT[k];
+    Object.assign(SPOT, structuredClone(c.spot));
+    base.depth = c.depth;
+    world.querySelector('canvas.back')?.remove();
+    c.img.className = 'back'; world.prepend(c.img);
+    me.seen.add(c.id);
+    $('city').textContent = $('mapname').textContent = c.name;
+    refreshSolids();
+    if (!c.chests) { c.chests = []; for (let i = 0; i < 6; i++) spawnChest(); }
+    cam = null; dirty = [0, 0, W, H];
+  }
+  // what you built stops you walking through it
+  function refreshSolids() {
+    const lots = city.plots.map(p => [p, me.lots[p.key]]);
+    city.live = lots.filter(([, st]) => st && TIERS[st.tier]).map(([g, st]) => {
+      const w = Math.round(g.size * TIERS[st.tier].w), x = g.x + (g.size - w >> 1), y = g.y + (g.size - w >> 1);
+      return [x, y, x + w, y + w];
+    });
+  }
+  // you step off the train at the corner shop in every city
+  function spawn() { const [kx, ky] = gx(...SPOT.shop.c); me.x = kx; me.y = ky + 34; }
+  async function travel(c) {
+    if (busy || c === city) return;
+    close(); busy = true; keys.clear();
+    $('loading').hidden = false;
+    if (!c.img) { await bake(c, progress); ({ W, H, SC, OX, OY } = base); }
+    show(c);
+    spawn();
+    me.ping = null;
+    $('loading').hidden = true; busy = false;
+    log(`you rode into <b>${c.name}</b> · ${c.vibe}`, 'gold');
+    if (Math.random() < 0.7) setTimeout(() => chat(pick(talkers()), pick([`welcome to ${c.name.toLowerCase()}`, 'new face', `${c.name.toLowerCase()} >>> every other city`])), 1800);
+  }
+
+  // ---------- feed, floating numbers, xp ----------
   const feed = [];
   function log(html, kind = '') {
     feed.unshift({ html, kind });
@@ -916,14 +1244,27 @@ function drawCity() {
     $('feed').innerHTML = feed.map(f => `<li class="${f.kind}">${f.html}</li>`).join('');
   }
   const floats = [];
-  const pop = (str, col) => floats.push({ str, col, t0: clock, x: me.x, y: me.y });
+  const pop = (str, col) => floats.push({ str, col, t0: clock, x: me.x, y: me.y, z: 50 + floats.length * 11 });
+  const unlocks = n => [...ALL, ...TIERS, ...DECO].filter(t => t.lvl === n).map(t => t.name.toLowerCase());
+  function gain(n) {
+    const before = lvl();
+    me.xp += n; pop(`+${n} XP`, '!#c070ff');
+    const now = lvl();
+    if (now > before) {
+      const u = unlocks(now);
+      log(`<b>LEVEL ${now}</b>${u.length ? ' · unlocked ' + u.join(', ') : ''}`, 'gold');
+      pop(`LEVEL ${now}`, '!#ffd95a');
+      setTimeout(() => chat(pick(talkers()), pick([`grats on lvl ${now}`, 'gz', `lvl ${now} already?`, 'W'])), 1500);
+    }
+  }
 
   // ---------- walking ----------
   const keys = new Set();
   const blocked = (x, y) => {
     const [sx, sy] = P(x, y, 0);
     if (sx < 14 || sx > W - 14 || sy < 40 || sy > H - 6) return true;
-    return solids.some(([x0, y0, x1, y1]) => x > x0 - 3 && x < x1 + 3 && y > y0 - 3 && y < y1 + 3);
+    const hit = ([x0, y0, x1, y1]) => x > x0 - 3 && x < x1 + 3 && y > y0 - 3 && y < y1 + 3;
+    return city.solids.some(hit) || city.live.some(hit);
   };
   function walk(dt) {
     const ax = (keys.has('ArrowRight') || keys.has('KeyD')) - (keys.has('ArrowLeft') || keys.has('KeyA'));
@@ -932,97 +1273,659 @@ function drawCity() {
     if (!me.moving) return;
     // screen direction to world direction: screen right is +x -y, screen down is +x +y
     let dx = ax / 2 + ay, dy = ay - ax / 2;
-    const len = Math.hypot(dx, dy), step = SPEED * dt / len * (keys.has('ShiftLeft') || keys.has('ShiftRight') ? 1.7 : 1);
+    const len = Math.hypot(dx, dy), step = SPEED * dt / len * (keys.has('ShiftLeft') || keys.has('ShiftRight') ? 1.7 : 1) * (has('sneakers') ? 4 / 3 : 1);
     dx *= step; dy *= step;
     if (!blocked(me.x + dx, me.y)) me.x += dx;
     if (!blocked(me.x, me.y + dy)) me.y += dy;
     me.up = ay < 0;
   }
   const near = () => {
-    if (Math.hypot(me.x - houses[0].door[0], me.y - houses[0].door[1]) < REACH) return { kind: 'home' };
-    const v = vaults.find(v => Math.hypot(me.x - v.house.door[0], me.y - v.house.door[1]) < REACH);
+    const at = (p, r = REACH) => Math.hypot(me.x - p[0], me.y - p[1]) < r;
+    const v = city.vaults.find(v => at(v.house.door));
     if (v) return { kind: 'vault', v };
-    const [kx, ky] = gx(...SPOT.shop.c);
-    if (Math.hypot(me.x - kx, me.y - ky - 26) < REACH + 4) return { kind: 'shop' };
-    const [mx, my] = gx(...SPOT.mixer.c);
-    if (Math.hypot(me.x - mx, me.y - my) < 78) return { kind: 'mixer' };
+    const p = city.plots.find(p => at(p.door));
+    if (p) return { kind: p.key === me.homeKey ? 'home' : 'plot', p };
+    for (const s of STORES) if (at(door(s), REACH + 4)) return s.market ? { kind: 'market', view: 'buy', s } : { kind: 'store', s };
+    const ch = city.chests.find(c => at([c.x, c.y], REACH - 6));
+    if (ch) return { kind: 'chest', ch };
     return null;
   };
+  const door = s => { const [x, y] = gx(...SPOT[s.key].c); return [x, y + 26]; };
 
-  // ---------- the sheets you open at a door ----------
-  let sheet = null, note = '', shown = '';
+  // ---------- chests: coins lying around town, gold ones need a lockpick ----------
+  function spawnChest() {
+    for (let i = 0; i < 40; i++) {
+      const [x, y] = gx(60 + Math.random() * (W - 120), 80 + Math.random() * (H - 120));
+      if (blocked(x, y) || city.chests.some(c => Math.hypot(c.x - x, c.y - y) < 120)) continue;
+      return city.chests.push({ x, y, gold: Math.random() < 0.25 });
+    }
+  }
+  const nearestChest = () => city.chests.slice().sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y))[0];
+  function openChest(ch) {
+    if (ch.gold && !has('lockpick')) { pop('LOCKED', '!#ff3b4f'); return log('a gold chest · it needs a <b>LOCKPICK</b> from the tool depot', 'dim'); }
+    city.chests.splice(city.chests.indexOf(ch), 1);
+    const coins = ch.gold ? 0.3 + Math.random() * 0.9 : 0.03 + Math.random() * 0.15;
+    const loot = GEAR.filter(g => g.id !== 'crown' && !me.gear.has(g.id)), drop = loot.length && Math.random() < (ch.gold ? 0.3 : 0.08) ? pick(loot) : null;
+    me.wallet += coins; me.stats.chests++;
+    if (drop) me.gear.add(drop.id);
+    pop('+' + sol(coins), '!#ffd95a'); gain(ch.gold ? 8 : 3);
+    log(`you opened a ${ch.gold ? 'gold ' : ''}chest · +${sol(coins)}${drop ? ` and a <b>${drop.name}</b>` : ''}`, ch.gold ? 'gold' : 'green');
+    hud();
+  }
+
+  // ---------- pings ----------
+  function ping(x, y, label) { me.ping = { x, y, label }; log(`ping dropped · ${label}`, 'dim'); }
+  const dist = p => Math.hypot(p.door[0] - me.x, p.door[1] - me.y);
+  const freeLot = how => city.plots.filter(p => !me.lots[p.key]).sort(how === 'cheap' ? (a, b) => a.price - b.price : (a, b) => dist(a) - dist(b))[0];
+  async function pingHome() {
+    if (!me.homeKey) {
+      const p = freeLot('near');
+      if (!p) return log('no home yet, and every lot in this city is sold', 'dim');
+      log('no home yet · pinging the nearest lot for sale', 'dim');
+      return ping(...p.door, `${p.label.toLowerCase()} lot · ${sol(p.price)}`);
+    }
+    const c = cityOf(me.homeKey);
+    if (c !== city) { log(`home is in <b>${c.name}</b> · taking the train`, 'dim'); await travel(c); }
+    ping(...city.plots.find(p => p.key === me.homeKey).door, 'home');
+  }
+  $('mini').addEventListener('click', e => {
+    const r = e.currentTarget.getBoundingClientRect(), k = MAPW / W;
+    const [x, y] = gx((e.clientX - r.left) * MAPW / r.width / k, (e.clientY - r.top) * MAPW / r.width / k);
+    ping(x, y, 'map');
+  });
+  $('pinghome').addEventListener('click', e => { e.currentTarget.blur(); pingHome(); });
+
+  // ---------- world chat (simulated: the other runners are bots until there is a server) ----------
+  const talkers = () => [...city.owners, ...THIEVES, 'PIXELPAT', 'ZER0DAY', 'CIPHERKAT', 'L1NT', 'MOSSBYTE'];
+  function chat(name, str, cls = '') {
+    const ul = $('chat');
+    ul.insertAdjacentHTML('beforeend', `<li class="${cls}"><b>${esc(name)}</b>${esc(str)}</li>`);
+    while (ul.children.length > 50) ul.firstChild.remove();
+    ul.scrollTop = ul.scrollHeight;
+  }
+  const LINES = [
+    () => { const v = city.vaults.filter(v => v.empty <= clock).sort((a, b) => b.owner.stake - a.owner.stake)[0]; return v ? `${v.owner.name.toLowerCase()} is sitting on ${v.owner.stake.toFixed(0)} coins rn` : 'every vault in here is drained lol'; },
+    () => 'scan first, swing second. trust me',
+    () => 'sweet spot round 7 and my hands are shaking',
+    () => 'who has the golden hood. flex check',
+    () => `${pick(CITIES).name.toLowerCase()} has the best vibes, not even close`,
+    () => 'patched my vault and the bots keep paying me lmao',
+    () => 'code crack is way too addictive',
+    () => 'anyone selling a lot near the bank',
+    () => 'tower gang where you at',
+    () => 'who wants to see my house, gold trim and everything',
+    () => 'gm runners',
+    () => 'the market has some wild listings today',
+    () => 'saw a lambo parked by a mansion, who owns that',
+    () => 'outskirts lots are cheap rn, downtown is crazy',
+    () => 'drew a chain in the maker, who wants one',
+    () => 'posted a bounty, someone take it pls',
+    () => 'arcade money adds up fast ngl',
+    () => 'just painted my place black, so clean',
+    () => `${pick(THIEVES).toLowerCase()} keeps hitting my vault smh`,
+  ];
+  const REPLY = [
+    [/\b(hi|hey|gm|yo|hello|sup)\b/i, ['gm', 'yo', 'gm gm', 'welcome in']],
+    [/help|how|what do|money|earn/i, ['games tab (G) pays out every time', 'walk to a gold vault, press E, scan it, pick the move', 'build on a lot and it pays rent']],
+    [/game|arcade|sweet|code|crack/i, ['sweet spot: dont get greedy', 'code crack in 4 tries pays the most', 'my best sweet spot is 9']],
+    [/plot|land|lot|build|home|house|tower|villa/i, ['downtown lots cost the most, outskirts are cheap', 'buy a lot, build on it, it pays rent', 'MY HOME tab (B) is where you flex']],
+    [/market|sell|bount|list|trade/i, ['MARKET (K) is free to list on, no cut', 'post a bounty and someone takes it']],
+    [/maker|draw|chain|make/i, ['MAKER (N): draw it, name it, set a price', 'i drew a duck and sold it lol']],
+    [/lambo|mansion/i, ['lambo is at the tool depot, 20 coins', 'mansions have the best driveways']],
+    [/level|xp|lvl/i, ['vault cracks give the most xp', 'code crack is quick xp']],
+    [/\b(gg|nice|lol|lmao|w)\b/i, ['gg', 'lmao', 'W', 'real']],
+    [/ping|map|lost|where/i, ['click the minimap to drop a ping', 'ping home is right on the map']],
+    [/neon|sunset|frost|travel|city/i, ['travel tab (M) takes you between cities', 'frost peak at night is unreal', 'sunset strip has the best views']],
+    [/real|money|cash|withdraw|sol/i, ['coins are play money, nothing real in here', 'the wallet is devnet only for now']],
+  ];
+  function say() {
+    const box = $('say'), str = box.value.trim().slice(0, 120);
+    box.value = ''; box.blur();
+    if (!str) return;
+    chat(me.tag, str, 'me');
+    const hit = REPLY.find(([re]) => re.test(str));
+    if (hit || Math.random() < 0.5) setTimeout(() => chat(pick(talkers()), pick(hit ? hit[1] : ['real', 'fr', 'lol', 'say less', 'true'])), 900 + Math.random() * 1600);
+  }
+
+  // ---------- sheets: the doors you walk up to, and the tabs along the top ----------
+  let sheet = null, note = '', shown = '', pinGame = null;
   const panelEl = $('sheet');
-  function open(target) { sheet = target; note = ''; shown = ''; render(); panelEl.hidden = false; }
-  function close() { sheet = null; panelEl.hidden = true; }
+  function open(target) {
+    sheet = target; note = ''; shown = ''; secret = ''; render(); panelEl.hidden = false; tabs();
+  }
+  function close() { sheet = null; secret = ''; panelEl.hidden = true; tabs(); }
+  const tabs = () => document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', !!sheet && sheet.kind === b.dataset.tab));
+  const toggleTab = kind => sheet && sheet.kind === kind ? close() : open({ kind, tab: true, view: 'list' });
+  $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { b.blur(); toggleTab(b.dataset.tab); } });
 
-  // rebuilt only when the text changes, so a button never vanishes under a click
+  // rebuilt only when the text changes, so a button never vanishes under a click and typing survives
   function render() {
     if (!sheet) return;
     const html = sheetHtml();
-    if (html !== shown) panelEl.innerHTML = shown = html;
+    if (html === shown) return;
+    const f = document.activeElement, focus = panelEl.contains(f) && f.id, vals = {};
+    panelEl.querySelectorAll('input').forEach(i => vals[i.id] = i.value);
+    panelEl.innerHTML = shown = html;
+    if (panelEl.querySelector('.sweet i')) sweptAt = performance.now();
+    for (const [id, v] of Object.entries(vals)) if ($(id)) $(id).value = v;
+    if (focus && $(focus)) $(focus).focus();
+    drawMaker();
   }
+  const row = (left = '') => `<div class="row">${left}<span class="note">${note}</span><button data-act="close">CLOSE · ESC</button></div>`;
+  const lockOr = (lvlNeed, str) => lvlNeed > lvl() ? `LVL ${lvlNeed}` : str;
+
   function sheetHtml() {
-    if (sheet.kind === 'vault') {
+    const k = sheet.kind;
+    if (k === 'vault') {
       const v = sheet.v, o = v.owner, frozen = v.frozen > clock, empty = v.empty > clock;
       return `
         <div class="kicker">VAULT · ${o.name}</div>
         <div class="stake">${empty ? 'EMPTY' : sol(o.stake)}</div>
         <div class="${empty ? 'dim' : frozen ? 'bad' : 'live'}">${empty ? `drained · refills in ${Math.ceil(v.empty - clock)}s` : frozen ? `guardian froze it · ${Math.ceil(v.frozen - clock)}s` : 'opted in · open to attack'}</div>
-        <div class="chain">${v.parts.map((p, i) => `${i ? '<span class="arrow">→</span>' : ''}<div class="part"><b>${p.name}</b>${p.lines.map((l, k) => `<span class="${v.scanned && p.tell === k ? 'tell' : ''}">${l}</span>`).join('')}</div>`).join('')}</div>
+        <div class="chain">${v.parts.map((p, i) => `${i ? '<span class="arrow">→</span>' : ''}<div class="part"><b>${p.name}</b>${p.lines.map((l, n) => `<span class="${v.scanned && p.tell === n ? 'tell' : ''}">${l}</span>`).join('')}</div>`).join('')}</div>
         <div class="dim">one of these parts is wired wrong. pick the move that beats it. each try costs ${sol(fee())} and the fee goes to ${o.name}. ${has('gloves') ? 'your gloves keep the guardian asleep.' : 'three misses and the guardian freezes the vault.'}</div>
         <div class="moves">${FLAWS.map(f => `<button data-move="${f}" ${v.tried.has(f) || frozen || empty ? 'disabled' : ''}>${MOVES[f]}</button>`).join('')}</div>
-        <div class="row"><button data-act="scan" ${v.scanned || empty ? 'disabled' : ''}>SCAN · ${scanCost() ? sol(scanCost()) : 'FREE'}</button><span class="note">${note}</span><button data-act="close">LEAVE · ESC</button></div>`;
-    } else if (sheet.kind === 'shop') {
-      return `
-        <div class="kicker">KIT SHOP</div>
+        ${row(`<button data-act="scan" ${v.scanned || empty ? 'disabled' : ''}>SCAN · ${scanCost() ? sol(scanCost()) : 'FREE'}</button>`)}`;
+    }
+    if (k === 'store') return `
+        <div class="kicker">${sheet.s.name} · ${city.name}</div>
         <div class="stake">${sol(me.wallet)}</div>
-        <div class="dim">tools change how a break-in goes. outfits only change how you look. everything is paid in test SOL.</div>
-        <div class="moves">${KIT.map(k => {
-          const owned = has(k.id), worn = k.look && me.look === k.id;
-          const label = !owned ? sol(k.price) : !k.look ? 'OWNED' : worn ? 'TAKE OFF' : 'WEAR';
-          return `<button data-buy="${k.id}" ${owned && !k.look ? 'disabled' : ''}><b>${k.name}</b> · ${label}<br><span class="note">${k.says}</span></button>`;
-        }).join('')}</div>
-        <div class="row"><span class="note">${note}</span><button data-act="close">LEAVE · ESC</button></div>`;
-    } else if (sheet.kind === 'home') {
+        ${sheet.s.sells.map(shelf).join('')}
+        <div class="dim">got something you don't need? list it on the MARKET (K). listing is free, no cut.</div>
+        ${row()}`;
+    if (k === 'home') {
       const wait = me.payout && Math.ceil(me.payout.at - clock);
       return `
-        <div class="kicker">YOUR VAULT</div>
+        <div class="kicker">YOUR HOME · ${sheet.p.label} · ${homeTier()} · VAULT</div>
         <div class="stake">${sol(me.stake)}</div>
         <div class="${me.patched ? 'live' : 'bad'}">${me.patched ? 'patched · bots pay you every time they miss' : me.audited ? `flaw found: ${MOVES[me.flaw].toLowerCase()} works on it` : 'unaudited · one part is wired wrong somewhere'}</div>
         <div class="dim">bots try vaults with money in them. every miss pays you ${sol(FEE)}. one right move takes everything inside. withdrawals wait ${me.payout ? wait + 's' : '15s'} here (24h on chain).</div>
         <div class="moves">
-          <button data-act="dep1" ${me.wallet < 1 ? 'disabled' : ''}>DEPOSIT 1 SOL</button>
+          <button data-act="dep1" ${me.wallet < 1 ? 'disabled' : ''}>DEPOSIT 1 COIN</button>
           <button data-act="depall" ${me.wallet < 0.01 ? 'disabled' : ''}>DEPOSIT ALL</button>
           <button data-act="withdraw" ${me.stake < 0.01 || me.payout ? 'disabled' : ''}>${me.payout ? `PAYING OUT · ${wait}s` : 'WITHDRAW ALL'}</button>
-          <button data-act="audit" ${me.audited ? 'disabled' : ''}>AUDIT · 0.50 SOL</button>
-          <button data-act="patch" ${!me.audited || me.patched ? 'disabled' : ''}>PATCH · 1.00 SOL</button>
+          <button data-act="audit" ${me.audited ? 'disabled' : ''}>AUDIT · 0.50 COINS</button>
+          <button data-act="patch" ${!me.audited || me.patched ? 'disabled' : ''}>PATCH · 1.00 COINS</button>
+          <button data-act="build">BUILD AND DECORATE →</button>
         </div>
-        <div class="row"><span class="note">${note}</span><button data-act="close">LEAVE · ESC</button></div>`;
-    } else {
+        ${row()}`;
+    }
+    if (k === 'plot') {
+      const p = sheet.p, st = me.lots[p.key];
+      if (!st) return `
+        <div class="kicker">${city.name} · LOT ${p.n} · ${p.label}</div>
+        <div class="stake">${sol(p.price)}</div>
+        <div class="dim">${p.size}×${p.size}. bigger lots and lots near the stores cost more, the outskirts are cheap. build on it and it pays rent every minute.${me.homeKey ? '' : ' your first lot becomes your home.'}</div>
+        ${row(`<button data-act="buylot">BUY · ${sol(p.price)}</button>`)}`;
       return `
-        <div class="kicker">THE TORNADO</div>
-        <div class="stake" style="color:var(--violet)">CLOSED</div>
-        <div class="dim">the play-money mixer and the blue team's tracing desk open here next. for now it only spins.</div>
-        <div class="row"><span></span><button data-act="close">LEAVE · ESC</button></div>`;
+        <div class="kicker">${city.name} · YOUR LOT ${p.n} · ${p.label}</div>
+        <div class="stake">${st.tier < 0 ? 'EMPTY' : TIERS[st.tier].name}</div>
+        <div class="dim">${st.tier < 0 ? 'nothing here yet. put something up and it starts paying rent.' : `pays ${sol(TIERS[st.tier].rent)} a minute in rent.`}</div>
+        ${builder(st)}
+        ${row(`<button data-act="makehome">MAKE THIS HOME</button>`)}`;
+    }
+    if (k === 'build') {
+      const st = homeOf(), land = Object.entries(me.lots);
+      if (!st) {
+        const sale = city.plots.filter(p => !me.lots[p.key]).sort((a, b) => a.price - b.price);
+        return `
+        <div class="kicker">MY HOME</div>
+        <div class="stake">NO HOME YET</div>
+        <div class="dim">buy a lot in any city and it becomes your home. small lots in the outskirts are cheap; big lots downtown, near the stores, cost the most.</div>
+        <h4>FOR SALE IN ${city.name}</h4>
+        ${sale.map(p => `<div class="row"><span>LOT ${p.n} · ${p.label} · ${sol(p.price)}</span><button data-lot="${p.key}">PING</button></div>`).join('') || '<div class="dim">every lot here is sold</div>'}
+        ${row(`<button data-act="pingcheap">PING CHEAPEST</button><button data-act="pinglot">PING NEAREST</button>`)}`;
+      }
+      return `
+        <div class="kicker">MY HOME · ${cityOf(me.homeKey).name} · LOT ${st.n}</div>
+        <div class="stake">${homeTier()}</div>
+        <div class="dim">${st.label} · worth ${sol(lotValue(st))} · everyone walking past sees it, and it counts toward your rank.</div>
+        ${builder(st)}
+        <h4>YOUR LAND</h4>
+        ${land.map(([key, l]) => `<div class="row"><span>${cityOf(key).name} · LOT ${l.n} · ${l.tier < 0 ? 'EMPTY' : TIERS[l.tier].name}${key === me.homeKey ? ' · HOME' : ''}</span>${cityOf(key) === city ? `<button data-lot="${key}">PING</button>` : '<span class="dim">ANOTHER CITY</span>'}</div>`).join('')}
+        ${row(`<button data-act="pinghome">PING HOME</button><button data-act="pinglot">PING A LOT FOR SALE</button>`)}`;
+    }
+    if (k === 'inv') {
+      const land = Object.entries(me.lots);
+      return `
+        <div class="kicker">INVENTORY</div>
+        <div class="stake">${sol(me.wallet)}</div>
+        <h4>TOOLS</h4>
+        <div class="moves">${KIT.map(t => `<div class="item ${has(t.id) ? '' : 'off'}"><b>${t.name}</b><span>${has(t.id) ? t.says : 'not owned · corner shop or tool depot'}</span></div>`).join('')}</div>
+        <h4>OUTFITS</h4>
+        <div class="moves"><button data-wear="you" ${me.look === 'you' ? 'disabled' : ''} style="border-left:3px solid #14f195"><b>RUNNER GREEN</b> · ${me.look === 'you' ? 'WORN' : 'WEAR'}</button>${SKINS.filter(s => me.skins.has(s.id)).map(s => `<button data-wear="${s.id}" ${me.look === s.id ? 'disabled' : ''} style="border-left:3px solid ${s.g}"><b>${s.name}</b> · ${me.look === s.id ? 'WORN' : 'WEAR'}</button>`).join('')}</div>
+        <h4>GEAR</h4>
+        <div class="moves">${GEAR.filter(g => me.gear.has(g.id)).map(g => `<button data-gear="${g.id}"><b>${g.name}</b> · ${me.wear.has(g.id) ? 'TAKE OFF' : 'WEAR'}</button>`).join('') || '<span class="dim">none yet · the outfitter and tool depot sell gear</span>'}</div>
+        <h4>MADE BY YOU</h4>
+        <div class="moves">${me.made.map(m => `<button data-mwear="${m.id}">${iconImg(m.px)}<b>${esc(m.name)}</b> · ${me.wearMade === m.id ? 'TAKE OFF' : 'WEAR'}</button>`).join('') || '<span class="dim">nothing yet · draw something in the MAKER (N)</span>'}</div>
+        ${me.extras.length ? `<h4>OTHER STUFF</h4><div class="moves">${me.extras.map(x => `<div class="item">${x.px ? iconImg(x.px) : ''}<b>${esc(x.name)}</b><span>${esc(x.says || '')}</span></div>`).join('')}</div>` : ''}
+        <h4>PROPERTY</h4>
+        <div class="moves">${land.map(([key, st]) => `<div class="item"><b>${key === me.homeKey ? 'HOME' : 'LOT'} · ${st.tier < 0 ? 'EMPTY' : TIERS[st.tier].name}</b><span>${cityOf(key).name} · ${st.label}</span></div>`).join('') || '<span class="dim">no land yet · walk up to a lot for sale</span>'}</div>
+        <h4>BADGES</h4>
+        <div>${badges().map(b => `<span class="badge">${b}</span>`).join('') || '<span class="dim">none yet</span>'}</div>
+        ${row()}`;
+    }
+    if (k === 'profile') {
+      const L = lvl(), into = me.xp - need(L), span = need(L + 1) - need(L), s = me.stats;
+      return `
+        <div class="kicker">PROFILE</div>
+        <div class="row"><input id="tag" maxlength="12" value="${esc(me.tag)}" style="max-width:180px"><button data-act="rename">SET NAME</button><span></span></div>
+        <div class="stake" style="color:var(--violet)">LVL ${L}</div>
+        <div class="xp"><i style="width:${into / span * 100}%"></i></div>
+        <div class="dim">${into} / ${span} XP to level ${L + 1} · net worth ${sol(worth())} · rank #${rank()} in ${city.name}</div>
+        <div class="grid4">
+          <div><span>CRACKS</span><b>${s.cracks}</b></div><div><span>MISSES</span><b>${s.misses}</b></div>
+          <div><span>BOTS HELD OFF</span><b>${s.held}</b></div><div><span>TIMES CRACKED</span><b>${s.lost}</b></div>
+          <div><span>GAMES PLAYED</span><b>${s.games}</b></div><div><span>BEST SWEET SPOT</span><b>${s.best}</b></div>
+          <div><span>HOME</span><b>${homeTier()}</b></div><div><span>CITIES SEEN</span><b>${me.seen.size} / 3</b></div>
+        </div>
+        <h4>BADGES</h4>
+        <div>${badges().map(b => `<span class="badge">${b}</span>`).join('') || '<span class="dim">none yet</span>'}</div>
+        <h4>WALLET · SOLANA DEVNET</h4>
+        ${acct ? `<div class="row"><code>${acct.address}</code><button data-act="copy">COPY</button></div>
+        <div class="dim">a real devnet keypair made in this browser when you signed up. the secret key is locked with your passphrase and never leaves this device. devnet only: it holds no real money, and your coins are play money that stay in the game, not on chain.</div>
+        ${secret ? `<pre style="white-space:pre-wrap;word-break:break-all">${secret}</pre><div class="bad">never share this. anyone who has it controls the wallet. close the profile to hide it.</div>`
+          : `<div class="row"><input id="rp" type="password" placeholder="passphrase" style="max-width:180px"><button data-act="reveal">SHOW SECRET KEY</button><span></span></div>`}`
+        : `<div class="row"><span class="dim">no wallet yet</span><button data-act="opensignup">CREATE ONE</button></div>`}
+        ${row()}`;
+    }
+    if (k === 'signup') return `
+        <div class="kicker">SIGN UP</div>
+        <div class="stake">GET A WALLET</div>
+        <div class="dim">pick a name and a passphrase. you get a real solana <b>devnet</b> wallet, made right here in your browser. the secret key is locked with your passphrase and stays on this device: nothing is sent anywhere. devnet only, so no real money. the coins you earn in town are play money and stay in the game.</div>
+        <div class="row"><input id="sun" maxlength="12" placeholder="name" style="max-width:130px"><input id="sup" type="password" placeholder="passphrase, 8+ characters" style="max-width:210px"><span></span></div>
+        <div class="dim">lose the passphrase and the key cannot be shown again. there is no reset.</div>
+        ${row(`<button data-act="signup">CREATE WALLET</button>`)}`;
+    if (k === 'market') return marketHtml();
+    if (k === 'maker') return makerHtml();
+    if (k === 'travel') return `
+        <div class="kicker">TRAVEL</div>
+        <div class="dim">three cities, one runner. each has its own vaults, its own lots and the same four stores. the train is free.</div>
+        <div class="moves">${CITIES.map(c => `<button data-city="${c.id}" ${c === city ? 'disabled' : ''}><b>${c.name}</b><br><span class="note">${c === city ? 'YOU ARE HERE' : c.vibe}</span></button>`).join('')}</div>
+        ${row()}`;
+    return gamesHtml();
+  }
+
+  // a store's shelves: tools, outfits, gear
+  const shelf = cat => cat === 'tools'
+    ? `<h4>TOOLS · CHANGE HOW THINGS GO</h4><div class="moves">${KIT.map(t => `<button data-buy="${t.id}" ${has(t.id) || t.lvl > lvl() ? 'disabled' : ''}><b>${t.name}</b> · ${has(t.id) ? 'OWNED' : lockOr(t.lvl, sol(t.price))}<br><span class="note">${t.says}</span></button>`).join('')}</div>`
+    : cat === 'skins'
+    ? `<h4>OUTFITS</h4><div class="moves">${SKINS.map(s => {
+        const owned = me.skins.has(s.id), label = !owned ? lockOr(s.lvl, sol(s.price)) : me.look === s.id ? 'TAKE OFF' : 'WEAR';
+        return `<button data-skin="${s.id}" ${!owned && s.lvl > lvl() ? 'disabled' : ''} style="border-left:3px solid ${s.g}"><b>${s.name}</b> · ${label}</button>`;
+      }).join('')}</div>`
+    : `<h4>GEAR · WEAR AS MANY AS YOU LIKE</h4><div class="moves">${GEAR.map(g => {
+        const owned = me.gear.has(g.id);
+        return `<button data-gear="${g.id}" ${!owned && g.lvl > lvl() ? 'disabled' : ''}><b>${g.name}</b> · ${!owned ? lockOr(g.lvl, sol(g.price)) : me.wear.has(g.id) ? 'TAKE OFF' : 'WEAR'}</button>`;
+      }).join('')}</div>`;
+
+  // ---------- the market: anyone lists anything, free, no cut (the other traders are bots until there is a server) ----------
+  const market = { list: [], bounties: [] };
+  let uidN = 0;
+  const uid = () => (++uidN).toString(36) + Date.now().toString(36);
+  const price = v => { const n = parseFloat(v); return n > 0 && n <= 1000 ? Math.round(n * 100) / 100 : null; };
+  const traders = () => [...CITIES.flatMap(c => c.owners), ...THIEVES, 'PIXELPAT', 'ZER0DAY', 'CIPHERKAT', 'L1NT', 'MOSSBYTE'];
+  function botList() {
+    if (Math.random() < 0.45) { const [name, says] = pick(ODD); market.list.push({ id: uid(), name, says, price: +(0.3 + Math.random() * 2.5).toFixed(2), seller: pick(traders()) }); }
+    else { const it = pick(ALL); market.list.push({ id: uid(), name: it.name, says: it.says || it.cat, price: +(it.price * (0.6 + Math.random() * 0.5)).toFixed(2), seller: pick(traders()), item: it.id }); }
+    if (market.list.length > 12) market.list.shift();
+  }
+  function botBounty() {
+    const [stat, text, lo, hi, per] = pick(JOBS), n = lo + (Math.random() * (hi - lo + 1) | 0);
+    market.bounties.push({ id: uid(), text: text(n), stat, n, reward: +(n * per * (0.8 + Math.random() * 0.6)).toFixed(2), by: pick(traders()) });
+    if (market.bounties.length > 6) market.bounties.shift();
+  }
+  for (let i = 0; i < 6; i++) botList();
+  for (let i = 0; i < 3; i++) botBounty();
+  const owns = id => { const it = itemOf(id); return it && bag(it.cat).has(id); };
+  // what you could list: store things you own and the things you made
+  const sellable = () => [...ALL.filter(i => owns(i.id)).map(i => ({ key: 'i:' + i.id, name: i.name, ref: i.price })),
+    ...me.extras.map((x, n) => ({ key: 'x:' + n, name: x.name, ref: 1 })), ...me.made.map(m => ({ key: 'm:' + m.id, name: m.name, ref: m.price }))];
+  function marketHtml() {
+    const v = ['sell', 'bounties'].includes(sheet.view) ? sheet.view : 'buy';
+    const nav = `<div class="moves" style="grid-template-columns:repeat(3,1fr)">${['buy', 'sell', 'bounties'].map(x => `<button data-view="${x}" ${x === v ? 'disabled' : ''}>${x.toUpperCase()}</button>`).join('')}</div>`;
+    let body;
+    if (v === 'buy') body = `<h4>FOR SALE · ${market.list.length}</h4>` + (market.list.map(l => `<div class="row"><span>${l.px ? iconImg(l.px) : ''}<b>${esc(l.name)}</b> <span class="note">${esc(l.says || '')} · ${esc(l.seller)}</span></span><button data-mbuy="${l.id}" ${l.item && owns(l.item) ? 'disabled' : ''}>${l.item && owns(l.item) ? 'OWNED' : sol(l.price)}</button></div>`).join('') || '<div class="dim">nothing listed right now</div>');
+    else if (v === 'sell') body = `
+        <h4>LIST ANYTHING · FREE, NO CUT</h4>
+        <div class="row"><input id="lt" maxlength="24" placeholder="what is it" style="max-width:170px"><input id="lp" maxlength="6" placeholder="price" style="max-width:70px"><button data-act="mlist">LIST IT</button></div>
+        <h4>LIST SOMETHING YOU OWN · USES THE PRICE BOX, OR ITS USUAL PRICE</h4>
+        <div class="moves">${sellable().map(o => `<button data-msell="${o.key}"><b>${esc(o.name)}</b> · ${sol(o.ref)}</button>`).join('') || '<span class="dim">you own nothing to list yet</span>'}</div>
+        <h4>YOUR LISTINGS · ${me.listings.length}/8</h4>
+        ${me.listings.map(l => `<div class="row"><span>${l.px ? iconImg(l.px) : ''}<b>${esc(l.name)}</b> · ${sol(l.price)}</span><button data-mcancel="${l.id}">TAKE DOWN</button></div>`).join('') || '<div class="dim">nothing listed</div>'}`;
+    else body = `
+        <h4>OPEN BOUNTIES</h4>
+        ${market.bounties.map(b => `<div class="row"><span><b>${esc(b.text)}</b> <span class="note">${esc(b.by)}</span></span><button data-mtake="${b.id}" ${me.jobs.length >= 3 ? 'disabled' : ''}>TAKE · ${sol(b.reward)}</button></div>`).join('') || '<div class="dim">no bounties up right now</div>'}
+        <h4>YOUR JOBS · ${me.jobs.length}/3</h4>
+        ${me.jobs.map(j => `<div class="row"><span>${esc(j.text)} · ${Math.min(j.n, me.stats[j.stat] - j.base)}/${j.n} · ${sol(j.reward)}</span><button data-mdrop="${j.id}">DROP</button></div>`).join('') || '<div class="dim">take a bounty and finish it to get paid</div>'}
+        <h4>POST A BOUNTY · THE REWARD IS HELD UNTIL SOMEONE FINISHES</h4>
+        <div class="row"><input id="bt" maxlength="40" placeholder="what do you want done" style="max-width:200px"><input id="br" maxlength="6" placeholder="reward" style="max-width:70px"><button data-act="mpost">POST</button></div>
+        ${me.posted.map(b => `<div class="row"><span>${esc(b.text)} · ${sol(b.reward)} · ${b.taker ? 'taken by ' + esc(b.taker) : 'open'}</span>${b.taker ? '' : `<button data-munpost="${b.id}">TAKE DOWN</button>`}</div>`).join('')}`;
+    return `
+        <div class="kicker">MARKET · ${city.name}</div>
+        <div class="stake">${sol(me.wallet)}</div>
+        ${nav}${body}
+        <div class="dim">listing, buying and bounties are free: no fee, no cut. the other traders are bots until the game has a server.</div>
+        ${row()}`;
+  }
+  function marketClick(d, act) {
+    if (d.mbuy) {
+      const l = market.list.find(x => x.id === d.mbuy);
+      if (!l || (l.item && owns(l.item)) || !pay(l.price)) return;
+      market.list.splice(market.list.indexOf(l), 1);
+      if (people[l.seller]) people[l.seller].wallet += l.price;
+      if (l.item) bag(itemOf(l.item).cat).add(l.item);
+      else me.extras.push({ name: l.name, says: l.says, px: l.px });
+      note = `bought ${l.name.toLowerCase()}`;
+      log(`you bought <b>${esc(l.name)}</b> from ${esc(l.seller)} · ${sol(l.price)}`, 'green');
+      if (l.name === 'CHEST MAP') { const ch = nearestChest(); if (ch) ping(ch.x, ch.y, 'chest'); }
+    }
+    const full = () => me.listings.length >= 8 && (note = 'eight listings at most');
+    if (act === 'mlist' && !full()) {
+      const name = ($('lt')?.value || '').trim().slice(0, 24).toUpperCase(), p = price($('lp')?.value);
+      if (!name || !p) { note = 'name it and give it a price'; return; }
+      me.listings.push({ id: uid(), name, price: p, ref: 1 });
+      $('lt').value = $('lp').value = '';
+      note = 'listed'; log(`you listed <b>${esc(name)}</b> · ${sol(p)}`, 'dim');
+    }
+    if (d.msell && !full()) {
+      const [kind, id] = d.msell.split(':'), o = sellable().find(x => x.key === d.msell), p = price($('lp')?.value) || o?.ref;
+      if (!o) return;
+      const l = { id: uid(), name: o.name, price: p, ref: o.ref };
+      if (kind === 'i') { bag(itemOf(id).cat).delete(id); me.wear.delete(id); if (me.look === id) me.look = 'you'; l.item = id; }
+      if (kind === 'x') Object.assign(l, me.extras.splice(+id, 1)[0], { id: l.id, price: p, ref: 1 });
+      if (kind === 'm') { const m = me.made.find(m => m.id === id); l.px = m.px; l.says = 'made by ' + me.tag.toLowerCase(); }
+      me.listings.push(l);
+      note = `listed ${o.name.toLowerCase()}`; log(`you listed <b>${esc(o.name)}</b> · ${sol(p)}`, 'dim');
+    }
+    if (d.mcancel) {
+      const l = me.listings.find(x => x.id === d.mcancel);
+      me.listings.splice(me.listings.indexOf(l), 1);
+      if (l.item) bag(itemOf(l.item).cat).add(l.item);
+      else if (!l.px || l.says) me.extras.push(...(l.ref === 1 && !l.says ? [] : [{ name: l.name, says: l.says, px: l.px }]).filter(x => !x.says?.startsWith('made by')));
+      note = 'taken down';
+    }
+    if (d.mtake && me.jobs.length < 3) {
+      const b = market.bounties.find(x => x.id === d.mtake);
+      market.bounties.splice(market.bounties.indexOf(b), 1);
+      me.jobs.push({ ...b, base: me.stats[b.stat] });
+      note = 'bounty taken'; log(`you took a bounty from ${esc(b.by)} · ${esc(b.text)} · ${sol(b.reward)}`, 'dim');
+    }
+    if (d.mdrop) { me.jobs = me.jobs.filter(j => j.id !== d.mdrop); note = 'dropped'; }
+    if (act === 'mpost') {
+      const text = ($('bt')?.value || '').trim().slice(0, 40), r = price($('br')?.value);
+      if (!text || !r) { note = 'say what you want done and set a reward'; return; }
+      if (me.posted.length >= 3) { note = 'three bounties at most'; return; }
+      if (!pay(r)) return;
+      me.posted.push({ id: uid(), text, reward: r, taker: null });
+      $('bt').value = $('br').value = '';
+      note = 'bounty posted · reward held'; log(`you posted a bounty · ${esc(text)} · ${sol(r)}`, 'dim');
+    }
+    if (d.munpost) { const b = me.posted.find(x => x.id === d.munpost); me.posted.splice(me.posted.indexOf(b), 1); me.wallet += b.reward; note = 'taken down · reward back'; }
+  }
+  // bots list, post and buy; your listings sell and your bounties get done
+  function marketTick() {
+    if (Math.random() < 0.5) botList();
+    if (Math.random() < 0.25) botBounty();
+    if (market.list.length > 6 && Math.random() < 0.3) market.list.splice(Math.random() * market.list.length | 0, 1);
+    const l = me.listings.find(l => Math.random() < Math.min(0.6, 0.5 * l.ref / l.price));
+    if (l) {
+      const buyer = pick(traders());
+      me.listings.splice(me.listings.indexOf(l), 1);
+      me.wallet += l.price; me.stats.sold++; if (people[buyer]) people[buyer].wallet -= l.price;
+      pop('+' + sol(l.price), '!#ffd95a'); gain(4);
+      log(`<b>${esc(buyer)}</b> bought your <b>${esc(l.name)}</b> · +${sol(l.price)}`, 'green');
+    }
+    for (const b of me.posted.slice()) {
+      if (!b.taker && Math.random() < 0.35) { b.taker = pick(traders()); log(`<b>${esc(b.taker)}</b> took your bounty · ${esc(b.text)}`, 'dim'); }
+      else if (b.taker && Math.random() < 0.3) {
+        me.posted.splice(me.posted.indexOf(b), 1);
+        if (people[b.taker]) people[b.taker].wallet += b.reward;
+        log(`<b>${esc(b.taker)}</b> finished your bounty · paid ${sol(b.reward)}`, 'gold');
+      }
     }
   }
 
-  const pay = cost => { if (me.wallet < cost - 1e-9) { note = 'not enough test SOL'; return false; } me.wallet -= cost; return true; };
+  // ---------- the maker: draw anything on a 12×12 grid, name it, price it, wear it or sell it ----------
+  const MKPAL = ['#ffd95a', '#c0c6d8', '#ff3b4f', '#14f195', '#4da8ff', '#ff4fd8', '#f4f4f4', '#1a1a22'];
+  const mk = { px: Array(144).fill('.'), col: 0, down: false };
+  const icons = new Map();
+  function iconImg(px) {
+    let u = icons.get(px);
+    if (!u) {
+      const c = document.createElement('canvas'), g = c.getContext('2d');
+      c.width = c.height = 12;
+      [...px].forEach((p, i) => { if (p !== '.') { g.fillStyle = MKPAL[p]; g.fillRect(i % 12, i / 12 | 0, 1, 1); } });
+      icons.set(px, u = c.toDataURL());
+    }
+    return `<img src="${u}" width="24" height="24" style="image-rendering:pixelated;vertical-align:middle;margin-right:4px">`;
+  }
+  function drawMaker() {
+    const c = $('mk');
+    if (!c) return;
+    const g = c.getContext('2d');
+    mk.px.forEach((p, i) => { const x = i % 12, y = i / 12 | 0; g.fillStyle = p === '.' ? ((x + y) & 1 ? '#151a26' : '#1d2333') : MKPAL[p]; g.fillRect(x, y, 1, 1); });
+  }
+  function makerHtml() {
+    return `
+        <div class="kicker">MAKER</div>
+        <div class="dim">draw anything: a chain, a hat, a sword, a duck. name it, set a price in coins, then wear it or list it on the market.</div>
+        <div class="row" style="align-items:flex-start;justify-content:flex-start;gap:14px"><canvas id="mk" width="12" height="12"></canvas>
+          <div>
+            <div class="swatches">${MKPAL.map((c, i) => `<button class="sw ${mk.col === i ? 'on' : ''}" data-mcol="${i}" style="background:${c}"></button>`).join('')}<button class="sw ${mk.col < 0 ? 'on' : ''}" data-mcol="-1" title="eraser" style="background:repeating-linear-gradient(45deg,#151a26 0 3px,#2a3045 3px 6px)"></button></div>
+            <div class="row"><input id="mn" maxlength="16" placeholder="name it" style="max-width:130px"><input id="mp" maxlength="6" placeholder="price" style="max-width:64px"></div>
+            <div class="row"><button data-act="mkclear">CLEAR</button><button data-act="mksave">SAVE IT</button></div>
+          </div></div>
+        <h4>MADE BY YOU · ${me.made.length}</h4>
+        ${me.made.map(m => `<div class="row"><span>${iconImg(m.px)}<b>${esc(m.name)}</b> · ${sol(m.price)}</span><span><button data-mwear="${m.id}">${me.wearMade === m.id ? 'TAKE OFF' : 'WEAR'}</button> <button data-msell="m:${m.id}">LIST</button> <button data-mdel="${m.id}">DELETE</button></span></div>`).join('') || '<div class="dim">nothing yet</div>'}
+        ${row()}`;
+  }
+  const mkPaint = e => {
+    const c = $('mk');
+    if (!mk.down || !c) return;
+    const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 12 | 0, y = (e.clientY - r.top) / r.height * 12 | 0;
+    if (x < 0 || y < 0 || x > 11 || y > 11) return;
+    mk.px[y * 12 + x] = mk.col < 0 ? '.' : String(mk.col);
+    drawMaker();
+  };
+  panelEl.addEventListener('pointerdown', e => { if (e.target.id === 'mk') { mk.down = true; e.target.setPointerCapture(e.pointerId); mkPaint(e); } });
+  panelEl.addEventListener('pointermove', mkPaint);
+  addEventListener('pointerup', () => mk.down = false);
+  function makerClick(d, act) {
+    if (d.mcol) mk.col = +d.mcol;
+    if (act === 'mkclear') { mk.px.fill('.'); drawMaker(); }
+    if (act === 'mksave') {
+      const name = ($('mn')?.value || '').trim().toUpperCase().slice(0, 16) || 'THING', p = price($('mp')?.value) || 1;
+      if (mk.px.every(x => x === '.')) { note = 'draw something first'; return; }
+      if (me.made.length >= 24) { note = '24 designs at most'; return; }
+      me.made.push({ id: uid(), name, px: mk.px.join(''), price: p });
+      note = `saved ${name.toLowerCase()}`; log(`you made <b>${esc(name)}</b> in the maker · priced at ${sol(p)}`, 'gold');
+    }
+    if (d.mwear) me.wearMade = me.wearMade === d.mwear ? null : d.mwear;
+    if (d.mdel) { me.made = me.made.filter(m => m.id !== d.mdel); if (me.wearMade === d.mdel) me.wearMade = null; }
+  }
+
+  // ---------- sign-up: a devnet wallet for everyone ----------
+  const showAddr = () => { const a = $('addr'); if (!a) return; a.hidden = !acct; if (acct) a.textContent = short(acct.address) + ' · DEVNET'; };
+  async function signup() {
+    const name = ($('sun')?.value || '').toUpperCase().replace(/[^A-Z0-9_]/g, '').slice(0, 12), pass = $('sup')?.value || '';
+    if (pass.length < 8) { note = 'the passphrase needs 8+ characters'; return render(); }
+    note = 'making your wallet…'; render();
+    try { acct = await makeWallet(pass); } catch { note = 'this browser cannot make Ed25519 keys · try a recent Chrome, Edge, Firefox or Safari'; return render(); }
+    if (!fresh) localStorage.setItem(WALLET, JSON.stringify(acct));
+    if (name) me.tag = name;
+    showAddr(); hud();
+    log(`welcome, <b>${esc(me.tag)}</b> · your devnet wallet is <b>${short(acct.address)}</b>`, 'gold');
+    open({ kind: 'profile', tab: true }); note = 'wallet made · devnet only'; render();
+  }
+  async function reveal() {
+    try { secret = await revealKey($('rp')?.value || ''); note = ''; } catch { note = 'wrong passphrase'; }
+    render();
+  }
+
+  function builder(st) {
+    const L = lvl();
+    return `
+      <h4>BUILD</h4>
+      <div class="moves">${TIERS.map((T, i) => {
+        const built = i <= st.tier, next = i === st.tier + 1;
+        return `<button data-tier="${i}" ${!next || T.lvl > L ? 'disabled' : ''}><b>${T.name}</b> · ${built ? 'BUILT' : next ? lockOr(T.lvl, sol(T.price)) : 'LATER'}<br><span class="note">${T.flex} · rent ${T.rent.toFixed(1)}/min</span></button>`;
+      }).join('')}</div>
+      <h4>PAINT · FREE TO CHANGE</h4>
+      <div class="swatches">${PAINT.map((p, i) => `<button class="sw ${st.paint === i ? 'on' : ''}" data-paint="${i}" style="background:${p}"></button>`).join('')}</div>
+      <h4>DECOR · SHOW IT OFF</h4>
+      <div class="moves">${DECO.map(d => `<button data-deco="${d.id}" ${st.deco.includes(d.id) || d.lvl > L ? 'disabled' : ''}><b>${d.name}</b> · ${st.deco.includes(d.id) ? 'PLACED' : lockOr(d.lvl, sol(d.price))}</button>`).join('')}</div>`;
+  }
+
+  const BADGES = [
+    ['FIRST CRACK', () => me.stats.cracks > 0], ['SAFECRACKER', () => me.stats.cracks >= 10],
+    ['ARCADE RAT', () => me.stats.games >= 10], ['SHARP EYE', () => me.stats.best >= 6],
+    ['PIN MASTER', () => me.stats.pins >= 5], ['HOMEOWNER', () => !!me.homeKey], ['LANDLORD', () => Object.keys(me.lots).length > 1],
+    ['SKYLINE', () => Object.values(me.lots).some(l => l.tier === 3)], ['MANSION LIFE', () => Object.values(me.lots).some(l => l.tier === 4)],
+    ['LAMBO', () => has('lambo')], ['MAKER', () => me.made.length > 0], ['TRADER', () => me.stats.sold > 0], ['DRIPPED', () => me.skins.size >= 3], ['GLOBETROTTER', () => me.seen.size === 3],
+  ];
+  const badges = () => BADGES.filter(([, ok]) => ok()).map(([b]) => b);
+  const board = () => Object.values(people).filter(p => !p.city || p.city === city.id)
+    .map(p => ({ name: p === me ? me.tag : p.name, me: p === me, total: p === me ? worth() : p.wallet + p.stake })).sort((a, b) => b.total - a.total);
+  const rank = () => board().findIndex(p => p.me) + 1;
+
+  // ---------- the arcade: quick games that pay in coins ----------
+  // CODE CRACK: a 4-digit code, every digit different; HIT is right digit right place, NEAR is right digit wrong place
+  const newPin = () => ({ digits: [...'0123456789'].sort(() => Math.random() - 0.5).slice(0, 4).join(''), tries: [], left: 8 });
+  // SWEET SPOT: stop the sweeping line inside the green; the green shrinks and the line speeds up every hit
+  const newSweet = (round = 1, pay = 0) => {
+    const w = Math.max(7, 30 - round * 3);
+    return { round, pay, w, a: Math.random() * (100 - w), dur: Math.max(0.45, 1.4 - round * 0.09), over: false };
+  };
+  let sweet = null, sweptAt = 0;
+  function gamesHtml() {
+    const v = sheet.view;
+    if (v === 'pin') {
+      const p = pinGame ||= newPin(), over = p.left <= 0 || p.won;
+      return `
+        <div class="kicker">ARCADE · CODE CRACK</div>
+        <div class="dim">guess the 4-digit code, every digit different. HIT is a right digit in the right place, NEAR is a right digit in the wrong place. 8 tries. crack it in fewer for a bigger payout.</div>
+        <div class="tries">${p.tries.map(t => `<span>${t.g} · ${t.hit} HIT ${t.near} NEAR</span>`).join('')}</div>
+        <div class="${p.won ? 'live' : over ? 'bad' : ''}">${p.won ? `cracked · +${sol(p.won)} · +20 XP` : over ? `out of tries · it was ${p.digits}` : `${p.left} tries left · pays ${sol(0.1 + p.left * 0.05)} now`}</div>
+        ${over ? '' : '<input id="pg" maxlength="4" inputmode="numeric" placeholder="four digits, then enter" autocomplete="off">'}
+        <div class="row"><button data-act="arcade">← ARCADE</button><span class="note">${note}</span>${over ? '<button data-act="newpin">PLAY AGAIN</button>' : '<button data-act="guess">GUESS</button>'}</div>`;
+    }
+    if (v === 'sweet') {
+      const s = sweet ||= newSweet();
+      return `
+        <div class="kicker">ARCADE · SWEET SPOT · ROUND ${s.round}</div>
+        <div class="stake">${sol(s.pay)}</div>
+        <div class="dim">stop the line inside the green with SPACE. every hit pays more than the last, and the green gets smaller. one miss and the run is over, but you keep what you made.</div>
+        ${s.over ? '' : `<div class="sweet"><b style="left:${s.a}%;width:${s.w}%"></b><i style="animation-duration:${s.dur}s"></i></div>`}
+        <div class="${s.over ? 'bad' : 'live'}">${s.over ? `missed · run over · you kept ${sol(s.pay)}` : `next hit pays ${sol(0.05 * s.round)}`}</div>
+        <div class="row"><button data-act="arcade">← ARCADE</button><span class="note">${note}</span>${s.over ? '<button data-act="newsweet">PLAY AGAIN</button>' : '<button data-act="stop">STOP · SPACE</button>'}</div>`;
+    }
+    return `
+      <div class="kicker">ARCADE</div>
+      <div class="dim">quick games that pay out in coins and XP. play as much as you like.</div>
+      <div class="moves">
+        <button data-game="sweet"><b>SWEET SPOT</b><br><span class="note">timing · each hit pays more · best ${me.stats.best}</span></button>
+        <button data-game="pin"><b>CODE CRACK</b><br><span class="note">logic · up to ${sol(0.45)} · cracked ${me.stats.pins}</span></button>
+      </div>
+      ${row()}`;
+  }
+  function pinGuess() {
+    const box = $('pg'), p = pinGame, g = box?.value.trim();
+    if (!box || !p) return;
+    box.value = '';
+    if (!/^\d{4}$/.test(g) || new Set(g).size < 4) { note = 'four different digits'; return render(); }
+    const hit = [...g].filter((c, i) => p.digits[i] === c).length, near = [...g].filter(c => p.digits.includes(c)).length - hit;
+    p.left--; p.tries.push({ g, hit, near }); note = '';
+    if (!p.left && hit < 4) me.stats.games++;
+    if (hit === 4) {
+      p.won = 0.1 + (p.left + 1) * 0.05; me.wallet += p.won; me.stats.pins++; me.stats.games++; gain(20);
+      log(`you cracked the code · +${sol(p.won)}`, 'green');
+    }
+    render(); hud();
+    $('pg')?.focus();
+  }
+  function sweetStop() {
+    const s = sweet;
+    if (!s || s.over) return;
+    const k = (performance.now() - sweptAt) / 1000 / s.dur % 2, pos = (k < 1 ? k : 2 - k) * 100;
+    if (pos >= s.a - 1 && pos <= s.a + s.w + 1) {
+      const won = 0.05 * s.round;
+      me.wallet += won; gain(2);
+      sweet = newSweet(s.round + 1, s.pay + won);
+      me.stats.best = Math.max(me.stats.best, s.round);
+      note = `hit · +${sol(won)}`;
+    } else {
+      s.over = true; me.stats.games++; note = '';
+      if (s.pay) log(`sweet spot run · ${s.round - 1} hits · +${sol(s.pay)}`, 'green');
+    }
+    render(); hud();
+  }
+
+  // ---------- one click handler for every sheet ----------
+  const pay = cost => { if (me.wallet < cost - 1e-9) { note = 'not enough coins'; return false; } me.wallet -= cost; return true; };
   panelEl.addEventListener('click', e => {
     const b = e.target.closest('button');
-    if (!b || !sheet) return;
-    const act = b.dataset.act, move = b.dataset.move, buy = KIT.find(k => k.id === b.dataset.buy);
+    if (!b || !sheet || b.disabled) return;
+    const d = b.dataset, act = d.act;
     if (act === 'close') return close();
-    if (buy) {
-      if (has(buy.id)) { me.look = me.look === buy.id ? 'you' : buy.id; note = me.look === 'you' ? 'back in green' : `wearing the ${buy.name.toLowerCase()}`; }
-      else if (pay(buy.price)) {
-        me.kit.add(buy.id); note = `bought the ${buy.name.toLowerCase()}`;
-        if (buy.look) me.look = buy.id;
-        log(`you bought the <b>${buy.name}</b> · ${sol(buy.price)}`, 'green');
-      }
+    if (d.city) return travel(CITIES.find(c => c.id === d.city));
+    if (act === 'build') return open({ kind: 'build', tab: true });
+    if (act === 'pinghome') { close(); return pingHome(); }
+    if (act === 'pinglot' || act === 'pingcheap' || d.lot) {
+      const free = d.lot ? city.plots.find(p => p.key === d.lot) : freeLot(act === 'pingcheap' ? 'cheap' : 'near');
+      if (!free) { note = 'every lot in this city is sold'; return render(); }
+      close(); return ping(...free.door, me.lots[free.key] ? `your lot ${free.n}` : `lot ${free.n} · ${sol(free.price)}`);
     }
+    if (d.view) { sheet.view = d.view; note = ''; return render(); }
+    if (act === 'opensignup') return open({ kind: 'signup', tab: true });
+    if (act === 'signup') return signup();
+    if (act === 'reveal') return reveal();
+    if (act === 'copy') { navigator.clipboard?.writeText(acct.address).catch(() => {}); note = 'address copied'; }
+    if (sheet.kind === 'market' || d.msell) marketClick(d, act);
+    makerClick(d, act);
+    // tools and outfits
+    const tool = KIT.find(t => t.id === d.buy), sk = SKINS.find(s => s.id === d.skin);
+    if (tool && pay(tool.price)) { me.kit.add(tool.id); note = `bought the ${tool.name.toLowerCase()}`; log(`you bought the <b>${tool.name}</b> · ${sol(tool.price)}`, 'green'); }
+    if (sk) {
+      if (me.skins.has(sk.id)) { me.look = me.look === sk.id ? 'you' : sk.id; note = me.look === 'you' ? 'back in green' : `wearing ${sk.name.toLowerCase()}`; }
+      else if (pay(sk.price)) { me.skins.add(sk.id); me.look = sk.id; note = `bought ${sk.name.toLowerCase()}`; log(`you bought the <b>${sk.name}</b> outfit · ${sol(sk.price)}`, 'green'); }
+    }
+    const gr = GEAR.find(g => g.id === d.gear);
+    if (gr) {
+      if (me.gear.has(gr.id)) { me.wear.has(gr.id) ? me.wear.delete(gr.id) : me.wear.add(gr.id); note = `${gr.name.toLowerCase()} ${me.wear.has(gr.id) ? 'on' : 'off'}`; }
+      else if (pay(gr.price)) { me.gear.add(gr.id); me.wear.add(gr.id); note = `bought the ${gr.name.toLowerCase()}`; log(`you bought the <b>${gr.name}</b> · ${sol(gr.price)}`, 'green'); }
+    }
+    if (d.wear) me.look = d.wear;
+    // building, on your home or on a lot
+    const target = sheet.kind === 'build' ? homeOf() : sheet.kind === 'plot' ? me.lots[sheet.p.key] : null;
+    if (target && d.tier && pay(TIERS[d.tier].price)) {
+      target.tier = +d.tier; refreshSolids();
+      note = `${TIERS[d.tier].name.toLowerCase()} built`;
+      log(`you built a <b>${TIERS[d.tier].name}</b>${target === homeOf() ? ' at home' : ` on lot ${target.n}`}`, 'gold');
+      if (Math.random() < 0.6) setTimeout(() => chat(pick(talkers()), pick(['saw the new build, clean', 'ok flex', 'neighbourhood value just went up', 'who is that building belong to?'])), 2000);
+    }
+    if (target && d.paint) target.paint = +d.paint;
+    const deco = DECO.find(x => x.id === d.deco);
+    if (target && deco && !target.deco.includes(deco.id) && pay(deco.price)) { target.deco.push(deco.id); note = `${deco.name.toLowerCase()} placed`; log(`you placed a <b>${deco.name}</b> on lot ${target.n}`, 'gold'); }
+    if (act === 'buylot' && !me.lots[sheet.p.key] && pay(sheet.p.price)) {
+      const p = sheet.p, first = !me.homeKey;
+      me.lots[p.key] = { tier: -1, paint: 0, price: p.price, deco: [], n: p.n, label: p.label };
+      if (first) { me.homeKey = p.key; sheet.kind = 'home'; }
+      note = first ? 'the lot is yours · it is your home now' : 'the lot is yours';
+      log(`you bought <b>LOT ${p.n}</b> in ${city.name} · ${p.label.toLowerCase()} · ${sol(p.price)}${first ? ' · your <b>HOME</b>' : ''}`, 'gold');
+    }
+    if (act === 'makehome') { me.homeKey = sheet.p.key; sheet.kind = 'home'; note = 'this is home now'; log(`lot ${sheet.p.n} in ${city.name} is your home now`, 'gold'); }
+    // arcade
+    if (d.game) { sheet.view = d.game; note = ''; render(); return $('pg')?.focus(); }
+    if (act === 'arcade') { sheet.view = 'list'; note = ''; }
+    if (act === 'guess') return pinGuess();
+    if (act === 'stop') return sweetStop();
+    if (act === 'newpin') { pinGame = newPin(); note = ''; render(); return $('pg')?.focus(); }
+    if (act === 'newsweet') sweet = newSweet(), note = '';
+    if (act === 'rename') rename();
+    // vaults
     if (sheet.kind === 'vault') {
-      const v = sheet.v, o = v.owner;
+      const v = sheet.v, o = v.owner, move = d.move;
       if (act === 'scan' && pay(scanCost())) {
         v.scanned = true; note = 'scan done: the weak line is lit';
         if (has('decoder')) { FLAWS.filter(f => f !== v.flaw && !v.tried.has(f)).sort(() => Math.random() - 0.5).slice(0, 3).forEach(f => v.tried.add(f)); note += ' · decoder ruled out three moves'; }
@@ -1031,11 +1934,13 @@ function drawCity() {
         v.tried.add(move);
         if (move === v.flaw) {
           const take = o.stake;
-          me.wallet += take; o.stake = 0; v.empty = clock + 60;
-          note = `cracked it · +${sol(take)}`; pop('+' + sol(take), '!#ffd95a');
-          log(`<b>YOU</b> cracked <b>${o.name}</b> · ${sol(take)}`, 'gold');
+          me.wallet += take; o.stake = 0; v.empty = clock + 60; me.stats.cracks++;
+          note = `cracked it · +${sol(take)}`; pop('+' + sol(take), '!#ffd95a'); gain(30);
+          log(`<b>${esc(me.tag)}</b> cracked <b>${o.name}</b> · ${sol(take)}`, 'gold');
+          if (Math.random() < 0.5) setTimeout(() => chat(pick(talkers().filter(n => n !== o.name)), pick([`gg ${me.tag.toLowerCase()}`, `rip ${o.name.toLowerCase()}`, 'that was fast', 'teach me'])), 1400);
+          if (Math.random() < 0.4) setTimeout(() => chat(o.name, pick(['bro', 'who keeps doing this', 'patching tonight', 'not again'])), 2600);
         } else {
-          o.wallet += fee(); if (!has('gloves')) v.strikes++;
+          o.wallet += fee(); if (!has('gloves')) v.strikes++; me.stats.misses++; gain(3);
           note = `held · ${MOVES[move].toLowerCase()} did nothing`;
           if (v.strikes >= 3) { v.frozen = clock + 25; v.strikes = 0; v.tried.clear(); note = 'three misses · the guardian froze it'; }
         }
@@ -1049,30 +1954,80 @@ function drawCity() {
     }
     render(); hud();
   });
+  function rename() {
+    const v = ($('tag')?.value || '').toUpperCase().replace(/[^A-Z0-9_]/g, '').slice(0, 12);
+    if (!v || v === me.tag) return;
+    note = `you are ${v} now`; me.tag = v; render(); hud();
+  }
 
+  // ---------- keys ----------
+  const TABKEYS = { KeyI: 'inv', KeyP: 'profile', KeyG: 'games', KeyB: 'build', KeyM: 'travel', KeyK: 'market', KeyN: 'maker' };
   addEventListener('keydown', e => {
-    if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault();
-    if (e.code === 'Escape' && sheet) return close();
-    if ((e.code === 'KeyE' || e.code === 'Enter') && !e.repeat) {
-      if (sheet) return close();
-      const n = near();
-      if (n) open(n);
+    if (e.target.tagName === 'INPUT') {
+      if (e.code === 'Escape') e.target.blur();
+      if (e.code === 'Enter' || e.code === 'NumpadEnter') ({ say, pg: pinGuess, tag: rename, sup: signup, rp: reveal, lp: () => sheet?.kind === 'market' && (marketClick({}, 'mlist'), render()) })[e.target.id]?.();
       return;
+    }
+    if (busy) return;
+    if (e.code.startsWith('Arrow') || e.code === 'Space' || e.code === 'Enter') e.preventDefault();
+    if (e.code === 'Space' && !e.repeat && sheet?.view === 'sweet') return sweetStop();
+    if (e.code === 'Escape') { if (sheet) close(); return; }
+    if (!e.repeat) {
+      if (TABKEYS[e.code]) return toggleTab(TABKEYS[e.code]);
+      if (e.code === 'KeyH') return hideHud();
+      if (e.code === 'KeyT') { e.preventDefault(); return $('say').focus(); }
+      if (e.code === 'KeyE' || e.code === 'Enter') {
+        if (sheet) return close();
+        const n = near();
+        if (n?.kind === 'chest') return openChest(n.ch);
+        if (n) open(n);
+        return;
+      }
     }
     keys.add(e.code);
   });
   addEventListener('keyup', e => keys.delete(e.code));
   addEventListener('blur', () => keys.clear());
 
-  // ---------- the rest of the city, ticking ----------
-  let clock = 0, nextHeist = 8;
+  // ---------- panels fold, H hides them all, and both stick ----------
+  const saveUi = () => !fresh && localStorage.setItem(UI, JSON.stringify({ folded: [...document.querySelectorAll('.panel.folded')].map(p => p.id), clean: document.body.classList.contains('clean') }));
+  function hideHud() {
+    const on = document.body.classList.toggle('clean');
+    $('hud').firstChild.textContent = on ? 'SHOW HUD' : 'HIDE HUD';
+    saveUi();
+  }
+  document.querySelectorAll('.panel .fold').forEach(b => b.addEventListener('click', () => { b.blur(); b.closest('.panel').classList.toggle('folded'); saveUi(); }));
+  $('hud').addEventListener('click', e => { e.currentTarget.blur(); hideHud(); });
+  if (!fresh) try {
+    const ui = JSON.parse(localStorage.getItem(UI));
+    ui?.folded.forEach(id => $(id)?.classList.add('folded'));
+    if (ui?.clean) hideHud();
+  } catch {}
+  $('say').addEventListener('focus', () => keys.clear());
+
+  // ---------- the rest of the world, ticking ----------
+  let clock = 0, nextHeist = 8, nextChat = 4, rentAt = 60, marketAt = 6;
   function tick(dt) {
     clock += dt;
-    for (const v of vaults) if (v.empty && v.empty <= clock) { restock(v); log(`<b>${v.owner.name}</b> refilled · ${sol(v.owner.stake)}`, 'dim'); }
+    for (const c of CITIES) for (const v of c.vaults || []) if (v.empty && v.empty <= clock) { restock(v); if (c === city) log(`<b>${v.owner.name}</b> refilled · ${sol(v.owner.stake)}`, 'dim'); }
     if (me.payout && me.payout.at <= clock) {
       const amount = Math.min(me.payout.amount, me.stake);
       me.stake -= amount; me.wallet += amount; me.payout = null;
       log(`your payout landed · ${sol(amount)}`, 'green');
+    }
+    // rent from what you built on your land
+    if (clock >= rentAt) {
+      rentAt = clock + 60;
+      const rent = Object.values(me.lots).reduce((a, l) => a + (TIERS[l.tier]?.rent || 0), 0);
+      if (rent) { me.wallet += rent; log(`rent came in from your land · +${sol(rent)}`, 'green'); }
+    }
+    // the market, and bounties you are working
+    if (clock >= marketAt) { marketAt = clock + 6 + Math.random() * 6; marketTick(); }
+    for (const j of me.jobs.slice()) if (me.stats[j.stat] - j.base >= j.n) {
+      me.jobs.splice(me.jobs.indexOf(j), 1);
+      me.wallet += j.reward; if (people[j.by]) people[j.by].wallet -= j.reward;
+      pop('+' + sol(j.reward), '!#ffd95a'); gain(10);
+      log(`bounty done for ${esc(j.by)} · ${esc(j.text)} · +${sol(j.reward)}`, 'gold');
     }
     // bots on your vault
     if (me.stake > 0.01 && !me.nextBot) me.nextBot = clock + 9 + Math.random() * 8;
@@ -1082,12 +2037,12 @@ function drawCity() {
         const bot = people[pick(THIEVES)], move = pick(FLAWS);
         if (!me.patched && move === me.flaw) {
           const take = has('alarm') ? me.stake / 2 : me.stake;
-          bot.wallet += take;
+          bot.wallet += take; me.stats.lost++;
           log(`<b>${bot.name}</b> cracked <b>YOUR VAULT</b> with ${MOVES[move].toLowerCase()} · −${sol(take)}${has('alarm') ? ' · the alarm saved half' : ''}`, 'red');
           pop('−' + sol(take), '!#ff3b4f');
           me.wallet += me.stake - take; me.stake = 0; me.payout = null; me.flaw = pick(FLAWS); me.audited = false;
         } else {
-          bot.wallet -= FEE; me.wallet += FEE;
+          bot.wallet -= FEE; me.wallet += FEE; me.stats.held++; gain(2);
           log(`<b>${bot.name}</b> tried your vault · held · +${sol(FEE)}`, 'green');
           pop('+' + sol(FEE), '!#14f195');
         }
@@ -1096,7 +2051,7 @@ function drawCity() {
     // thieves working the other vaults
     if (clock >= nextHeist) {
       nextHeist = clock + 10 + Math.random() * 12;
-      const open = vaults.filter(v => v.empty <= clock && v.frozen <= clock);
+      const open = city.vaults.filter(v => v.empty <= clock && v.frozen <= clock);
       if (open.length) {
         const v = pick(open), bot = people[pick(THIEVES)];
         if (Math.random() < 0.3) {
@@ -1109,11 +2064,13 @@ function drawCity() {
         }
       }
     }
+    if (clock >= nextChat) { nextChat = clock + 7 + Math.random() * 12; chat(pick(talkers()), pick(LINES)()); }
+    if (me.ping && Math.hypot(me.x - me.ping.x, me.y - me.ping.y) < 18) { log(`you reached the ping · ${me.ping.label}`, 'dim'); me.ping = null; }
   }
 
   // ---------- drawing what moves ----------
   const cache = {};
-  const figure = (team, pose, sc) => cache[[team, pose, sc]] ||= operator(team, pose, [], sc);
+  const figure = (team, pose, sc, gear = []) => cache[[team, pose, sc, gear]] ||= operator(team, pose, gear, sc);
   function chip(sx, sy, str, edge, col = '#ffffff') {
     const w = textBits(str, 8, 700).w + 10, x = Math.round(sx - w / 2);
     panel(x, Math.round(sy), w, 15, edge);
@@ -1129,84 +2086,191 @@ function drawCity() {
   function ring(sx, sy, rx, col) {
     for (let a = 0; a < 6.29; a += 1.4 / rx) put(sx + Math.cos(a) * rx, sy + Math.sin(a) * rx * 0.5, col, 1);
   }
+  const NONE = [], penthouse = t => t === 2 || t === 3;
+  const lotTop = st => !TIERS[st.tier] ? 4 : 2 + TIERS[st.tier].h + (penthouse(st.tier) ? 10 : 0) + (st.tier === 3 ? 18 : 0);
+  // a lambo: low wedge, dark glass, glowing lights. side = long way along y
+  function lambo(x, y, col, side) {
+    const dx = side ? 7 : 14, dy = side ? 14 : 7;
+    box(x, y, 0, dx, dy, 1, '#07070c');
+    box(x, y, 1, dx, dy, 2, (u, v) => (side ? u : v) === 3 ? shade(col, 1.3) : col, shade(col, 0.8), shade(col, 0.6));
+    box(x + (side ? 1 : 4), y + (side ? 4 : 1), 3, side ? 5 : 6, side ? 6 : 5, 2, '#1a2a4a', '#0d1830', '#0a1222');
+    const [hx, hy] = P(side ? x + 1 : x + dx, side ? y + dy : y + 1, 2), [kx, ky] = P(side ? x + dx - 1 : x + dx, side ? y + dy : y + dy - 1, 2);
+    put(hx, hy, '!#fff4c0'); put(kx, ky, '!#fff4c0');
+  }
+  const LAMBO = ['#ff3b4f', '#ffd95a', '#14f195', '#ff8a3a', '#b8a8ff'];
+  function chest(ch) {
+    const x = ch.x - 4, y = ch.y - 3;
+    box(x, y, 0, 8, 6, 5, '#6a4422', (u, v) => v > 3 ? '#8a5a2a' : u === 4 && v > 1 ? '!#ffd95a' : '#6a4422', '#4a2e16');
+    box(x, y, 5, 8, 6, 2, ch.gold ? '!#ffd95a' : '#a87a3a', ch.gold ? '!#e8b030' : '#8a5a2a', ch.gold ? '#b9801a' : '#6a4422');
+    if ((clock + ch.x / 50) % 2.4 < 0.3) { const [sx, sy] = P(ch.x, ch.y, 10); put(sx, sy - 2, '!#ffffff'); put(sx - 1, sy - 2, '!#fff0b0'); put(sx + 1, sy - 2, '!#fff0b0'); put(sx, sy - 3, '!#fff0b0'); }
+  }
+
+  // a building you own, drawn live so every upgrade shows the moment you buy it
+  function drawLot(g, st, glow, home) {
+    const s = g.size, deco = st.deco || NONE, trim = deco.includes('trim') ? '!#ffd95a' : '!' + glow, coat = PAINT[st.paint];
+    if (deco.includes('garden')) box(g.x, g.y, 0, s, s, 2, (u, v) => hash(u / 3 | 0, v / 3 | 0, 9) > 0.9 ? '#ff7ab8' : hash(u / 4 | 0, v / 4 | 0, 8) > 0.5 ? '#1f4e36' : '#2a5c40', '#1a4230', '#143626');
+    else box(g.x, g.y, 0, s, s, 2, (u, v) => u < 2 || v < 2 || u > s - 2 || v > s - 2 ? shade(trim, 0.55) : '#2b3144', '#262c40', '#1c2130');
+    if (deco.includes('garden')) box(g.x + s - 9, g.y + 2, 2, 7, 7, 7, '#2f6a48', '#1f4e36', '#143626');
+    const T = TIERS[st.tier];
+    if (!T) return;
+    const w = Math.round(s * T.w), x = g.x + (s - w >> 1), y = g.y + (s - w >> 1);
+    const wall = (ww, h, k, door) => (u, v) => {
+      if (v > h - 3) return trim;
+      if (door && Math.abs(u - ww / 2) < 4 && v < 11) return Math.abs(u - ww / 2) > 3 || v > 10 ? trim : '#05060a';
+      if (u > 2 && u < ww - 2 && v > 3 && v < h - 4 && mod(u, 8) > 2 && mod(u, 8) < 6 && mod(v, 9) > 3 && mod(v, 9) < 8) return hash(u / 8 | 0, v / 9 | 0, g.x + st.tier) > 0.3 ? '!#ffcf70' : '#0a0d16';
+      return shade(coat, k);
+    };
+    const roof = ww => (u, v) => u < 2 || v < 2 || u > ww - 3 || v > ww - 3 ? trim : shade(coat, 1.35);
+    box(x, y, 2, w, w, T.h, roof(w), wall(w, T.h, 1, true), wall(w, T.h, 0.66));
+    let top = 2 + T.h;
+    if (penthouse(st.tier)) {
+      const w2 = w * 0.55 | 0, x2 = x + (w - w2 >> 1), y2 = y + (w - w2 >> 1);
+      box(x2, y2, top, w2, w2, 10, roof(w2), wall(w2, 10, 1), wall(w2, 10, 0.66)); top += 10;
+    }
+    if (st.tier === 3) {
+      box(x + w / 2 - 1, y + w / 2 - 1, top, 2, 2, 18, '#8a93ad');
+      if (clock % 1.2 < 0.6) box(x + w / 2 - 1, y + w / 2 - 1, top + 18, 2, 2, 2, trim);
+      top += 18;
+    }
+    if (deco.includes('lamp')) for (const [lx, ly] of [[g.x + 1, g.y + s - 3], [g.x + s - 3, g.y + 1]]) { box(lx, ly, 2, 2, 2, 16, '#59617c'); box(lx - 1, ly - 1, 18, 4, 4, 2, '!#fff0c0'); }
+    if (deco.includes('fountain')) {
+      const fx = g.x + 3, fy = g.y + s - 7;
+      box(fx, fy, 2, 6, 6, 3, '#59617c'); box(fx + 1, fy + 1, 5, 4, 4, 1, '#4da8ff');
+      const [px, py] = P(fx + 3, fy + 3, 6);
+      for (let k = 0; k < 6; k++) put(px + Math.sin(clock * 5 + k) * 2, py - k - (clock * 8 + k) % 3, '#bfe6ff');
+    }
+    if (deco.includes('statue')) { const [px, py] = P(g.x + s - 5, g.y + s - 4, 2); stamp(figure('gold', 'stand', 0.42), px, py); }
+    if (deco.includes('sign') && home) { const [px, py] = P(x + w / 2, y + w, 2 + T.h * 0.62); text(px, py - 4, me.tag, clock % 2 < 1.7 ? '!#ff4fd8' : '#5a1a4a', { weight: 700, align: 'center' }); }
+    if (deco.includes('beacon')) {
+      const [bx, by] = P(x + w / 2, y + w / 2, top), a = 0.32 + Math.sin(clock * 3) * 0.12;
+      for (let k = 0; k < 150; k++) for (let i = -1; i <= 1; i++) blend(bx + i, by - k, i ? glow : '#ffffff', a * (1 - k / 150) * (i ? 0.6 : 1));
+    }
+  }
 
   function draw(view) {
-    const seen = (sx, sy, m = 60) => sx > view[0] - m && sx < view[2] + m && sy > view[1] - m && sy < view[3] + m * 2;
-    const spot = near();
-    for (const v of vaults) {
+    const seen = (sx, sy, m = 60) => sx > view[0] - m && sx < view[2] + m && sy > view[1] - m && sy < view[3] + m * 3;
+    const spot = near(), layer = [], chips = [];
+    for (const v of city.vaults) {
       const [dx, dy] = v.house.door, [sx, sy] = P(dx, dy, 0);
       if (!seen(sx, sy)) continue;
       const empty = v.empty > clock;
-      if (!empty) {
-        over.z = dx + 8 + dy;
-        shadow(sx + 16, sy, 6);
-        stamp(figure(v.team, 'stand', 0.42), sx + 16, sy + 1);
-      }
-      if (spot && spot.v === v) ring(sx, sy - 4, 12 + Math.sin(clock * 6) * 2, '!#ffd95a');
-      over.z = 1e9;
-      const [bx, by] = P(v.house.x + 26, v.house.y + 26, v.house.h + 34 + Math.sin(clock * 2 + v.house.x) * 2);
-      for (let j = -4; j <= 4; j++) for (let i = -4; i <= 4; i++) if (Math.abs(i) + Math.abs(j) <= 4) put(bx + i, by + j, empty ? '#59617c' : v.frozen > clock ? '!#4da8ff' : '!#ffd95a');
-      chip(bx, by - 22, `${v.owner.name} · ${empty ? 'EMPTY' : v.owner.stake.toFixed(1)}`, empty ? '#59617c' : '#ffd95a', empty ? '#9aa3bd' : '#ffffff');
+      if (!empty) layer.push([dx + 8 + dy, () => { shadow(sx + 16, sy, 6); stamp(figure(v.look, 'stand', 0.42, v.gear), sx + 16, sy + 1); }]);
+      const h = v.house;
+      if (h.mansion) layer.push([h.x + h.y + 57 + 44 + 21, () => lambo(h.x + 57, h.y + 30, LAMBO[h.x / PITCH & 3 | (h.y / PITCH & 1)] || LAMBO[0], true)]);
+      chips.push(() => {
+        if (spot && spot.v === v) ring(sx, sy - 4, 12 + Math.sin(clock * 6) * 2, '!#ffd95a');
+        const [bx, by] = P(v.house.x + 26, v.house.y + 26, v.house.h + 34 + Math.sin(clock * 2 + v.house.x) * 2);
+        for (let j = -4; j <= 4; j++) for (let i = -4; i <= 4; i++) if (Math.abs(i) + Math.abs(j) <= 4) put(bx + i, by + j, empty ? '#59617c' : v.frozen > clock ? '!#4da8ff' : '!#ffd95a');
+        chip(bx, by - 22, `${v.owner.name} · ${empty ? 'EMPTY' : v.owner.stake.toFixed(1)}`, empty ? '#59617c' : '#ffd95a', empty ? '#9aa3bd' : '#ffffff');
+      });
     }
-    {
-      const hm = houses[0], [bx, by] = P(hm.x + 26, hm.y + 26, hm.h + 34);
-      if (seen(bx, by)) { over.z = 1e9; chip(bx, by - 8, `YOUR VAULT · ${me.stake.toFixed(1)}`, '#14f195'); }
-      if (spot && spot.kind === 'home') { const [sx, sy] = P(...hm.door, 0); over.z = 1e9; ring(sx, sy - 4, 12 + Math.sin(clock * 6) * 2, '!#14f195'); }
-      if (spot && spot.kind === 'shop') { const [kx, ky] = gx(...SPOT.shop.c), [sx, sy] = P(kx, ky + 26, 0); over.z = 1e9; ring(sx, sy - 4, 14 + Math.sin(clock * 6) * 2, '!#14f195'); }
+    // your home and the lots
+    for (const g of city.plots) {
+      const st = me.lots[g.key], home = g.key === me.homeKey, [cx, cy] = P(g.x + g.size / 2, g.y + g.size / 2, 0);
+      if (!seen(cx, cy, 160)) continue;
+      if (st) layer.push([g.x + g.y + g.size, () => drawLot(g, st, home ? '#14f195' : '#7cffc4', home)]);
+      if (st && st.tier >= 0 && has('lambo')) layer.push([g.x + g.y + g.size * 2 + 22, () => lambo(g.x + 2, g.y + g.size + 1, home ? '#ffd95a' : '#ff3b4f', false)]);
+      const [tx, ty] = P(g.x + g.size / 2, g.y + g.size / 2, (st ? lotTop(st) : 4) + 22);
+      chips.push(() => {
+        if (spot && spot.p === g) { const [sx, sy] = P(...g.door, 0); ring(sx, sy - 4, 12 + Math.sin(clock * 6) * 2, '!#14f195'); }
+        if (home) chip(tx, ty, `${me.tag}'S ${homeTier()} · ${me.stake.toFixed(1)}`, '#14f195');
+        else chip(tx, ty, st ? `YOUR ${TIERS[st.tier]?.name || 'LOT'}` : `${g.tag} LOT · ${g.price.toFixed(1)}`, st ? '#14f195' : '#b9823e', st ? '#ffffff' : '#ffe0a0');
+      });
+    }
+    if (spot && spot.s) chips.push(() => { const [sx, sy] = P(...door(spot.s), 0); ring(sx, sy - 4, 14 + Math.sin(clock * 6) * 2, spot.s.col); });
+    for (const ch of city.chests) {
+      const [sx, sy] = P(ch.x, ch.y, 0);
+      if (!seen(sx, sy)) continue;
+      layer.push([ch.x + ch.y + 7, () => { shadow(sx, sy + 1, 5); chest(ch); }]);
+      if (spot && spot.ch === ch) chips.push(() => ring(sx, sy, 9 + Math.sin(clock * 6), '!#ffd95a'));
     }
     // you
-    const [sx, sy] = P(me.x, me.y, 0), bob = me.moving ? Math.abs(Math.sin(clock * 12)) * 2 | 0 : 0, body = figure(me.look, me.up ? 'back' : 'stand', 0.5);
+    const [sx, sy] = P(me.x, me.y, 0), bob = me.moving ? Math.abs(Math.sin(clock * 12)) * 2 | 0 : 0, body = figure(me.look, me.up ? 'back' : 'stand', 0.5, [...me.wear].sort());
+    const made = me.wearMade && me.made.find(m => m.id === me.wearMade);
+    layer.push([me.x + me.y + 6, () => {
+      shadow(sx, sy, 8); ring(sx, sy, 10, '!' + TEAM[me.look].glow); stamp(body, sx, sy + 1 - bob);
+      // the thing you drew, worn on your chest at three-quarter size
+      if (made && !me.up) for (let j = 0; j < 9; j++) for (let i = 0; i < 9; i++) { const p = made.px[(j * 4 / 3 | 0) * 12 + (i * 4 / 3 | 0)]; if (p !== '.') put(sx - 4 + i, sy - 19 - bob + j, MKPAL[p]); }
+    }]);
     over.z = 1e9; ghost(body, sx, sy - bob, TEAM[me.look].glow);
-    over.z = me.x + me.y + 6;
-    shadow(sx, sy, 8); ring(sx, sy, 10, '!#14f195');
-    stamp(body, sx, sy + 1 - bob);
+    layer.sort((a, b) => a[0] - b[0]).forEach(([z, f]) => { over.z = z; f(); });
     over.z = 1e9;
-    chip(sx, sy - body.h - 20, 'YOU', '#14f195');
+    chips.forEach(f => f());
+    chip(sx, sy - body.h - 20, me.tag, '#14f195');
+    // the ping: a pillar where it is, an arrow by you that points there
+    if (me.ping) {
+      const [px, py] = P(me.ping.x, me.ping.y, 0), t = clock * 1.5 % 1;
+      ring(px, py, 4 + t * 12, '!#ff4fd8');
+      for (let k = 0; k < 46; k++) if ((k + (clock * 30 | 0)) % 6 < 4) put(px, py - 4 - k, '!#ff4fd8');
+      for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) if (Math.abs(i) + Math.abs(j) <= 3) put(px + i, py - 54 + j, '!#ff9be8');
+      const a = Math.atan2(py - sy, px - sx), d = Math.hypot(me.x - me.ping.x, me.y - me.ping.y);
+      if (Math.hypot(px - sx, py - sy) > 40) {
+        const ox = sx + Math.cos(a) * 26, oy = sy - 14 + Math.sin(a) * 18;
+        for (let k = -3; k <= 3; k++) { const b = a + Math.PI * 0.8 * Math.sign(k || 1); for (let n = 0; n < 2; n++) put(ox + Math.cos(b) * Math.abs(k) + n, oy + Math.sin(b) * Math.abs(k), '!#ff4fd8'); }
+        text(ox, oy + 6, `${Math.round(d / 10)}M`, '!#ff9be8', { weight: 700, align: 'center' });
+      }
+    }
     for (const f of floats) {
-      const k = clock - f.t0, [fx, fy] = P(f.x, f.y, 50 + k * 18);
+      const k = clock - f.t0, [fx, fy] = P(f.x, f.y, f.z + k * 18);
       if (k < 2.2) text(fx, fy, f.str, f.col, { weight: 700, align: 'center' });
     }
     while (floats.length && clock - floats[0].t0 > 2.2) floats.shift();
   }
 
   // ---------- heads-up display ----------
-  const mini = $('mini').getContext('2d'), map = document.createElement('canvas');
-  map.width = 240; map.height = 135; map.getContext('2d').drawImage(back, 0, 0, 240, 135);
+  const mini = $('mini').getContext('2d');
   function hud() {
+    const L = lvl(), into = me.xp - need(L), span = need(L + 1) - need(L);
     $('wallet').textContent = sol(me.wallet);
     $('stake').textContent = sol(me.stake);
-    const board = Object.values(people).map(p => ({ name: p.name, total: p.wallet + p.stake })).sort((a, b) => b.total - a.total);
-    const rank = board.findIndex(p => p.name === 'YOU');
-    $('board').innerHTML = board.slice(0, 6).map((p, i) => `<li class="${p.name === 'YOU' ? 'me' : ''}"><span>${i + 1}</span><b>${p.name}</b><em>${p.total.toFixed(1)}</em></li>`).join('')
-      + (rank >= 6 ? `<li class="me"><span>${rank + 1}</span><b>YOU</b><em>${board[rank].total.toFixed(1)}</em></li>` : '');
+    $('lvl').textContent = 'LVL ' + L;
+    $('xpfill').style.width = into / span * 100 + '%';
+    $('xptxt').textContent = `${into}/${span} XP`;
+    const b = board(), r = b.findIndex(p => p.me);
+    const li = (p, i) => `<li class="${p.me ? 'me' : ''}"><span>${i + 1}</span><b>${esc(p.name)}${p.me ? ' · ' + homeTier() : ''}</b><em>${p.total.toFixed(1)}</em></li>`;
+    $('board').innerHTML = b.slice(0, 6).map(li).join('') + (r >= 6 ? li(b[r], r) : '');
   }
   function minimap() {
-    mini.drawImage(map, 0, 0);
-    const k = 240 / W, dot = (x, y, col, r = 2) => { const [sx, sy] = P(x, y, 0); mini.fillStyle = col; mini.fillRect(sx * k - r, sy * k - r, r * 2, r * 2); };
-    for (const v of vaults) dot(...v.house.door, v.empty > clock ? '#59617c' : '#ffd95a');
-    dot(...houses[0].door, '#14f195', 2.5);
-    const [kx, ky] = gx(...SPOT.shop.c); dot(kx, ky, '#7cffc4', 2.5);
+    mini.drawImage(city.map, 0, 0);
+    const k = MAPW / W, dot = (x, y, col, r = 2) => { const [sx, sy] = P(x, y, 0); mini.fillStyle = col; mini.fillRect(sx * k - r, sy * k - r, r * 2, r * 2); };
+    for (const v of city.vaults) dot(...v.house.door, v.empty > clock ? '#59617c' : '#ffd95a');
+    for (const p of city.plots) dot(...p.door, p.key === me.homeKey ? '#14f195' : me.lots[p.key] ? '#7cffc4' : '#b9823e', p.key === me.homeKey ? 3 : 1.5);
+    for (const s of STORES) dot(...door(s), s.col.slice(1), 2.5);
+    if (has('detector')) for (const ch of city.chests) dot(ch.x, ch.y, ch.gold ? '#ffd95a' : '#e8c080', 1.5);
+    if (me.ping) { const [px, py] = P(me.ping.x, me.ping.y, 0); mini.strokeStyle = '#ff4fd8'; mini.lineWidth = 1.5; mini.beginPath(); mini.arc(px * k, py * k, 3 + clock * 4 % 3, 0, 7); mini.stroke(); }
     if (clock % 0.8 < 0.55) dot(me.x, me.y, '#ffffff', 2);
   }
 
-  // ---------- rain over the glass ----------
-  const wet = $('rain'), rain = wet.getContext('2d');
+  // ---------- weather over the glass: rain, embers or snow ----------
+  const wet = $('rain'), sky = wet.getContext('2d');
   const fit = () => { wet.width = stage.clientWidth; wet.height = stage.clientHeight; };
   addEventListener('resize', fit); fit();
   function weather(t) {
-    rain.clearRect(0, 0, wet.width, wet.height);
-    rain.strokeStyle = 'rgba(150,180,255,0.13)'; rain.lineWidth = 1; rain.beginPath();
-    for (let i = 0; i < 260; i++) {
-      const l = 10 + hash(i, 93) * 22, y = mod(hash(i, 92) * wet.height + t * (420 + l * 10), wet.height + l) - l, x = mod(hash(i, 91) * wet.width - y * 0.28, wet.width);
-      rain.moveTo(x, y); rain.lineTo(x - l * 0.28, y + l);
+    const w = wet.width, h = wet.height;
+    sky.clearRect(0, 0, w, h);
+    if (city.sky === 'rain') {
+      sky.strokeStyle = 'rgba(150,180,255,0.13)'; sky.lineWidth = 1; sky.beginPath();
+      for (let i = 0; i < 260; i++) {
+        const l = 10 + hash(i, 93) * 22, y = mod(hash(i, 92) * h + t * (420 + l * 10), h + l) - l, x = mod(hash(i, 91) * w - y * 0.28, w);
+        sky.moveTo(x, y); sky.lineTo(x - l * 0.28, y + l);
+      }
+      return sky.stroke();
     }
-    rain.stroke();
+    const snow = city.sky === 'snow';
+    sky.fillStyle = snow ? 'rgba(235,245,255,0.6)' : 'rgba(255,150,70,0.55)';
+    for (let i = 0; i < (snow ? 220 : 90); i++) {
+      const sz = 1 + (hash(i, 94) * 2.5 | 0), sp = (snow ? 28 : -22) - hash(i, 95) * 30 * (snow ? -1 : 1);
+      const y = mod(hash(i, 92) * h + t * sp, h), x = mod(hash(i, 91) * w + Math.sin(t * 0.7 + i) * 14, w);
+      sky.fillRect(x, y, sz, sz);
+    }
   }
 
   // ---------- loop ----------
-  let cam = null, dirty = [0, 0, W, H], last = performance.now(), hudAt = 0;
+  let last = performance.now(), hudAt = 0;
   function loop(now) {
+    requestAnimationFrame(loop);
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (busy) return;
     walk(dt); tick(dt);
     ({ W, H, SC, OX, OY } = base);
     const vw = stage.clientWidth, vh = stage.clientHeight, [px, py] = P(me.x, me.y, 18);
@@ -1219,23 +2283,39 @@ function drawCity() {
     over = { rgba: rgba.data, glow: new Uint8ClampedArray(0), depth: base.depth, z: 0 };
     draw(view);
     over = null;
-    const box2 = [Math.max(0, Math.min(dirty[0], view[0]) - 40), Math.max(0, Math.min(dirty[1], view[1]) - 60), Math.min(W, Math.max(dirty[2], view[2]) + 40), Math.min(H, Math.max(dirty[3], view[3]) + 60)];
-    paint.putImageData(rgba, 0, 0, box2[0], box2[1], box2[2] - box2[0], box2[3] - box2[1]);
+    const r = [Math.max(0, Math.min(dirty[0], view[0]) - 40), Math.max(0, Math.min(dirty[1], view[1]) - 200), Math.min(W, Math.max(dirty[2], view[2]) + 40), Math.min(H, Math.max(dirty[3], view[3]) + 60)];
+    paint.putImageData(rgba, 0, 0, r[0], r[1], r[2] - r[0], r[3] - r[1]);
     dirty = view;
 
     weather(now / 1000);
     const n = near();
     $('prompt').hidden = !n || !!sheet;
-    if (n) $('prompt').innerHTML = n.kind === 'home' ? '<kbd>E</kbd> YOUR VAULT' : n.kind === 'shop' ? '<kbd>E</kbd> KIT SHOP' : n.kind === 'mixer' ? '<kbd>E</kbd> THE TORNADO' : `<kbd>E</kbd> CRACK ${n.v.owner.name}'S VAULT · ${n.v.empty > clock ? 'EMPTY' : sol(n.v.owner.stake)}`;
-    if (sheet && sheet.kind !== 'mixer' && !n) close();
+    if (n) $('prompt').innerHTML = '<kbd>E</kbd> ' + ({
+      home: () => `YOUR HOME · ${homeTier()} · VAULT`,
+      store: () => n.s.name, market: () => 'MARKET · BUY, SELL, BOUNTIES',
+      chest: () => n.ch.gold ? (has('lockpick') ? 'OPEN THE GOLD CHEST' : 'GOLD CHEST · NEEDS A LOCKPICK') : 'OPEN THE CHEST',
+      plot: () => me.lots[n.p.key] ? `YOUR LOT ${n.p.n}` : `${n.p.label} LOT · ${sol(n.p.price)}`,
+      vault: () => `CRACK ${n.v.owner.name}'S VAULT · ${n.v.empty > clock ? 'EMPTY' : sol(n.v.owner.stake)}`,
+    })[n.kind]();
+    if (sheet && !sheet.tab && !n) close();
     if (now > hudAt) { hud(); minimap(); if (sheet) render(); hudAt = now + 250; }
-    requestAnimationFrame(loop);
   }
-  log('you have 5 test SOL. walk with WASD or the arrows, hold shift to run.', 'dim');
-  log('find a gold vault, press E, and pick the move that beats its lock.', 'dim');
-  log('the green KIT SHOP near your vault sells tools and outfits.', 'dim');
+
+  show(NEON); spawn(); showAddr();
+  chat('SYSTEM', 'world chat is simulated for now: the other runners are bots until the game has a server.', 'red');
+  if (loaded) log(`welcome back, <b>${esc(me.tag)}</b> · LVL ${lvl()} · ${sol(me.wallet)} in your wallet`, 'gold');
+  else {
+    log('you have 5 coins and no home yet. walk with WASD or the arrows, hold shift to run.', 'dim');
+    log('stores sell tools, outfits and gear. the MARKET (K) is free to sell on.', 'dim');
+    log('buy a lot to make it home: bigger, and closer to the stores, costs more.', 'dim');
+    log('open chests (E) for coins. draw your own stuff in the MAKER (N).', 'dim');
+  }
+  if (me.migrated) log(`update: homes are bought now · your old land, home and vault came back as ${sol(me.migrated)}`, 'gold');
+  if (!acct && !fresh) loaded ? log('no wallet yet · PROFILE (P) makes you a devnet one', 'dim') : open({ kind: 'signup', tab: true });
   $('loading').hidden = true;
-  window.play = { me, KIT, vaults, people, near, open, close, keys, houses, get sheet() { return sheet; }, get clock() { return clock; } };
+  window.play = { me, KIT, SKINS, GEAR, TIERS, DECO, CITIES, STORES, people, market, mk, near, open, close, keys, travel, ping, pingHome, openChest, lvl, worth, save, homeOf,
+    get acct() { return acct; },
+    get city() { return city; }, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
   requestAnimationFrame(loop);
 })();
 </script>
