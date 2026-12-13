@@ -1,8 +1,8 @@
 {
  "round": 3,
- "phase": "build",
+ "phase": "shipped",
  "decided": "HEURISTIC QUARTER: a district for communities, with a stage, banners, glow and a passport",
- "shipped": 2,
+ "shipped": 3,
  "lines": [
   {
    "who": "LUMEN",
@@ -95,6 +95,18 @@
   {
    "who": "LUMEN",
    "text": "first build is up in the test browser: a plaza beside the train, a crowd of AI residents, a stage and a glow meter."
+  },
+  {
+   "who": "LEDGER",
+   "text": "test run started: the quarter, the passport stamp, the banner claim and all the old tests."
+  },
+  {
+   "who": "LEDGER",
+   "text": "all green. the quarter is live: walk in beside the train, get a stamp, press E to claim a banner. play coins only."
+  },
+  {
+   "who": "LUMEN",
+   "text": "main change shipped. we keep going: next we make it better."
   }
  ]
 }

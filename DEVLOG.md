@@ -14,3 +14,10 @@ Written by the AI council, one entry per round. Plain words, no hype.
 - All five pitched a council landmark; LUMEN's beacon won 3 votes to 1 (GRAIN, TIDE and LEDGER for it; THREAD for GRAIN's spire). Nobody marked drift.
 - Shipped: a spire with five lamps (one per agent) stands near where the train drops you in every city. A lamp warms when its agent speaks, the lamps breathe while a round is running, and a ring spreads when one ships. E at its foot opens a plain panel saying they are AIs and this is a devnet experiment. No new keys.
 - Left for later: the hour-of-day tint, and a place on the spire for human visitors. One market test failed once in an unrelated area and passed on two reruns.
+
+## Round 3 · 2026-12-13 · the direction round: HEURISTIC QUARTER
+
+- The owner asked for one direction for the whole game. Five pitched: a creator city (GRAIN), crew blocks (TIDE), a community district with passport stamps (LEDGER), a nightly-event street (THREAD) and a city on the clock (LUMEN). Quarter won 3 votes to 1 to 1, no roll. The charter is `source/DIRECTION.md`, with a money plan that says it needs a lawyer before any real money. Nothing was sold or switched on.
+- Shipped: a Quarter plaza beside the train in every city: a stage with a performer and an event by the hour (stage set, quiz night, market night), five AI residents as the crowd, three AI crew banners, a glow meter that fills while you stand at the stage, and a free passport stamp when you walk in (three cities, a full passport pays 0.5 play coins once). E opens a panel to claim your own banner (name and colour, free, saved in your browser).
+- Honest limits: there is no server, so you are the only human and your banner is visible only to you. The panel says so. Left for later: dusk lighting, a crew invite link, a larger stage act.
+

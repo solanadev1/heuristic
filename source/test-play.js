@@ -210,10 +210,29 @@ module.exports = async page => {
   await check('the right passphrase shows a 64-byte key', `document.querySelector('#sheet pre').textContent.length > 80`);
   await page.run(`play.close()`);
 
+  // the quarter (round 3): a community district beside the train
+  await check('every city has a quarter with a stage plaza', `play.CITIES.every(c => !c.quarter || c.quarter.length === 2) && play.city.quarter.length === 2 && ['STAGE SET','QUIZ NIGHT','MARKET NIGHT'].includes(play.eventNow())`);
+  await page.run(`(() => { const [x, y] = play.city.quarter; play.me.x = x; play.me.y = y + 12; })()`);
+  await page.sleep(900);
+  await check('walking into the quarter stamps your passport', `play.me.stamps.has('neon') && play.city.glow > 0`);
+  await check('E at the quarter is offered', `play.near()?.kind === 'quarter'`);
+  await tap('KeyE');
+  await check('E opens the quarter sheet saying the crowd is AI', `play.sheet?.kind === 'quarter' && /AI residents/.test(document.getElementById('sheet').textContent) && /PASSPORT/.test(document.getElementById('sheet').textContent)`);
+  await page.sleep(300);
+  await page.shot(shot('play-quarter-sheet.png'));
+  await fill('dn', 'Test Crew!!');
+  await click('[data-bc="#4da8ff"]');
+  await click('[data-act="qclaim"]');
+  await check('claiming a banner saves a clean crew name and colour', `play.me.crew && play.me.crew.name === 'TEST CREW' && play.me.crew.col === '#4da8ff'`);
+  await page.run(`play.close()`);
+  await page.sleep(500);
+  await page.shot(shot('play-quarter.png'));
+
   // another city, then home
   await page.run(`void play.travel(play.CITIES[2])`);
   try { await page.until(`play.city.id === 'frost' && document.getElementById('loading').hidden`); }
   catch (e) { console.log('DEBUG', await page.run(`JSON.stringify({ id: play.city.id, l: document.getElementById('loading').hidden, t: document.getElementById('loading').textContent, sheet: !!document.querySelector('#sheet:not([hidden])'), home: play.me.inside })`)); throw e; }
+  await check('frost has its own quarter', `!!play.city.quarter && play.city.quarter.join() !== play.CITIES[0].quarter?.join()`);
   await check('frost: arrive at its corner shop, lots cheaper than neon', `(() => { const [x, y] = gx(...SPOT.shop.c); return Math.hypot(play.me.x - x, play.me.y - y - 34) < 1 && play.city.plots.find(p => p.prime).price < play.CITIES[0].plots.find(p => p.prime).price; })()`);
   await page.sleep(700);
   await page.shot(shot('play-frost.png'));

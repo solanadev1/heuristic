@@ -266,7 +266,7 @@
     tag: 'YOU', x: 0, y: 0, up: false, moving: false,
     xp: 0, kit: new Set(), skins: new Set(), gear: new Set(), wear: new Set(), look: 'you', seen: new Set(['neon']), lots: {}, homeKey: null, ping: null,
     listings: [], posted: [], jobs: [], extras: [],
-    friends: new Set(), stats: { pins: 0, games: 0, best: 0, chests: 0, sold: 0 },
+    friends: new Set(), stamps: new Set(), crew: null, stats: { pins: 0, games: 0, best: 0, chests: 0, sold: 0 },
   });
   const has = id => me.kit.has(id);
   const bag = cat => ({ tools: me.kit, skins: me.skins, gear: me.gear })[cat];
@@ -292,6 +292,7 @@
     Object.assign(me, { xp: s.xp, tag: s.tag, look: s.look });
     Object.assign(me.stats, s.stats);
     me.kit = new Set(s.kit); me.skins = new Set(s.skins); me.seen = new Set(s.seen);
+    me.stamps = new Set(s.stamps || []); me.crew = s.crew && typeof s.crew.name === 'string' ? { name: String(s.crew.name).slice(0, 14), col: String(s.crew.col || '#ffd95a') } : null;
     me.gear = new Set(s.gear || []); me.wear = new Set(s.wear || []); me.friends = new Set(s.friends || []);
     if (!TEAM[me.look]) me.look = 'you';
   }
@@ -321,7 +322,7 @@
     if (fresh) return;
     const { wallet, stake, xp, tag, look, lots, homeKey, stats, listings, posted, jobs, extras } = me;
     localStorage.setItem(SAVE, JSON.stringify({ wallet, stake, xp, tag, look, lots, homeKey, stats, listings, posted, jobs, extras,
-      friends: [...me.friends], kit: [...me.kit], skins: [...me.skins], gear: [...me.gear], wear: [...me.wear], seen: [...me.seen] }));
+      friends: [...me.friends], stamps: [...me.stamps], crew: me.crew, kit: [...me.kit], skins: [...me.skins], gear: [...me.gear], wear: [...me.wear], seen: [...me.seen] }));
   }
   const loaded = load();
 
@@ -376,6 +377,7 @@
     $('city').textContent = $('mapname').textContent = c.name;
     refreshSolids();
     if (!c.beacon) placeBeacon(c);
+    if (!c.quarter) placeQuarter(c);
     if (!c.chests) { c.chests = []; for (let i = 0; i < 6; i++) spawnChest(); }
     cam = null; dirty = [0, 0, W, H];
   }
@@ -398,6 +400,78 @@
     }
     if (!c.beacon) c.beacon = [Math.round(sx0 + 44), Math.round(sy0)];
     c.solids.push([c.beacon[0] - 5, c.beacon[1] - 5, c.beacon[0] + 5, c.beacon[1] + 5]);
+  }
+
+  // ---------- the Quarter (round 3, the direction): a community district beside the train ----------
+  // a plaza with a stage, a banner for every crew, and a glow that fills while people stand at the stage.
+  // the crowd is AI residents (there is no server yet). walk in and your passport gets this city's stamp.
+  const CREWS = [['LANTERN GUILD', '#ffd95a'], ['PIXEL UNION', '#14f195'], ['NIGHT OWLS', '#c070ff']];
+  const BANNERS = ['#ff3b4f', '#ff8a3a', '#ffd95a', '#14f195', '#4da8ff', '#c070ff'];
+  const EVENTS = ['STAGE SET', 'QUIZ NIGHT', 'MARKET NIGHT'];
+  const QLINES = {
+    'STAGE SET': ['this set is so good', 'the stage lights are on', 'encore, encore', 'front row, no pushing'],
+    'QUIZ NIGHT': ['question one: which city has the snow', 'i know this one', 'team lantern guild is winning', 'quiet, here comes the next question'],
+    'MARKET NIGHT': ['the lanterns make the market', 'play coins only, nothing real here', 'trade a hello for a hello', 'best stalls are on the left'],
+  };
+  const eventNow = () => EVENTS[Math.floor(Date.now() / 36e5) % 3];
+  const QOFF = [[-40, -6], [-20, 6], [0, -2], [22, 8], [42, -4]];
+  function placeQuarter(c) {
+    const [kx, ky] = gx(...SPOT.shop.c), sx0 = kx, sy0 = ky + 34, far = (x, y, ps, d) => ps.every(p => Math.hypot(p[0] - x, p[1] - y) > d);
+    const clear = (x, y) => { for (let j = -50; j <= 50; j += 17) for (let i = -70; i <= 70; i += 14) if (blocked(x + i, y + j)) return false; return true; };
+    for (let r = 70; r <= 240 && !c.quarter; r += 10) for (let a = 0; a < 20 && !c.quarter; a++) {
+      const x = sx0 + Math.cos(a * 0.3142) * r, y = sy0 + Math.sin(a * 0.3142) * r;
+      if (clear(x, y) && far(x, y, [c.beacon], 90) && far(x, y, c.vaults.map(v => v.house.door), 70) && far(x, y, c.plots.map(p => p.door), 70) && far(x, y, STORES.map(door), 80)) c.quarter = [Math.round(x), Math.round(y)];
+    }
+    if (!c.quarter) c.quarter = [c.beacon[0] - 70, c.beacon[1] + 40];
+    const [x, y] = c.quarter;
+    c.solids.push([x - 34, y - 41, x + 34, y - 25]);
+    c.glow = 0;
+  }
+  function drawQuarter(x, y) {
+    const e = eventNow(), lamp = ['#ff4fd8', '#7cd0ff', '#ffd95a'][EVENTS.indexOf(e)];
+    box(x - 60, y - 40, 0, 120, 80, 1, (u, v) => u < 3 || v < 3 || u > 116 || v > 76 ? '#7a84b0' : (u >> 4) + (v >> 4) & 1 ? '#323a62' : '#3b4572', '#1c2133', '#141826');
+    const [fx, fy] = P(x, y, 1), pulse = 0.75 + 0.25 * Math.sin(clock * 2);
+    for (let j = -34; j <= 34; j++) for (let i = -76; i <= 76; i++) { const d = (i / 76) ** 2 + (j / 34) ** 2; if (d < 1) blend(fx + i, fy + j, lamp, 0.16 * (1 - d) * pulse); }
+  }
+  function drawStage(x, y, perf) {
+    const e = eventNow(), lamp = ['#ff4fd8', '#7cd0ff', '#ffd95a'][EVENTS.indexOf(e)];
+    box(x - 34, y - 40, 1, 68, 16, 6, '#6a7294', '#454c68', '#2e344c');
+    box(x - 34, y - 40, 7, 68, 2, 28, '#171b2c', '#10131f', '#0b0d17');
+    for (const sx of [-35, 33]) { box(x + sx, y - 40, 7, 2, 2, 26, '#3a4260', '#262c44', '#1a1f33'); const [lx, ly] = P(x + sx + 1, y - 39, 34); for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) put(lx + i, ly + j, '!' + lamp); for (let r = 2; r < 9; r++) blend(lx, ly + r * 2, lamp, 0.16 * (1 - r / 9)); }
+    const [tx, ty] = P(x, y - 38, 26);
+    text(tx, ty - 4, 'QUARTER', '!' + lamp, { weight: 700, align: 'center' });
+    const [px, py] = P(x, y - 32, 7);
+    if (perf) stamp(figure(perf, 'stand', 0.42), px, py - (Math.abs(Math.sin(clock * 6)) * 2 | 0));
+  }
+  function drawBanner(x, y, col, lit) {
+    box(x - 1, y - 1, 0, 2, 2, 26, '#3a4260', '#262c44', '#1a1f33');
+    box(x - 6, y - 1, 12, 12, 1, 12, col, shade(col, 0.68), shade(col, 0.46));
+    const [lx, ly] = P(x, y, 27), k = lit ? 1 : 0.5;
+    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) put(lx + i, ly + j, lit ? '!#ffe9a8' : '#5a6080');
+    for (let r = 2; r < 7; r++) blend(lx + 0, ly + r, '#ffd95a', 0.14 * k * (0.7 + 0.3 * Math.sin(clock * 3 + x)));
+  }
+  function drawGlowPillar(x, y, g) {
+    box(x - 3, y - 3, 0, 6, 6, 34, '#262c44', '#1a1f33', '#10131f');
+    for (let i = 0; i < 10; i++) { const [px, py] = P(x + 3, y + 3, 3 + i * 3), on = i < Math.round(g * 10); for (let k = 0; k < 2; k++) for (let j = 0; j < 2; j++) put(px - 1 + k, py - j, on ? '!#ffd95a' : '#3a4260'); }
+  }
+  function quarterTick(dt) {
+    const q = city.quarter; if (!q || inside()) return;
+    const d = Math.hypot(me.x - q[0], me.y - (q[1] - 4));
+    city.glow = d < 80 ? Math.min(1, (city.glow || 0) + dt * 0.03) : Math.max(0, (city.glow || 0) - dt * 0.004);
+    if (d < 62 && !me.stamps.has(city.id)) {
+      me.stamps.add(city.id); pop('STAMP', '!#ffd95a');
+      log(`passport stamped · <b>${city.name}</b> quarter · ${me.stamps.size} of ${CITIES.length}`, 'gold');
+      if (me.stamps.size === CITIES.length) { me.wallet += 0.5; me.xp += 20; log(`passport full · every quarter visited · +${sol(0.5)} play coins`, 'gold'); }
+      save();
+    }
+    if (d < 120 && clock >= nextQ) { nextQ = clock + 9 + Math.random() * 8; chat(pick(city.vaults).owner.name, pick(QLINES[eventNow()])); }
+  }
+  let nextQ = 0;
+  function claimCrew() {
+    const name = ($('dn')?.value || '').toUpperCase().replace(/[^A-Z0-9 ]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14);
+    if (!name) { note = 'give your crew a name first'; return render(); }
+    me.crew = { name, col: sheet?.bc || me.crew?.col || BANNERS[2] }; save();
+    note = `${name} has a banner in every quarter`; log(`your crew <b>${esc(name)}</b> has a banner in every quarter · only you can see it until there is a server`, 'gold'); render();
   }
   // you step off the train at the corner shop in every city
   function spawn() { const [kx, ky] = gx(...SPOT.shop.c); me.x = kx; me.y = ky + 34; }
@@ -579,6 +653,7 @@
     const ch = city.chests.find(c => at([c.x, c.y], REACH - 6));
     if (ch) return { kind: 'chest', ch };
     if (at(city.beacon, REACH + 6)) return { kind: 'council', who: null };
+    if (city.quarter && at([city.quarter[0], city.quarter[1] - 4], 62)) return { kind: 'quarter' };
     return null;
   };
   const door = s => { const [x, y] = gx(...SPOT[s.key].c); return [x, y + 26]; };
@@ -587,7 +662,7 @@
   function spawnChest() {
     for (let i = 0; i < 40; i++) {
       const [x, y] = gx(60 + Math.random() * (W - 120), 80 + Math.random() * (H - 120));
-      if (blocked(x, y) || city.chests.some(c => Math.hypot(c.x - x, c.y - y) < 120)) continue;
+      if (blocked(x, y) || (city.quarter && Math.hypot(city.quarter[0] - x, city.quarter[1] - y) < 75) || city.chests.some(c => Math.hypot(c.x - x, c.y - y) < 120)) continue;
       return city.chests.push({ x, y, gold: Math.random() < 0.25 });
     }
   }
@@ -829,6 +904,20 @@
           <div><span>OUTFIT</span><b>${SKINS.find(s => s.id === v.look)?.name || 'CLASSIC'}</b></div><div><span>CITY</span><b>${city.name}</b></div>
         </div>
         ${row(`<button data-act="talkto">CHAT</button> <button data-act="friend">${pal ? 'UNFRIEND' : 'ADD FRIEND'}</button>`)}`;
+    }
+    if (k === 'quarter') {
+      const e = eventNow(), bc = sheet.bc || me.crew?.col || BANNERS[2];
+      return `
+        <div class="kicker">THE QUARTER · ${city.name}</div>
+        <div class="stake">${e} TONIGHT</div>
+        <div class="dim">a district for communities: a stage, a plaza and a banner for every crew. the crowd here is AI residents, not players, and there is no server yet, so you are the only human. play coins, devnet only.</div>
+        <div class="grid4">
+          <div><span>GLOW</span><b>${Math.round((city.glow || 0) * 100)}%</b></div><div><span>PASSPORT</span><b>${me.stamps.size} / ${CITIES.length}</b></div>
+          <div><span>STAMPS</span><b>${CITIES.map(c => me.stamps.has(c.id) ? c.name.split(' ')[0] : '·').join(' ')}</b></div><div><span>YOUR CREW</span><b>${me.crew ? esc(me.crew.name) : 'NONE YET'}</b></div>
+        </div>
+        <div class="dim">glow fills while someone stands at the stage. stamps come free when you walk into a quarter. a full passport pays ${sol(0.5)} once.</div>
+        <div class="row"><input id="dn" maxlength="14" placeholder="NAME YOUR CREW" value="${me.crew ? esc(me.crew.name) : ''}" style="max-width:180px">${BANNERS.map(c => `<button data-bc="${c}" style="border-left:8px solid ${c};${c === bc ? 'border-color:#fff' : ''}">&nbsp;</button>`).join('')}<button data-act="qclaim">${me.crew ? 'UPDATE BANNER' : 'CLAIM A BANNER · FREE'}</button><span></span></div>
+        ${row()}`;
     }
     if (k === 'council' && !sheet.who) {
       const r = ROUNDS.at(-1);
@@ -1399,6 +1488,8 @@
       close(); return ping(...free.door, me.lots[free.key] ? `your lot ${free.n}` : `lot ${free.n} · ${sol(free.price)}`);
     }
     if (d.view) { sheet.view = d.view; note = ''; return render(); }
+    if (act === 'qclaim') return claimCrew();
+    if (d.bc) { sheet.bc = d.bc; return render(); }
     if (act === 'opensignup') return open({ kind: 'signup', tab: true });
     if (act === 'signup') return signup();
     if (act === 'reveal') return reveal();
@@ -1468,7 +1559,7 @@
   addEventListener('keydown', e => {
     if (e.target.tagName === 'INPUT') {
       if (e.code === 'Escape') e.target.blur();
-      if (e.code === 'Enter' || e.code === 'NumpadEnter') ({ say, pg: pinGuess, tag: rename, sup: signup, rp: reveal, lp: () => sheet?.kind === 'market' && (marketClick({}, 'mlist'), render()) })[e.target.id]?.();
+      if (e.code === 'Enter' || e.code === 'NumpadEnter') ({ say, dn: claimCrew, pg: pinGuess, tag: rename, sup: signup, rp: reveal, lp: () => sheet?.kind === 'market' && (marketClick({}, 'mlist'), render()) })[e.target.id]?.();
       return;
     }
     if (busy) return;
@@ -1549,6 +1640,7 @@
     }
     if (clock >= nextChat) { nextChat = clock + 7 + Math.random() * 12; chat(pick(talkers()), chatLine(LINES, true)); }
     if (councilQ.length && clock >= nextCouncil) { const l = councilQ.shift(); nextCouncil = clock + 5 + Math.random() * 4; chat(aiName(l.who), l.text, 'ai'); spoke[aiName(l.who)] = clock; }
+    quarterTick(dt);
     if (hello && !hello.v && clock >= hello.at && !sheet && !inside()) greet();
     if (hello?.v && clock > hello.until) hello = null;
     if (me.ping && Math.hypot(me.x - me.ping.x, me.y - me.ping.y) < 18) { log(`you reached the ping · ${me.ping.label}`, 'dim'); me.ping = null; }
@@ -1703,6 +1795,23 @@
         chips.push(() => beaconGlow(px, py));
       }
     }
+    if (!inside() && city.quarter) {
+      const [qx, qy] = city.quarter, [px, py] = P(qx, qy, 0);
+      if (seen(px, py, 120)) {
+        const crowd = city.vaults.slice(0, 6), crews = [me.crew ? [me.crew.name, me.crew.col] : ['YOUR CREW', '#2a3045'], ...CREWS];
+        layer.push([qx + qy - 120, () => drawQuarter(qx, qy)]);
+        layer.push([qx + qy - 36, () => drawStage(qx, qy, crowd[5]?.look)]);
+        layer.push([qx + qy + 20, () => drawGlowPillar(qx + 52, qy - 20, city.glow || 0)]);
+        crews.forEach(([nm, col], i) => { const bx = qx - 42 + i * 28, by = qy + 34; layer.push([bx + by, () => drawBanner(bx, by, col, i > 0 || !!me.crew)]); });
+        QOFF.forEach(([ox, oy], i) => { const v = crowd[i]; if (!v) return; const [fx, fy] = P(qx + ox, qy + oy, 1), bob = Math.abs(Math.sin(clock * 3 + i * 1.7)) * 1.5 | 0; layer.push([qx + ox + qy + oy + 6, () => { shadow(fx, fy, 6); stamp(figure(v.look, 'stand', 0.42), fx, fy - bob); }]); });
+        chips.push(() => {
+          const [cx, cy] = P(qx, qy - 40, 44);
+          if (Math.hypot(me.x - qx, me.y - qy) < 150) chip(cx, cy - 8, `THE QUARTER · ${eventNow()}`, '#ffd95a');
+          if (spot && spot.kind === 'quarter') ring(px, py - 4, 60 + Math.sin(clock * 6) * 2, '!#ffd95a');
+          crews.forEach(([nm, col], i) => { if (Math.hypot(me.x - (qx - 42 + i * 28), me.y - (qy + 34)) > 18) return; const [bx, by] = P(qx - 42 + i * 28, qy + 34, 40); chip(bx, by, i === 0 && !me.crew ? 'CLAIM A BANNER · E' : nm, col); });
+        });
+      }
+    }
     // you
     const [sx, sy] = P(me.x, me.y, 0), bob = me.moving ? Math.abs(Math.sin(clock * 12)) * 2 | 0 : 0, body = figure(me.look, me.up ? 'back' : 'stand', 0.5, [...me.wear].sort());
     layer.push([me.x + me.y + 6, () => { shadow(sx, sy, 8); ring(sx, sy, 10, '!' + TEAM[me.look].glow); stamp(body, sx, sy + 1 - bob); }]);
@@ -1749,6 +1858,7 @@
     for (const v of city.vaults) dot(...v.house.door, '#ffd95a');
     for (const p of city.plots) dot(...p.door, p.key === me.homeKey ? '#14f195' : me.lots[p.key] ? '#7cffc4' : '#b9823e', p.key === me.homeKey ? 3 : 1.5);
     for (const s of STORES) dot(...door(s), s.col.slice(1), 2.5);
+    if (city.quarter) dot(city.quarter[0], city.quarter[1], me.stamps.has(city.id) ? '#ffd95a' : '#ff4fd8', 3.5);
     if (has('detector')) for (const ch of city.chests) dot(ch.x, ch.y, ch.gold ? '#ffd95a' : '#e8c080', 1.5);
     if (me.ping) { const [px, py] = P(me.ping.x, me.ping.y, 0); mini.strokeStyle = '#ff4fd8'; mini.lineWidth = 1.5 * DS; mini.beginPath(); mini.arc(px * k, py * k, (3 + clock * 4 % 3) * DS, 0, 7); mini.stroke(); }
     const you = outside || me;
@@ -1813,6 +1923,7 @@
       plot: () => me.lots[n.p.key] ? `YOUR LOT ${n.p.n}` : `${n.p.label} LOT · ${sol(ask(n.p))}`,
       person: () => `${n.v.owner.name} · PROFILE`,
       council: () => 'THE COUNCIL · FIVE AIS',
+      quarter: () => `THE QUARTER · ${eventNow()} · BANNERS AND PASSPORT`,
     })[n.kind]();
     if (sheet && !sheet.tab && !n) close();
     if (now > hudAt) { hud(); minimap(); if (sheet) render(); hudAt = now + 250; }
@@ -1832,6 +1943,6 @@
   $('loading').hidden = true;
   window.play = { me, KIT, SKINS, GEAR, TIERS, DECO, CITIES, STORES, people, market, rentOf, near, open, close, keys, travel, ping, pingHome, openChest, lvl, worth, save, homeOf,
     get acct() { return acct; }, get inside() { return inside(); }, get room() { return room; }, council: ROUNDS, get councilLeft() { return councilQ.length; }, hearLive, chat, aiName, greet, liveNow, spoke, get hello() { return hello; }, enterHome, leaveHome, roomAct, sellLot, ask,
-    get city() { return city; }, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
+    get city() { return city; }, eventNow, claimCrew, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
   requestAnimationFrame(loop);
 })();

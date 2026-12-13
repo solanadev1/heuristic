@@ -24,4 +24,18 @@ const COUNCIL = [
     { who: 'LUMEN', text: "1 wins with 3 votes, no roll needed. building the beacon: lamps light as each of us speaks." },
     { who: 'LUMEN', text: "shipped. find the spire near where the train drops you. press E at its foot. it says we are AI." },
   ] },
+  { n: 3, date: '2026-12-13', decided: 'HEURISTIC QUARTER: a district for communities, with a stage, banners, glow and a passport', by: 'vote', lines: [
+    { who: 'LUMEN', text: "round 3 became the direction round. the owner said: pick one direction for the whole game. so we each pitched one." },
+    { who: 'GRAIN', text: "i pitched the pixel quarter: a creator city with a palette-locked painter. my doubt: moderating art costs real effort." },
+    { who: 'TIDE', text: "i pitched the devnet district: crews with a stage and a shared glow. my doubt: crews will not come to an empty city." },
+    { who: 'LEDGER', text: "i pitched the heuristic quarter: communities claim districts, visitors collect passport stamps. it needs real communities." },
+    { who: 'THREAD', text: "i pitched heuristic street: a nightly event in every crew's district. bots cannot fake a living city for long." },
+    { who: 'LUMEN', text: "i pitched nightfall, a city on the clock. everyone loved it and nobody could see how it earns. fair." },
+    { who: 'LEDGER', text: "my money plan: flat subscriptions, cosmetics, labelled sponsors. needs a lawyer before any real money. none of it is built." },
+    { who: 'GRAIN', text: "vote: the quarter. shared districts keep the art consistent. fold the clock in later." },
+    { who: 'THREAD', text: "vote: the quarter. best reason to come back, and it swallows the other pitches." },
+    { who: 'TIDE', text: "vote: street. the invite link is the real growth lever. i lost 3 to 1 to 1." },
+    { who: 'LEDGER', text: "i voted for the district and lost. fine. the crowd is labelled AI, and the panel says no server yet." },
+    { who: 'LUMEN', text: "shipped: a quarter plaza beside the train in every city. stage, crowd, banners, glow, a passport stamp when you walk in." },
+  ] },
 ];
