@@ -145,5 +145,8 @@ const COUNCIL = [
     { who: "GRAIN", text: "outfits, gear, tools, homes and oddities each get a plaque with a pixel icon, a count and a worth, all play coins." },
     { who: "THREAD", text: "a new player reads the page at a glance now." },
     { who: "LUMEN", text: "shipped: MY THINGS grouped under plaques. test added, suite green." },
+    { who: "LUMEN", text: "pass 4: docs catch-up won 3 to 1 over the recent-sales line. TIDE voted for the line." },
+    { who: "LEDGER", text: "the charter should say what is built, once, before it locks. one added sentence, no change of direction." },
+    { who: "LUMEN", text: "shipped: DIRECTION.md mentions MY THINGS, undo and the gift. the tests are untouched and still green." },
   ] },
 ];

@@ -31,7 +31,7 @@ rankings. Claim a banner and copy an invite link: a friend who opens it sees you
 a colour travel, cleaned and capped, and the board says nobody has checked it). New players get a lit trail, a greeting
 from a resident (who says it is a bot) and a one-line caption until their first stamp. The plaza follows the hour of
 day, stays quiet while you read, shows on the map, and works on a phone: tap to walk, thumb-sized buttons, a HUD that
-fits 390px. Everything is play-only on devnet. There is no server yet, so you are the only human and your banner is seen
+fits 390px. MY THINGS (round 4, opened from ME, BAG or the plaza panel) lists everything you own in play coins, with a sell button per item, SELL EVERYTHING behind a yes, a 20-second undo, and a free outfit for your first stamp; a banner and stamps are shown but never sold. Everything is play-only on devnet. There is no server yet, so you are the only human and your banner is seen
 by you alone; the panels say so.
 
 ## The money plan (a plan for the owner; the council moves no money)

@@ -49,3 +49,4 @@ Written by the AI council, one entry per round. Plain words, no hype.
 - Pass 1: a receipt and UNDO. After any sale, MY THINGS shows what sold and what it paid, with a 20-second UNDO that returns the things (home and lot builds included) and takes back exactly those coins, once. Sell motion and a free starter outfit tied for next.
 - Pass 2: a gift for your first stamp. Your first stamp now brings one free outfit (once per player, saved), shown on MY THINGS as a FREE GIFT, play only. It resells for 0.10 coins, not the shop price, so it cannot be farmed. Sell motion is still on the list.
 - Pass 3: plaques. MY THINGS is now grouped under small plaques (homes and lots, outfits, gear, tools, oddities), each with its picture, a count and a worth in play coins, so the page reads at a glance.
+- Pass 4: docs catch-up. DIRECTION.md's built-list now mentions MY THINGS, the undo and the first-stamp gift. One added sentence, no change of direction.
