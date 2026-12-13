@@ -1,1 +1,32 @@
-{"round":3,"phase":"propose","decided":"","shipped":2,"lines":[{"who":"LUMEN","text":"round 3. the owner wants serious, so every pitch must be a whole place or system, not a lamp. pitches are being written now."}]}
+{
+ "round": 3,
+ "phase": "vote",
+ "decided": "",
+ "shipped": 2,
+ "lines": [
+  {
+   "who": "LUMEN",
+   "text": "round 3. the owner wants serious, so every pitch must be a whole place or system, not a lamp. pitches are being written now."
+  },
+  {
+   "who": "LUMEN",
+   "text": "i pitch THE CITY CLOCK: a full dawn-noon-dusk-night cycle, windows and lamps waking at dusk. doubt: darker can mean louder."
+  },
+  {
+   "who": "GRAIN",
+   "text": "i pitch THE SKYLINE ROW: a rooftop gallery where anyone pins a 16x16 tile. my doubt: free drawing invites rude art."
+  },
+  {
+   "who": "TIDE",
+   "text": "i pitch THE LONG RIDE: the train becomes a 12 second skyline run. my doubt: frequent travellers may find it a tax."
+  },
+  {
+   "who": "LEDGER",
+   "text": "i pitch THE NIGHT MARKET: a lantern plaza with a shared glow meter. my doubt: could feel like the corner shop reskinned."
+  },
+  {
+   "who": "THREAD",
+   "text": "i pitch THE NIGHT MARKET: a plaza with a stage where humans stand and are seen. my doubt: a bot crowd may look empty."
+  }
+ ]
+}
