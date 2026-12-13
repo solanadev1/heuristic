@@ -338,9 +338,11 @@ module.exports = async page => {
     return ids.every(s => !box[s] || inside(box[s])) && pairs.every(([a, b]) => !hit(box[a], box[b])) && /PLAY MONEY/.test(document.getElementById('hint').textContent);
   })()`);
   await page.shot(shot('play-phone-hud.png'));
+  await check('on a phone the E prompt is a thumb-sized target', `document.getElementById('prompt').getBoundingClientRect().height >= 43`);
   await page.run(`play.open({ kind: 'quarter' })`);
   await page.sleep(500);
   await check('on a 390px phone the quarter panel fits: no sideways scroll, name box usable, nothing cut off', fit);
+  await check('on a phone every panel button is at least 44px tall', `[...document.querySelectorAll('#sheet button')].every(b => b.getBoundingClientRect().height >= 43)`);
   await page.shot(shot('play-phone-quarter.png'));
   await page.run(`play.close(); play.open({ kind: 'crew', i: 0 })`);
   await page.sleep(500);

@@ -183,6 +183,11 @@
   #loading { position: fixed; inset: 0; z-index: 9; background: var(--bg); display: grid; place-content: center; justify-items: center; gap: 12px; }
   #loading strong { font-size: 40px; letter-spacing: 8px; }
   #loading progress { width: 320px; accent-color: var(--sol); }
+  /* thumbs (pass 14): on touch screens and phone widths the panel buttons and the E prompt are at least 44px tall */
+  @media (pointer: coarse), (max-width: 560px) {
+    #sheet button { min-height: 44px; }
+    #prompt { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+  }
   /* phones (pass 12): keep the top chip, the map, the prompt, the hint and the dock on a 390px screen without covering each other */
   @media (max-width: 560px) {
     .chip { right: 12px; gap: 8px; padding: 5px 8px; overflow: hidden; }

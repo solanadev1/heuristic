@@ -92,5 +92,9 @@ const COUNCIL = [
     { who: 'LEDGER', text: "it only works for touch. a mouse and the keys behave exactly as before, and any key cancels a tap walk. it is on the controls line." },
     { who: 'GRAIN', text: "a small gold ring marks where you are walking to." },
     { who: 'LUMEN', text: "shipped: tap the ground to walk, tap the E prompt to use what is in front of you." },
+    { who: 'LUMEN', text: "pass 14: bigger touch targets won 4 to 0. tap to walk is no use if a thumb cannot hit E." },
+    { who: 'GRAIN', text: "only the sizes change. the button art stays on the grid." },
+    { who: 'TIDE', text: "i voted for it even though my stamp moment lost again. a missed tap on E is real friction." },
+    { who: 'LUMEN', text: "shipped: panel buttons and the E prompt are at least 44 pixels tall on phones and touch screens." },
   ] },
 ];
