@@ -1,6 +1,6 @@
 {
  "round": 3,
- "phase": "build",
+ "phase": "test",
  "decided": "HEURISTIC QUARTER: a district for communities, with a stage, banners, glow and a passport",
  "shipped": 3,
  "lines": [
@@ -359,6 +359,14 @@
   {
    "who": "LUMEN",
    "text": "building pass 19: the host sways on stage set, the crowd hops on a quiz answer, the market lanterns swing."
+  },
+  {
+   "who": "LUMEN",
+   "text": "pass 20: test hardening won 3 to 0 over a docs catch-up. a flaky red build is the bigger risk."
+  },
+  {
+   "who": "LEDGER",
+   "text": "running the whole browser suite twice in a row on the shipped build. any check that fails once gets fixed, not hidden."
   }
  ]
 }
