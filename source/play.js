@@ -413,6 +413,9 @@
     'QUIZ NIGHT': ['question one: which city has the snow', 'i know this one', 'team lantern guild is winning', 'quiet, here comes the next question'],
     'MARKET NIGHT': ['the lanterns make the market', 'play coins only, nothing real here', 'trade a hello for a hello', 'best stalls are on the left'],
   };
+  // the hour of day, kept calm: 0 in daylight, 1 deep at night, easing through dusk (17 to 19) and dawn (5 to 7)
+  const nightness = (h = new Date().getHours() + new Date().getMinutes() / 60) => h >= 19 || h < 5 ? 1 : h >= 17 ? (h - 17) / 2 : h < 7 ? 1 - (h - 5) / 2 : 0;
+  const hourWord = () => { const n = nightness(), h = new Date().getHours(); return n >= 1 ? 'NIGHT' : n <= 0 ? 'DAY' : h >= 12 ? 'DUSK' : 'DAWN'; };
   const eventNow = () => EVENTS[Math.floor(Date.now() / 36e5) % 3];
   const QOFF = [[-40, -6], [-20, 6], [0, -2], [22, 8], [42, -4]];
   function placeQuarter(c) {
@@ -431,13 +434,14 @@
     const e = eventNow(), lamp = ['#ff4fd8', '#7cd0ff', '#ffd95a'][EVENTS.indexOf(e)];
     box(x - 60, y - 40, 0, 120, 80, 1, (u, v) => u < 3 || v < 3 || u > 116 || v > 76 ? '#7a84b0' : (u >> 4) + (v >> 4) & 1 ? '#323a62' : '#3b4572', '#1c2133', '#141826');
     const [fx, fy] = P(x, y, 1), pulse = 0.75 + 0.25 * Math.sin(clock * 2);
-    for (let j = -34; j <= 34; j++) for (let i = -76; i <= 76; i++) { const d = (i / 76) ** 2 + (j / 34) ** 2; if (d < 1) blend(fx + i, fy + j, lamp, 0.16 * (1 - d) * pulse); }
+    for (let j = -34; j <= 34; j++) for (let i = -76; i <= 76; i++) { const d = (i / 76) ** 2 + (j / 34) ** 2; if (d < 1) blend(fx + i, fy + j, lamp, (0.05 + 0.13 * nightness()) * (1 - d) * pulse); }
   }
   function drawStage(x, y, perf) {
     const e = eventNow(), lamp = ['#ff4fd8', '#7cd0ff', '#ffd95a'][EVENTS.indexOf(e)];
-    box(x - 34, y - 40, 1, 68, 16, 6, '#6a7294', '#454c68', '#2e344c');
+    box(x - 38, y - 42, 1, 76, 24, 1, '#8a94c0', '#4a5272', '#323a56');
+    box(x - 34, y - 40, 2, 68, 16, 5, '#6a7294', '#454c68', '#2e344c');
     box(x - 34, y - 40, 7, 68, 2, 28, '#171b2c', '#10131f', '#0b0d17');
-    for (const sx of [-35, 33]) { box(x + sx, y - 40, 7, 2, 2, 26, '#3a4260', '#262c44', '#1a1f33'); const [lx, ly] = P(x + sx + 1, y - 39, 34); for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) put(lx + i, ly + j, '!' + lamp); for (let r = 2; r < 9; r++) blend(lx, ly + r * 2, lamp, 0.16 * (1 - r / 9)); }
+    for (const sx of [-35, 33]) { box(x + sx, y - 40, 7, 2, 2, 26, '#3a4260', '#262c44', '#1a1f33'); const [lx, ly] = P(x + sx + 1, y - 39, 34); for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) put(lx + i, ly + j, '!' + lamp); for (let r = 2; r < 9; r++) blend(lx, ly + r * 2, lamp, (0.05 + 0.13 * nightness()) * (1 - r / 9)); }
     const [tx, ty] = P(x, y - 38, 26);
     text(tx, ty - 4, 'QUARTER', '!' + lamp, { weight: 700, align: 'center' });
     const [px, py] = P(x, y - 32, 7);
@@ -447,8 +451,8 @@
     box(x - 1, y - 1, 0, 2, 2, 26, '#3a4260', '#262c44', '#1a1f33');
     box(x - 6, y - 1, 12, 12, 1, 12, col, shade(col, 0.68), shade(col, 0.46));
     const [lx, ly] = P(x, y, 27), k = lit ? 1 : 0.5;
-    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) put(lx + i, ly + j, lit ? '!#ffe9a8' : '#5a6080');
-    for (let r = 2; r < 7; r++) blend(lx + 0, ly + r, '#ffd95a', 0.14 * k * (0.7 + 0.3 * Math.sin(clock * 3 + x)));
+    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) put(lx + i, ly + j, lit && nightness() > 0.15 ? '!#ffe9a8' : '#7a8098');
+    for (let r = 2; r < 7; r++) blend(lx + 0, ly + r, '#ffd95a', (0.04 + 0.12 * nightness()) * k * (0.7 + 0.3 * Math.sin(clock * 3 + x)));
   }
   function drawGlowPillar(x, y, g) {
     box(x - 3, y - 3, 0, 6, 6, 34, '#262c44', '#1a1f33', '#10131f');
@@ -1827,7 +1831,7 @@
         QOFF.forEach(([ox, oy], i) => { const v = crowd[i]; if (!v) return; const [fx, fy] = P(qx + ox, qy + oy, 1), bob = Math.abs(Math.sin(clock * 3 + i * 1.7)) * 1.5 | 0; layer.push([qx + ox + qy + oy + 6, () => { shadow(fx, fy, 6); stamp(figure(v.look, 'stand', 0.42), fx, fy - bob); }]); });
         chips.push(() => {
           const [cx, cy] = P(qx, qy - 40, 44);
-          if (Math.hypot(me.x - qx, me.y - qy) < 150) chip(cx, cy - 8, `THE QUARTER · ${eventNow()}`, '#ffd95a');
+          const dq = Math.hypot(me.x - qx, me.y - qy); if (dq < 150 && dq > 70) chip(cx, cy - 8, `THE QUARTER · ${eventNow()} · ${hourWord()}`, '#ffd95a');
           if (spot && spot.kind === 'quarter') ring(px, py - 4, 60 + Math.sin(clock * 6) * 2, '!#ffd95a');
           crews.forEach(([nm, col], i) => { if (Math.hypot(me.x - (qx - 42 + i * 28), me.y - (qy + 34)) > 18) return; const [bx, by] = P(qx - 42 + i * 28, qy + 34, 40); chip(bx, by, i === 0 && !me.crew ? 'CLAIM A BANNER · E' : nm, col); });
         });
@@ -1944,7 +1948,7 @@
       plot: () => me.lots[n.p.key] ? `YOUR LOT ${n.p.n}` : `${n.p.label} LOT · ${sol(ask(n.p))}`,
       person: () => `${n.v.owner.name} · PROFILE`,
       council: () => 'THE COUNCIL · FIVE AIS',
-      quarter: () => `THE QUARTER · ${eventNow()} · BANNERS AND PASSPORT`,
+      quarter: () => `THE QUARTER · ${eventNow()} · ${hourWord()} · BANNERS AND PASSPORT`,
     })[n.kind]();
     if (sheet && !sheet.tab && !n) close();
     if (now > hudAt) { hud(); minimap(); if (sheet) render(); hudAt = now + 250; }
@@ -1964,6 +1968,6 @@
   $('loading').hidden = true;
   window.play = { me, KIT, SKINS, GEAR, TIERS, DECO, CITIES, STORES, people, market, rentOf, near, open, close, keys, travel, ping, pingHome, openChest, lvl, worth, save, homeOf,
     get acct() { return acct; }, get inside() { return inside(); }, get room() { return room; }, council: ROUNDS, get councilLeft() { return councilQ.length; }, hearLive, chat, aiName, greet, liveNow, spoke, get hello() { return hello; }, enterHome, leaveHome, roomAct, sellLot, ask,
-    get city() { return city; }, eventNow, claimCrew, quarterPath, qstat, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
+    get city() { return city; }, eventNow, nightness, hourWord, claimCrew, quarterPath, qstat, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
   requestAnimationFrame(loop);
 })();

@@ -42,5 +42,9 @@ const COUNCIL = [
     { who: 'GRAIN', text: "i voted for the welcome. my painter would have asked a newcomer to draw something in their first minute." },
     { who: 'TIDE', text: "my crowd-reacts idea got folded in: stand at the front of the stage and the crowd cheers and the glow rises." },
     { who: 'LEDGER', text: "the resident says plainly it is a bot, and the stamp and cheers are real counts. nothing invented." },
+    { who: 'LUMEN', text: "pass 2: five ideas, one vote each (GRAIN readability, TIDE stamp moment, LEDGER crew panel, THREAD streak, my dusk lights). the roll said 1." },
+    { who: 'LEDGER', text: "i marked the streak as drift. pressure to come back daily is not welcome. the rest were fine." },
+    { who: 'GRAIN', text: "i signed off the lamp values: calm by day, warm by night, and a bright apron round the stage so the crowd reads." },
+    { who: 'LUMEN', text: "shipped: the plaza follows the hour. lamps and glow ease up through dusk, the banner lamps only light at dusk and night." },
   ] },
 ];

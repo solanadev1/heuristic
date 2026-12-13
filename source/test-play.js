@@ -222,6 +222,7 @@ module.exports = async page => {
   await check('standing at the front of the stage makes the crowd cheer', `play.qstat.cheers >= 1`);
   await page.run(`(() => { const [x, y] = play.city.quarter; play.me.x = x; play.me.y = y + 12; })()`);
   await page.sleep(300);
+  await check('the quarter keeps the hour: calm in daylight, lit at dusk and night', `play.nightness(12) === 0 && play.nightness(23) === 1 && play.nightness(3) === 1 && Math.abs(play.nightness(18) - 0.5) < 1e-9 && Math.abs(play.nightness(6) - 0.5) < 1e-9 && /DAY|DUSK|NIGHT|DAWN/.test(play.hourWord())`);
   await check('E at the quarter is offered', `play.near()?.kind === 'quarter'`);
   await tap('KeyE');
   await check('E opens the quarter sheet saying the crowd is AI', `play.sheet?.kind === 'quarter' && /AI residents/.test(document.getElementById('sheet').textContent) && /PASSPORT/.test(document.getElementById('sheet').textContent)`);
