@@ -170,11 +170,15 @@ module.exports = async page => {
   // the council's newest round plays in chat (or there is no round yet)
   await check('the council log loads and its lines play', `Array.isArray(play.council) && (!play.council.length || play.councilLeft < play.council.at(-1).lines.length)`);
   // a live round: its talk queues once, and when it ships a button offers the new build
-  await page.run(`window._cl = play.councilLeft; const n = (play.council.at(-1)?.n || 0) + 1;
+  await check('live council talk queues once and a shipped round offers a reload', `(() => { const c = play.councilLeft, n = (play.council.at(-1)?.n || 0) + 1;
     play.hearLive({ round: n, lines: [{ who: 'AGENT 2 · GRAIN', text: 'a' }] });
-    play.hearLive({ round: n, lines: [{ who: 'AGENT 2 · GRAIN', text: 'a' }, { who: 'AGENT 3 · TIDE', text: 'b' }], shipped: n }); 0`);
-  await check('live council talk queues once and a shipped round offers a reload', `play.councilLeft === window._cl + 2 && !document.getElementById('fresh').hidden`);
+    play.hearLive({ round: n, lines: [{ who: 'AGENT 2 · GRAIN', text: 'a' }, { who: 'AGENT 3 · TIDE', text: 'b' }], shipped: n });
+    return play.councilLeft === c + 2 && !document.getElementById('fresh').hidden; })()`);
   await page.run(`document.getElementById('fresh').hidden = true; 0`);
+  await check('a first visit gets one hello from the nearest resident, and E clears the marker', `(() => { play.close(); play.greet();
+    const v = play.hello?.v, said = [...document.querySelectorAll('#chat li')].some(l => /welcome in\\. i'm a bot/.test(l.textContent));
+    dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyE' })); play.close();
+    return !!v && said && play.hello === null; })()`);
 
   // sign-up wallet
   await page.run(`play.open({ kind: 'signup', tab: true })`);
@@ -192,7 +196,8 @@ module.exports = async page => {
 
   // another city, then home
   await page.run(`void play.travel(play.CITIES[2])`);
-  await page.until(`play.city.id === 'frost' && document.getElementById('loading').hidden`);
+  try { await page.until(`play.city.id === 'frost' && document.getElementById('loading').hidden`); }
+  catch (e) { console.log('DEBUG', await page.run(`JSON.stringify({ id: play.city.id, l: document.getElementById('loading').hidden, t: document.getElementById('loading').textContent, sheet: !!document.querySelector('#sheet:not([hidden])'), home: play.me.inside })`)); throw e; }
   await check('frost: arrive at its corner shop, lots cheaper than neon', `(() => { const [x, y] = gx(...SPOT.shop.c); return Math.hypot(play.me.x - x, play.me.y - y - 34) < 1 && play.city.plots.find(p => p.prime).price < play.CITIES[0].plots.find(p => p.prime).price; })()`);
   await page.sleep(700);
   await page.shot(shot('play-frost.png'));

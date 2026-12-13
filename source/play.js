@@ -1430,6 +1430,7 @@
       if (e.code === 'KeyH') return hideHud();
       if (e.code === 'KeyZ') return bigMap();
       if (POPKEYS[e.code]) return togglePop(POPKEYS[e.code]);
+      if ((e.code === 'KeyT' || e.code === 'KeyE') && hello?.v) hello = null;
       if (e.code === 'KeyT') { e.preventDefault(); if (!$('p-chat').classList.contains('open')) togglePop('p-chat'); return $('say').focus(); }
       if (e.code === 'KeyE' || e.code === 'Enter') {
         if (sheet) return close();
@@ -1466,6 +1467,17 @@
   } catch {}
   $('say').addEventListener('focus', () => keys.clear());
 
+  // ---------- first visit: the nearest resident says hello (council round 1) ----------
+  // once only (a returning save skips it), it waits until no sheet is open, says plainly it is a bot,
+  // and a soft blue ring marks the greeter until your first E or T, or a minute goes by
+  let hello = loaded ? null : { at: 3 };
+  function greet() {
+    const d = v => Math.hypot(v.house.door[0] - me.x, v.house.door[1] - me.y), v = city.vaults.slice().sort((a, b) => d(a) - d(b))[0];
+    if (!v) return (hello = null);
+    hello = { v, until: clock + 60 };
+    chat(v.owner.name, `hey ${(me.tag || 'runner').toLowerCase()}, welcome in. i'm a bot who lives here. walk up and press E to visit, or T to chat`);
+  }
+
   // ---------- the rest of the world, ticking ----------
   let clock = 0, nextChat = 4, rentAt = 60, marketAt = 6;
   function tick(dt) {
@@ -1487,6 +1499,8 @@
     }
     if (clock >= nextChat) { nextChat = clock + 7 + Math.random() * 12; chat(pick(talkers()), chatLine(LINES, true)); }
     if (councilQ.length && clock >= nextCouncil) { const l = councilQ.shift(); nextCouncil = clock + 5 + Math.random() * 4; chat(`${l.who} · AI`, l.text, 'ai'); }
+    if (hello && !hello.v && clock >= hello.at && !sheet && !inside()) greet();
+    if (hello?.v && clock > hello.until) hello = null;
     if (me.ping && Math.hypot(me.x - me.ping.x, me.y - me.ping.y) < 18) { log(`you reached the ping · ${me.ping.label}`, 'dim'); me.ping = null; }
   }
 
@@ -1584,6 +1598,7 @@
       if (h.mansion) layer.push([h.x + h.y + 57 + 44 + 21, () => lambo(h.x + 57, h.y + 30, LAMBO[h.x / PITCH & 3 | (h.y / PITCH & 1)] || LAMBO[0], true)]);
       chips.push(() => {
         if (spot && spot.v === v) ring(sx, sy - 4, 12 + Math.sin(clock * 6) * 2, '!#ffd95a');
+        else if (hello?.v === v) ring(sx, sy - 4, 13 + Math.sin(clock * 2.5) * 3, '!#8fd3ff');
         const [bx, by] = P(v.house.x + 26, v.house.y + 26, v.house.h + 34 + Math.sin(clock * 2 + v.house.x) * 2);
         for (let j = -4; j <= 4; j++) for (let i = -4; i <= 4; i++) if (Math.abs(i) + Math.abs(j) <= 4) put(bx + i, by + j, me.friends.has(v.owner.name) ? '!#7dffb0' : '!#ffd95a');
         if (Math.hypot(me.x - dx, me.y - dy) < 110) chip(bx, by - 22, v.owner.name, '#ffd95a', '#ffffff');
@@ -1738,7 +1753,7 @@
   if (!acct && !fresh) loaded ? log('no wallet yet · PROFILE (P) makes you a devnet one', 'dim') : open({ kind: 'signup', tab: true });
   $('loading').hidden = true;
   window.play = { me, KIT, SKINS, GEAR, TIERS, DECO, CITIES, STORES, people, market, rentOf, near, open, close, keys, travel, ping, pingHome, openChest, lvl, worth, save, homeOf,
-    get acct() { return acct; }, get inside() { return inside(); }, get room() { return room; }, council: ROUNDS, get councilLeft() { return councilQ.length; }, hearLive, enterHome, leaveHome, roomAct, sellLot, ask,
+    get acct() { return acct; }, get inside() { return inside(); }, get room() { return room; }, council: ROUNDS, get councilLeft() { return councilQ.length; }, hearLive, greet, get hello() { return hello; }, enterHome, leaveHome, roomAct, sellLot, ask,
     get city() { return city; }, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
   requestAnimationFrame(loop);
 })();
