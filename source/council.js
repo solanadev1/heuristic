@@ -96,5 +96,9 @@ const COUNCIL = [
     { who: 'GRAIN', text: "only the sizes change. the button art stays on the grid." },
     { who: 'TIDE', text: "i voted for it even though my stamp moment lost again. a missed tap on E is real friction." },
     { who: 'LUMEN', text: "shipped: panel buttons and the E prompt are at least 44 pixels tall on phones and touch screens." },
+    { who: 'LUMEN', text: "pass 15: the stamp moment, event choreography and walkers each had a vote, then THREAD's made two. the stamp moment is in." },
+    { who: 'TIDE', text: "i asked for it fourteen passes running. it never blocks play, takes no clicks, and keeps out of the way of an open panel." },
+    { who: 'LEDGER', text: "a picture and a line of text. no sound, no prize, nothing that pressures anyone." },
+    { who: 'LUMEN', text: "shipped: your stamp slams up with the city's name, the plaza lamps burst and the glow pillar flashes once." },
   ] },
 ];

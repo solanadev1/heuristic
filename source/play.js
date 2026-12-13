@@ -457,8 +457,9 @@
     for (let r = 2; r < 7; r++) blend(lx + 0, ly + r, '#ffd95a', (0.04 + 0.12 * nightness()) * k * (0.7 + 0.3 * Math.sin(clock * 3 + x)));
   }
   function drawGlowPillar(x, y, g) {
+    const fx = clock - stampFx.t0;
     box(x - 3, y - 3, 0, 6, 6, 34, '#262c44', '#1a1f33', '#10131f');
-    for (let i = 0; i < 10; i++) { const [px, py] = P(x + 3, y + 3, 3 + i * 3), on = i < Math.round(g * 10); for (let k = 0; k < 2; k++) for (let j = 0; j < 2; j++) put(px - 1 + k, py - j, on ? '!#ffd95a' : '#3a4260'); }
+    for (let i = 0; i < 10; i++) { const [px, py] = P(x + 3, y + 3, 3 + i * 3), on = i < Math.round(g * 10) || (fx >= 0 && fx < 1.2 && (i + (fx * 14 | 0)) % 3 === 0); for (let k = 0; k < 2; k++) for (let j = 0; j < 2; j++) put(px - 1 + k, py - j, on ? '!#ffd95a' : '#3a4260'); }
   }
   function quarterTick(dt) {
     const q = city.quarter; if (!q || inside()) return;
@@ -474,7 +475,7 @@
     }
     if (d < 62 && !me.stamps.has(city.id)) {
       if (!me.stamps.size) { qstat.greets++; chat(nearestResident().owner.name, `welcome to the quarter, ${me.tag}. tonight is ${eventNow().toLowerCase()}. press E for banners and your passport. i am a bot`, 'dim'); }
-      me.stamps.add(city.id); pop('STAMP', '!#ffd95a');
+      me.stamps.add(city.id); pop('STAMP', '!#ffd95a'); stampMoment(city);
       log(`passport stamped · <b>${city.name}</b> quarter · ${me.stamps.size} of ${CITIES.length}`, 'gold');
       if (me.stamps.size === CITIES.length) { me.wallet += 0.5; me.xp += 20; log(`passport full · every quarter visited · +${sol(0.5)} play coins`, 'gold'); }
       save();
@@ -540,6 +541,17 @@
     else if (c.sky === 'embers') { for (let x = 8; x < 16; x++) for (let y = 4; y < 9; y++) if (Math.hypot(x - 11.5, y - 9) < 3.6) dot(x, y, 1, 1, a); }
     else for (const [x, y] of [[8, 6], [12, 5], [15, 7], [10, 8], [13, 9]]) dot(x, y, 1, 1, got ? '#e8f4ff' : a);
     return stampArt[key] = cv.toDataURL();
+  }
+  // the stamp moment (pass 15): earning a stamp slams its picture up for a couple of seconds, bursts the plaza lamps and flashes the glow
+  // pillar. it never takes a key or blocks the world, and it stays out of the way if a panel is open.
+  let stampFx = { t0: -99 };
+  function stampMoment(c) {
+    stampFx = { t0: clock };
+    if (sheet) return;
+    document.getElementById('stampfx')?.remove();
+    const el = document.createElement('div'); el.id = 'stampfx'; el.setAttribute('role', 'status');
+    el.innerHTML = `<img alt="" src="${stampPic(c, true)}"><div>STAMPED · ${esc(c.name)}</div>`;
+    document.body.appendChild(el); setTimeout(() => el.remove(), 2400);
   }
   let lastShow = null;
   function drawStall(x, y, col, lit) {
@@ -1960,6 +1972,8 @@
           const [cx, cy] = P(qx, qy - 40, 44);
           const dq = Math.hypot(me.x - qx, me.y - qy); if (dq < 150 && dq > 70) chip(cx, cy - 8, `THE QUARTER · ${eventNow()} · ${hourWord()}`, '#ffd95a');
           if (quarterCaption() && dq < 150) chip(cx, cy + (dq > 70 ? 10 : -8), quarterCaption(), '#8fd3ff');
+          const ft = clock - stampFx.t0;
+          if (ft >= 0 && ft < 1.6) { ring(px, py - 6, 14 + ft * 70, '!#ffd95a'); ring(px, py - 6, 8 + ft * 46, '!#ffffff'); for (let k = 0; k < 14; k++) { const a = k * 0.449 + ft, r = 10 + ft * 56 * (0.6 + (k % 3) * 0.2); put(px + Math.cos(a) * r, py - 6 + Math.sin(a) * r * 0.5 - ft * 8, k % 2 ? '!#ffe9a8' : '!#ffd95a'); } }
           if (spot && spot.kind === 'quarter') ring(px, py - 4, 60 + Math.sin(clock * 6) * 2, '!#ffd95a');
           crews.forEach(([nm, col], i) => { if (Math.hypot(me.x - (qx - 42 + i * 28), me.y - (qy + 34)) > 18) return; const [bx, by] = P(qx - 42 + i * 28, qy + 34, 40); chip(bx, by, i === 0 && c0[2] === false ? 'CLAIM A BANNER · E' : i === 0 && c0[2] === 'invite' ? nm + ' · INVITE' : nm, col); });
         });
@@ -2104,6 +2118,6 @@
   $('loading').hidden = true;
   window.play = { me, KIT, SKINS, GEAR, TIERS, DECO, CITIES, STORES, people, market, rentOf, near, open, close, keys, travel, ping, pingHome, openChest, lvl, worth, save, homeOf,
     get acct() { return acct; }, get inside() { return inside(); }, get room() { return room; }, council: ROUNDS, get councilLeft() { return councilQ.length; }, hearLive, chat, aiName, greet, liveNow, spoke, get hello() { return hello; }, enterHome, leaveHome, roomAct, sellLot, ask,
-    get city() { return city; }, eventNow, quarterCaption, get walkTo() { return walkTo; }, qreset: () => { nextCheer = 0; nextQ = 0; lastShow = null; }, showNow, markerPixel: () => { const [x, y] = P(...city.quarter, 0), k = MAPW / W; return [...mini.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data]; }, EVENTS, crewInfo, invite, inviteLink, cleanCrew, nextEvent, nightness, hourWord, claimCrew, quarterPath, qstat, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
+    get city() { return city; }, eventNow, stampFxAt: () => stampFx.t0, quarterCaption, get walkTo() { return walkTo; }, qreset: () => { nextCheer = 0; nextQ = 0; lastShow = null; }, showNow, markerPixel: () => { const [x, y] = P(...city.quarter, 0), k = MAPW / W; return [...mini.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data]; }, EVENTS, crewInfo, invite, inviteLink, cleanCrew, nextEvent, nightness, hourWord, claimCrew, quarterPath, qstat, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
   requestAnimationFrame(loop);
 })();

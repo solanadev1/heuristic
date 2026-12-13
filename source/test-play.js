@@ -218,6 +218,7 @@ module.exports = async page => {
   await page.run(`(() => { const [x, y] = play.city.quarter; play.me.x = x; play.me.y = y + 12; })()`);
   await page.sleep(900);
   await check('walking into the quarter stamps your passport', `play.me.stamps.has('neon') && play.city.glow > 0`);
+  await check('earning a stamp slams its picture up, with the city named, and it takes no clicks', `(() => { const e = document.getElementById('stampfx'); return !!e && e.querySelector('img').src.startsWith('data:image/png') && /NEON BAY/.test(e.textContent) && getComputedStyle(e).pointerEvents === 'none' && play.stampFxAt() > -90; })()`);
   await check('the first stamp brings a hello from a resident and ends the trail and the caption', `play.qstat.greets >= 1 && !play.quarterPath() && play.quarterCaption() === ''`);
   await page.run(`(() => { const [x, y] = play.city.quarter; play.me.x = x; play.me.y = y - 14; })()`);
   await page.sleep(700);
@@ -247,6 +248,7 @@ module.exports = async page => {
   await check('closing the panel lets the plaza talk again', `JSON.stringify([play.qstat.cheers, play.qstat.shows]) !== ${JSON.stringify(q0)}`);
   await page.run(`(() => { const [x, y] = play.city.quarter; play.me.x = x; play.me.y = y + 12; })()`);
   await page.sleep(300);
+  await check('the stamp moment is gone by now and never blocked play', `!document.getElementById('stampfx')`);
   await check('E at the quarter is offered', `play.near()?.kind === 'quarter'`);
   await tap('KeyE');
   await check('E opens the quarter sheet saying the crowd is AI', `play.sheet?.kind === 'quarter' && /AI residents/.test(document.getElementById('sheet').textContent) && /PASSPORT/.test(document.getElementById('sheet').textContent)`);
