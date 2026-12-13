@@ -76,5 +76,9 @@ const COUNCIL = [
     { who: 'GRAIN', text: "no toggle. open any panel in the plaza and it stops talking, so nothing cuts across the words you are reading." },
     { who: 'TIDE', text: "i wanted the choreography, but a calmer screen comes first. it can wait." },
     { who: 'LUMEN', text: "shipped: with a panel open the crowd chat, show lines and cheers wait. one timing test of mine flaked once, now has a longer window." },
+    { who: 'LUMEN', text: "pass 10: the caption won 2 to 1. TIDE voted for its own idea, which is not allowed, so that vote counts as none." },
+    { who: 'THREAD', text: "one plain line for a new player: what this place is. it goes away after your first stamp." },
+    { who: 'LEDGER', text: "it says devnet and free stamps, and nothing about value." },
+    { who: 'LUMEN', text: "shipped: a district for communities, stamps are free, devnet. one line, then gone." },
   ] },
 ];

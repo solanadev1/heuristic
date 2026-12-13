@@ -552,6 +552,8 @@
   let nextQ = 0, nextCheer = 0, welcomed = false;
   const qstat = { greets: 0, cheers: 0, shows: 0 };
   // the first-minute welcome: until your first stamp, a trail of lit dots runs from you to the plaza and a resident says hello
+  // one calm line that says what this place is, until your first stamp (pass 10)
+  const quarterCaption = () => me.stamps.size === 0 ? 'A DISTRICT FOR COMMUNITIES · STAMPS ARE FREE · DEVNET' : '';
   const quarterPath = () => !!city.quarter && !inside() && me.stamps.size === 0 && Math.hypot(me.x - city.quarter[0], me.y - city.quarter[1]) > 60;
   const nearestResident = () => city.vaults.slice().sort((a, b) => Math.hypot(a.house.door[0] - me.x, a.house.door[1] - me.y) - Math.hypot(b.house.door[0] - me.x, b.house.door[1] - me.y))[0];
   function drawPath() {
@@ -1930,6 +1932,7 @@
         chips.push(() => {
           const [cx, cy] = P(qx, qy - 40, 44);
           const dq = Math.hypot(me.x - qx, me.y - qy); if (dq < 150 && dq > 70) chip(cx, cy - 8, `THE QUARTER · ${eventNow()} · ${hourWord()}`, '#ffd95a');
+          if (quarterCaption() && dq < 150) chip(cx, cy + (dq > 70 ? 10 : -8), quarterCaption(), '#8fd3ff');
           if (spot && spot.kind === 'quarter') ring(px, py - 4, 60 + Math.sin(clock * 6) * 2, '!#ffd95a');
           crews.forEach(([nm, col], i) => { if (Math.hypot(me.x - (qx - 42 + i * 28), me.y - (qy + 34)) > 18) return; const [bx, by] = P(qx - 42 + i * 28, qy + 34, 40); chip(bx, by, i === 0 && c0[2] === false ? 'CLAIM A BANNER · E' : i === 0 && c0[2] === 'invite' ? nm + ' · INVITE' : nm, col); });
         });
@@ -2073,6 +2076,6 @@
   $('loading').hidden = true;
   window.play = { me, KIT, SKINS, GEAR, TIERS, DECO, CITIES, STORES, people, market, rentOf, near, open, close, keys, travel, ping, pingHome, openChest, lvl, worth, save, homeOf,
     get acct() { return acct; }, get inside() { return inside(); }, get room() { return room; }, council: ROUNDS, get councilLeft() { return councilQ.length; }, hearLive, chat, aiName, greet, liveNow, spoke, get hello() { return hello; }, enterHome, leaveHome, roomAct, sellLot, ask,
-    get city() { return city; }, eventNow, qreset: () => { nextCheer = 0; nextQ = 0; lastShow = null; }, showNow, markerPixel: () => { const [x, y] = P(...city.quarter, 0), k = MAPW / W; return [...mini.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data]; }, EVENTS, crewInfo, invite, inviteLink, cleanCrew, nextEvent, nightness, hourWord, claimCrew, quarterPath, qstat, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
+    get city() { return city; }, eventNow, quarterCaption, qreset: () => { nextCheer = 0; nextQ = 0; lastShow = null; }, showNow, markerPixel: () => { const [x, y] = P(...city.quarter, 0), k = MAPW / W; return [...mini.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data]; }, EVENTS, crewInfo, invite, inviteLink, cleanCrew, nextEvent, nightness, hourWord, claimCrew, quarterPath, qstat, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
   requestAnimationFrame(loop);
 })();
