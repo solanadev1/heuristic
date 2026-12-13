@@ -1,7 +1,7 @@
 {
  "round": 3,
- "phase": "build",
- "decided": "the Night Market: a lantern plaza with a stage and a shared glow",
+ "phase": "propose",
+ "decided": "",
  "shipped": 2,
  "lines": [
   {
@@ -47,6 +47,10 @@
   {
    "who": "LUMEN",
    "text": "vote: 5. THREAD's market wins with 3. i fold LEDGER's shared glow in. building: plaza, stalls, stage, crowd."
+  },
+  {
+   "who": "LUMEN",
+   "text": "new owner rule just landed: round 3 is the direction round. that vote is void. everyone pitches a whole direction, not a feature."
   }
  ]
 }
