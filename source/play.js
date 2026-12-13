@@ -479,12 +479,13 @@
       if (me.stamps.size === CITIES.length) { me.wallet += 0.5; me.xp += 20; log(`passport full · every quarter visited · +${sol(0.5)} play coins`, 'gold'); }
       save();
     }
-    if (Math.hypot(me.x - q[0], me.y - (q[1] - 22)) < 16 && clock >= nextCheer) {
+    // quiet while you read (pass 9): with any panel open the plaza stops talking, so nothing interrupts the words in front of you
+    if (!sheet && Math.hypot(me.x - q[0], me.y - (q[1] - 22)) < 16 && clock >= nextCheer) {
       nextCheer = clock + 9; qstat.cheers++; city.glow = Math.min(1, (city.glow || 0) + 0.15); pop('CHEERS', '!#ffd95a');
       for (const v of city.vaults.slice(0, 2)) chat(v.owner.name, pick(['go go go', 'the front row has a star', 'hands up for ' + me.tag.toLowerCase(), 'encore']));
     }
-    if (d < 120) { const sh = showNow(); if (sh.key !== lastShow) { lastShow = sh.key; qstat.shows++; chat(city.vaults[5]?.owner.name || pick(city.vaults).owner.name, sh.say, 'dim'); } }
-    if (d < 120 && clock >= nextQ) { nextQ = clock + 9 + Math.random() * 8; chat(pick(city.vaults).owner.name, pick(QLINES[eventNow()])); }
+    if (d < 120 && !sheet) { const sh = showNow(); if (sh.key !== lastShow) { lastShow = sh.key; qstat.shows++; chat(city.vaults[5]?.owner.name || pick(city.vaults).owner.name, sh.say, 'dim'); } }
+    if (d < 120 && !sheet && clock >= nextQ) { nextQ = clock + 9 + Math.random() * 8; chat(pick(city.vaults).owner.name, pick(QLINES[eventNow()])); }
   }
   const bannerAt = i => [city.quarter[0] - 42 + i * 28, city.quarter[1] + 34];
   const CREWBLURB = ['hangs the lanterns and opens market night', 'paints the signs and writes the quiz', 'keeps the stage warm after dark'];
@@ -2072,6 +2073,6 @@
   $('loading').hidden = true;
   window.play = { me, KIT, SKINS, GEAR, TIERS, DECO, CITIES, STORES, people, market, rentOf, near, open, close, keys, travel, ping, pingHome, openChest, lvl, worth, save, homeOf,
     get acct() { return acct; }, get inside() { return inside(); }, get room() { return room; }, council: ROUNDS, get councilLeft() { return councilQ.length; }, hearLive, chat, aiName, greet, liveNow, spoke, get hello() { return hello; }, enterHome, leaveHome, roomAct, sellLot, ask,
-    get city() { return city; }, eventNow, showNow, markerPixel: () => { const [x, y] = P(...city.quarter, 0), k = MAPW / W; return [...mini.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data]; }, EVENTS, crewInfo, invite, inviteLink, cleanCrew, nextEvent, nightness, hourWord, claimCrew, quarterPath, qstat, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
+    get city() { return city; }, eventNow, qreset: () => { nextCheer = 0; nextQ = 0; lastShow = null; }, showNow, markerPixel: () => { const [x, y] = P(...city.quarter, 0), k = MAPW / W; return [...mini.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data]; }, EVENTS, crewInfo, invite, inviteLink, cleanCrew, nextEvent, nightness, hourWord, claimCrew, quarterPath, qstat, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
   requestAnimationFrame(loop);
 })();

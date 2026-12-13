@@ -229,11 +229,21 @@ module.exports = async page => {
     return play.showNow('QUIZ NIGHT', 5000).lines[0] !== 'ANSWER' && play.showNow('QUIZ NIGHT', 15000).lines[0] === 'ANSWER' && play.showNow('STAGE SET', 0).key !== play.showNow('STAGE SET', 15000).key; })()`);
   await check('the host says the show aloud when you are in the plaza', `play.qstat.shows >= 1`);
   const crowd0 = await page.run(`JSON.stringify(play.city.crowd.map(c => [c.x, c.y]))`);
-  await page.sleep(4500);
+  await page.sleep(9000);
   await check('the five AI residents in the crowd walk about the plaza and never leave it', `(() => { const c = play.city.crowd, b = ${crowd0}; return c.length === 5 && c.some((w, i) => Math.hypot(w.x - b[i][0], w.y - b[i][1]) > 3) && c.every(w => Math.abs(w.x) <= 60 && w.y >= -20 && w.y <= 36); })()`);
   await page.run(`(() => { const [x, y] = play.city.quarter; play.me.x = x + 40; play.me.y = y + 50; })()`);
   await page.sleep(900);
   await check('the minimap marks the quarter with a lit dot (gold once stamped)', `(() => { const [r, g, b, a] = play.markerPixel(); return a > 200 && r > 200 && g > 180 && b < 140; })()`);
+  await page.run(`(() => { const [x, y] = play.city.quarter; play.me.x = x; play.me.y = y + 12; })()`);
+  await page.sleep(300);
+  // quiet while you read: with a panel open the plaza stops talking
+  await page.run(`(() => { const [x, y] = play.city.quarter; play.me.x = x; play.me.y = y - 14; play.qreset(); play.open({ kind: 'quarter' }); })()`);
+  const q0 = await page.run(`JSON.stringify([play.qstat.cheers, play.qstat.shows])`);
+  await page.sleep(1500);
+  await check('with a panel open the plaza stays quiet: no cheers, no show lines', `JSON.stringify([play.qstat.cheers, play.qstat.shows]) === ${JSON.stringify(q0)}`);
+  await page.run(`play.close()`);
+  await page.sleep(1500);
+  await check('closing the panel lets the plaza talk again', `JSON.stringify([play.qstat.cheers, play.qstat.shows]) !== ${JSON.stringify(q0)}`);
   await page.run(`(() => { const [x, y] = play.city.quarter; play.me.x = x; play.me.y = y + 12; })()`);
   await page.sleep(300);
   await check('E at the quarter is offered', `play.near()?.kind === 'quarter'`);

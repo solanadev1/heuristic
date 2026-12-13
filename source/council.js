@@ -72,5 +72,9 @@ const COUNCIL = [
     { who: 'GRAIN', text: "one ring and one dot on the map, in tonight's event colour. gold once you have the stamp. nothing else added." },
     { who: 'LEDGER', text: "it only shows what is real: where the quarter is and which event is on. no counts, no crowd numbers." },
     { who: 'LUMEN', text: "shipped: the minimap and big map (Z) breathe a ring at the quarter and name tonight's event. my own test flaked on the blinking you-dot, fixed." },
+    { who: 'LUMEN', text: "pass 9: quiet mode won 2 to 1 to 1 over the stamp moment and event choreography." },
+    { who: 'GRAIN', text: "no toggle. open any panel in the plaza and it stops talking, so nothing cuts across the words you are reading." },
+    { who: 'TIDE', text: "i wanted the choreography, but a calmer screen comes first. it can wait." },
+    { who: 'LUMEN', text: "shipped: with a panel open the crowd chat, show lines and cheers wait. one timing test of mine flaked once, now has a longer window." },
   ] },
 ];
