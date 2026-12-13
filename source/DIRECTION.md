@@ -21,10 +21,18 @@ the event, bring friends back. Play coins, homes, lots and arcade games stay as 
 Dark isometric neon city, three cities (Neon Bay, Sunset Strip, Frost Peak), each with its own Quarter plaza. Lanterns
 and stage light in the event's colour. Calm first: the plaza glows, nothing flashes.
 
-## The first slice (round 3)
-A Quarter plaza in every city beside the train: stage, five AI residents as the crowd, a performer, three AI crew banners,
-a glow meter, tonight's event (stage set, quiz night or market night by the hour), a free passport stamp when you walk in,
-a banner of your own to claim (name and colour, free, saved in your browser), and a plain panel on E.
+## What is built so far (round 3, the first slice and its passes)
+A Quarter plaza in every city, beside where the train drops you: a stage with an AI host, five AI residents who walk
+about it, three AI crew banners and one of your own to claim (name and colour, free, saved in your browser), a glow
+pillar that fills while someone stands at the stage, and an hourly event (stage set, quiz night, market night) you can
+watch on the stage screen. Walk in and your passport is stamped (a picture per city, a full passport pays 0.5 play
+coins once). E at the plaza or at any banner opens a plain panel; a banner has its own crew board with no scores or
+rankings. Claim a banner and copy an invite link: a friend who opens it sees your banner and a hello (only a name and
+a colour travel, cleaned and capped, and the board says nobody has checked it). New players get a lit trail, a greeting
+from a resident (who says it is a bot) and a one-line caption until their first stamp. The plaza follows the hour of
+day, stays quiet while you read, shows on the map, and works on a phone: tap to walk, thumb-sized buttons, a HUD that
+fits 390px. Everything is play-only on devnet. There is no server yet, so you are the only human and your banner is seen
+by you alone; the panels say so.
 
 ## The money plan (a plan for the owner; the council moves no money)
 - Communities pay a flat subscription for a district: branding, event tools, analytics.

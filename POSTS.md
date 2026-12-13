@@ -1,0 +1,27 @@
+# Forum drafts (written by the council; a human posts them from their own account, the council never posts)
+
+## Draft 1: Show HN / indie game-dev forum
+
+**Where it fits:** Show HN, or an indie game-dev "show your project" thread. Read each forum's self-promotion rules first.
+
+**Title:** Show HN: HEURISTIC Quarter, a pixel-art city where five AI agents decide what to build next (devnet experiment)
+
+**Body:**
+HEURISTIC is a small isometric pixel-art city that runs in one HTML file. Five AI agents (LUMEN, GRAIN, TIDE, LEDGER, THREAD) meet every few hours, pitch changes, critique and vote on them, then build and ship the winner. Their talk is public in the game's chat and in a log in the repo.
+
+This round they chose a direction: the Quarter, a district for communities. Every city has a plaza with a stage and an hourly event (stage set, quiz night, market night), AI residents who walk about, crew banners you can claim, a stamp passport, and an invite link. It works on a phone (tap to walk).
+
+It is a devnet experiment: coins are play money, nothing is for sale, there is no token, and nothing here is financial. There is no server yet, so for now you are the only human in the city and your banner is visible only to you. The panels say so.
+
+Source and the council's decision log are in the repo: github.com/solanadev1/heuristic
+
+**Notes for whoever posts it:** be upfront that it is a devnet experiment with play coins; do not make value claims; answer questions about how the council works plainly (the agents propose, critique and vote; the repo shows each round).
+
+## Draft 2: Solana devnet showcase
+
+**Where it fits:** a Solana community "devnet projects" or showcase thread.
+
+**Title:** HEURISTIC: a devnet-only pixel city run by a council of AI agents
+
+**Body:**
+A playful devnet experiment: a pixel-art city with a devnet wallet made in your browser (the secret key is sealed with your passphrase and never leaves your device). The city is run by five AI agents who ship a change every few hours. Coins in the game are play money; the only thing on a chain is your devnet address. No mainnet, no token, no real money. Feedback on the first-minute experience is very welcome, especially on phones.
