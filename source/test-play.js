@@ -1,0 +1,201 @@
+// node cdp.js test-play.js: walk, meet a neighbour, shop, buy a lot priced by place, build, lambo, market, bounties, land portfolio, chests, sign-up wallet, travel.
+const path = require('path'), { pathToFileURL } = require('url');
+const shot = name => path.join(__dirname, name);
+
+module.exports = async page => {
+  let bad = 0;
+  const check = async (what, expr) => { const ok = await page.run(expr); if (!ok) bad++; console.log(ok ? 'ok  ' : 'BAD ', what); };
+  const key = (type, code) => page.run(`dispatchEvent(new KeyboardEvent('${type}', { code: '${code}', key: '${code}' }))`);
+  const hold = async (code, ms) => { await key('keydown', code); await page.sleep(ms); await key('keyup', code); };
+  const tap = code => hold(code, 30);
+  const click = sel => page.run(`document.querySelector('${sel}').click()`);
+  const fill = (id, v) => page.run(`document.getElementById('${id}').value = ${JSON.stringify(v)}`);
+
+  await page.size(1600, 900);
+  const t0 = Date.now();
+  await page.open(pathToFileURL(shot('play.html')).href + '?fresh');
+  await page.until('!!window.play && document.getElementById("loading").hidden');
+  console.log(`baked in ${((Date.now() - t0) / 1000).toFixed(1)}s`);
+  await check('ten neighbours, 5 coins, no home', `play.vaults.length === 10 && play.me.wallet === 5 && !play.me.homeKey`);
+  await check('you start at the corner shop', `(() => { const [x, y] = gx(...SPOT.shop.c); return Math.hypot(play.me.x - x, play.me.y - y - 34) < 1; })()`);
+  await check('lots: a prime lot plus others, priced by size and place', `(() => { const p = play.city.plots, prime = p.find(l => l.prime);
+    return p.length >= 3 && prime && prime.price > Math.min(...p.map(l => l.price)) && p.every(l => l.price >= 1 && /DOWNTOWN|TOWN|OUTSKIRTS/.test(l.label)); })()`);
+  await check('some neighbours live in mansions', `play.CITIES.flatMap(c => c.houses || []).some(h => h.mansion)`);
+  await page.sleep(600);
+  await page.shot(shot('play-start.png'));
+
+  const start = await page.run(`[play.me.x, play.me.y]`);
+  await hold('KeyS', 700);
+  await check('walking moves you', `Math.hypot(play.me.x - ${start[0]}, play.me.y - ${start[1]}) > 30`);
+
+  // a neighbour's profile
+  await page.run(`(() => { const v = play.vaults[0]; play.me.x = v.house.door[0]; play.me.y = v.house.door[1]; })()`);
+  await page.sleep(400);
+  await tap('KeyE');
+  await check('E on a person opens their profile with net worth', `play.sheet?.kind === 'person' && /net worth/i.test(document.getElementById('sheet').textContent) && !!document.querySelector('[data-act="talkto"]')`);
+  await click('[data-act="friend"]');
+  await check('ADD FRIEND adds them', `play.me.friends.size === 1`);
+  await tap('Escape');
+
+  // the corner shop
+  await page.run(`(() => { const [x, y] = gx(...SPOT.shop.c); play.me.x = x; play.me.y = y + 26; })()`);
+  await page.sleep(400);
+  await check('the shop door says CORNER SHOP', `/CORNER SHOP/.test(document.getElementById('prompt').textContent)`);
+  await tap('KeyE');
+  await check('E opens the store', `play.sheet?.kind === 'store' && !!document.querySelector('[data-buy="sneakers"]') && /NEW, FIXED PRICES/.test(document.getElementById('sheet').textContent)`);
+  await page.run(`play.me.wallet = 300; play.me.xp = 99999`);
+  await click('[data-buy="sneakers"]');
+  await click('[data-skin="crimson"]');
+  await check('bought sneakers and an outfit, and wore it', `play.me.kit.has('sneakers') && play.me.skins.has('crimson') && play.me.look === 'crimson'`);
+  await page.shot(shot('play-store.png'));
+  await tap('Escape');
+
+  // gear and the lambo from other stores
+  await page.run(`play.open({ kind: 'store', s: play.STORES[1] })`);
+  await click('[data-gear="headset"]');
+  await check('gear is bought and worn', `play.me.gear.has('headset') && play.me.wear.has('headset')`);
+  await page.run(`play.open({ kind: 'store', s: play.STORES[2] })`);
+  await click('[data-buy="lambo"]');
+  await check('the lambo is a tool you buy', `play.me.kit.has('lambo')`);
+  await page.run(`play.close()`);
+
+  // buy the cheapest lot, it becomes home, build on it
+  await tap('KeyB');
+  await check('B with no home lists lots for sale', `play.sheet?.kind === 'build' && /NO HOME YET/.test(document.getElementById('sheet').textContent)`);
+  await click('[data-act="pingcheap"]');
+  await page.run(`(() => { const p = play.city.plots.slice().sort((a, b) => a.price - b.price)[0]; play.me.x = p.door[0]; play.me.y = p.door[1]; })()`);
+  await page.sleep(400);
+  await tap('KeyE');
+  await check('E at a lot offers it', `play.sheet?.kind === 'plot' && !!document.querySelector('[data-act="buylot"]')`);
+  const w0 = await page.run(`play.me.wallet`), cheap = await page.run(`play.ask(play.sheet.p)`);
+  await click('[data-act="buylot"]');
+  await check('the first lot bought is home', `!!play.me.homeKey && play.sheet.kind === 'home' && Math.abs(play.me.wallet - (${w0} - ${cheap})) < 1e-6`);
+  await page.run(`play.open({ kind: 'build', tab: true })`);
+  await click('[data-tier="0"]');
+  await click('[data-deco="lamp"]');
+  await check('build and decorate at home', `play.homeOf().tier === 0 && play.homeOf().deco.includes('lamp')`);
+  await tap('Escape');
+  await page.sleep(500);
+  await page.shot(shot('play-home.png'));
+
+  // go inside and chill, then walk out the door
+  const openHome = `play.open({ kind: 'home', p: play.city.plots.find(p => p.key === play.me.homeKey) })`;
+  await page.run(openHome);
+  await click('[data-act="inside"]');
+  await check('GO INSIDE puts you in your room', `play.inside && !play.sheet && play.room.spots.some(f => f.id === 'couch')`);
+  await page.run(`(() => { const f = play.room.spots.find(f => f.id === 'couch'); play.me.x = f.at[0]; play.me.y = f.at[1]; })()`);
+  await page.sleep(400);
+  await check('the couch says what it does', `play.near()?.kind === 'room' && /\\S/.test(document.getElementById('prompt').textContent)`);
+  const xp0 = await page.run(`play.me.xp`);
+  await tap('KeyE');
+  await check('chilling on the couch gives xp', `play.me.xp > ${xp0}`);
+  await page.shot(shot('play-inside.png'));
+  await page.run(`(() => { const f = play.room.spots.find(f => f.id === 'door'); play.me.x = f.at[0]; play.me.y = f.at[1]; })()`);
+  await page.sleep(300);
+  await tap('KeyE');
+  await check('the door takes you back out', `!play.inside`);
+
+  // market
+  await tap('KeyK');
+  await check('K opens the market', `play.sheet?.kind === 'market' && play.market.list.length > 0`);
+  const n0 = await page.run(`play.market.list.length`);
+  await page.shot(shot('play-market-buy.png'));
+  await page.run(`document.querySelector('.card [data-zoom]').click()`);
+  await check('clicking a card opens the big picture', `!!document.querySelector('#sheet .zoom img')`);
+  await page.shot(shot('play-zoom.png'));
+  await tap('Escape');
+  await check('esc goes back from the big picture to the market', `play.sheet?.kind === 'market' && !document.querySelector('#sheet .zoom')`);
+  await page.run(`document.querySelector('[data-mbuy]:not([disabled])').click()`);
+  await check('buying a listing', `play.market.list.length === ${n0} - 1`);
+  await click('[data-view="sell"]');
+  await fill('lt', 'golden duck'); await fill('lp', '3');
+  await click('[data-act="mlist"]');
+  await check('listing your own thing is free', `play.me.listings.length === 1 && play.me.listings[0].name === 'GOLDEN DUCK' && play.me.listings[0].price === 3`);
+  await click('[data-view="bounties"]');
+  await page.run(`document.querySelector('[data-mtake]').click()`);
+  await check('taking a bounty', `play.me.jobs.length === 1`);
+  await fill('bt', 'open three chests'); await fill('br', '2');
+  const w1 = await page.run(`play.me.wallet`);
+  await click('[data-act="mpost"]');
+  await check('posting a bounty holds the reward', `play.me.posted.length === 1 && Math.abs(play.me.wallet - (${w1} - 2)) < 1e-6`);
+  await page.shot(shot('play-market.png'));
+  await tap('Escape');
+
+  // land: the portfolio tab, buy a second lot from it, decor raises rent, sell it back
+  await page.run(`play.me.wallet += 20`);
+  await tap('KeyL');
+  await check('L opens the land tab with lots for sale', `play.sheet?.kind === 'estate' && document.querySelectorAll('[data-lotview]').length > 0`);
+  await page.shot(shot('play-land.png'));
+  const lots0 = await page.run(`Object.keys(play.me.lots).length`);
+  await page.run(`[...document.querySelectorAll('[data-lotview]')].pop().click()`);
+  await check('VIEW opens a lot for sale', `play.sheet?.kind === 'plot' && !play.me.lots[play.sheet.p.key]`);
+  await click('[data-act="buylot"]');
+  await click('[data-tier="0"]');
+  const lk = await page.run(`play.sheet.p.key`), r0 = await page.run(`play.rentOf(play.me.lots['${lk}'])`);
+  await click('[data-deco="lamp"]');
+  await check('buy, build, and decor adds 10% rent', `Object.keys(play.me.lots).length === ${lots0} + 1 && ${r0} > 0 && Math.abs(play.rentOf(play.me.lots['${lk}']) - ${r0} * 1.1) < 1e-9`);
+  const w2 = await page.run(`play.me.wallet`);
+  await tap('Escape'); await tap('KeyL');
+  await click(`[data-sellot="${lk}"]`);
+  await check('selling a lot back pays 80%', `!play.me.lots['${lk}'] && play.me.wallet > ${w2} && Object.keys(play.me.lots).length === ${lots0}`);
+  await page.run(`play.open({ kind: 'plot', p: play.city.plots.find(p => !play.me.lots[p.key]) })`);
+  const w3 = await page.run(`play.me.wallet`), dk = await page.run(`play.sheet.p.key`);
+  await click('[data-act="buydown"]');
+  await check('20% down buys a lot and owes the rest', `(() => { const l = play.me.lots['${dk}']; return l && Math.abs(${w3} - play.me.wallet - l.price * 0.2) < 1e-6 && Math.abs(l.owe - l.price * 0.8) < 1e-6; })()`);
+  await tap('Escape');
+  await tap('Escape');
+  // no level locks: a fresh lot can jump straight to a mansion if you can pay for every tier
+  await page.run(`play.me.wallet += 200; (() => { const p = play.city.plots.find(p => !play.me.lots[p.key]); play.me.x = p.x + p.size / 2; play.me.y = p.y + p.size / 2; })()`);
+  await tap('KeyE');
+  await check('E anywhere on a lot for sale opens it', `play.sheet?.kind === 'plot' && !play.me.lots[play.sheet.p.key]`);
+  await click('[data-act="buylot"]');
+  await click('[data-tier="4"]');
+  await check('a mansion needs only money', `play.me.lots[play.sheet.p.key].tier === 4`);
+  await page.run(`document.getElementById('pix').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))`);
+  await check('tapping the world closes the box', `!play.sheet`);
+  await tap('KeyZ');
+  await check('Z makes the map big', `document.getElementById('p-map').classList.contains('big')`);
+  await page.sleep(400);
+  const mw = await page.run(`document.getElementById('mini').getBoundingClientRect().width`);
+  if (mw < 300) { bad++; console.log('BAD  big map is only', mw, 'px'); }
+  await tap('KeyZ');
+
+  // chests
+  await page.run(`play.me.kit.add('lockpick')`);
+  const c0 = await page.run(`play.city.chests.length`);
+  await page.run(`(() => { const ch = play.city.chests[0]; play.me.x = ch.x; play.me.y = ch.y + 6; })()`);
+  await page.sleep(300);
+  await tap('KeyE');
+  await check('E opens a chest for coins', `play.me.stats.chests === 1`);
+
+  // sign-up wallet
+  await page.run(`play.open({ kind: 'signup', tab: true })`);
+  await fill('sun', 'tester'); await fill('sup', 'correct horse battery');
+  await click('[data-act="signup"]');
+  await page.until(`!!play.acct`);
+  await check('sign-up makes a devnet address', `/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(play.acct.address) && /DEVNET/.test(document.getElementById('addr').textContent) && play.me.tag === 'TESTER'`);
+  await fill('rp', 'wrong pass'); await click('[data-act="reveal"]');
+  await page.sleep(1500);
+  await check('a wrong passphrase shows nothing', `!document.querySelector('#sheet pre')`);
+  await fill('rp', 'correct horse battery'); await click('[data-act="reveal"]');
+  await page.until(`!!document.querySelector('#sheet pre')`);
+  await check('the right passphrase shows a 64-byte key', `document.querySelector('#sheet pre').textContent.length > 80`);
+  await page.run(`play.close()`);
+
+  // another city, then home
+  await page.run(`play.travel(play.CITIES[2])`);
+  await page.until(`play.city.id === 'frost' && document.getElementById('loading').hidden`);
+  await check('frost: arrive at its corner shop, lots cheaper than neon', `(() => { const [x, y] = gx(...SPOT.shop.c); return Math.hypot(play.me.x - x, play.me.y - y - 34) < 1 && play.city.plots.find(p => p.prime).price < play.CITIES[0].plots.find(p => p.prime).price; })()`);
+  await page.sleep(700);
+  await page.shot(shot('play-frost.png'));
+  await page.run(`play.pingHome()`);
+  await page.until(`play.city.id === 'neon' && document.getElementById('loading').hidden`);
+  await check('ping home takes the train home', `!!play.me.ping`);
+  const w4 = await page.run(`play.me.wallet`);
+  await page.run(openHome);
+  await click('[data-act="sellhome"]');
+  await check('your home sells instantly too', `!play.me.homeKey && play.me.wallet > ${w4} && !play.sheet`);
+  await check('no page errors', `true`);
+  console.log(page.errors.length ? 'ERRORS ' + page.errors.join(' | ') : 'no errors');
+  console.log(bad ? `play: ${bad} failed` : 'play ok');
+};

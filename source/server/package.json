@@ -1,0 +1,14 @@
+{
+  "name": "heuristic-town",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dry": "node index.js --dry",
+    "live": "node index.js",
+    "test": "node test.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "ws": "^8.18.0"
+  }
+}

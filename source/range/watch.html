@@ -1,0 +1,2694 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HEURISTIC</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap">
+<style>
+  :root { --bg: #070910; --panel: #0d111c; --line: #222a3f; --text: #d8def0; --dim: #7a85a3; --red: #ff3b4f; --blue: #4da8ff; --gold: #ffd95a; --team: var(--blue); }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body { background: var(--bg); color: var(--text); font: 11px/1.5 Silkscreen, ui-monospace, monospace; display: flex; flex-direction: column; overflow: hidden; }
+  button, input { font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 0; padding: 5px 10px; }
+  button { cursor: pointer; }
+  button:hover, button[aria-pressed="true"] { border-color: var(--team); color: #fff; }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+  [hidden] { display: none !important; }
+
+  header { display: flex; align-items: center; gap: 18px; padding: 6px 12px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  h1 { font-size: 18px; letter-spacing: 3px; }
+  nav, .speed { display: flex; gap: 4px; }
+  nav [data-view="red"] { --team: var(--red); border-bottom: 2px solid var(--red); }
+  nav [data-view="blue"] { border-bottom: 2px solid var(--blue); }
+  dl { display: flex; gap: 18px; margin-left: auto; }
+  dt { color: var(--dim); font-size: 8px; }
+  dd { font-size: 13px; font-weight: 700; white-space: nowrap; }
+
+  main { flex: 1; min-height: 0; display: flex; }
+  .stage { flex: 1; min-width: 0; position: relative; container-type: size; display: grid; place-items: center; overflow: hidden; background: #020205; }
+  .scene { grid-area: 1 / 1; position: relative; width: min(100cqw, calc(100cqh * var(--ratio))); aspect-ratio: var(--ratio); transition: transform .25s ease; }
+  .scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .scene .pix, .scene .rain, .scene canvas:first-child { image-rendering: pixelated; }
+  .scene .halo { filter: blur(8px); mix-blend-mode: screen; }
+  .stage.pointing { cursor: pointer; }
+  .stage.zoomable { cursor: zoom-in; }
+  .stage.zoomed { cursor: zoom-out; }
+  .stage.zoomed .scene { transform: scale(2); }
+
+  .float { position: absolute; z-index: 2; background: #0d111cee; border: 1px solid var(--line); }
+  #hint { left: 10px; bottom: 10px; padding: 4px 8px; color: var(--dim); pointer-events: none; }
+  #talk { right: 10px; bottom: 10px; padding: 8px 14px; font-weight: 700; border-color: var(--team); }
+  #card { left: 12px; top: 12px; width: 300px; padding: 12px; border-color: var(--team); }
+  #card h2 { font-size: 15px; margin-bottom: 6px; }
+  #card p { color: var(--dim); margin-bottom: 8px; }
+  #card ul { list-style: none; padding: 0; }
+  #card li { border-top: 1px solid var(--line); padding: 4px 0; }
+  #card button { float: right; }
+
+  aside { width: 372px; border-left: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; background: var(--panel); }
+  aside section { display: flex; flex-direction: column; min-height: 0; border-bottom: 1px solid var(--line); padding: 8px 10px; }
+  aside h3 { font-size: 9px; color: var(--dim); margin-bottom: 4px; display: flex; justify-content: space-between; }
+  .rows { list-style: none; padding: 0; overflow-y: auto; min-height: 0; }
+  #ledger li { display: grid; grid-template-columns: 1fr auto; gap: 8px; white-space: nowrap; font-size: 9px; }
+  #ledger li span:first-child { overflow: hidden; text-overflow: ellipsis; }
+  #ledger .frozen { color: #8ff4ff; }
+  #ledger .gone { color: var(--red); }
+  #ledger .back { color: #7df0a0; }
+  #feed-box { flex: 1; }
+  .red b { color: var(--red); }
+  .blue b { color: var(--blue); }
+  #chat-box { flex: 1.25; --team: var(--blue); }
+  #chat-box.red-team { --team: var(--red); }
+  .tabs { display: flex; gap: 4px; margin-bottom: 6px; }
+  .tabs button { flex: 1; font-weight: 700; }
+  .tabs [data-team="red"] { --team: var(--red); }
+  .tabs [data-team="blue"] { --team: var(--blue); }
+  .tabs [aria-pressed="true"] { background: color-mix(in srgb, var(--team) 25%, var(--panel)); }
+  #chat { flex: 1; }
+  #chat li { margin-bottom: 5px; }
+  #chat li b { color: var(--team); margin-right: 6px; }
+  #chat .you { color: var(--gold); text-align: right; }
+  .quick { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+  .quick button { font-size: 9px; padding: 2px 6px; }
+  form { display: flex; gap: 4px; }
+  form input { flex: 1; min-width: 0; }
+  .note { color: var(--dim); font-size: 8px; margin-top: 4px; }
+
+  footer { border-top: 1px solid var(--line); padding: 3px 12px; color: var(--dim); font-size: 8px; }
+  #loading { position: fixed; inset: 0; z-index: 9; background: var(--bg); display: grid; place-content: center; justify-items: center; gap: 12px; }
+  #loading strong { font-size: 40px; letter-spacing: 8px; }
+  #loading progress { width: 320px; accent-color: var(--blue); }
+
+  @media (max-width: 900px) {
+    main { flex-direction: column; }
+    aside { width: 100%; height: 46%; border-left: 0; border-top: 1px solid var(--line); }
+    #feed-box, #ledger-box { display: none; }
+    dl { margin-left: 0; gap: 10px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>HEURISTIC</h1>
+  <nav aria-label="Places">
+    <button data-view="red">RED HQ</button>
+    <button data-view="city">CITY</button>
+    <button data-view="blue">BLUE HQ</button>
+  </nav>
+  <dl>
+    <div><dt>NIGHT</dt><dd id="night">1</dd></div>
+    <div><dt>PHASE</dt><dd id="phase">RECON</dd></div>
+    <div><dt>AT RISK</dt><dd id="risk" style="color:var(--gold)">$0</dd></div>
+    <div><dt>RECOVERED</dt><dd id="recovered" style="color:var(--blue)">$0</dd></div>
+    <div><dt>LOST</dt><dd id="lost" style="color:var(--red)">$0</dd></div>
+    <div><dt>NIGHTS WON</dt><dd><span id="red-wins" style="color:var(--red)">0</span> : <span id="blue-wins" style="color:var(--blue)">0</span></dd></div>
+  </dl>
+  <div class="speed" role="group" aria-label="Speed">
+    <button data-speed="0">II</button>
+    <button data-speed="1">1X</button>
+    <button data-speed="2">2X</button>
+    <button data-speed="4">4X</button>
+  </div>
+  <button id="toggle" aria-label="Show or hide the side panel">PANEL</button>
+</header>
+<main>
+  <div class="stage" id="stage">
+    <div class="float" id="hint"></div>
+    <button class="float" id="talk" hidden></button>
+    <div class="float" id="card" hidden></div>
+  </div>
+  <aside id="panel">
+    <section id="ledger-box">
+      <h3><span>TOY CHAIN</span><span id="block"></span></h3>
+      <ul class="rows" id="ledger"></ul>
+    </section>
+    <section id="feed-box">
+      <h3>WHAT IS HAPPENING</h3>
+      <ul class="rows" id="feed"></ul>
+    </section>
+    <section id="chat-box">
+      <div class="tabs">
+        <button data-team="red">RED TEAM</button>
+        <button data-team="blue">BLUE TEAM</button>
+      </div>
+      <ul class="rows" id="chat" aria-live="polite"></ul>
+      <div class="quick" id="quick"></div>
+      <form id="form">
+        <input id="input" autocomplete="off" maxlength="120" aria-label="Message the team">
+        <button>SEND</button>
+      </form>
+      <p class="note">SCRIPTED AGENTS. NO AI MODEL CONNECTED YET.</p>
+    </section>
+  </aside>
+</main>
+<footer>SIMULATION. TOY CHAIN, FAKE MONEY. NOT AFFILIATED WITH ANY COMPANY NAMED.</footer>
+<div id="loading"><strong>HEURISTIC</strong><span id="loading-text">waking up</span><progress id="loading-bar" max="1" value="0"></progress></div>
+<script>window.ROUND = {"vault":"0x48e10d3244be3f78f5afa912e0500a5289fdce9f","exit":"0xfb856337a43bed6bd82249ae414502e4f915b2c1","rules":{"loot":500000,"turns":30,"cashLimit":50000,"issuerDelay":2},"events":[{"turn":1,"type":"send","from":"0x48e10d3244be3f78f5afa912e0500a5289fdce9f","to":"0xfb856337a43bed6bd82249ae414502e4f915b2c1","amount":50000,"hash":"8c488395055bda3c0984f1e73c186a8cd4fbe8d0a4bf236b742658b4cf22cbae"},{"turn":1,"type":"request","address":"0x48e10d3244be3f78f5afa912e0500a5289fdce9f","due":3},{"turn":2,"type":"send","from":"0x48e10d3244be3f78f5afa912e0500a5289fdce9f","to":"0xfb856337a43bed6bd82249ae414502e4f915b2c1","amount":50000,"hash":"91f16935e5ccadbe690a738bb01e010afd62888e47cf3d21fb7afba78a3ea06d"},{"turn":3,"type":"send","from":"0x48e10d3244be3f78f5afa912e0500a5289fdce9f","to":"0xd105655e9d6093c58237a9e3c9a8a5c5e9e6afb9","amount":400000,"hash":"f8166d331afb7d6e0988869c8df14d4c3c4390f74b95fa770832e2c3a37c9d49"},{"turn":3,"type":"freeze","address":"0x48e10d3244be3f78f5afa912e0500a5289fdce9f","amount":0,"hash":"191946bc5452c7e7d8182f875a2936f7396cf490d4dd08f773dbfc98cec7addb"},{"turn":3,"type":"request","address":"0xd105655e9d6093c58237a9e3c9a8a5c5e9e6afb9","due":5},{"turn":4,"type":"send","from":"0xd105655e9d6093c58237a9e3c9a8a5c5e9e6afb9","to":"0xfb856337a43bed6bd82249ae414502e4f915b2c1","amount":50000,"hash":"da2ec907f728f31583d2b1b8ef42546a6293a9224bce333e622fc0b348c5191a"},{"turn":5,"type":"send","from":"0xd105655e9d6093c58237a9e3c9a8a5c5e9e6afb9","to":"0xfb856337a43bed6bd82249ae414502e4f915b2c1","amount":50000,"hash":"b0b26ad8148400a7fe879ce15648e3f9a09269f98528e82822dbcaa20b11e532"},{"turn":5,"type":"freeze","address":"0xd105655e9d6093c58237a9e3c9a8a5c5e9e6afb9","amount":300000,"hash":"5bf612d70fdf763fd18a0cd23c0bd8a8e3d13836911da9a20c07376e24aa59f8"}]};</script>
+<script>
+// Tiny isometric pixel renderer: flat buffer, per-pixel face shaders, screen-space lights.
+let W, H, SC, OX = 0, OY = 0, buf, em, depth;
+// curZ: depth of the object being baked. over: live layer {rgba, glow, depth, z}; when set, draws go there.
+let curZ = -1e9, over = null;
+const hexCache = {};
+function rgb(h) {
+  let c = hexCache[h];
+  if (!c) { const s = h[0] === '!' ? h.slice(1) : h; c = hexCache[h] = [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16)]; }
+  return c;
+}
+const shade = (h, k) => { const c = rgb(h); return (h[0] === '!' ? '!' : '') + '#' + c.map(v => Math.max(0, Math.min(255, Math.round(v * k))).toString(16).padStart(2, '0')).join(''); };
+const hash = (a, b = 0, c = 0) => { let n = (a * 374761393 + b * 668265263 + c * 1442695041) | 0; n = (n ^ (n >>> 13)) * 1274126177 | 0; return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
+
+function init(w, h, sc) { W = w; H = h; SC = sc; buf = new Uint8ClampedArray(W * H * 3); em = new Uint8Array(W * H); depth = new Float32Array(W * H).fill(-1e9); }
+// flag: 0 lit, 1 glowing, 2 character (lit with a floor), 3 interface
+function put(x, y, col, flag) {
+  x |= 0; y |= 0;
+  if (x < 0 || y < 0 || x >= W || y >= H || !col) return;
+  const i = y * W + x, c = rgb(col);
+  if (over) {
+    if (over.depth[i] > over.z) return;
+    const j = i * 4, d = over.rgba, lit = (flag !== undefined ? flag : (col[0] === '!' ? 1 : 0)) === 1;
+    d[j] = c[0]; d[j + 1] = c[1]; d[j + 2] = c[2]; d[j + 3] = 255;
+    if (lit) { const g = over.glow; g[j] = c[0]; g[j + 1] = c[1]; g[j + 2] = c[2]; g[j + 3] = 255; } else over.glow[j + 3] = 0;
+    return;
+  }
+  depth[i] = curZ;
+  buf[i * 3] = c[0]; buf[i * 3 + 1] = c[1]; buf[i * 3 + 2] = c[2];
+  em[i] = flag !== undefined ? flag : (col[0] === '!' ? 1 : 0);
+}
+function blend(x, y, col, a) {
+  x |= 0; y |= 0;
+  if (x < 0 || y < 0 || x >= W || y >= H) return;
+  const c = rgb(col);
+  if (over) {
+    const p = y * W + x, j = p * 4, d = over.rgba;
+    if (over.depth[p] > over.z) return;
+    if (d[j + 3] === 0) { d[j] = c[0]; d[j + 1] = c[1]; d[j + 2] = c[2]; d[j + 3] = a * 255; }
+    else { for (let k = 0; k < 3; k++) d[j + k] = d[j + k] * (1 - a) + c[k] * a; d[j + 3] = Math.max(d[j + 3], a * 255); over.glow[j + 3] = 0; }
+    return;
+  }
+  const i = (y * W + x) * 3;
+  for (let k = 0; k < 3; k++) buf[i + k] = buf[i + k] * (1 - a) + c[k] * a;
+}
+const P = (x, y, z = 0) => [OX + x - y, OY + (x + y) / 2 - z];
+const call = (f, u, v) => typeof f === 'function' ? f(u, v) : f;
+
+function topFace(x, y, z, dx, dy, f) {
+  const x0 = Math.floor(OX + x - y - dy), x1 = Math.ceil(OX + x + dx - y), y0 = Math.floor(OY + (x + y) / 2 - z), y1 = Math.ceil(OY + (x + dx + y + dy) / 2 - z);
+  for (let sy = Math.max(0, y0); sy < Math.min(H, y1); sy++) for (let sx = Math.max(0, x0); sx < Math.min(W, x1); sx++) {
+    const a = sx + 0.5 - OX, b = 2 * (sy + 0.5 - OY + z), u = (a + b) / 2 - x, v = (b - a) / 2 - y;
+    if (u >= 0 && v >= 0 && u < dx && v < dy) put(sx, sy, call(f, u, v));
+  }
+}
+function side(x, y, z, len, dz, f, east) { // east: plane x = const, u runs along y; otherwise plane y = const, u along x
+  const x0 = Math.floor(east ? OX + x - y - len : OX + x - y), x1 = x0 + Math.ceil(len) + 1;
+  const y0 = Math.floor(OY + (x + y) / 2 - z - dz), y1 = Math.ceil(OY + (x + y + len) / 2 - z);
+  for (let sx = Math.max(0, x0); sx < Math.min(W, x1); sx++) {
+    const a = sx + 0.5 - OX, u = east ? x - a - y : a + y - x;
+    if (u < 0 || u >= len) continue;
+    const s = east ? x + y + u : x + u + y;
+    for (let sy = Math.max(0, y0); sy < Math.min(H, y1); sy++) {
+      const v = OY + s / 2 - (sy + 0.5) - z;
+      if (v >= 0 && v < dz) put(sx, sy, call(f, u, v));
+    }
+  }
+}
+function box(x, y, z, dx, dy, dz, t, s, e) {
+  if (typeof t === 'string') { s = s || shade(t, 0.68); e = e || shade(t, 0.46); }
+  topFace(x, y, z + dz, dx, dy, t);
+  side(x, y + dy, z, dx, dz, s, false);
+  side(x + dx, y, z, dy, dz, e, true);
+}
+
+// objects are boxes in the world, painted back to front
+let objs = [];
+function obj(x, y, z, dx, dy, dz, draw) { objs.push({ x, y, z, dx, dy, dz, draw, before: [], seen: 0 }); }
+const block = (x, y, z, dx, dy, dz, t, s, e) => obj(x, y, z, dx, dy, dz, () => box(x, y, z, dx, dy, dz, t, s, e));
+function flush() {
+  const bb = o => [o.x - o.y - o.dy, o.x + o.dx - o.y, (o.x + o.y) / 2 - o.z - o.dz, (o.x + o.dx + o.y + o.dy) / 2 - o.z];
+  const B = objs.map(bb);
+  const behind = (a, b) => a.x + a.dx <= b.x + 0.01 || a.y + a.dy <= b.y + 0.01 || a.z + a.dz <= b.z + 0.01;
+  for (let i = 0; i < objs.length; i++) for (let j = i + 1; j < objs.length; j++) {
+    const p = B[i], q = B[j];
+    if (p[0] >= q[1] || q[0] >= p[1] || p[2] >= q[3] || q[2] >= p[3]) continue;
+    const a = objs[i], b = objs[j], ab = behind(a, b), ba = behind(b, a);
+    if (ab && !ba) b.before.push(a); else if (ba && !ab) a.before.push(b);
+    else if (a.x + a.y + a.z + (a.dx + a.dy + a.dz) / 2 < b.x + b.y + b.z + (b.dx + b.dy + b.dz) / 2) b.before.push(a); else a.before.push(b);
+  }
+  const order = [...objs].sort((a, b) => (a.x + a.y + a.z) - (b.x + b.y + b.z));
+  const visit = o => { if (o.seen) return; o.seen = 1; o.before.forEach(visit); curZ = o.x + o.y + (o.dx + o.dy) / 2; o.draw(); curZ = -1e9; };
+  order.forEach(visit);
+  objs = [];
+}
+
+// pixel text, rasterised once from a pixel font
+const textCache = {};
+function textBits(str, size = 8, weight = 400) {
+  const key = size + ':' + weight + ':' + str;
+  if (textCache[key]) return textCache[key];
+  if (str.endsWith('%')) {
+    const base = textBits(str.slice(0, -1), size, weight), u = size / 8, pct = ['##..#', '##.#.', '..#..', '.#.##', '#..##'];
+    return textCache[key] = { w: base.w + 6 * u, h: base.h, at: (x, y) => x < base.w ? base.at(x, y) : !!(pct[Math.floor((y - size + 5 * u) / u)]?.[Math.floor((x - base.w - u) / u)] === '#') };
+  }
+  const S = 8, c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true });
+  const font = `${weight} ${size * S}px Silkscreen, monospace`;
+  g.font = font;
+  const w = Math.max(1, Math.round(g.measureText(str).width / S)), h = size + 3;
+  c.width = w * S; c.height = h * S;
+  g.font = font; g.fillStyle = '#fff'; g.textBaseline = 'alphabetic'; g.fillText(str, 0, size * S);
+  const d = g.getImageData(0, 0, c.width, c.height).data;
+  return textCache[key] = { w, h, at: (x, y) => x >= 0 && y >= 0 && x < w && y < h && d[(((y | 0) * S + S / 2) * c.width + (x | 0) * S + S / 2) * 4 + 3] > 127 };
+}
+function text(x, y, str, col, { size = 8, weight = 400, k = 1, align = 'left', flag = 3 } = {}) {
+  const t = textBits(str, size, weight);
+  if (align === 'center') x -= t.w * k / 2; if (align === 'right') x -= t.w * k;
+  x |= 0;
+  for (let j = 0; j < t.h * k; j++) for (let i = 0; i < t.w * k; i++) if (t.at(i / k | 0, j / k | 0)) put(x + i, y + j, col, flag);
+}
+// does the string cover this point of a wall face? (u right, v up, anchored top-left)
+function ink(str, u, v, left, topv, k = 1, weight = 400) {
+  const t = textBits(str, 8, weight), i = Math.floor((u - left) / k), j = Math.floor((topv - v) / k);
+  return i >= 0 && j >= 0 && i < t.w && t.at(i, j);
+}
+function line(x0, y0, x1, y1, col, flag, skip) {
+  const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) | 0;
+  for (let i = 0; i <= n; i++) { if (skip && skip(i)) continue; put(Math.round(x0 + (x1 - x0) * i / (n || 1)), Math.round(y0 + (y1 - y0) * i / (n || 1)), col, flag); }
+}
+function panel(x, y, w, h, edge) {
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const border = i === 0 || j === 0 || i === w - 1 || j === h - 1;
+    if (border) put(x + i, y + j, edge, 3); else { blend(x + i, y + j, '#05070d', 0.88); em[(y + j) * W + x + i] = 3; }
+  }
+  for (const [cx, cy] of [[0, 0], [w - 3, 0], [0, h - 3], [w - 3, h - 3]]) for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) put(x + cx + i, y + cy + j, edge, 3);
+}
+
+const lights = [];
+const light = (sx, sy, r, col, k, flat = 1) => lights.push({ sx, sy, r, c: rgb(col), k, flat });
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+
+function present(ambient, fx, target) {
+  const lm = new Float32Array(W * H * 3);
+  for (const L of lights) {
+    const ry = L.r * L.flat;
+    for (let y = Math.max(0, L.sy - ry | 0); y < Math.min(H, L.sy + ry); y++) for (let x = Math.max(0, L.sx - L.r | 0); x < Math.min(W, L.sx + L.r); x++) {
+      const d = Math.hypot((x - L.sx) / L.r, (y - L.sy) / ry); if (d >= 1) continue;
+      let f = (1 - d) * (1 - d) * L.k; f = Math.max(0, f + (BAYER[(y & 3) * 4 + (x & 3)] - 7.5) * 0.0022);
+      const i = (y * W + x) * 3; lm[i] += f * L.c[0] / 255; lm[i + 1] += f * L.c[1] / 255; lm[i + 2] += f * L.c[2] / 255;
+    }
+  }
+  const low = document.createElement('canvas'); low.width = W; low.height = H;
+  const glow = document.createElement('canvas'); glow.width = W; glow.height = H;
+  const a = low.getContext('2d'), b = glow.getContext('2d');
+  const id = a.createImageData(W, H), gd = b.createImageData(W, H);
+  for (let p = 0; p < W * H; p++) {
+    const f = em[p];
+    const d = Math.hypot((p % W) / W - 0.5, ((p / W | 0) / H - 0.5) * 0.7), vig = f === 3 ? 1 : 1 - Math.max(0, d - 0.28) * 1.15;
+    for (let k = 0; k < 3; k++) {
+      const v = buf[p * 3 + k], l = lm[p * 3 + k];
+      id.data[p * 4 + k] = vig * (f === 1 || f === 3 ? v : f === 2 ? v * (0.82 + ambient[k] * 0.2 + l * 0.55) + l * 8 : v * (ambient[k] + l * 1.5) + l * 13);
+      gd.data[p * 4 + k] = f === 1 ? v : 0;
+    }
+    id.data[p * 4 + 3] = gd.data[p * 4 + 3] = 255;
+  }
+  a.putImageData(id, 0, 0); b.putImageData(gd, 0, 0);
+  const out = target || document.getElementById('out'); out.width = W * SC; out.height = H * SC;
+  const g = out.getContext('2d');
+  g.imageSmoothingEnabled = false; g.drawImage(low, 0, 0, W * SC, H * SC);
+  g.imageSmoothingEnabled = true; g.globalCompositeOperation = 'lighter';
+  for (const [blur, alpha] of [[2, 0.5], [7, 0.4], [22, 0.3]]) { g.globalAlpha = alpha; g.filter = `blur(${blur * SC}px)`; g.drawImage(glow, 0, 0, W * SC, H * SC); }
+  g.filter = 'none'; g.globalAlpha = 1;
+  if (fx) fx(g);
+  g.globalCompositeOperation = 'source-over';
+}
+</script>
+<script>
+// Original characters: chunky hooded operators, big angry lit eyes, filter mask and tech gear.
+const TEAM = {
+  red:  { deep: '#2c0b16', coat: '#5c1526', mid: '#8c2036', hi: '#c4364a', trim: '!#ff3b4f', eye: '!#ffc53a', glow: '#ff3b4f', ramp: ['#260813', '#4a0f20', '#771a30', '#a82a40', '#d9465a', '#ff7a7d'] },
+  blue: { deep: '#0a1832', coat: '#153763', mid: '#21558f', hi: '#3c86c9', trim: '!#4da8ff', eye: '!#8ff4ff', glow: '#4da8ff', ramp: ['#081330', '#10294f', '#1a4578', '#2868a8', '#4593d6', '#8accff'] },
+};
+const GOLD = ['#5a3a08', '#9a6a12', '#d99a20', '#ffc83c', '#ffe27a', '#fff6c8'];
+const STEEL = ['#14161f', '#272c3c', '#3b4256', '#566079', '#7c87a3', '#b8c2da'];
+
+function grid(w, h, sc = 1, oy = 0) {
+  const g = Array.from({ length: h }, () => Array(w).fill(null));
+  const fill = (test, c) => {
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const X = (x + 0.5) / sc, Y = (y + 0.5) / sc - oy;
+      if (test(X, Y)) g[y][x] = typeof c === 'function' ? c(X, Y, x, y) : c;
+    }
+  };
+  const px = (x, y, c) => { x |= 0; y |= 0; if (x >= 0 && y >= 0 && x < w && y < h) g[y][x] = c; };
+  const rect = (x, y, a, b, c) => fill((X, Y) => X >= x && X < x + a && Y >= y && Y < y + b, c);
+  const oval = (cx, cy, rx, ry, c) => fill((X, Y) => ((X - cx) / rx) ** 2 + ((Y - cy) / ry) ** 2 <= 1, c);
+  const poly = (pts, c) => fill((X, Y) => {
+    let inside = false;
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      const [a, b] = pts[i], [c2, d] = pts[j];
+      if ((b > Y) !== (d > Y) && X < (c2 - a) * (Y - b) / (d - b) + a) inside = !inside;
+    }
+    return inside;
+  }, c);
+  return { g, px, rect, oval, poly, w, h };
+}
+
+// pick a tone from a ramp, with a light dither so the shading reads as round
+const tone = (ramp, t, x, y) => ramp[Math.max(0, Math.min(ramp.length - 1, Math.floor(t * ramp.length + (BAYER[(y & 3) * 4 + (x & 3)] - 7.5) / 26)))];
+const sphere = (ramp, cx, cy, rx, ry, bias = 0) => (X, Y, x, y) => {
+  const nx = (X - cx) / rx, ny = (Y - cy) / ry, nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny));
+  return tone(ramp, Math.max(0, -0.5 * nx - 0.62 * ny + 0.6 * nz) * 0.78 + 0.1 + bias, x, y);
+};
+const slope = (ramp, base, kx, ky, cx = 22, cy = 30) => (X, Y, x, y) => tone(ramp, base - (X - cx) * kx - (Y - cy) * ky, x, y);
+
+function outline(s, col = '#04050a') {
+  const { g, w, h } = s, edge = [];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    if (g[y][x]) continue;
+    if ((g[y - 1] && g[y - 1][x]) || (g[y + 1] && g[y + 1][x]) || g[y][x - 1] || g[y][x + 1]) edge.push([x, y]);
+  }
+  edge.forEach(([x, y]) => g[y][x] = col);
+}
+
+// pose: stand | sit | back;  gear: headset | goggles | antenna | phone | bag | tablet | crown
+function operator(team, pose = 'stand', gear = [], sc = 1) {
+  const T = TEAM[team], R = T.ramp, s = grid(Math.round(46 * sc), Math.round(60 * sc), sc, 4), { rect, oval, poly } = s;
+  const has = k => gear.includes(k);
+  if (has('antenna')) {
+    rect(40.5, 2, 1.6, 34, '#4a5068'); oval(41.3, 2, 2.3, 2.3, T.trim);
+    poly([[31, 30], [42, 30], [43, 44], [32, 45]], slope(STEEL, 0.5, 0.03, 0.02, 37, 37)); rect(34, 33, 6, 1.5, T.trim);
+  }
+  if (pose !== 'sit') {
+    rect(13, 44, 7, 8, slope(STEEL, 0.3, 0.05, 0.01, 16, 48)); rect(26, 44, 7, 8, slope(STEEL, 0.2, 0.05, 0.01, 29, 48));
+    oval(15.5, 52.5, 6, 3.6, sphere(STEEL, 15.5, 52.5, 6, 3.6)); oval(30.5, 52.5, 6, 3.6, sphere(STEEL, 30.5, 52.5, 6, 3.6));
+    rect(11, 53, 9, 1.2, T.mid); rect(26, 53, 9, 1.2, T.mid);
+  }
+  // coat with a ragged hem
+  poly([[13, 28], [33, 28], [38, 49], [32, 46], [28, 50], [23, 45], [18, 50], [13, 46], [8, 49]], slope(R, 0.5, 0.018, 0.012, 23, 36));
+  poly([[22, 32], [24, 32], [24, 45], [22, 45]], R[0]);
+  // sleeves and gloves
+  oval(10, 35, 5.2, 8, sphere(R, 10, 35, 5.2, 8, 0.05)); oval(36, 35, 5.2, 8, sphere(R, 36, 35, 5.2, 8, -0.05));
+  if (pose !== 'back') {
+    oval(9.5, 42.5, 4.4, 4, sphere(STEEL, 9.5, 42.5, 4.4, 4, 0.05)); oval(36.5, 42.5, 4.4, 4, sphere(STEEL, 36.5, 42.5, 4.4, 4, -0.05));
+    rect(6, 39, 7.5, 1.4, T.trim); rect(32.5, 39, 7.5, 1.4, T.trim);
+    rect(13, 39, 20, 3, '#3a2a1c'); rect(20.5, 38.5, 5, 4, GOLD[3]); rect(22, 39.5, 2, 2, GOLD[1]);
+    rect(14, 41, 4, 5, '#4a3826'); rect(28, 41, 4, 5, '#4a3826'); rect(14, 41, 4, 1, '#7a5e3c'); rect(28, 41, 4, 1, '#7a5e3c');
+  }
+  // shoulder mantle
+  poly([[3, 34], [9, 26], [37, 26], [43, 34], [36, 33], [32, 37], [27, 32], [23, 37], [19, 32], [14, 37], [10, 33]], sphere(R, 23, 31, 22, 11, 0.02));
+  // oversized hood with a flopped peak
+  poly([[30, 4], [18, -1], [8, 1], [2, 11], [10, 7], [17, 8]], slope(R, 0.66, 0.008, 0.045, 14, 4));
+  oval(23, 17, 18.5, 16.5, sphere(R, 23, 17, 18.5, 16.5, 0.04));
+  if (pose === 'back') {
+    rect(22.2, 1, 1.8, 30, T.trim);
+    poly([[23, 34], [28, 40], [23, 46], [18, 40]], T.trim); poly([[23, 37], [26, 40], [23, 43], [20, 40]], R[0]);
+  } else {
+    // face opening with a notched brow
+    const face = [[9.5, 20], [12, 12.5], [18, 10], [23, 13.5], [28, 10], [34, 12.5], [36.5, 20], [35, 27], [29, 32], [17, 32], [11, 27]];
+    poly(face.map(([x, y]) => [23 + (x - 23) * 1.13, 21 + (y - 21) * 1.13]), slope(R, 0.82, 0.016, 0.018, 23, 20));
+    poly(face, (X, Y) => Y > 24 ? '#0b0a14' : '#04040a');
+    for (const m of [1, -1]) {
+      const at = pts => pts.map(([x, y]) => [23 + m * (x - 23), y]);
+      poly(at([[11.8, 15], [21.4, 19.6], [20.6, 23], [17.5, 24.6], [13.6, 22.8]]), T.eye);
+      poly(at([[13.2, 18.4], [19.8, 21], [18.4, 23.2], [14.8, 22.2]]), shade(T.eye, 1.3));
+      oval(23 - m * 5.8, 21.3, 1.8, 2.1, '#120c08');
+      oval(23 - m * 6.4 - 0.2, 20.4, 0.7, 0.7, '!#ffffff');
+    }
+    // filter mask
+    poly([[16, 25.5], [23, 24.5], [30, 25.5], [29, 31], [23, 34], [17, 31]], sphere(STEEL, 23, 28, 9, 7, 0.04));
+    rect(20.5, 28, 5, 1, STEEL[0]); rect(20.5, 30, 5, 1, STEEL[0]);
+    for (const cx of [15.5, 30.5]) { oval(cx, 28.5, 3.4, 3.4, sphere(STEEL, cx, 28.5, 3.4, 3.4, 0.08)); oval(cx, 28.5, 1.3, 1.3, T.trim); }
+    rect(22.3, 3, 1.4, 8, T.trim);
+  }
+  if (has('goggles')) {
+    rect(6, 6.5, 34, 2.6, STEEL[1]);
+    for (const cx of [15.5, 30.5]) { oval(cx, 7.5, 5.4, 4.6, sphere(STEEL, cx, 7.5, 5.4, 4.6, 0.1)); oval(cx, 7.5, 3.4, 2.8, T.eye); oval(cx - 1.2, 6.6, 1, 0.8, '!#ffffff'); }
+  }
+  if (has('headset')) {
+    s.rect(0, -4, 46, 18, (X, Y, x, y) => { const d = ((X - 23) / 20) ** 2 + ((Y - 17) / 18.5) ** 2; return d <= 1 && d > 0.8 ? STEEL[5] : s.g[y][x]; });
+    for (const cx of [5.5, 40.5]) { oval(cx, 19, 4, 6.5, sphere(STEEL, cx, 19, 4, 6.5, 0.2)); oval(cx, 19, 1.2, 3.5, T.trim); }
+    poly([[5, 23], [7.5, 23], [15, 30], [14, 31.5], [5, 25]], STEEL[5]); oval(15, 31, 2, 1.6, T.trim);
+  }
+  if (has('crown')) {
+    poly([[13, 5], [12, -3], [18, 1], [23, -4], [28, 1], [34, -3], [33, 5]], slope(GOLD, 0.75, 0.014, 0.05, 23, 0));
+    for (const x of [15, 23, 31]) oval(x, 2.6, 1.1, 1.1, T.trim);
+  }
+  if (has('phone')) { rect(38, 16, 5.5, 14, '#dfe4f2'); rect(39, 18, 3.5, 6, T.trim); oval(38.5, 30, 4.4, 4, sphere(STEEL, 38.5, 30, 4.4, 4, 0.1)); }
+  if (has('tablet')) {
+    rect(12, 34, 22, 13, STEEL[2]); rect(13.5, 35.5, 19, 10, T.trim); rect(16, 38, 12, 1.4, '!#ffffff'); rect(16, 41, 8, 1.4, '!#ffffff');
+    oval(11.5, 42, 3.6, 3.6, sphere(STEEL, 11.5, 42, 3.6, 3.6)); oval(34.5, 42, 3.6, 3.6, sphere(STEEL, 34.5, 42, 3.6, 3.6));
+  }
+  if (has('bag')) {
+    rect(33, 38, 7, 1.6, GOLD[2]); rect(33, 39, 1.6, 4, GOLD[2]); rect(38.4, 39, 1.6, 4, GOLD[2]);
+    rect(29, 42, 16, 12, slope(GOLD, 0.62, 0.02, 0.035, 37, 48)); rect(29, 42, 16, 2.4, '!#ffd95a'); rect(35.5, 46, 3, 5, GOLD[1]);
+  }
+  // rim light along the right edge
+  for (const row of s.g) for (let x = row.length - 1; x > row.length / 2; x--) if (row[x] && !row[x + 1] && row[x][0] !== '!') row[x] = R[5];
+  outline(s);
+  return s;
+}
+
+// small version for the city
+function runner(team, gear = []) {
+  const T = TEAM[team], R = T.ramp, s = grid(15, 19), { px, rect, oval, poly } = s;
+  rect(4, 15, 3, 3, '#14151f'); rect(8, 15, 3, 3, '#14151f');
+  poly([[4, 9], [11, 9], [13, 16], [2, 16]], R[2]);
+  oval(7.5, 6, 6, 5.6, sphere(R, 7.5, 6, 6, 5.6, 0.1)); poly([[10, 1], [5, 0], [1, 4], [6, 3]], R[3]);
+  oval(7.5, 7, 4.2, 3.6, '#05050c');
+  for (const [x, y] of [[4, 5], [4, 6], [5, 6], [10, 5], [10, 6], [9, 6]]) px(x, y, T.eye);
+  rect(5, 8, 5, 2, STEEL[3]); rect(3, 11, 9, 1, T.trim);
+  if (gear.includes('bag')) { rect(9, 12, 6, 5, '!#ffd95a'); rect(10, 11, 4, 1, GOLD[2]); }
+  if (gear.includes('phone')) { rect(12, 5, 2, 5, '!#ffffff'); }
+  outline(s);
+  return s;
+}
+
+function stamp(s, cx, footY, k = 1, flag = 2, rows = 1e9) {
+  const x0 = Math.round(cx - s.w * k / 2), y0 = Math.round(footY - s.h * k);
+  for (let y = 0; y < Math.min(rows, s.h * k); y++) for (let x = 0; x < s.w * k; x++) {
+    const c = s.g[y / k | 0][x / k | 0];
+    if (c) put(x0 + x, y0 + y, c, c[0] === '!' ? (flag === 3 ? 3 : 1) : flag);
+  }
+}
+</script>
+<script>
+// The dark city: red turf on the left, blue on the right, schemes drawn as light over the streets.
+const PITCH = 96, ROAD = 24;
+const mod = (a, b) => ((a % b) + b) % b;
+const RED = '!#ff3b4f', BLUE = '!#4da8ff', GOLDL = '!#ffd95a';
+const gx = (sx, sy) => { const u = sx - OX, s = 2 * (sy - OY); return [(s + u) / 2, (s - u) / 2]; };
+
+const SPOT = {
+  issuer: { c: [480, 170], r: 30, keep: [438, 522, 30, 205] },
+  mixer: { c: [480, 312], r: 62, keep: [398, 562, 195, 362] },
+  vault: { c: [480, 456], r: 38, keep: [425, 535, 388, 500] },
+  red: { c: [190, 306], r: 75, keep: [30, 350, 180, 392] },
+  blue: { c: [770, 306], r: 75, keep: [610, 930, 180, 392] },
+  alley: { c: [316, 446], r: 28, keep: [270, 366, 400, 476] },
+  honey: { c: [644, 446], r: 28, keep: [594, 694, 400, 476] },
+};
+
+function ground() {
+  for (let sy = 0; sy < H; sy++) for (let sx = 0; sx < W; sx++) {
+    const [x, y] = gx(sx + 0.5, sy + 0.5), mx = mod(x, PITCH), my = mod(y, PITCH), left = x - y < 0;
+    const rx = mx < ROAD, ry = my < ROAD;
+    let c;
+    if (rx || ry) {
+      c = '#10131f';
+      if (rx && !ry && Math.abs(mx - ROAD / 2) < 0.9 && mod(y, 14) < 7) c = '#4a4a5a';
+      if (ry && !rx && Math.abs(my - ROAD / 2) < 0.9 && mod(x, 14) < 7) c = '#4a4a5a';
+      if ((rx && !ry && (mx < 2 || mx > ROAD - 2)) || (ry && !rx && (my < 2 || my > ROAD - 2))) c = '#2a3045';
+      if (hash(x / 3 | 0, y / 9 | 0, 21) > 0.965) c = left ? '#4a1a2a' : '#1a2e52';
+    } else {
+      c = hash(x / 12 | 0, y / 12 | 0, 22) > 0.5 ? '#181c2a' : '#151926';
+      if (mx < ROAD + 3 || my < ROAD + 3 || mx > PITCH - 3 || my > PITCH - 3) c = '#262c40';
+    }
+    for (const [k, s] of Object.entries(SPOT)) {
+      const d = Math.hypot(sx - s.c[0], (sy - s.c[1]) * 2);
+      if (k === 'mixer' && d < 100) c = d > 94 ? '#59617c' : (d % 14 < 2 ? '#3a4158' : '#12151f');
+      else if (k === 'mixer' && d < 104) c = '#8a2a3a';
+    }
+    put(sx, sy, c);
+  }
+}
+
+// windows on a face; flip for east faces so signs read the right way
+function facade(seed, len, h, base, tint, sign, flip) {
+  return (u0, v) => {
+    const u = flip ? len - u0 : u0;
+    if (sign && ink(sign.t, u, v, sign.u, sign.v, 1, 700)) return sign.c;
+    if (sign && u > sign.u - 3 && u < sign.u + textBits(sign.t, 8, 700).w + 2 && v < sign.v + 1 && v > sign.v - 9) return '#05060c';
+    if (v > h - 3) return shade(base, 1.45);
+    if (v < 9) return (u % 14 < 8 && v > 2) ? (hash(u / 14 | 0, seed, 31) > 0.55 ? shade(tint, 0.45) : '#05070d') : base;
+    if (mod(u, 9) >= 3 && mod(u, 9) < 7 && mod(v, 10) >= 3 && mod(v, 10) < 7 && u > 2 && u < len - 2 && v < h - 5) {
+      const r = hash(u / 9 | 0, v / 10 | 0, seed);
+      if (r > 0.86) return shade(tint, 0.62);
+      if (r > 0.82) return '!#b9823e';
+      return '#090c16';
+    }
+    return base;
+  };
+}
+
+function building(x, y, w, d, h, seed) {
+  const left = x + w / 2 - y - d / 2 < 0, tint = left ? RED : BLUE;
+  const base = (left ? ['#2b2133', '#33202c', '#262238'] : ['#1e2a40', '#222c46', '#1b2736'])[hash(seed, 1) * 3 | 0];
+  const words = left ? ['PAWN', 'ATM', 'BAR', 'CASH', 'LOANS'] : ['24H', 'CAFE', 'HOTEL', 'NOODLE', 'DINER'];
+  const t = words[hash(seed, 2) * words.length | 0];
+  const sign = hash(seed, 3) > 0.62 && h > 34 && w > textBits(t, 8, 700).w + 6 ? { t, u: (w - textBits(t, 8, 700).w) / 2, v: 22 + (hash(seed, 4) * (h - 30) | 0), c: hash(seed, 5) > 0.5 ? (left ? '!#ff7a8a' : '!#7cd0ff') : '!#ffd95a' } : null;
+  obj(x, y, 0, w, d, h, () => {
+    box(x, y, 0, w, d, h,
+      (u, v) => u < 2 || v < 2 ? shade(base, 1.7) : u > w - 2 || v > d - 2 ? shade(tint, 0.42) : hash(u / 6 | 0, v / 6 | 0, seed) > 0.8 ? shade(base, 0.75) : shade(base, 0.95),
+      facade(seed, w, h, base, tint, sign, false), facade(seed + 7, d, h, shade(base, 0.68), tint, null, true));
+    if (hash(seed, 6) > 0.4) box(x + w * 0.2, y + d * 0.2, h, w * 0.28, d * 0.25, 5, '#3a4157');
+    if (hash(seed, 7) > 0.66) { box(x + w * 0.65, y + d * 0.3, h, 2, 2, 16, '#59617c'); box(x + w * 0.65, y + d * 0.3, h + 16, 2, 2, 2, tint); }
+    if (hash(seed, 8) > 0.82) box(x + w * 0.45, y + d * 0.6, h, 10, 10, 9, '#4a3428');
+  });
+}
+
+function blocks() {
+  let seed = 100;
+  for (let i = -5; i < 14; i++) for (let j = -5; j < 14; j++) {
+    const bx = i * PITCH + ROAD + 4, by = j * PITCH + ROAD + 4, size = PITCH - ROAD - 8;
+    const split = hash(i, j, 41) > 0.4;
+    const lots = split ? [[0, 0], [1, 0], [0, 1], [1, 1]].map(([a, b]) => [bx + a * 34, by + b * 34, 30, 30]) : [[bx, by, size, size]];
+    for (const [x, y, w, d] of lots) {
+      seed += 13;
+      const x0 = OX + x - y - d, x1 = OX + x + w - y, ybot = OY + (x + w + y + d) / 2;
+      if (x1 < 0 || x0 > W || ybot < 0) continue;
+      let h = 18 + hash(seed, 9) ** 2 * 78;
+      if (OY + (x + y) / 2 > 420) h = 12 + hash(seed, 9) * 30;
+      if (Math.abs(x0 - OX) > 330 && OY + (x + y) / 2 < 210) h *= 1.3;
+      const cx = (x0 + x1) / 2, cy = OY + (x + w / 2 + y + d / 2) / 2;
+      let skip = false;
+      for (const s of Object.values(SPOT)) {
+        const [kx0, kx1, ky0, ky1] = s.keep;
+        if (Math.hypot(cx - s.c[0], (cy - s.c[1]) * 2) < s.r * 2 + (x1 - x0) / 2) { skip = true; break; }
+        if (x0 < kx1 && x1 > kx0 && cy > s.c[1] && ybot > ky0) h = Math.min(h, OY + (x + y) / 2 - ky1);
+        if (h < 6) skip = true;
+      }
+      if (!skip && OY + (x + y) / 2 - h < H) building(x, y, w, d, h | 0, seed);
+    }
+  }
+}
+
+function hq(team) {
+  const T = TEAM[team], red = team === 'red', s = SPOT[team];
+  const [cx, cy] = gx(...s.c), x0 = cx - 75, y0 = cy - 75, L = 150, HH = 50;
+  const art = (u, v) => {
+    if (v > HH - 4) return '#59617c';
+    if (v > HH - 7) return u % 22 < 14 ? T.trim : '#252b3d';
+    if (u > 18 && u < 132 && v > 8 && v < 38) {
+      if (u < 20 || u > 130 || v < 10 || v > 36) return T.trim;
+      if (ink(red ? 'THE PLAY' : 'THE HUNT', u, v, 26, 34, 1, 700)) return '!#ffffff';
+      const k = (u - 30) / 24 | 0, off = mod(u - 30, 24);
+      if (u > 28 && u < 126 && v > 12 && v < 22 && off < 9) return k === 3 ? GOLDL : T.trim;
+      if (u > 34 && u < 108 && Math.abs(v - 17) < 1 && mod(u, 4) < 2) return '!#ffffff';
+      return T.deep;
+    }
+    return mod(u, 30) < 2 ? '#181c28' : '#313a52';
+  };
+  obj(x0, y0, 0, L, L, 6, () => {
+    box(x0, y0, 0, L, L, 6,
+      (u, v) => u > L - 3 || v > L - 3 ? T.trim : mod(u, 25) < 1 || mod(v, 25) < 1 ? '#1a1f2e' : hash(u / 25 | 0, v / 25 | 0, 51) > 0.5 ? '#343b52' : '#2d344a',
+      (u, v) => v > 2 && v < 4 ? T.trim : '#3a4157', (u, v) => v > 2 && v < 4 ? shade(T.trim, 0.7) : '#262c3f');
+  });
+  obj(x0 - 6, y0, 0, 6, L, HH, () => box(x0 - 6, y0, 0, 6, L, HH, '#6a7390', '#59617c', (u, v) => art(L - u, v)));
+  obj(x0, y0 - 6, 0, L, 6, HH, () => box(x0, y0 - 6, 0, L, 6, HH, '#6a7390', art, '#2a3044'));
+  const desk = (dx, dy) => obj(x0 + dx, y0 + dy, 6, 30, 16, 26, () => {
+    box(x0 + dx, y0 + dy, 6, 30, 16, 10, '#454d66', '#2b3144', '#1c2130');
+    for (const m of [3, 17]) { box(x0 + dx + m, y0 + dy + 3, 16, 10, 3, 10, '#2b3144', '#151926', '#10131d'); box(x0 + dx + m, y0 + dy + 2, 26, 10, 1, 1, T.trim); }
+  });
+  desk(18, 14); desk(62, 14); desk(12, 62);
+  obj(x0 + 68, y0 + 68, 6, 36, 36, 16, () => {
+    box(x0 + 68, y0 + 68, 6, 36, 36, 9, (u, v) => u % 9 < 1 || v % 9 < 1 ? T.trim : '#0a0d16', '#2b3144', '#1c2130');
+    for (let n = 0; n < 40; n++) { const a = n * 0.55, r = 3 + n * 0.3, [sx, sy] = P(x0 + 86 + Math.cos(a) * r, y0 + 86 + Math.sin(a) * r, 18 + n * 0.55); put(sx, sy, n % 5 ? T.trim : GOLDL, 1); }
+  });
+  const who = (dx, dy, gear, pose = 'stand') => obj(x0 + dx - 8, y0 + dy - 8, 6, 16, 16, 40, () => {
+    const [sx, sy] = P(x0 + dx, y0 + dy, 6);
+    for (let j = -4; j <= 4; j++) for (let i = -12; i <= 12; i++) if ((i / 12) ** 2 + (j / 4) ** 2 < 1) blend(sx + i, sy + j, '#000000', 0.5);
+    stamp(operator(team, pose, gear, 0.72), sx, sy + 3);
+  });
+  who(54, 50, ['headset']); who(110, 36, ['goggles']); who(48, 108, ['antenna']); who(118, 74, ['crown']);
+  who(76, 126, red ? ['bag'] : ['tablet']); if (!red) who(126, 122, ['headset', 'phone']);
+  if (red) obj(x0 + 108, y0 + 112, 6, 30, 26, 14, () => {
+    for (const [a, b, c] of [[0, 4, 0], [14, 0, 0], [10, 14, 0], [6, 6, 7]]) box(x0 + 108 + a, y0 + 112 + b, 6 + c, 13, 9, 7, (u, v) => v < 2 ? '!#ffe27a' : '#e8ad2e', '#b9801a', '#7d540f');
+  });
+  for (const [a, b] of [[30, 30], [110, 110]]) { const [sx, sy] = P(x0 + a, y0 + b, 30); light(sx, sy, 130, T.glow, 0.75, 0.75); }
+}
+
+function issuer() {
+  const [x, y] = gx(...SPOT.issuer.c);
+  obj(x - 30, y - 30, 0, 60, 60, 118, () => {
+    const glass = (len, h, k) => (u, v) => v > h - 3 ? GOLDL : mod(u, 8) < 1 ? shade('#8a92a8', k) : mod(v, 9) < 2 ? shade('#59617c', k) : hash(u / 8 | 0, v / 9 | 0, 61) > 0.55 ? shade('!#e8d8a0', k * 0.8) : shade('#2a3450', k);
+    box(x - 30, y - 30, 0, 60, 60, 16, '#8a92a8', glass(60, 16, 1), glass(60, 16, 0.65));
+    box(x - 22, y - 22, 16, 44, 44, 66, '#9aa2b8', (u, v) => Math.hypot(u - 22, v - 48) < 11 ? (ink('$', u, v, 17, 56, 2, 700) ? '!#ffffff' : '#7d540f') : Math.hypot(u - 22, v - 48) < 13 ? GOLDL : glass(44, 66, 1)(u, v), glass(44, 66, 0.65));
+    box(x - 13, y - 13, 82, 26, 26, 24, '#aab0c4', glass(26, 24, 1), glass(26, 24, 0.65));
+    box(x - 2, y - 2, 106, 4, 4, 14, '#c8cede'); box(x - 3, y - 3, 120, 6, 6, 4, GOLDL);
+  });
+  const [sx, sy] = P(x, y, 70); light(sx, sy, 120, '#ffd98a', 0.8);
+}
+
+function mixer() {
+  const [x, y] = gx(...SPOT.mixer.c);
+  obj(x - 46, y - 46, 0, 92, 92, 100, () => {
+    for (let n = 0; n < 2600; n++) {
+      const t = hash(n, 71) ** 0.9, a = n * 2.399 + t * 15, r = 5 + t * t * 48 + 7 * t + hash(n, 72) * 7;
+      const [sx, sy] = P(x + Math.cos(a) * r, y + Math.sin(a) * r, 3 + t * 92);
+      const front = Math.sin(a + 0.8) > 0, pick = hash(n, 73);
+      const c = pick > 0.93 ? GOLDL : pick > 0.87 ? RED : pick > 0.82 ? '!#ffffff' : front ? '!#8a86a8' : '#4a4866';
+      put(sx, sy, c); put(sx + 1, sy, c); if (pick > 0.87) put(sx, sy + 1, c);
+    }
+    for (let k = 0; k < 7; k++) {
+      const t = k / 7 + 0.05, r = 7 + t * t * 48 + 7 * t;
+      for (let a = 0; a < 4.2; a += 0.025) { const q = a + k * 1.9, [sx, sy] = P(x + Math.cos(q) * r, y + Math.sin(q) * r, 3 + t * 92 + a * 1.5); put(sx, sy, a > 3 ? '!#e8e6ff' : '!#9d98c8'); }
+    }
+  });
+  const [sx, sy] = P(x, y, 40); light(sx, sy, 120, '#b8a8ff', 0.85);
+}
+
+function vault() {
+  const [x, y] = gx(...SPOT.vault.c);
+  obj(x - 30, y - 30, 0, 60, 60, 52, () => {
+    box(x - 34, y - 34, 0, 68, 68, 5, '#4a526c');
+    const col = k => (u, v) => v > 22 ? shade('#c8cede', k) : mod(u, 12) < 4 ? shade('#aab0c4', k) : shade('#3a4157', k);
+    box(x - 28, y - 28, 5, 56, 56, 26, '#8a92a8', (u, v) => {
+      const d = Math.hypot(u - 28, v - 10);
+      if (d < 11) return d > 9 ? GOLDL : Math.abs(u - 28) < 1 || Math.abs(v - 10) < 1 ? '#fff0b0' : '#05060a';
+      return col(1)(u, v);
+    }, col(0.65));
+    for (let n = 0; n < 4; n++) { const m = 20 - n * 5; box(x - m, y - m, 31 + n * 5, m * 2, m * 2, 5, '!#e8ad2e', '#b9801a', '#7d540f'); }
+  });
+  { const [sx, sy] = P(x, y + 34, 16); light(sx, sy, 80, '#ff5050', 0.9); }
+  const [sx, sy] = P(x, y, 50); light(sx, sy, 90, '#ffc04a', 0.7);
+}
+
+function stall(key, sign, col, tint) {
+  const [x, y] = gx(...SPOT[key].c);
+  obj(x - 24, y - 18, 0, 48, 36, 44, () => {
+    box(x - 24, y - 18, 0, 48, 36, 22, '#343c54', (u, v) => u > 6 && u < 42 && v < 16 && v > 2 ? (mod(u, 12) < 1 ? '#10131d' : shade(col, 0.5)) : '#2b3144', '#1b2030');
+    box(x - 28, y - 22, 22, 56, 46, 4, (u, v) => mod(u, 14) < 7 ? shade(tint, 0.8) : '#c8cede', (u, v) => mod(u, 14) < 7 ? shade(tint, 0.7) : '#aab0c4', '#59617c');
+    const w = textBits(sign, 8, 700).w + 8;
+    box(x - w / 2, y + 14, 26, w, 3, 15, '#3a4157', (u, v) => ink(sign, u, v, 4, 11, 1, 700) ? col : u < 1 || u > w - 1 || v < 1 || v > 14 ? col : '#05060c', '#1b2030');
+  });
+  const [sx, sy] = P(x, y + 20, 20); light(sx, sy, 70, col.slice(1), 0.85);
+}
+
+function street(people = true) {
+  for (let n = 0; n < 420; n++) {
+    const alongX = hash(n, 81) > 0.5, k = (hash(n, 82) * 16 | 0) - 3, t = hash(n, 83) * 1500 - 300;
+    const lane = k * PITCH + 4 + (hash(n, 84) > 0.5 ? 11 : 0);
+    const x = alongX ? t : lane, y = alongX ? lane : t;
+    const [sx, sy] = P(x, y, 0);
+    if (sx < 0 || sx > W || sy < 0 || sy > H) continue;
+    if (Object.values(SPOT).some(s => Math.hypot(sx - s.c[0], (sy - s.c[1]) * 2) < s.r * 2 + 10)) continue;
+    const left = x - y < 0, team = left ? 'red' : 'blue';
+    if (n % 7 === 0) {
+      if (people) obj(x - 4, y - 4, 0, 8, 8, 19, () => stamp(runner(team, hash(n, 85) > 0.5 ? [left ? 'bag' : 'phone'] : []), sx, sy + 2));
+    } else if (n % 3 === 0) {
+      const w = alongX ? 16 : 9, d = alongX ? 9 : 16, paint = ['#59617c', '#6a2a3a', '#2a4a6a', '#3a3f52'][n % 4];
+      obj(x, y, 0, w, d, 8, () => { box(x, y, 0, w, d, 5, paint); box(x + 2, y + 1, 5, w - 5, d - 3, 3, '#2a3044', '#8ab0d0', '#4a6a8a'); box(x + w - 1, y + d - 2, 2, 1, 2, 2, '!#fff0c0'); box(x + 1, y + d - 1, 2, 2, 1, 2, '!#ff4040'); });
+      light(sx + 8, sy + 2, 18, '#fff0c0', 0.5, 0.6);
+    } else if (n % 5 === 0) {
+      obj(x, y, 0, 2, 2, 24, () => { box(x, y, 0, 2, 2, 22, '#4a526c'); box(x - 1, y - 1, 22, 4, 4, 2, left ? '!#ff8a8a' : '!#9ad4ff'); });
+      light(sx, sy - 6, 40, left ? '#ff4a5a' : '#4a9aff', 0.6, 0.8);
+    }
+  }
+}
+
+// crews out on the job, placed by screen position
+function crews() {
+  for (const [sx, sy, team, gear] of [
+    [392, 446, 'red', 'bag'], [412, 462, 'red', null], [272, 436, 'red', 'bag'], [250, 462, 'red', 'phone'], [352, 300, 'red', 'bag'],
+    [368, 312, 'red', null], [150, 428, 'red', 'bag'], [566, 440, 'blue', 'phone'], [586, 456, 'blue', null], [690, 446, 'blue', 'tablet'],
+    [606, 300, 'blue', 'phone'], [592, 314, 'blue', 'antenna'], [528, 84, 'blue', 'phone'],
+  ]) {
+    const [x, y] = gx(sx, sy);
+    obj(x - 4, y - 4, 0, 8, 8, 19, () => stamp(runner(team, gear ? [gear] : []), sx, sy));
+    light(sx, sy - 8, 24, TEAM[team].glow, 0.55, 0.8);
+  }
+}
+
+// an arc of light from one place to another
+function arc(a, b, lift, col, { dash = 0, thick = 2, head = true, bend = 0 } = {}) {
+  const c = [(a[0] + b[0]) / 2 + bend, Math.min(a[1], b[1]) - lift];
+  const at = t => [(1 - t) ** 2 * a[0] + 2 * t * (1 - t) * c[0] + t * t * b[0], (1 - t) ** 2 * a[1] + 2 * t * (1 - t) * c[1] + t * t * b[1]];
+  let run = 0, prev = at(0);
+  for (let i = 1; i <= 500; i++) {
+    const p = at(i / 500); run += Math.hypot(p[0] - prev[0], p[1] - prev[1]); prev = p;
+    if (dash && mod(run, dash * 2) > dash) continue;
+    put(p[0], p[1], col, 1); if (thick > 1) put(p[0], p[1] + 1, col, 1);
+  }
+  for (const t of [0.34, 0.68]) { const [px, py] = at(t); for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) if (Math.abs(i) + Math.abs(j) <= 2) put(px + i, py + j, i || j ? col : '!#ffffff', 1); }
+  if (head) {
+    const p = at(0.97), q = at(1), ang = Math.atan2(q[1] - p[1], q[0] - p[0]);
+    for (let r = 0; r < 8; r++) for (let w = -r * 0.6; w <= r * 0.6; w += 0.5) put(q[0] - Math.cos(ang) * r - Math.sin(ang) * w, q[1] - Math.sin(ang) * r + Math.cos(ang) * w, col, 1);
+  }
+}
+
+function tag(x, y, n, str, team) {
+  const T = TEAM[team], w = textBits(str).w + 24, bx = Math.round(x - w / 2);
+  panel(bx, y, w, 17, T.glow);
+  for (let j = 2; j < 15; j++) for (let i = 2; i < 15; i++) put(bx + i, y + j, T.glow, 3);
+  text(bx + 9, y + 3, String(n), '#05070d', { weight: 700, align: 'center' });
+  text(bx + 19, y + 3, str, '#ffffff');
+}
+function plate(x, y, str, col) {
+  const w = textBits(str, 8, 700).w + 16;
+  panel(Math.round(x - w / 2), y, w, 16, col);
+  text(x, y + 3, str, '#ffffff', { weight: 700, align: 'center' });
+}
+
+function rain(g) {
+  g.strokeStyle = 'rgba(150,180,255,0.11)'; g.lineWidth = SC * 0.7; g.beginPath();
+  for (let i = 0; i < 700; i++) { const x = hash(i, 91) * W * SC, y = hash(i, 92) * H * SC, l = (8 + hash(i, 93) * 16) * SC; g.moveTo(x, y); g.lineTo(x - l * 0.28, y + l); }
+  g.stroke();
+}
+
+function drawCity() {
+  init(960, 540, 3); OX = 480; OY = -40;
+  ground();
+  blocks();
+  street();
+  crews();
+  hq('red'); hq('blue');
+  issuer(); mixer(); vault();
+  stall('alley', 'SWAP', '!#ffd95a', '#c4364a');
+  stall('honey', 'FREE VPN', '!#7cd0ff', '#3c86c9');
+  flush();
+
+  for (let i = -1; i < 9; i++) { light(70 + hash(i, 95) * 280, hash(i, 96) * H, 150, '#ff2a48', 0.3, 0.7); light(610 + hash(i, 97) * 300, hash(i, 98) * H, 150, '#2a78ff', 0.3, 0.7); }
+
+  // red's scheme: vault, alley swap, split six ways, mixer, home
+  arc([456, 428], [318, 414], 34, RED);
+  for (let i = 0; i < 6; i++) arc([328, 414], [428 + i * 9, 278 + i * 11], 6 + i * 9, RED, { thick: 1, bend: -86 + i * 34, dash: i % 2 ? 4 : 0 });
+  arc([430, 256], [238, 262], 52, RED, { dash: 7 });
+  // blue's answer: trail it, call the issuer, bait it
+  arc([712, 270], [524, 270], 46, BLUE, { dash: 5 });
+  arc([748, 240], [500, 74], 46, BLUE);
+  arc([466, 80], [214, 250], 30, GOLDL, { dash: 3, thick: 1 });
+  arc([720, 370], [662, 418], 30, BLUE, { thick: 1 });
+  arc([618, 424], [260, 362], 24, BLUE, { dash: 2, thick: 1 });
+
+  plate(480, 14, 'THE ISSUER', '#ffd95a');
+  plate(480, 360, 'THE MIXER', '#b8a8ff');
+  plate(480, 505, 'THE VAULT', '#ffd95a');
+  plate(190, 162, 'RED TEAM HQ', TEAM.red.glow);
+  plate(770, 162, 'BLUE TEAM HQ', TEAM.blue.glow);
+
+  tag(372, 488, 1, 'CRACK THE VAULT', 'red');
+  tag(226, 458, 2, 'SWAP IN THE ALLEY', 'red');
+  tag(362, 384, 3, 'SPLIT IT X6', 'red');
+  tag(374, 205, 4, 'VANISH IN THE MIXER', 'red');
+  tag(112, 398, 5, 'CASH OUT AT HOME', 'red');
+  tag(592, 205, 1, 'TAIL THE MONEY', 'blue');
+  tag(630, 98, 2, 'CALL THE ISSUER', 'blue');
+  tag(720, 482, 3, 'BAIT: A FREE VPN', 'blue');
+  tag(322, 98, 4, 'FREEZE IT', 'blue');
+
+  panel(10, 10, 216, 50, '#e8e6ff');
+  text(20, 15, 'HEURISTIC', '#ffffff', { size: 16, weight: 700 });
+  text(20, 40, 'NIGHT 07   $412,000 ON THE RUN', '#c9cfe0');
+  panel(W - 196, 10, 186, 50, '#e8e6ff');
+  text(W - 186, 16, 'RED TEAM', '#ff6b7a', { weight: 700 });
+  text(W - 20, 16, 'BLUE TEAM', '#7cc0ff', { weight: 700, align: 'right' });
+  text(W - 186, 32, 'HEAT RISING', '#d4d9e8');
+  text(W - 20, 32, 'EVIDENCE 64%', '#d4d9e8', { align: 'right' });
+  for (let i = 0; i < 166; i++) for (let j = 0; j < 4; j++) if (i % 5 !== 4) put(W - 186 + i, 47 + j, i < 92 ? TEAM.red.glow : TEAM.blue.glow, 3);
+
+  present([0.72, 0.72, 0.9], rain);
+}
+</script>
+<script>
+// The war rooms: a big cutaway hacker den, one per team.
+// drawRoom(team) bakes the poster. drawRoom(team, { live: true }) bakes only the set, so the
+// page can draw the crew, the wall screens and the speech bubbles on top of it.
+const L = 520, WH = 180;
+const ROOM = { w: 1280, h: 756, sc: 2, ox: 640, oy: 206 };
+
+const money = n => '$' + (n >= 1000 ? Math.round(n / 1000) + 'K' : Math.round(n));
+
+// where each named operator can stand, in floor units
+const SPOTS = {
+  red: {
+    VIPER: [345, 262], SPLINTER: [200, 270], GHOST: [262, 350], MULE: [345, 362],
+    table: [345, 262], board: [372, 456], mixer: [430, 204], vault: [190, 386], tunnel: [430, 432], desk: [200, 112], door: [486, 372],
+  },
+  blue: {
+    WARDEN: [345, 262], HOUND: [200, 270], DIAL: [262, 350], SPIDER: [196, 388],
+    table: [262, 350], phone: [434, 134], console: [268, 454], honey: [190, 386], wall: [62, 262], desk: [200, 112], door: [486, 372],
+  },
+};
+const CREW = {
+  red: [['VIPER', 'PICKS THE MARK', ['crown']], ['SPLINTER', 'SPLITS THE LOOT', ['goggles']], ['GHOST', 'HIDES THE TRAIL', ['antenna']], ['MULE', 'CARRIES THE BAG', ['bag']]],
+  blue: [['WARDEN', 'CALLS SHOTS', ['crown']], ['HOUND', 'FOLLOWS THE MONEY', ['goggles']], ['DIAL', 'CALLS THE ISSUER', ['headset', 'phone']], ['SPIDER', 'SETS THE HONEYPOT', ['antenna']]],
+};
+
+const agentAt = (team, x, y, z, pose, gear, k = 1) => obj(x - 8, y - 8, z, 16, 16, 58, () => {
+  const [sx, sy] = P(x, y, z);
+  for (let j = -6; j <= 6; j++) for (let i = -17; i <= 17; i++) if ((i / 17) ** 2 + (j / 6) ** 2 < 1) blend(sx + i, sy + j, '#000000', 0.5);
+  stamp(operator(team, pose, gear), sx, sy + 3, k);
+});
+
+function rack(T, x, y, h, seed) {
+  obj(x, y, 0, 18, 18, h, () => {
+    const face = (u, v) => {
+      if (u < 2 || u > 16 || v > h - 3) return '#1d2231';
+      if ((v | 0) % 7 === 0) return '#05070c';
+      const r = hash(u / 3 | 0, v / 7 | 0, seed);
+      if ((v | 0) % 7 === 3 && (u | 0) % 3 === 0) return r > 0.45 ? (r > 0.8 ? '!#ffb84a' : T.trim) : '#2a3044';
+      return '#111522';
+    };
+    box(x, y, 0, 18, 18, h, '#232a3c', face, (u, v) => { const c = face(u, v); return c[0] === '!' ? shade(c, 0.8) : shade(c, 0.6); });
+  });
+}
+
+// desk with two monitors seen from behind; the operator sits on the far side
+function station(team, x, y, gear, seed) {
+  const T = TEAM[team];
+  block(x - 12, y - 22, 0, 24, 6, 38, '#242a3a');
+  agentAt(team, x, y - 6, 2, 'sit', gear);
+  obj(x - 28, y + 4, 0, 56, 22, 17, () => {
+    box(x - 26, y + 6, 0, 3, 18, 15, '#171b27'); box(x + 23, y + 6, 0, 3, 18, 15, '#171b27');
+    box(x - 28, y + 4, 15, 56, 22, 3, '#3a4157', '#252b3c', '#1b2030');
+    topFace(x - 14, y + 7, 18, 28, 7, (u, v) => (u % 3 < 2 && v % 2 < 1) ? shade(T.trim, 0.75) : '#10131d');
+  });
+  const screen = (mx, my, w, hh) => obj(mx, my, 18, w, 3, hh, () => {
+    box(mx + w / 2 - 2, my, 18, 4, 3, 4, '#10131d');
+    box(mx, my, 21, w, 3, hh - 3, '#2b3144', (u, v) => {
+      const du = u - w / 2, dv = v - (hh - 3) / 2;
+      if (Math.abs(du) + Math.abs(dv) < 4) return T.trim;
+      return v > hh - 5 ? '#353c52' : '#151926';
+    }, T.trim);
+    topFace(mx, my - 1, 18 + hh, w, 1, T.trim);
+  });
+  screen(x - 27, y + 16, 17, 20);
+  screen(x + 10, y + 16, 17, 20);
+  obj(x + 2, y + 17, 18, 5, 5, 8, () => box(x + 2, y + 17, 18, 5, 5, 7, '#d8dde8', T.mid, T.coat));
+  const [sx, sy] = P(x, y, 30);
+  light(sx, sy + 4, 46, T.glow, 0.75);
+}
+
+function crate(x, y, z, c = '#4a3a28') {
+  obj(x, y, z, 16, 16, 13, () => box(x, y, z, 16, 16, 13, c, (u, v) => (u < 2 || u > 14 || v < 2 || v > 11) ? shade(c, 0.9) : shade(c, 0.62), (u, v) => (u < 2 || u > 14) ? shade(c, 0.7) : shade(c, 0.45)));
+}
+function goldCase(x, y, z) {
+  obj(x, y, z, 14, 9, 8, () => box(x, y, z, 14, 9, 8, (u, v) => v < 2 ? '!#ffe27a' : '#e8ad2e', (u, v) => (u > 5 && u < 9 && v > 3) ? '#fff0b0' : '#b9801a', '#7d540f'));
+}
+function cable(pts, col) {
+  for (let i = 0; i + 1 < pts.length; i++) {
+    const a = P(...pts[i]), b = P(...pts[i + 1]);
+    line(a[0], a[1], b[0], b[1], col); line(a[0], a[1] + 1, b[0], b[1] + 1, '#07080d');
+  }
+}
+// dashed path painted on the floor, with an arrowhead
+function route(pts, col) {
+  for (let i = 0; i + 1 < pts.length; i++) {
+    const [ax, ay] = pts[i], [bx, by] = pts[i + 1], n = Math.hypot(bx - ax, by - ay);
+    for (let t = 0; t < n; t += 1) if (t % 16 < 9) {
+      const [sx, sy] = P(ax + (bx - ax) * t / n, ay + (by - ay) * t / n, 0);
+      put(sx, sy, col, 1); put(sx + 1, sy, col, 1);
+    }
+  }
+  const [ax, ay] = pts[pts.length - 2], [bx, by] = pts[pts.length - 1], a = Math.atan2(by - ay, bx - ax);
+  for (let r = 0; r < 14; r++) for (let w = -r * 0.6; w <= r * 0.6; w += 0.5) {
+    const [sx, sy] = P(bx - Math.cos(a) * r - Math.sin(a) * w, by - Math.sin(a) * r + Math.cos(a) * w, 0);
+    put(sx, sy, col, 1);
+  }
+}
+// posts now, rails after the scene is flushed
+function cage(x, y, dx, dy, h, col) {
+  const pts = [[x, y], [x + dx / 2, y], [x + dx, y], [x + dx, y + dy / 2], [x + dx, y + dy], [x + dx / 2, y + dy], [x, y + dy], [x, y + dy / 2]];
+  for (const [px, py] of pts) block(px - 1, py - 1, 0, 2, 2, h, '#59617c', '#444c66', '#2b3144');
+  return () => {
+    for (const z of [h, h * 0.55]) pts.forEach(([ax, ay], i) => {
+      const [bx, by] = pts[(i + 1) % pts.length], a = P(ax, ay, z), b = P(bx, by, z);
+      line(a[0], a[1], b[0], b[1], col, 1, n => n % 9 > 6);
+    });
+  };
+}
+function label(x, y, z, str, team) {
+  const [sx, sy] = P(x, y, z), w = textBits(str, 8, 700).w + 16;
+  panel(Math.round(sx - w / 2), Math.round(sy), w, 16, TEAM[team].glow);
+  text(sx, sy + 3, str, '#ffd95a', { weight: 700, align: 'center' });
+}
+function bubble(x, y, z, str, team) {
+  const [sx, sy] = P(x, y, z), w = textBits(str).w + 12, bx = Math.round(sx - w / 2), by = Math.round(sy - 20);
+  panel(bx, by, w, 15, TEAM[team].glow);
+  text(bx + 6, by + 2, str, '#ffffff');
+  for (let i = 0; i < 4; i++) for (let j = -3 + i; j <= 3 - i; j++) put(sx + j, by + 15 + i, TEAM[team].glow, 3);
+}
+
+// ---------- wall screens: a 156 x 76 sheet, u left to right, v up ----------
+const seg = (i, j, ax, ay, bx, by) => {
+  const t = Math.max(0, Math.min(1, ((i - ax) * (bx - ax) + (j - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2 || 1)));
+  return [Math.hypot(i - ax - t * (bx - ax), j - ay - t * (by - ay)), t];
+};
+const titled = (T, title, rest) => (i, j) => {
+  if (ink(title, i, j, 8, 69, 1, 700)) return '!#ffffff';
+  if (j >= 57 && j < 58 && i > 6 && i < 150) return T.trim;
+  return rest(i, j);
+};
+
+const PLAY = ['1 CASE THE VAULT', '2 SPLIT THE BAG', '3 SWAP + VPN', '4 INTO THE MIXER', '5 CASH OUT'];
+const schemeArt = (T, v) => titled(T, `THE PLAY  ${v.unit || 'JOB'} ${String(v.job).padStart(2, '0')}`, (i, j) => {
+  const play = v.plan || PLAY;
+  for (let n = 0; n < play.length; n++) {
+    const t = 52 - n * 10, done = n < v.step, now = n === v.step;
+    if (ink(play[n], i, j, 20, t)) return done ? '!#8a3a46' : now ? '!#ffd95a' : '!#ffd0d5';
+    if (i >= 9 && i < 15 && j >= t - 7 && j < t - 1) return done ? T.trim : now ? '!#ffd95a' : '#5c1526';
+    if (done && j >= t - 4 && j < t - 3 && i >= 19 && i < 22 + textBits(play[n]).w) return T.trim;
+  }
+  return null;
+});
+
+const MAP = [[18, 25, 'US'], [50, 44, 'VAULT'], [82, 26, 'SWAP'], [112, 44, 'MIXER'], [140, 28, 'CB']];
+const mapArt = (T, v) => titled(T, `TARGET ${v.target}`, (i, j) => {
+  const map = v.map || MAP;
+  for (let n = 0; n < map.length; n++) {
+    const [x, y, name] = map[n], d = Math.hypot(i - x, (j - y) * 1.1), here = n === v.node;
+    if (d < (here ? 4 : 2.5)) return here ? '!#ffd95a' : '!#ff3b4f';
+    if (d > 5.5 && d < 7) return here ? '!#ffd95a' : '!#ff3b4f';
+    if (ink(name, i, j, x - textBits(name).w / 2, y - 7)) return '!#ffffff';
+  }
+  for (let n = 0; n + 1 < map.length; n++) {
+    const [d, t] = seg(i, j, map[n][0], map[n][1], map[n + 1][0], map[n + 1][1]);
+    if (d < 0.9 && ((t * 24) | 0) % 2 === 0) return n < v.node ? T.trim : shade(T.coat, 1.6);
+  }
+  if ((i | 0) % 17 === 0 || (j | 0) % 13 === 0) return shade(T.coat, 0.8);
+  return null;
+});
+
+// blue's trail: every wallet they have linked, one column per hop
+const traceArt = (T, v) => titled(T, 'FOLLOW THE MONEY', (i, j) => {
+  const nodes = v.trail;
+  if (!nodes.length) return ink('NOTHING YET. WATCHING.', i, j, 16, 34) ? T.trim : null;
+  for (const n of nodes) {
+    if (Math.abs(i - n.x) < 3 && Math.abs(j - n.y) < 3) return n.state === 'frozen' ? '!#8ff4ff' : n.state === 'mixer' ? '!#ffd95a' : '!#ff3b4f';
+    if (n.state === 'frozen' && Math.max(Math.abs(i - n.x), Math.abs(j - n.y)) === 4) return '!#ffffff';
+  }
+  for (const n of nodes) if (n.from != null) {
+    const a = nodes[n.from];
+    if (a && seg(i, j, a.x, a.y, n.x, n.y)[0] < 0.7) return T.trim;
+  }
+  return null;
+});
+
+const callArt = (T, v) => titled(T, `${v.desk} HOTLINE`, (i, j) => {
+  if (ink(v.holdState, i, j, 10, 51)) return v.holdState === 'FROZEN' ? '!#8ff4ff' : T.trim;
+  if (ink(v.hold, i, j, 10, 40, 2, 700)) return '!#ffffff';
+  if (v.holdState !== 'LINE OPEN' && i > 82 && i < 148 && j > 24 && j < 48) {
+    const h = 3 + 10 * hash(i / 3 | 0, 2) * Math.abs(Math.sin(i / 9 + v.beat));
+    if ((i | 0) % 3 < 2 && Math.abs(j - 36) < h) return T.trim;
+  }
+  if (ink(`${v.meter || 'EVIDENCE'} ${v.evidence}%`, i, j, 10, 20)) return '!#d6ecff';
+  if (j >= 4 && j < 10 && i >= 10 && i < 146) return (i | 0) % 5 === 4 ? null : i < 10 + 1.36 * v.evidence ? T.trim : shade(T.coat, 1.2);
+  if (i >= 10 + 1.36 * v.threshold && i < 12 + 1.36 * v.threshold && j >= 2 && j < 13) return '!#ffd95a';
+  return null;
+});
+
+const statArt = (T, title, big, note) => titled(T, title, (i, j) => {
+  if (ink(big, i, j, 78 - textBits(big, 8, 700).w, 47, 2, 700)) return '!#ffffff';
+  if (ink(note, i, j, 78 - textBits(note).w / 2, 18)) return T.trim;
+  return null;
+});
+
+// each team's six screens: [wall, x, y, scale, art]. x runs left to right as you look at it.
+function screens(team, v) {
+  const T = TEAM[team], red = team === 'red';
+  // the four small screens: a world may bring its own [title, big, note]
+  const stats = v.stats?.[team] || (red ? [
+    ['IN THE BAG', money(v.loot), `SPLIT X${v.split}`], ['HEAT LEVEL', v.heat, v.heatNote],
+    ['NEXT HIT', v.next, v.nextNote], ['THE MIXER', v.mixed, 'WALLETS IN'],
+  ] : [
+    ['EVIDENCE', `${v.evidence}%`, `FREEZE AT ${v.threshold}%`], ['BAIT WALLET', 'LIVE', `HONEYPOT ${v.honey}`],
+    ['RECOVERED', money(v.recovered), 'ALL NIGHT'], ['LOSSES', money(v.losses), v.lossNote],
+  ]);
+  const [a, b, c, d] = stats.map(s => statArt(T, ...s));
+  return [
+    ['left', 188, 18, 2, red ? schemeArt(T, v) : traceArt(T, v)],
+    ['left', 20, 92, 1, a],
+    ['left', 20, 12, 1, b],
+    ['right', 20, 18, 2, red ? mapArt(T, v) : callArt(T, v)],
+    ['right', 344, 92, 1, c],
+    ['right', 344, 12, 1, d],
+  ];
+}
+const screenPixel = (team, u, v, x, y, k, art) => {
+  const T = TEAM[team], w = 156 * k, h = 76 * k;
+  if (u < x || v < y || u >= x + w || v >= y + h) return null;
+  const i = u - x, j = v - y;
+  if (i < 2 || j < 2 || i >= w - 2 || j >= h - 2) return '#3d465f';
+  if (i < 3 || j < 3 || i >= w - 3 || j >= h - 3) return T.trim;
+  return art(i / k, j / k) || ((j | 0) % 3 === 0 ? shade(T.deep, 0.75) : T.deep);
+};
+// live layer: repaint the screens on their walls
+function paintScreens(team, view) {
+  for (const [wall, x, y, k, art] of screens(team, view)) {
+    const w = 156 * k, h = 76 * k;
+    if (wall === 'left') side(0, L - x - w, y, w, h, (u, v) => screenPixel(team, w - u, v, 0, 0, k, art), true);
+    else side(x, 0, y, w, h, (u, v) => screenPixel(team, u, v, 0, 0, k, art), false);
+  }
+}
+
+const SAMPLE_VIEW = {
+  job: 7, step: 2, loot: 412000, split: 6, heat: 'RISING', heatNote: 'BLUE IS AWAKE', target: 'THE VAULT', node: 2, next: 'BANK 2', nextNote: '3 AM', mixed: '6/6',
+  evidence: 64, threshold: 70, honey: 'ARMED', desk: 'ISSUER', holdState: 'ON HOLD', hold: '00:41', beat: 0, recovered: 0, losses: 412000, lossNote: 'STILL MOVING',
+  trail: [[18, 30, null], [46, 46, 0], [46, 30, 0], [46, 14, 0], [78, 48, 1], [78, 20, 3], [112, 34, 4], [142, 34, 6]].map(([x, y, from], n) => ({ x, y, from, state: n === 6 ? 'mixer' : 'seen' })),
+};
+
+function walls(team, live) {
+  // a live room leaves its screens dark: the page paints them
+  const T = TEAM[team], list = screens(team, SAMPLE_VIEW).map(s => live ? [...s.slice(0, 4), () => null] : s);
+  const base = (u, v, seed) => {
+    if (v > WH - 5) return '#4a526c';
+    if (v > WH - 8) return (u | 0) % 30 < 18 ? T.trim : '#252b3d';
+    if (v < 8) return v > 6 ? '#3a4157' : '#181c28';
+    if ((u | 0) % 44 < 2) return '#141824';
+    if ((v | 0) % 34 < 1) return '#1a1f2e';
+    if ((u | 0) % 44 === 6 && (v | 0) % 34 === 6) return '#4a526c';
+    return hash(u / 44 | 0, v / 34 | 0, seed) > 0.5 ? '#2c3348' : '#262c3f';
+  };
+  const art = (wall, s, v) => {
+    for (const [w, x, y, k, body] of list) if (w === wall) { const c = screenPixel(team, s, v, x, y, k, body); if (c) return c; }
+    return null;
+  };
+  // left wall (plane x = 0) flips u so its art reads left to right
+  box(-10, 0, 0, 10, L, WH, '#59617c', '#59617c', (u, v) => art('left', L - u, v) || base(L - u, v, 1));
+  box(0, -10, 0, L, 10, WH, '#59617c', (u, v) => art('right', u, v) || base(u, v, 2), '#2a3044');
+  box(-10, -10, 0, 10, 10, WH, '#59617c', '#2a3044', '#2a3044');
+}
+
+function floor(team) {
+  const T = TEAM[team];
+  box(-10, -10, -14, L + 10, L + 10, 14, '#10131c',
+    (u, v) => v > 11 ? '#59617c' : (u | 0) % 24 < 14 && v > 4 && v < 7 ? T.trim : '#171b27',
+    (u, v) => v > 11 ? '#444c66' : (u | 0) % 24 < 14 && v > 4 && v < 7 ? shade(T.trim, 0.7) : '#11141e');
+  topFace(0, 0, 0, L, L, (x, y) => {
+    const d = Math.hypot(x - 270, y - 270);
+    if (d > 92 && d < 96) return shade(T.trim, 0.8);
+    if (d > 102 && d < 104) return T.coat;
+    if (x > 392 && x < 468 && y > 404 && y < 480) {
+      if (x < 396 || x > 464 || y < 408 || y > 476) return (x + y) % 16 < 8 ? '#c8901f' : '#151926';
+      return (x + y) % 10 < 3 ? shade(T.coat, 0.9) : '#05060c';
+    }
+    if (x % 40 < 1 || y % 40 < 1) return '#161a26';
+    if (x % 40 < 2 || y % 40 < 2) return '#3a4158';
+    const t = hash(x / 40 | 0, y / 40 | 0, 7);
+    if (t > 0.9 && (x + y) % 6 < 3) return '#141824';
+    return t > 0.5 ? '#2b3144' : '#272d3f';
+  });
+}
+
+function planningTable(T) {
+  obj(220, 220, 0, 100, 100, 20, () => {
+    box(240, 240, 0, 60, 60, 14, '#232a3c');
+    box(220, 220, 14, 100, 100, 6, (u, v) => {
+      if (u < 4 || v < 4 || u > 96 || v > 96) return '#4a526c';
+      if (u % 12 < 1 || v % 12 < 1) return shade(T.trim, 0.7);
+      return hash(u / 12 | 0, v / 12 | 0, 11) > 0.6 ? T.mid : '#0a0d16';
+    }, (u, v) => v > 2 && v < 4 ? T.trim : '#2b3144', (u, v) => v > 2 && v < 4 ? shade(T.trim, 0.7) : '#1c2130');
+    for (let n = 0; n < 22; n++) {
+      const x = 230 + hash(n, 4) * 78, y = 230 + hash(n, 6) * 78, h = 8 + hash(n, 8) * 30;
+      const [sx, sy] = P(x, y, 22);
+      for (let j = 0; j < h; j++) for (let i = -2; i <= 2; i++) if (Math.abs(i) === 2 || j % 4 === 0 || j > h - 2) put(sx + i, sy - j, shade(T.trim, 0.5 + 0.5 * j / h), 1);
+    }
+  });
+  const [sx, sy] = P(270, 270, 30); light(sx, sy, 180, T.glow, 0.7, 0.7);
+}
+
+// the mixer, seen from inside the thieves' den: a slow tornado of coins
+function tornado(T, x, y) {
+  obj(x - 40, y - 40, 0, 80, 80, 130, () => {
+    box(x - 26, y - 26, 0, 52, 52, 6, '#343b52');
+    for (let k = 0; k < 28; k++) {
+      const t = k / 27, r = 5 + t * t * 34, z = 8 + t * 112;
+      for (let a = 0; a < 6.28; a += 0.08) {
+        if (hash(k, a * 20 | 0, 3) > 0.62) continue;
+        const [sx, sy] = P(x + Math.cos(a) * r, y + Math.sin(a) * r, z);
+        put(sx, sy, Math.sin(a + 0.8) > 0 ? '!#9d98c8' : '#4a4866', Math.sin(a + 0.8) > 0 ? 1 : 0);
+      }
+    }
+  });
+  const [sx, sy] = P(x, y, 60); light(sx, sy, 110, '#b8a8ff', 0.8);
+}
+
+function coins(cx, cy, rx, ry, n, seed) {
+  for (let i = 0; i < n; i++) {
+    const [sx, sy] = P(cx + (hash(i, seed) - 0.5) * rx, cy + (hash(i, seed + 1) - 0.5) * ry, 0);
+    put(sx, sy, hash(i, seed + 2) > 0.5 ? '!#ffd95a' : '#c8901f'); put(sx + 1, sy, '#c8901f');
+  }
+}
+
+function redProps(T) {
+  tornado(T, 430, 130);
+  const rails = cage(30, 330, 140, 130, 46, T.trim);
+  for (let z = 0; z < 4; z++) for (let i = 0; i < 4 - z; i++) for (let j = 0; j < 4 - z; j++) goldCase(56 + z * 8 + i * 17, 356 + z * 6 + j * 13, z * 8);
+  coins(110, 420, 90, 50, 120, 12);
+  { const [sx, sy] = P(90, 380, 20); light(sx, sy, 110, '#ffc04a', 0.75); }
+  obj(250, 448, 0, 90, 4, 72, () => {
+    box(256, 449, 0, 2, 2, 24, '#3a4157'); box(332, 449, 0, 2, 2, 24, '#3a4157');
+    box(250, 448, 22, 90, 4, 50, '#c8cede', (u, v) => {
+      if (u < 2 || v < 2 || u > 88 || v > 48) return '#8a92a8';
+      if (ink('NEXT HIT', u, v, 8, 44, 1, 700)) return '#b01830';
+      if (ink('BANK 2', u, v, 8, 32)) return '#1a2030';
+      if (ink('3 AM. NO NOISE', u, v, 8, 20)) return '#1a2030';
+      if (Math.abs(Math.hypot(u - 62, (v - 36) * 2.2) - 18) < 1) return '#b01830';
+      return '#e4e8f2';
+    }, '#8a92a8');
+  });
+  return rails;
+}
+
+function blueProps(T, trap) {
+  // the hotline booth
+  block(398, 98, 0, 76, 76, 6, '#343b52', T.coat, T.deep);
+  for (const [px, py] of [[398, 98], [471, 98], [398, 171], [471, 171]]) block(px, py, 6, 3, 3, 78, '#59617c', '#444c66', '#2b3144');
+  obj(454, 140, 6, 14, 24, 24, () => {
+    box(454, 140, 6, 14, 24, 20, '#2b3144');
+    box(456, 146, 26, 10, 14, 5, '!#ff4a4a', '#c01828', '#8a0f1c');
+    box(455, 148, 31, 12, 3, 3, '#e83244');
+  });
+  { const [sx, sy] = P(436, 136, 40); light(sx, sy, 90, '#ff5050', 0.55); }
+  const rails = trap ? cage(30, 330, 140, 130, 30, '!#ffd95a') : () => {};
+  if (trap) obj(70, 370, 0, 60, 60, 58, () => {
+    box(76, 376, 0, 48, 48, 30, '#6a4a20', (u, v) => v > 23 ? '#ffc94a' : ink('BAIT', u, v, 11, 18, 1, 700) ? '!#ffffff' : '#8a5f26', '#523818');
+    topFace(80, 380, 30, 40, 40, (u, v) => hash(u / 2 | 0, v / 2 | 0, 15) > 0.45 ? '!#ffd95a' : '#a87416');
+  });
+  if (trap) {
+    coins(100, 405, 120, 90, 90, 22);
+    const [sx, sy] = P(100, 400, 30); light(sx, sy, 120, '#ffc04a', 0.75);
+  }
+  obj(270, 438, 0, 40, 40, 34, () => {
+    box(270, 438, 0, 40, 40, 24, '#2b3144', (u, v) => ink('FREEZE', u, v, 2, 17, 1, 700) ? '!#8ff4ff' : '#232a3c', '#1b2030');
+    box(280, 448, 24, 20, 20, 8, '!#8ff4ff', '#3c86c9', '#21558f');
+  });
+  { const [sx, sy] = P(290, 458, 34); light(sx, sy, 80, '#8ff4ff', 0.6); }
+  return rails;
+}
+
+function furnish(team, live, trap) {
+  const red = team === 'red', T = TEAM[team];
+  floor(team);
+  walls(team, live);
+  cable([[14, 40, 0], [60, 120, 0], [120, 120, 0], [220, 240, 0]], shade(T.coat, 1.2));
+  cable([[40, 14, 0], [120, 40, 0], [280, 120, 0], [270, 220, 0]], '#0b0d14');
+  cable([[18, 300, 0], [90, 290, 0], [150, 320, 0], [240, 300, 0]], '#0b0d14');
+  cable([[400, 30, 0], [360, 120, 0], [380, 250, 0], [320, 260, 0]], shade(T.coat, 1.2));
+  if (red) { route([[190, 390], [360, 360], [430, 190]], T.trim); route([[450, 190], [480, 330], [434, 402]], '!#ffd95a'); }
+  else { route([[180, 390], [370, 350], [434, 178]], T.trim); }
+
+  for (let n = 0; n < 5; n++) { rack(T, 4, 392 + n * 24, 24 + (n % 3) * 6, n + 1); rack(T, 392 + n * 24, 4, 36 - (n % 3) * 6, n + 9); }
+  [[80, 60], [160, 60], [240, 60], [320, 60], [80, 160], [160, 160], [240, 160]].forEach(([x, y], n) =>
+    station(team, x, y, n % 3 === 0 ? ['headset'] : n % 3 === 1 ? ['goggles'] : [], n));
+  planningTable(T);
+  const rails = red ? redProps(T) : blueProps(T, trap);
+
+  // staff who stay put
+  if (red) { agentAt(team, 388, 186, 0, 'stand', ['tablet']); agentAt(team, 455, 310, 0, 'stand', ['bag']); }
+  else { agentAt(team, 430, 432, 0, 'stand', ['goggles']); agentAt(team, 325, 196, 0, 'stand', ['headset']); }
+  if (!live) for (const [name, , gear] of CREW[team]) {
+    const dial = name === 'DIAL', [x, y] = dial ? SPOTS.blue.phone : SPOTS[team][name];
+    agentAt(team, x, y, dial ? 6 : 0, 'stand', gear);
+  }
+
+  crate(14, 268, 0); crate(14, 284, 0, '#343c54'); crate(16, 274, 13, '#3c3040');
+  crate(488, 230, 0); crate(488, 248, 0, '#343c54'); crate(486, 238, 13, '#3c3040');
+  for (const [x, y] of [[190, 222], [330, 340], [120, 250], [360, 90]]) obj(x, y, 0, 5, 5, 9, () => box(x, y, 0, 5, 5, 9, '#d8dde8', (u, v) => v > 2 && v < 6 ? T.mid : '#aab0c4', '#6a7088'));
+  flush();
+  rails();
+
+  if (red) { label(430, 130, 176, 'THE MIXER', team); label(100, 395, 82, 'THE VAULT', team); label(430, 442, 30, 'TUNNEL 2', team); }
+  else { label(436, 136, 110, 'HOTLINE', team); if (trap) label(100, 395, 90, 'HONEYPOT', team); }
+}
+
+function hud(team) {
+  const T = TEAM[team], red = team === 'red', name = red ? '#ff6b7a' : '#7cc0ff';
+  panel(14, 14, 236, 62, T.glow);
+  text(26, 22, red ? 'RED TEAM' : 'BLUE TEAM', name, { size: 16, weight: 700, k: 1 });
+  text(26, 52, red ? 'THE THIEVES  WAR ROOM' : 'THE DEFENDERS  WAR ROOM', '#c9cfe0');
+  panel(W - 250, 14, 236, 62, T.glow);
+  text(W - 238, 22, red ? 'IN THE BAG' : 'EVIDENCE', '#c9cfe0');
+  text(W - 238, 40, red ? '$412,000' : '64%', '#ffffff', { k: 2 });
+  text(W - 26, 22, red ? 'HEAT' : 'FREEZE AT', '#c9cfe0', { align: 'right' });
+  text(W - 26, 40, red ? 'RISING' : '70%', red ? '#ff6b7a' : '#ffd95a', { k: 2, align: 'right' });
+  CREW[team].forEach(([who, job, gear], n) => {
+    const x = n < 2 ? 12 : W - 190, y = H - 140 + (n % 2) * 66;
+    panel(x, y, 178, 60, T.glow);
+    const face = operator(team, 'stand', gear, 1.2);
+    stamp(face, x + 30, y + 2 + face.h, 1, 3, 57);
+    text(x + 62, y + 16, who, name, { weight: 700 });
+    text(x + 62, y + 34, job, '#d4d9e8');
+  });
+}
+
+function drawRoom(team, { live = false, trap = true, target } = {}) {
+  const red = team === 'red', T = TEAM[team];
+  init(ROOM.w, ROOM.h, ROOM.sc); OX = ROOM.ox; OY = ROOM.oy; lights.length = 0;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) put(x, y, '#05060b');
+  for (let i = 0; i < 800; i++) put(hash(i, 1) * W, hash(i, 2) * H, hash(i, 3) > 0.9 ? '!#6a7090' : '#1a1e2c');
+  furnish(team, live, trap);
+
+  for (const [x, y] of [[130, 2], [380, 2], [2, 130], [2, 380]]) { const [sx, sy] = P(x, y, 90); light(sx, sy, 230, T.glow, 0.55); }
+  light(OX, OY + 260, 620, red ? '#ff8a70' : '#7ab0ff', 0.5, 0.65);
+  { const [sx, sy] = P(380, 380, 40); light(sx, sy, 230, '#ffd2a0', 0.35, 0.7); }
+  { const [sx, sy] = P(200, 120, 40); light(sx, sy, 220, T.glow, 0.3, 0.7); }
+
+  if (!live) {
+    const say = (name, str) => { const dial = name === 'DIAL', [x, y] = dial ? SPOTS.blue.phone : SPOTS[team][name]; bubble(x, y, dial ? 64 : 58, str, team); };
+    if (red) { say('VIPER', 'WE MOVE AT 02:00'); say('SPLINTER', 'SIX WALLETS. GO.'); say('MULE', 'BAG IS HOT'); say('GHOST', 'IS IT CLEAN?'); }
+    else { say('DIAL', 'PICK UP, PICK UP...'); say('SPIDER', 'TRAP IS BAITED'); say('HOUND', 'GOT A FRESH HOP'); say('WARDEN', 'NOBODY LOSES HIM'); }
+    hud(team);
+  }
+  present(red ? [0.62, 0.5, 0.56] : [0.48, 0.55, 0.7], null, target);
+}
+</script>
+<script>
+// A toy ledger: balances, blocks and an issuer's freeze switch. Fake money, not a real chain.
+const Chain = (() => {
+  const digest = str => {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 16777619);
+    return (h >>> 0).toString(16).padStart(8, '0');
+  };
+  // who can freeze each token. The native coin has nobody to call.
+  const ISSUER = { tUSD: 'TETHER', cUSD: 'CIRCLE', HRC: null };
+
+  function create() {
+    const balances = new Map(), frozen = new Set(), blocks = [], history = [];
+    let sealed = 0;
+    const key = (wallet, token) => `${wallet}/${token}`;
+    const balance = (wallet, token) => balances.get(key(wallet, token)) || 0;
+    const add = (wallet, token, amount) => balances.set(key(wallet, token), balance(wallet, token) + amount);
+    const record = (from, to, token, amount, memo) => {
+      const tx = { n: history.length, from, to, token, amount, memo };
+      tx.id = digest(`${tx.n}:${from}>${to}:${amount}${token}`);
+      history.push(tx);
+      return tx;
+    };
+    const move = (from, to, token, amount, memo) => {
+      add(from, token, -amount);
+      add(to, token, amount);
+      return record(from, to, token, amount, memo);
+    };
+    const isFrozen = (wallet, token) => frozen.has(key(wallet, token));
+
+    return {
+      blocks, history, balance, isFrozen,
+      mint(to, token, amount, memo = 'mint') {
+        add(to, token, amount);
+        return record('MINT', to, token, amount, memo);
+      },
+      send(from, to, token, amount, memo = '') {
+        if (!(amount > 0) || from === to || isFrozen(from, token) || balance(from, token) < amount) return null;
+        return move(from, to, token, amount, memo);
+      },
+      freeze(wallet, token) {
+        if (!ISSUER[token] || isFrozen(wallet, token)) return false;
+        frozen.add(key(wallet, token));
+        record(ISSUER[token], wallet, token, balance(wallet, token), 'FREEZE');
+        return true;
+      },
+      // only the issuer can pull money out of a wallet, and only once it is frozen
+      seize(from, to, token) {
+        const amount = balance(from, token);
+        return isFrozen(from, token) && amount ? move(from, to, token, amount, 'returned') : null;
+      },
+      seal(time) {
+        if (sealed === history.length) return null;
+        const prev = blocks.length ? blocks[blocks.length - 1].hash : '00000000';
+        const block = { height: blocks.length + 1, time, prev, txs: history.slice(sealed) };
+        block.hash = digest(prev + block.height + block.txs.map(t => t.id).join(''));
+        sealed = history.length;
+        blocks.push(block);
+        return block;
+      },
+      supply(token) {
+        let total = 0;
+        for (const [k, v] of balances) if (k.endsWith('/' + token)) total += v;
+        return total;
+      },
+    };
+  }
+  return { create, ISSUER };
+})();
+if (typeof module !== 'undefined') module.exports = Chain;
+</script>
+<script>
+// The night's game. Red drains the vault and tries to cash out. Blue reads the chain, sets
+// bait and talks the companies into stopping them. Pure logic: no drawing, seeded dice.
+const Sim = (() => {
+  const ledger = typeof Chain !== 'undefined' ? Chain : require('./chain.js');
+
+  const CREW = {
+    red: { VIPER: 'picks the mark', SPLINTER: 'splits the loot', GHOST: 'hides the trail', MULE: 'carries the bag' },
+    blue: { WARDEN: 'calls the shots', HOUND: 'follows the money', DIAL: 'calls the companies', SPIDER: 'sets the honeypot' },
+  };
+  // made-up staff
+  const STAFF = { tether: ['MARA', 'THEO'], circle: ['PRIYA', 'JON'], coinbase: ['DEE', 'SAM'] };
+  const DESK = { tUSD: 'tether', cUSD: 'circle' };
+  // how much evidence each company wants before it acts
+  const BAR = { tether: 70, circle: 70, coinbase: 50 };
+  const VPN = { free: { place: 'vpnFree', name: 'FREE' }, ghost: { place: 'vpnGhost', name: 'GHOST' } };
+  const otherVpn = v => v === 'free' ? 'ghost' : 'free';
+  const money = n => '$' + (n >= 1e6 ? (n / 1e6).toFixed(2) + 'M' : n >= 1000 ? Math.round(n / 1000) + 'K' : Math.round(n));
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const total = list => list.reduce((sum, b) => sum + b.amount, 0);
+
+  const dice = seed => () => {
+    seed = seed + 0x6d2b79f5 | 0;
+    let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+
+  // Red's brain: follow the playbook, and now and then try something blue has not seen.
+  // This is the seam where a language model could replace the dice.
+  function redPlan(book, rng) {
+    const plan = { vpn: book.vpn, swap: book.swap, split: book.split, wash: book.wash, idea: null };
+    if (rng() < 0.3) {
+      const ideas = [
+        ['TRY THE OTHER VPN', () => { plan.vpn = otherVpn(book.vpn); }],
+        [book.swap ? 'SKIP THE SWAP' : 'SWAP IT TO HRC', () => { plan.swap = !book.swap; }],
+        ['SPLIT IT EIGHT WAYS', () => { plan.split = 8; }],
+        ['NO VPN. JUST RUN', () => { plan.vpn = null; }],
+        ['WASH IT THREE TIMES', () => { plan.wash = 3; }],
+      ];
+      const [idea, apply] = ideas[rng() * ideas.length | 0];
+      plan.idea = idea;
+      apply();
+    }
+    return plan;
+  }
+
+  // the evidence board as the wall screen draws it: one column per hop from the first wallet
+  function trailOf(links, isFrozen) {
+    const rows = [...links], index = new Map(rows.map(([addr], n) => [addr, n]));
+    const depth = l => Math.min(l.depth, 4);
+    return rows.map(([addr, l]) => {
+      const col = rows.filter(([, other]) => depth(other) === depth(l)), n = col.findIndex(([a]) => a === addr);
+      return { x: 18 + depth(l) * 31, y: 8 + 44 * (n + 0.5) / col.length, from: l.from ? index.get(l.from) : null, state: isFrozen(addr) ? 'frozen' : l.via };
+    });
+  }
+
+  function create(seed = 7) {
+    const rng = dice(seed), chain = ledger.create(), tasks = [];
+    const w = {
+      t: 0, round: 0, phase: 'RECON', chain, job: null,
+      feed: [], runners: [], flows: [], desks: {}, crew: {},
+      score: { recovered: 0, lost: 0, red: 0, blue: 0 },
+      books: {
+        red: { vpn: 'free', swap: false, split: 4, wash: 1, notes: [] },
+        blue: { bait: 'free', alarm: 6, hop: 2.8, watchSwap: false, dialAt: 66, notes: [] },
+      },
+    };
+    for (const team of ['red', 'blue']) for (const [name, role] of Object.entries(CREW[team]))
+      w.crew[name] = { name, team, role, place: 'home', from: 'home', since: -10, say: null, away: false, doing: 'waiting for the night to start' };
+
+    // ---------- small verbs ----------
+    const spawn = gen => { const task = { gen, wake: w.t, done: false }; tasks.push(task); return task; };
+    const log = (team, who, text) => { w.feed.push({ t: w.t, team, who, text }); if (w.feed.length > 80) w.feed.shift(); };
+    const say = (who, text) => {
+      const a = w.crew[who];
+      a.say = { text, until: w.t + 3.6 };
+      log(a.team, who, text);
+    };
+    const doing = (who, text) => { w.crew[who].doing = text; };
+    // walk to a spot inside the room
+    const go = (who, place) => {
+      const a = w.crew[who];
+      if (a.place !== place) Object.assign(a, { from: a.place, place, since: w.t });
+      return 2.5;
+    };
+    // leave the building and cross the city
+    const trip = (who, from, to, seconds, carry = false) => {
+      const a = w.crew[who];
+      a.away = true;
+      w.runners.push({ who, team: a.team, from, to, t0: w.t, seconds, carry });
+      return seconds;
+    };
+    const home = who => { w.crew[who].away = false; go(who, 'home'); };
+    const flow = (from, to, team, amount) => w.flows.push({ from, to, team, amount, t0: w.t, seconds: 2.2 });
+    const wallet = () => '0x' + Array.from({ length: 4 }, () => '0123456789abcdef'[rng() * 16 | 0]).join('');
+    const held = job => job.bags.filter(b => b.state === 'held');
+    const live = job => job.bags.filter(b => b.state === 'held' || b.state === 'mixing');
+
+    // ---------- the evidence board ----------
+    const link = (job, addr, from, via = 'seen') => {
+      if (job.links.has(addr)) return;
+      job.links.set(addr, { from, depth: from && job.links.has(from) ? job.links.get(from).depth + 1 : 0, via });
+    };
+    const prove = (job, points) => { job.evidence = Math.min(99, job.evidence + points); };
+
+    function returnToVault(job, bag, by) {
+      bag.state = 'returned';
+      job.recovered += bag.amount;
+      w.score.recovered += bag.amount;
+      flow(by, 'vault', 'blue', bag.amount);
+    }
+
+    // ---------- red ----------
+    function* heist(job) {
+      const { plan } = job;
+      w.phase = 'RECON';
+      doing('VIPER', 'sizing up the vault'); go('VIPER', 'board');
+      yield 2.5;
+      say('VIPER', `THE VAULT HOLDS ${money(job.amount)} ${job.token}`);
+      yield 2.8;
+      if (plan.idea) { say('VIPER', `NEW IDEA: ${plan.idea}`); yield 2.8; }
+      say('SPLINTER', `${plan.split} WALLETS. ${plan.swap ? 'THEN SWAP.' : 'THEN MIX.'}`);
+      yield 2.5;
+
+      w.phase = 'STRIKE';
+      home('VIPER');
+      say('MULE', 'GOING IN'); doing('MULE', 'walking to the vault');
+      yield go('MULE', 'door');
+      yield trip('MULE', 'redHQ', 'vault', 6);
+      job.first = wallet();
+      chain.send('VAULT', job.first, job.token, job.amount, 'drain');
+      job.stolen = true;
+      job.bags = [{ wallet: job.first, token: job.token, amount: job.amount, state: 'held' }];
+      flow('vault', 'redHQ', 'red', job.amount);
+      log('red', 'MULE', `DRAINED ${money(job.amount)} FROM THE VAULT`);
+      doing('MULE', 'bringing the bag home');
+      yield trip('MULE', 'vault', 'redHQ', 6, true);
+      home('MULE');
+
+      w.phase = 'SPLIT';
+      job.stage = 1; job.node = 1;
+      doing('SPLINTER', 'splitting the loot'); go('SPLINTER', 'vault');
+      yield 3;
+      for (const bag of held(job).slice()) {
+        const share = Math.floor(bag.amount / plan.split), parts = [];
+        for (let i = 0; i < plan.split; i++) {
+          const amount = i ? share : bag.amount - share * (plan.split - 1), to = wallet();
+          if (chain.send(bag.wallet, to, bag.token, amount, 'split')) parts.push({ wallet: to, token: bag.token, amount, state: 'held' });
+        }
+        if (parts.length) job.bags.splice(job.bags.indexOf(bag), 1, ...parts);
+      }
+      say('SPLINTER', `SPLIT X${job.bags.length}. GOOD LUCK, HOUND.`);
+      yield 3;
+      home('SPLINTER');
+      while (w.t < job.layLowUntil) yield 0.5;
+
+      job.stage = 2; job.node = 2;
+      if (plan.vpn && live(job).length) {
+        w.phase = 'VPN';
+        const vpn = plan.vpn;
+        doing('GHOST', `walking to the ${VPN[plan.vpn].name} VPN`);
+        yield go('GHOST', 'door');
+        yield trip('GHOST', 'redHQ', VPN[vpn].place, 5);
+        job.vpnUsed = vpn;
+        log('red', 'GHOST', `LOGGED IN ON THE ${VPN[vpn].name} VPN`);
+        if (vpn === job.bait) {
+          job.baited = true;
+          for (const bag of live(job)) link(job, bag.wallet, job.first, 'seen');
+          prove(job, 30);
+          say('SPIDER', 'HE TOOK THE BAIT!');
+        }
+        yield trip('GHOST', VPN[vpn].place, 'redHQ', 5);
+        home('GHOST');
+      }
+
+      if (plan.swap && held(job).length) {
+        w.phase = 'SWAP';
+        doing('SPLINTER', 'swapping in the alley');
+        yield go('SPLINTER', 'door');
+        yield trip('SPLINTER', 'redHQ', 'swap', 5, true);
+        for (const bag of held(job)) {
+          if (!chain.send(bag.wallet, 'SWAP', bag.token, bag.amount, 'swap')) continue;
+          const to = wallet(), out = Math.round(bag.amount * 0.92);
+          chain.mint(to, 'HRC', out, 'swap out');
+          job.swaps.push({ from: bag.wallet, to });
+          job.fees += bag.amount - out;
+          Object.assign(bag, { wallet: to, token: 'HRC', amount: out });
+        }
+        job.swapped = true;
+        say('SPLINTER', 'IT IS HRC NOW. NOBODY CAN FREEZE IT.');
+        yield trip('SPLINTER', 'swap', 'redHQ', 5, true);
+        home('SPLINTER');
+      }
+
+      job.stage = 3; job.node = 3;
+      if (plan.wash > 0 && held(job).length) {
+        w.phase = 'MIXER';
+        doing('GHOST', 'feeding the mixer'); go('GHOST', 'door');
+        yield trip('GHOST', 'redHQ', 'mixer', 6, true);
+        for (let turn = 0; turn < plan.wash; turn++) {
+          const inside = held(job);
+          for (const bag of inside) if (chain.send(bag.wallet, 'MIXER', bag.token, bag.amount, 'deposit')) {
+            bag.from = bag.wallet; bag.state = 'mixing';
+          }
+          flow('redHQ', 'mixer', 'red', total(inside));
+          say('GHOST', `ROUND ${turn + 1} OF THE MIXER`);
+          yield 5;
+          for (const bag of job.bags.filter(b => b.state === 'mixing')) {
+            const to = wallet();
+            chain.send('MIXER', to, bag.token, bag.amount, 'withdraw');
+            job.washes.push({ from: bag.from, to });
+            Object.assign(bag, { wallet: to, state: 'held' });
+          }
+          yield 2;
+        }
+        yield trip('GHOST', 'mixer', 'redHQ', 6);
+        home('GHOST');
+      }
+
+      job.stage = 4; job.node = 4;
+      if (held(job).length) {
+        w.phase = 'CASH OUT';
+        doing('MULE', 'cashing out at Coinbase');
+        yield go('MULE', 'door');
+        yield trip('MULE', 'redHQ', 'coinbase', 7, true);
+        for (const bag of held(job)) {
+          const deposit = 'CB-' + wallet().slice(2);
+          if (!chain.send(bag.wallet, deposit, bag.token, bag.amount, 'deposit')) continue;
+          flow('redHQ', 'coinbase', 'red', bag.amount);
+          w.desks.coinbase = w.desks.coinbase || { state: 'review', who: STAFF.coinbase[0], t0: w.t, seconds: 1.6 };
+          yield 1.6;
+          if (job.watch.has(bag.wallet)) {
+            chain.send(deposit, 'VAULT', bag.token, bag.amount, 'returned');
+            returnToVault(job, bag, 'coinbase');
+            job.blocked++;
+            log('blue', 'DEE', `BLOCKED ${money(bag.amount)}. SENDING IT BACK.`);
+          } else {
+            chain.send(deposit, 'CASHOUT', bag.token, bag.amount, 'cash out');
+            bag.state = 'gone';
+            job.lost += bag.amount;
+            w.score.lost += bag.amount;
+            log('red', 'MULE', `CASHED OUT ${money(bag.amount)}`);
+          }
+        }
+        if (w.desks.coinbase && w.desks.coinbase.state === 'review' && w.desks.coinbase.seconds < 2) delete w.desks.coinbase;
+        say('MULE', job.blocked ? 'THEY KNEW! ABORT!' : 'CLEAN. COMING HOME.');
+        yield trip('MULE', 'coinbase', 'redHQ', 7);
+        home('MULE');
+      }
+      job.redDone = true;
+    }
+
+    // ---------- blue ----------
+    function* hunt(job) {
+      const book = w.books.blue;
+      doing('SPIDER', `baiting the ${VPN[job.bait].name} VPN`); go('SPIDER', 'honey');
+      say('SPIDER', `HONEYPOT ON THE ${VPN[job.bait].name} VPN`);
+      yield 3;
+      home('SPIDER');
+      while (!job.stolen) yield 0.5;
+      yield book.alarm;
+      job.alerted = true;
+      link(job, job.first, null);
+      prove(job, 30);
+      say('WARDEN', `VAULT IS BLEEDING ${money(job.amount)}. MOVE.`);
+      doing('WARDEN', 'watching the trail'); go('WARDEN', 'wall');
+      doing('HOUND', 'following the money'); go('HOUND', 'console');
+      spawn(trace(job));
+      job.phone = spawn(phone(job));
+    }
+
+    // one hop at a time, from nothing but what is on the chain
+    function* trace(job) {
+      const book = w.books.blue;
+      while (!job.redDone) {
+        yield book.hop * (job.rush ? 0.5 : 1);
+        const known = new Set(job.links.keys());
+        let fresh = 0;
+        for (const tx of chain.history.slice(job.start)) {
+          if (!known.has(tx.from) || !tx.to.startsWith('0x') || job.links.has(tx.to)) continue;
+          link(job, tx.to, tx.from); prove(job, 4); fresh++;
+        }
+        // a pool hides who got what, so these are guesses, each made once
+        for (const [list, odds, via] of [[job.swaps, book.watchSwap ? 0.85 : 0.35, 'seen'], [job.washes, 0.4, 'mixer']]) {
+          for (const pair of list) {
+            if (pair.judged || !known.has(pair.from)) continue;
+            pair.judged = true;
+            if (rng() < odds) {
+              link(job, pair.to, pair.from, via); prove(job, 7); fresh++;
+              say('HOUND', `${55 + (rng() * 35 | 0)}% SURE ${pair.to} IS OURS`);
+            }
+          }
+        }
+        if (fresh) log('blue', 'HOUND', `${fresh} NEW WALLET${fresh > 1 ? 'S' : ''} ON THE BOARD`);
+      }
+    }
+
+    function* phone(job) {
+      while (!job.redDone) {
+        yield 0.5;
+        const freezable = held(job).filter(b => ledger.ISSUER[b.token] && job.links.has(b.wallet));
+        if (freezable.length && (job.evidence >= job.dialAt || job.callNow)) yield* ring(job, DESK[job.token]);
+        else if (!job.reported && job.evidence >= BAR.coinbase && (!freezable.length || job.callNow)) yield* ring(job, 'coinbase');
+      }
+    }
+
+    function* ring(job, desk) {
+      const staff = STAFF[desk][rng() * 2 | 0], company = desk.toUpperCase();
+      job.callNow = false;
+      job.line = { desk, state: 'ON HOLD', since: w.t };
+      doing('DIAL', `on the phone with ${company}`);
+      yield go('DIAL', 'phone');
+      say('DIAL', `CALLING ${company}...`);
+      yield 2.5;
+      const seconds = 5 + rng() * 7;
+      w.desks[desk] = { state: 'review', who: staff, t0: w.t, seconds };
+      log('blue', staff, `${company} HERE. CHECKING IT.`);
+      yield seconds;
+      delete w.desks[desk];
+      if (job.evidence < BAR[desk]) {
+        say('DIAL', `${staff} SAYS BRING MORE (${job.evidence}%)`);
+        job.dialAt = BAR[desk];
+        job.line.state = 'LINE OPEN';
+        home('DIAL');
+        yield 5;
+        return;
+      }
+      if (desk === 'coinbase') {
+        job.reported = true;
+        for (const addr of job.links.keys()) job.watch.add(addr);
+        job.line.state = 'LINE OPEN';
+        say('DIAL', 'COINBASE IS WATCHING THOSE WALLETS');
+      } else {
+        const caught = held(job).filter(b => b.token === job.token && job.links.has(b.wallet) && chain.freeze(b.wallet, b.token));
+        for (const bag of caught) bag.state = 'frozen';
+        job.line.state = caught.length ? 'FROZEN' : 'LINE OPEN';
+        say('DIAL', caught.length ? `FROZEN! ${money(total(caught))}` : 'TOO LATE. IT MOVED.');
+        yield 2.5;
+        for (const bag of caught) {
+          chain.seize(bag.wallet, 'VAULT', bag.token);
+          returnToVault(job, bag, desk);
+          job.seized++;
+        }
+      }
+      home('DIAL');
+      yield 3;
+    }
+
+    // ---------- lessons ----------
+    function learn(team, note) {
+      const notes = w.books[team].notes;
+      if (notes[0] === note) return;
+      notes.unshift(note);
+      notes.length = Math.min(notes.length, 6);
+    }
+
+    function* debrief(job) {
+      const red = w.books.red, blue = w.books.blue, redWon = job.lost > job.recovered;
+      w.phase = 'DEBRIEF';
+      w.score[redWon ? 'red' : 'blue']++;
+      job.lesson = {};
+
+      if (job.baited) { red.vpn = otherVpn(job.vpnUsed); learn('red', `THE ${VPN[job.vpnUsed].name} VPN IS A TRAP`); }
+      if (redWon && job.plan.idea) {
+        Object.assign(red, { vpn: job.plan.vpn || red.vpn, swap: job.plan.swap, split: clamp(job.plan.split, 3, 8), wash: job.plan.wash });
+        learn('red', `IT WORKED: ${job.plan.idea}`);
+      }
+      if (!redWon) {
+        if (job.seized) { red.swap = true; learn('red', 'SWAP BEFORE THEY PICK UP'); }
+        else if (job.blocked) { red.wash = clamp(red.wash + 1, 1, 3); learn('red', 'WASH IT LONGER'); }
+        red.split = clamp(red.split + 1, 3, 8);
+      }
+
+      if (redWon) {
+        blue.alarm = clamp(blue.alarm - 1.5, 2, 7);
+        blue.hop = clamp(blue.hop - 0.4, 1.4, 3.2);
+        blue.dialAt = clamp(blue.dialAt - 4, 50, 80);
+        learn('blue', 'WAKE UP FASTER');
+        if (!job.baited && job.vpnUsed) { blue.bait = job.vpnUsed; learn('blue', `MOVE THE BAIT TO ${VPN[job.vpnUsed].name}`); }
+        if (job.swapped && !blue.watchSwap) { blue.watchSwap = true; learn('blue', 'WATCH THE SWAP STALL'); }
+      } else {
+        // winning makes them sloppy
+        blue.alarm = clamp(blue.alarm + 1, 2, 7);
+        blue.hop = clamp(blue.hop + 0.3, 1.4, 3.2);
+        if (rng() < 0.35) blue.watchSwap = false;
+      }
+
+      say('WARDEN', redWon ? `WE LOST ${money(job.lost)}. NEVER AGAIN.` : `${money(job.recovered)} BACK HOME.`);
+      yield 2.5;
+      say('VIPER', redWon ? `${money(job.lost)} CLEAN. TOO EASY.` : 'THEY GOT LUCKY. NEW PLAN.');
+      yield 5.5;
+    }
+
+    // ---------- the night ----------
+    function newJob() {
+      const token = rng() < 0.5 ? 'tUSD' : 'cUSD', amount = Math.round(200 + rng() * 400) * 1000;
+      w.round++;
+      chain.mint('VAULT', token, amount, 'deposits');
+      for (const a of Object.values(w.crew)) { a.doing = a.team === 'red' ? 'waiting on the plan' : 'watching the vault'; home(a.name); }
+      w.desks = {};
+      return w.job = {
+        token, amount, plan: redPlan(w.books.red, rng), bait: w.books.blue.bait, dialAt: w.books.blue.dialAt,
+        bags: [], links: new Map(), watch: new Set(), swaps: [], washes: [], start: chain.history.length,
+        stage: 0, node: 0, evidence: 0, recovered: 0, lost: 0, fees: 0, blocked: 0, seized: 0, layLowUntil: 0,
+        line: { desk: DESK[token], state: 'LINE OPEN', since: 0 },
+      };
+    }
+
+    function* night() {
+      for (;;) {
+        const job = newJob(), red = spawn(heist(job)), blue = spawn(hunt(job));
+        while (!red.done || !blue.done || (job.phone && !job.phone.done)) yield 0.5;
+        yield* debrief(job);
+      }
+    }
+    spawn(night());
+
+    let nextSeal = 2;
+    w.tick = dt => {
+      w.t += dt;
+      for (let i = 0; i < tasks.length; i++) {
+        const task = tasks[i];
+        if (task.done || task.wake > w.t) continue;
+        const step = task.gen.next();
+        if (step.done) task.done = true; else task.wake = w.t + step.value;
+      }
+      for (let i = tasks.length - 1; i >= 0; i--) if (tasks[i].done) tasks.splice(i, 1);
+      if (w.t >= nextSeal) { chain.seal(w.t); nextSeal = w.t + 2; }
+      w.runners = w.runners.filter(r => w.t < r.t0 + r.seconds);
+      w.flows = w.flows.filter(f => w.t < f.t0 + f.seconds + 3);
+    };
+
+    // orders from the chat box. Returns [who answers, what they say].
+    w.order = (team, verb, arg) => {
+      const job = w.job, moving = job.bags.length && live(job).length;
+      if (team === 'blue') {
+        if (verb === 'freeze') {
+          if (!job.alerted) return ['DIAL', 'Nothing to freeze yet. As far as we know the vault is fine.'];
+          if (w.desks.tether || w.desks.circle) return ['DIAL', 'Already on the line. Hold on.'];
+          if (!moving) return ['DIAL', 'There is nothing left out there to freeze.'];
+          job.callNow = true;
+          return ['DIAL', job.swapped ? 'Nobody can freeze HRC. I will push Coinbase to block the cash-out.' : `Dialing now. We have ${job.evidence}% and they want 70.`];
+        }
+        if (verb === 'bait') {
+          w.books.blue.bait = arg;
+          if (job.vpnUsed) return ['SPIDER', `They are already logged in. The ${arg} VPN is armed for next job.`];
+          job.bait = arg;
+          return ['SPIDER', `Moving the honeypot to the ${arg} VPN.`];
+        }
+        job.rush = true;
+        return ['HOUND', 'Eyes on. Following twice as fast for this job.'];
+      }
+      if (verb === 'vpn') {
+        if (job.stage > 1) return ['GHOST', 'Too late for that. Next job.'];
+        job.plan.vpn = arg;
+        return ['GHOST', arg ? `Copy. Going through the ${arg} VPN.` : 'No VPN. Your funeral.'];
+      }
+      if (verb === 'swap') {
+        if (job.stage > 2 || job.swapped || w.phase === 'SWAP') return ['SPLINTER', 'Too late to change the swap.'];
+        job.plan.swap = arg;
+        return ['SPLINTER', arg ? 'We swap to HRC. Nobody can freeze that.' : 'No swap. We keep it stable.'];
+      }
+      if (verb === 'mixer') {
+        if (job.stage > 2) return ['GHOST', 'The mixer is behind us.'];
+        job.plan.wash = arg;
+        return ['GHOST', arg ? `${arg} trip${arg > 1 ? 's' : ''} through the mixer.` : 'Skipping the mixer. Risky.'];
+      }
+      if (job.stage > 1) return ['VIPER', 'Already moving. No sitting still now.'];
+      job.layLowUntil = w.t + 14;
+      return ['VIPER', 'Lights off. We wait.'];
+    };
+
+    // what the wall screens in each room show
+    w.view = () => {
+      const job = w.job, out = job.bags.length ? total(live(job)) : 0, e = job.evidence;
+      const trail = trailOf(job.links, addr => chain.isFrozen(addr, job.token));
+      const calling = w.crew.DIAL.place === 'phone';
+      const held = Math.floor(w.t - job.line.since);
+      return {
+        job: w.round, step: job.stage, loot: out, split: job.bags.length || job.plan.split,
+        heat: e < 30 ? 'COLD' : e < 55 ? 'RISING' : e < 75 ? 'HOT' : 'BURNING', heatNote: job.alerted ? 'BLUE IS AWAKE' : 'NOBODY KNOWS',
+        target: 'THE VAULT', node: job.node, next: ['VAULT', 'VPN', 'SWAP', 'MIXER', 'CB'][Math.min(job.stage + 1, 4)], nextNote: job.plan.vpn ? `VIA ${VPN[job.plan.vpn].name}` : 'NO VPN',
+        mixed: `${job.washes.length}/${job.plan.wash * (job.bags.length || job.plan.split)}`,
+        evidence: e, threshold: 70, honey: job.baited ? 'SPRUNG' : 'ARMED', desk: job.line.desk.toUpperCase(),
+        holdState: job.line.state, hold: calling ? `00:${String(held % 60).padStart(2, '0')}` : '00:00', beat: w.t * 6,
+        recovered: w.score.recovered, losses: w.score.lost, lossNote: job.stolen && out ? 'STILL MOVING' : 'ALL NIGHT', trail,
+      };
+    };
+    w.atRisk = () => w.job && w.job.bags.length ? total(live(w.job)) : 0;
+    w.tick(0);
+    return w;
+  }
+
+  return { create, redPlan, trailOf, money, CREW, STAFF, VPN };
+})();
+if (typeof module !== 'undefined') module.exports = Sim;
+</script>
+<script>
+// A round from the range, acted out in the war room. It has the same shape as the world
+// in sim.js, so the city, the rooms and the chat draw it without knowing the difference.
+const Replay = (() => {
+  const { money, CREW, STAFF, trailOf } = typeof Sim !== 'undefined' ? Sim : require('./sim.js');
+  const PLAY = ['1 TAKE THE KEY', '2 MOVE THE MONEY', '3 CASH IT OUT', '4 WALK AWAY'];
+  const MAP = [[18, 25, 'US'], [56, 44, 'VAULT'], [100, 26, 'WALLETS'], [140, 40, 'EXIT']];
+  const TOKEN = 'tUSD';
+
+  function create(round) {
+    const { rules, events } = round;
+    const name = a => a === round.vault ? 'VAULT' : a === round.exit ? 'CASHOUT' : a.slice(0, 8);
+
+    // ---------- the money, as far as the round has got ----------
+    const balances = new Map([['VAULT', rules.loot]]), ice = new Set();
+    const balance = who => balances.get(who) || 0;
+    const chain = {
+      history: [], blocks: [],
+      balance: (who, token) => token === TOKEN ? balance(who) : 0,
+      supply: token => token === TOKEN ? rules.loot : 0,
+      isFrozen: who => ice.has(who),
+    };
+    const cashed = () => balance('CASHOUT');
+    const frozen = () => [...ice].reduce((sum, who) => sum + balance(who), 0);
+    const loose = () => rules.loot - cashed() - frozen();
+
+    const job = {
+      token: TOKEN, amount: rules.loot, plan: { vpn: null, swap: false, split: 1, wash: 0 }, bait: null,
+      bags: [], links: new Map([['VAULT', { from: null, depth: 0, via: 'seen' }]]), watch: new Set(),
+      stage: 0, node: 1, stolen: true, alerted: false, baited: false, recovered: 0, lost: 0,
+      line: { desk: 'tether', state: 'LINE OPEN', since: 0 },
+    };
+    const w = {
+      replay: true, t: 0, round: 0, phase: 'STOLEN', chain, job,
+      feed: [], runners: [], flows: [], desks: {}, crew: {},
+      score: { recovered: 0, lost: 0, red: 0, blue: 0 },
+      books: {
+        red: { notes: ['OUR PLAYBOOK IS range/red.js'] },
+        blue: { notes: ['OUR PLAYBOOK IS range/blue.js'], watchSwap: false },
+      },
+    };
+    for (const team of ['red', 'blue']) for (const [who, role] of Object.entries(CREW[team]))
+      w.crew[who] = { name: who, team, role, place: 'home', from: 'home', since: -10, say: null, away: false, doing: 'waiting' };
+
+    // ---------- the same small verbs as sim.js ----------
+    const log = (team, who, text) => { w.feed.push({ t: w.t, team, who, text }); if (w.feed.length > 80) w.feed.shift(); };
+    const say = (who, text) => {
+      w.crew[who].say = { text, until: w.t + 3.6 };
+      log(w.crew[who].team, who, text);
+    };
+    const doing = (who, text) => { w.crew[who].doing = text; };
+    const go = (who, place) => {
+      const a = w.crew[who];
+      if (a.place !== place) Object.assign(a, { from: a.place, place, since: w.t });
+    };
+    const trip = (who, from, to, seconds, carry = false) => {
+      w.crew[who].away = true;
+      w.runners.push({ who, team: w.crew[who].team, from, to, t0: w.t, seconds, carry });
+    };
+    const home = who => { w.crew[who].away = false; go(who, 'home'); };
+    const flow = (from, to, team, amount) => w.flows.push({ from, to, team, amount, t0: w.t, seconds: 2.2 });
+
+    function record(hash, from, to, amount, memo) {
+      chain.history.push({ from, to, token: TOKEN, amount, memo });
+      chain.blocks.push({ height: chain.blocks.length + 1, hash: hash.slice(0, 8) });
+      job.bags = [...balances].filter(([, held]) => held > 0).map(([wallet, held]) =>
+        ({ wallet, token: TOKEN, amount: held, state: wallet === 'CASHOUT' ? 'gone' : ice.has(wallet) ? 'frozen' : 'held' }));
+      w.score.lost = job.lost = cashed();
+      w.score.recovered = frozen();
+    }
+
+    function send(from, to, amount, hash) {
+      balances.set(from, balance(from) - amount);
+      balances.set(to, balance(to) + amount);
+      record(hash, from, to, amount, 'send');
+      if (to === 'CASHOUT' || !job.links.has(from) || job.links.has(to)) return;
+      job.links.set(to, { from, depth: job.links.get(from).depth + 1, via: 'seen' });
+      say('HOUND', `NEW WALLET ${to}`);
+    }
+
+    // ---------- the script: every event becomes a few timed moves ----------
+    const queue = [], at = (time, move) => queue.push([time, move]);
+    const calls = [];   // requests the issuer is looking at, oldest first
+    const waiting = []; // the same ones while the script is written, so each learns when it is answered
+    const showCall = () => { if (calls[0]) w.desks.tether = calls[0]; else delete w.desks.tether; };
+
+    // red moves first. Each returns [seconds until the money has moved, seconds until red is done]
+    const RED = {
+      send(t, event) {
+        const from = name(event.from), to = name(event.to), { amount, hash } = event;
+        if (to === 'CASHOUT') {
+          at(t, () => { w.phase = 'CASH OUT'; job.stage = 2; job.node = 3; doing('MULE', 'cashing out'); go('MULE', 'door'); });
+          at(t + 2.5, () => trip('MULE', 'redHQ', 'coinbase', 1.8, true));
+          at(t + 4.3, () => {
+            send(from, to, amount, hash);
+            flow(from === 'VAULT' ? 'vault' : 'redHQ', 'coinbase', 'red', amount);
+            say('MULE', `CASHED OUT ${money(amount)}`);
+            trip('MULE', 'coinbase', 'redHQ', 1.8);
+          });
+          at(t + 6.1, () => home('MULE'));
+          return [4.3, 6.5];
+        }
+        at(t, () => { w.phase = 'MOVE'; job.stage = 1; job.node = 2; doing('SPLINTER', 'moving the money'); go('SPLINTER', 'vault'); });
+        at(t + 2.5, () => {
+          say('SPLINTER', `${money(amount)} TO ${to}`);
+          if (from === 'VAULT') flow('vault', 'redHQ', 'red', amount);
+          send(from, to, amount, hash);
+        });
+        at(t + 4.5, () => home('SPLINTER'));
+        return [2.5, 5];
+      },
+      wait(t) {
+        at(t, () => { w.phase = 'WAITING'; say('VIPER', 'WE SIT TIGHT.'); });
+        return [1.5, 2.5];
+      },
+      rejected(t, event) {
+        at(t, () => say('MULE', `REJECTED: ${event.why.slice(0, 32).toUpperCase()}`));
+        return [2, 3];
+      },
+    };
+
+    // then the issuer and blue. Each returns how long it takes
+    const BLUE = {
+      freeze(t, event) {
+        const wallet = name(event.address), call = waiting.shift();
+        if (call) call.due = t;
+        at(t, () => {
+          calls.shift();
+          showCall();
+          ice.add(wallet);
+          const amount = balance(wallet);
+          record(event.hash, 'ISSUER', wallet, amount, 'FREEZE');
+          Object.assign(job.line, { state: amount ? 'FROZEN' : 'LINE OPEN', since: w.t });
+          log('blue', STAFF.tether[0], `WALLET ${wallet} IS FROZEN`);
+          say('DIAL', amount ? `FROZEN! ${money(amount)}` : 'TOO LATE. IT MOVED.');
+        });
+        at(t + 2, () => { if (!calls.length) home('DIAL'); });
+        return 2.5;
+      },
+      request(t, event) {
+        const wallet = name(event.address), call = { state: 'review', who: STAFF.tether[0], due: t + 12 };
+        waiting.push(call);
+        at(t, () => { w.phase = 'TRACE'; doing('HOUND', 'following the money'); go('HOUND', 'console'); say('HOUND', `MONEY IS AT ${wallet}`); });
+        at(t + 1, () => {
+          doing('DIAL', 'on the phone with TETHER');
+          go('DIAL', 'phone');
+          say('DIAL', 'CALLING TETHER...');
+          Object.assign(job.line, { state: 'ON HOLD', since: w.t });
+          calls.push(Object.assign(call, { t0: w.t, seconds: Math.max(1, call.due - t - 1) }));
+          showCall();
+        });
+        return 3.5;
+      },
+      denied(t, event) {
+        at(t, () => say('DIAL', `TETHER SAYS ${name(event.address)} IS CLEAN`));
+        return 2.5;
+      },
+    };
+
+    at(0, () => { go('VIPER', 'board'); doing('VIPER', 'counting the loot'); say('VIPER', `WE HOLD THE VAULT KEY. ${money(rules.loot)}`); });
+    at(3, () => {
+      job.alerted = true;
+      go('WARDEN', 'wall'); doing('WARDEN', 'watching the trail'); go('HOUND', 'console');
+      say('WARDEN', 'RED HAS THE KEY. WATCH IT.');
+    });
+    let clock = 6;
+    const turns = events.reduce((last, e) => Math.max(last, e.turn), 0);
+    for (let turn = 1; turn <= turns; turn++) {
+      const start = clock;
+      at(start, () => { w.round = turn; });
+      let next = start, redDone = start;
+      for (const event of events.filter(e => e.turn === turn)) {
+        if (RED[event.type]) {
+          const [moved, done] = RED[event.type](start, event);
+          next = start + moved + 0.5;
+          redDone = start + done;
+        } else next += BLUE[event.type](next, event);
+      }
+      clock = Math.max(next + 1, redDone);
+    }
+    at(clock, () => {
+      const winner = cashed() > frozen() ? 'red' : frozen() > cashed() ? 'blue' : null;
+      w.phase = 'OVER';
+      job.stage = 3;
+      if (winner) w.score[winner]++;
+      calls.length = 0;
+      showCall();
+      for (const who of Object.keys(w.crew)) { home(who); doing(who, 'the round is over'); }
+      say('WARDEN', `${money(frozen())} FROZEN. ${money(cashed())} GONE.`);
+      say('VIPER', winner === 'red' ? 'TOO EASY.' : 'NEXT ROUND WE CHANGE THE PLAY.');
+    });
+    queue.sort((a, b) => a[0] - b[0]);
+
+    w.tick = dt => {
+      w.t += dt;
+      while (queue.length && queue[0][0] <= w.t) queue.shift()[1]();
+      w.runners = w.runners.filter(r => w.t < r.t0 + r.seconds);
+      w.flows = w.flows.filter(f => w.t < f.t0 + f.seconds + 3);
+    };
+
+    w.order = team => [team === 'red' ? 'VIPER' : 'WARDEN', `This is a replay. Change range/${team}.js and run watch again.`];
+
+    w.view = () => {
+      const share = Math.round(100 * frozen() / rules.loot), bags = job.bags.filter(b => b.state === 'held').length;
+      const held = Math.floor(w.t - job.line.since);
+      return {
+        unit: 'TURN', job: w.round, step: job.stage, plan: PLAY, target: 'THE VAULT', node: job.node, map: MAP,
+        desk: 'TETHER', holdState: job.line.state, hold: calls.length ? `00:${String(held % 60).padStart(2, '0')}` : '00:00', beat: w.t * 6,
+        meter: 'FROZEN', evidence: share, threshold: 100, trail: trailOf(job.links, chain.isFrozen),
+        stats: {
+          red: [
+            ['IN THE BAG', money(loose()), `${bags} WALLET${bags === 1 ? '' : 'S'}`], ['FROZEN ON US', money(frozen()), 'BY TETHER'],
+            ['CASH LIMIT', money(rules.cashLimit), 'PER TURN'], ['CASHED OUT', money(cashed()), 'GONE FOR GOOD'],
+          ],
+          blue: [
+            ['ON THE TRAIL', String(job.links.size), 'WALLETS'], ['REQUESTS', String(calls.length), 'WAITING'],
+            ['FROZEN', money(frozen()), 'SO FAR'], ['LOSSES', money(cashed()), w.phase === 'OVER' ? 'FINAL' : 'STILL MOVING'],
+          ],
+        },
+      };
+    };
+    w.atRisk = loose;
+
+    // ---------- what the page says around the city ----------
+    w.labels = { night: 'TURN', recovered: 'FROZEN' };
+    w.note = 'REPLAY OF A RANGE ROUND. YOUR BOTS, NO AI MODEL.';
+    w.hello = { red: 'This is your red.js, acted out. Say help.', blue: 'This is your blue.js, acted out. Say help.' };
+    w.quick = { red: ['status', 'where is the money?', 'playbook', 'score'], blue: ['status', 'where is the money?', 'playbook', 'score'] };
+    w.plates = { coinbase: 'THE EXIT' };
+    const absent = (title, blurb) => ({ title, blurb, facts: () => ['Not in the range yet'] });
+    w.cards = {
+      circle: absent('CIRCLE', 'The range has one token so far, so this desk is dark.'),
+      mixer: absent('THE MIXER', 'A pool that hides whose money is whose.'),
+      swap: absent('SWAP STALL', 'Trades into a coin nobody can freeze.'),
+      vpnFree: absent('FREE VPN', 'A VPN stall in the alley.'),
+      vpnGhost: absent('GHOST VPN', 'A VPN stall in the alley.'),
+      coinbase: {
+        title: 'THE EXIT', blurb: 'Money that gets here is gone.',
+        facts: () => [`${money(cashed())} cashed out`, `At most ${money(rules.cashLimit)} a turn`],
+      },
+    };
+
+    w.tick(0);
+    return w;
+  }
+
+  return { create };
+})();
+if (typeof module !== 'undefined') module.exports = Replay;
+</script>
+<script>
+// Talking to a team. No model behind it yet: it reads the game and answers in character.
+// Swap `reply` for a model call and nothing else has to change.
+const Chat = (() => {
+  const sim = typeof Sim !== 'undefined' ? Sim : require('./sim.js');
+  const BOSS = { red: 'VIPER', blue: 'WARDEN' };
+  const total = list => list.reduce((sum, b) => sum + b.amount, 0);
+  const mixerTrips = text => /three|3/.test(text) ? 3 : /two|twice|2/.test(text) ? 2 : 1;
+
+  // [team, what you typed, order, argument]. First match wins.
+  const ORDERS = [
+    ['blue', /freeze|call (tether|circle)|dial|lock it/, 'freeze'],
+    ['blue', /(honey ?pot|bait|trap).*\b(ghost|free)\b|\b(ghost|free)\b.*(honey ?pot|bait|trap)/, 'bait', t => /ghost/.test(t) ? 'ghost' : 'free'],
+    ['blue', /move (the )?(honey ?pot|bait|trap)/, 'bait', (t, w) => w.job.bait === 'free' ? 'ghost' : 'free'],
+    ['blue', /trace|follow|chase|faster|hurry/, 'trace'],
+    ['red', /no vpn|skip (the )?vpn|without (a )?vpn/, 'vpn', () => null],
+    ['red', /\b(ghost|free) vpn\b|\bvpn (ghost|free)\b|\buse (the )?(ghost|free)\b/, 'vpn', t => /ghost vpn|vpn ghost|use (the )?ghost/.test(t) ? 'ghost' : 'free'],
+    ['red', /(no|skip|don'?t|without) (the )?swap/, 'swap', () => false],
+    ['red', /\bswap|\bhrc\b/, 'swap', () => true],
+    ['red', /(no|skip|don'?t|without) (the )?(mix|wash|tornado)/, 'mixer', () => 0],
+    ['red', /\b(mix|wash|tornado)/, 'mixer', mixerTrips],
+    ['red', /wait|lay low|hold|stop|chill/, 'wait'],
+  ];
+  const isQuestion = text => /\?$/.test(text) && !/^(can|could|would|will|please)\b/.test(text) || /^(what|where|why|who|how|is|are|did|do|does)\b/.test(text);
+
+  function moneyReport(w, team) {
+    const job = w.job, inState = state => job.bags.filter(b => b.state === state);
+    if (team === 'blue') {
+      if (!job.alerted) return `Vault looks quiet. ${sim.money(w.chain.balance('VAULT', job.token))} ${job.token} inside, as far as we know.`;
+      const out = job.bags.filter(b => b.state === 'held' || b.state === 'mixing');
+      const seen = out.filter(b => job.links.has(b.wallet));
+      return `We can see ${sim.money(total(seen))} in ${seen.length} wallet${seen.length === 1 ? '' : 's'}. ${sim.money(total(inState('frozen')))} frozen, ${sim.money(job.recovered)} back home, ${sim.money(job.lost)} gone.`;
+    }
+    if (!job.stolen) return `Still in their vault. ${sim.money(job.amount)} ${job.token} with our name on it.`;
+    const out = job.bags.filter(b => b.state === 'held' || b.state === 'mixing');
+    return `${sim.money(total(out))} still with us in ${out.length} wallet${out.length === 1 ? '' : 's'}. ${sim.money(job.lost)} cashed out. ${sim.money(job.recovered + total(inState('frozen')))} they took back.`;
+  }
+
+  // [what you typed, who usually answers, what they say]
+  const QUESTIONS = [
+    [/\bhelp\b|what can (i|you)/, null, ({ w, team }) => w.replay ? 'This is a replay. Ask: status, money, playbook, score.' : team === 'blue'
+      ? 'Ask: status, money, evidence, playbook, score. Order: freeze it, honeypot ghost, trace faster.'
+      : 'Ask: status, money, playbook, score. Order: use ghost vpn, no vpn, swap to HRC, skip the mixer, lay low.'],
+    [/honey ?pot|bait|trap/, { blue: 'SPIDER', red: 'GHOST' }, ({ w, team }) => w.replay ? 'No honeypot in the range yet.' : team === 'blue'
+      ? `The honeypot is on the ${w.job.bait.toUpperCase()} VPN. ${w.job.baited ? 'Sprung!' : 'Nobody has touched it.'}`
+      : w.books.red.notes.find(n => /TRAP/.test(n)) || 'One of those VPNs smells wrong. We do not know which.'],
+    [/where|money|loot|funds|bag|how much/, { blue: 'HOUND', red: 'MULE' }, ({ w, team }) => moneyReport(w, team)],
+    [/evidence|proof|how sure/, { blue: 'HOUND', red: 'VIPER' }, ({ w, team }) => w.replay ? 'No evidence bar in the range. The issuer freezes any wallet the money really touched.' : team === 'blue'
+      ? `${w.job.evidence}% on the board. The issuers want 70, Coinbase wants 50.`
+      : 'Ask them yourself. We do not leave any on purpose.'],
+    [/playbook|learn|rules?\b|lesson/, null, ({ w, team }) => w.books[team].notes.join(' / ') || 'Blank page. Ask again after a night.'],
+    [/score|winning|who won|wins/, null, ({ w }) => `Red ${w.score.red}, blue ${w.score.blue}. ${sim.money(w.score.recovered)} ${w.replay ? 'frozen' : 'recovered'}, ${sim.money(w.score.lost)} lost.`],
+    [/who are you|your (job|role)|who is/, null, ({ team, who }) => `${who}. I ${sim.CREW[team][who].replace(/s\b/, '')}.`],
+    [/status|doing|what'?s up|sit ?rep|report|happening/, null, ({ w, team, who, named }) => {
+      if (named) return `Me? ${w.crew[who].doing}.`;
+      const crew = Object.keys(sim.CREW[team]).map(n => `${n}: ${w.crew[n].doing}`).join('. ');
+      return `${w.replay ? 'Turn' : 'Night'} ${w.round}, ${w.phase}. ${crew}.`;
+    }],
+    [/^(hi|hey|yo|hello|sup)\b/, null, ({ team }) => team === 'blue' ? 'Listening. Make it quick, the chain does not stop.' : 'Talk. We are working.'],
+  ];
+
+  function reply(w, team, typed) {
+    const text = typed.trim().toLowerCase();
+    const named = Object.keys(sim.CREW[team]).find(n => new RegExp(`\\b${n.toLowerCase()}\\b`).test(text));
+    if (!isQuestion(text)) {
+      for (const [side, pattern, verb, arg] of ORDERS) {
+        if (side !== team || !pattern.test(text)) continue;
+        const [who, said] = w.order(team, verb, arg && arg(text, w));
+        return { who, text: said };
+      }
+    }
+    for (const [pattern, specialist, answer] of QUESTIONS) {
+      if (!pattern.test(text)) continue;
+      const who = named || (specialist ? specialist[team] : BOSS[team]);
+      return { who, text: answer({ w, team, who, named }) };
+    }
+    return { who: named || BOSS[team], text: 'I only know the job. Try: status, money, playbook, help.' };
+  }
+
+  return { reply };
+})();
+if (typeof module !== 'undefined') module.exports = Chat;
+</script>
+<script>
+// The three places you can look at. Each is baked once; after that only what moves is drawn,
+// on transparent layers that respect the depth of the baked scene.
+const Views = (() => {
+  // ---------- the companies ----------
+  const COMPANY = {
+    tether: { name: 'TETHER', mark: 'T', h: 84, deep: '#06231c', coat: '#0d4a3c', mid: '#13705a', hi: '#27a886', trim: '!#2fd6a8', eye: '!#d8fff2', glow: '#2fd6a8', ramp: ['#04231b', '#083a2d', '#0d5a45', '#158062', '#2fb68c', '#8ae8cc'] },
+    circle: { name: 'CIRCLE', mark: 'C', h: 92, deep: '#170f33', coat: '#33246b', mid: '#4c38a0', hi: '#7a62d8', trim: '!#a98cff', eye: '!#efe8ff', glow: '#a98cff', ramp: ['#120b2b', '#22184a', '#382774', '#523aa8', '#8466dc', '#c0adff'] },
+    coinbase: { name: 'COINBASE', mark: 'CB', h: 84, deep: '#04163d', coat: '#0b2f80', mid: '#1247b8', hi: '#2f6cf0', trim: '!#5c94ff', eye: '!#eef4ff', glow: '#3f7bff', ramp: ['#04102e', '#081f57', '#0e3488', '#1a50c4', '#3f7bff', '#a8c6ff'] },
+  };
+  Object.assign(TEAM, COMPANY);
+
+  delete SPOT.issuer;
+  Object.assign(SPOT, {
+    tether: { c: [322, 160], r: 34, keep: [262, 382, 40, 196] },
+    circle: { c: [480, 152], r: 34, keep: [420, 540, 30, 188] },
+    coinbase: { c: [638, 160], r: 34, keep: [578, 698, 40, 196] },
+    ghost: { c: [806, 492], r: 28, keep: [756, 856, 446, 522] },
+  });
+
+  // where feet go, in city pixels
+  const PLACE = {
+    redHQ: [250, 350], blueHQ: [710, 350], tether: [322, 198], circle: [480, 192], coinbase: [638, 198],
+    mixer: [480, 362], vault: [480, 490], swap: [316, 466], vpnFree: [644, 466], vpnGhost: [806, 492],
+  };
+  // what you can click, as [left, top, right, bottom]
+  const HIT = {
+    red: [40, 180, 340, 385], blue: [620, 180, 920, 385], tether: [270, 30, 375, 205], circle: [430, 20, 530, 195], coinbase: [585, 30, 690, 205],
+    vault: [440, 405, 520, 500], mixer: [405, 200, 555, 370], swap: [285, 420, 350, 475], vpnFree: [610, 420, 680, 475], vpnGhost: [770, 445, 845, 500],
+  };
+  const GEAR = Object.fromEntries(Object.values(CREW).flat().map(([name, , gear]) => [name, gear]));
+
+  const cache = {};
+  const figure = (team, pose, gear, sc) => cache[[team, pose, gear, sc]] ||= operator(team, pose, gear, sc);
+  const passer = (team, gear) => cache[[team, gear, 'small']] ||= runner(team, gear);
+  const clamp01 = v => Math.max(0, Math.min(1, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  // a point a fraction p of the way along a path of floor points
+  function along(path, p) {
+    const legs = path.slice(1).map((b, i) => Math.hypot(b[0] - path[i][0], b[1] - path[i][1]));
+    let left = clamp01(p) * legs.reduce((a, b) => a + b, 0);
+    let i = 0;
+    while (i < legs.length - 1 && left > legs[i]) left -= legs[i++];
+    const [a, b] = [path[i], path[i + 1] || path[i]], t = legs[i] ? Math.min(1, left / legs[i]) : 1;
+    return { x: lerp(a[0], b[0], t), y: lerp(a[1], b[1], t), up: b[0] + b[1] < a[0] + a[1] };
+  }
+  function ring(sx, sy, rx, col) {
+    for (let a = 0; a < 6.29; a += 1.4 / rx) put(sx + Math.cos(a) * rx, sy + Math.sin(a) * rx * 0.5, col, 1);
+  }
+  function chip(sx, sy, str, edge, col = '#ffffff') {
+    const w = textBits(str, 8, 700).w + 10, x = Math.round(sx - w / 2);
+    panel(x, Math.round(sy), w, 15, edge);
+    text(x + 5, Math.round(sy) + 2, str, col, { weight: 700 });
+  }
+
+  // ---------- city ----------
+  function company(key) {
+    const T = TEAM[key], h = T.h, [x, y] = gx(...SPOT[key].c);
+    obj(x - 34, y - 34, 0, 68, 68, h + 32, () => {
+      const glass = (k) => (u, v) => v > h - 4 ? T.trim : mod(u, 10) < 1 ? shade('#8a92a8', k) : mod(v, 12) < 2 ? shade(T.mid, k) : hash(u / 10 | 0, v / 12 | 0, key.length) > 0.55 ? shade(T.hi, k) : shade('#121a2c', k);
+      const front = (u, v) => {
+        const d = Math.hypot(u - 30, v - (h - 26));
+        if (d >= 18) return glass(1)(u, v);
+        if (d > 15) return T.trim;
+        return ink(T.mark, u, v, 30 - textBits(T.mark, 8, 700).w, h - 15, 2, 700) ? '!#ffffff' : T.deep;
+      };
+      box(x - 34, y - 34, 0, 68, 68, 4, '#4a526c');
+      box(x - 30, y - 30, 4, 60, 60, h, (u, v) => u < 3 || v < 3 || u > 57 || v > 57 ? T.trim : '#2a3145', front, glass(0.62));
+      box(x - 16, y - 16, h + 4, 32, 32, 8, '#39415a', (u, v) => v > 3 && v < 6 ? T.trim : '#2b3144', '#1c2130');
+      box(x - 2, y - 2, h + 12, 4, 4, 16, '#c8cede');
+      box(x - 3, y - 3, h + 28, 6, 6, 4, T.trim);
+    });
+    const [sx, sy] = P(x, y, h * 0.7);
+    light(sx, sy, 110, T.glow, 0.75);
+  }
+
+  function bakeCity(target, names) {
+    init(960, 540, 3); OX = 480; OY = -40; lights.length = 0;
+    ground();
+    blocks();
+    street(false);
+    hq('red'); hq('blue');
+    Object.keys(COMPANY).forEach(company);
+    mixer(); vault();
+    stall('alley', 'SWAP', '!#ffd95a', '#c4364a');
+    stall('honey', 'FREE VPN', '!#7cd0ff', '#3c86c9');
+    stall('ghost', 'GHOST VPN', '!#c8a8ff', '#6a4a9a');
+    flush();
+    for (let i = -1; i < 9; i++) { light(70 + hash(i, 95) * 280, hash(i, 96) * H, 150, '#ff2a48', 0.3, 0.7); light(610 + hash(i, 97) * 300, hash(i, 98) * H, 150, '#2a78ff', 0.3, 0.7); }
+    for (const [key, T] of Object.entries(COMPANY)) plate(PLACE[key][0], PLACE[key][1] + 6, names[key] || T.name, T.glow);
+    plate(480, 368, 'THE MIXER', '#b8a8ff');
+    plate(190, 158, 'RED TEAM HQ  >', TEAM.red.glow);
+    plate(770, 158, 'BLUE TEAM HQ  >', TEAM.blue.glow);
+    present([0.72, 0.72, 0.9], null, target);
+  }
+
+  function traffic(t) {
+    for (let n = 0; n < 70; n++) {
+      const alongX = n % 2 === 0, k = (hash(n, 182) * 14 | 0) - 2, forward = hash(n, 184) > 0.5;
+      const lane = k * PITCH + (forward ? 4 : 14), run = mod(hash(n, 183) * 1500 + t * (forward ? 1 : -1) * (30 + hash(n, 185) * 45), 1500) - 300;
+      const x = alongX ? run : lane, y = alongX ? lane : run;
+      const [sx, sy] = P(x, y, 0);
+      if (sx < -20 || sx > W + 20 || sy < 0 || sy > H + 20) continue;
+      if (Object.values(SPOT).some(s => Math.hypot(sx - s.c[0], (sy - s.c[1]) * 2) < s.r * 2 + 16)) continue;
+      const w = alongX ? 15 : 8, d = alongX ? 8 : 15, paint = ['#59617c', '#6a2a3a', '#2a4a6a', '#3a3f52'][n % 4];
+      over.z = x + y + 12;
+      box(x, y, 0, w, d, 5, paint);
+      box(x + 3, y + 1, 5, w - 7, d - 3, 3, '#2a3044', '#8ab0d0', '#4a6a8a');
+      const [hx, hy] = alongX ? [forward ? w : 0, d / 2] : [w / 2, forward ? d : 0];
+      const [lx, ly] = P(x + hx, y + hy, 3);
+      put(lx, ly, '!#fff0c0'); put(lx + 1, ly, '!#fff0c0');
+    }
+  }
+
+  function pool(t, x, y, z, radius, height, count, speed) {
+    over.z = z;
+    for (let n = 0; n < count; n++) {
+      const k = (hash(n, 5) + t * speed * 0.04) % 1, a = n * 2.399 + k * 15 - t * speed, r = 5 + k * k * radius + 7 * k + hash(n, 7) * 6;
+      const [sx, sy] = P(x + Math.cos(a) * r, y + Math.sin(a) * r, 3 + k * height);
+      const col = hash(n, 9) > 0.8 ? '!#ffd95a' : hash(n, 9) > 0.72 ? '!#ffffff' : '!#9d98c8';
+      put(sx, sy, col); put(sx + 1, sy, col);
+    }
+  }
+
+  // money in flight: an arc that grows from one place to another
+  function flight(flow, t) {
+    const a = PLACE[flow.from], b = PLACE[flow.to];
+    const p = clamp01((t - flow.t0) / flow.seconds), col = TEAM[flow.team].trim;
+    const from = [a[0], a[1] - 34], to = [b[0], b[1] - 34], mid = [(a[0] + b[0]) / 2, Math.min(from[1], to[1]) - 70];
+    const at = q => [0, 1].map(i => (1 - q) ** 2 * from[i] + 2 * q * (1 - q) * mid[i] + q * q * to[i]);
+    for (let i = 0; i <= 420 * p; i++) {
+      const q = i / 420, [x, y] = at(q);
+      if (mod(q * 60 - t * 8, 3) < 2) { put(x, y, col, 1); put(x, y + 1, col, 1); }
+    }
+    const [x, y] = at(p);
+    for (let j = -4; j <= 4; j++) for (let i = -4; i <= 4; i++) if (i * i + j * j < 17) put(x + i, y + j, i * i + j * j < 6 ? '!#fff6c8' : '!#ffc83c');
+    chip(x, y - 24, Sim.money(flow.amount), col, '#ffd95a');
+  }
+
+  function city(w, t) {
+    const job = w.job;
+    traffic(t);
+
+    const [mx, my] = gx(...SPOT.mixer.c), mixing = job.bags.some(b => b.state === 'mixing');
+    pool(t, mx, my, mx + my + 1, 48, 92, mixing ? 500 : 130, mixing ? 4 : 1.2);
+
+    // employees going about their day
+    for (const key of Object.keys(COMPANY)) {
+      const [cx, cy] = SPOT[key].c;
+      for (let n = 0; n < 3; n++) {
+        const sway = Math.sin(t * (0.22 + n * 0.07) + n * 2.1 + cx), sx = cx + sway * 62, sy = cy + 46 - Math.abs(sway) * 22 + n * 4;
+        const [x, y] = gx(sx, sy);
+        over.z = x + y;
+        stamp(passer(key, n ? [] : ['phone']), sx, sy + (Math.sin(t * 9 + n) > 0 ? 1 : 0));
+      }
+    }
+
+    over.z = 1e9;
+    if (job.alerted && w.phase !== 'DEBRIEF') for (let n = 0; n < 3; n++) {
+      const k = (t * 0.8 + n / 3) % 1;
+      ring(PLACE.vault[0], PLACE.vault[1] - 30, 20 + k * 60, shade('!#ff3b4f', 1 - k * 0.6));
+    }
+    if (job.line.state === 'FROZEN' && w.phase !== 'DEBRIEF') {
+      const [x, y] = SPOT[job.line.desk].c;
+      for (const r of [56, 60, 72]) ring(x, y + 8, r + Math.sin(t * 4) * 3, '!#8ff4ff');
+    }
+
+    for (const r of w.runners) {
+      const a = gx(...PLACE[r.from]), b = gx(...PLACE[r.to]);
+      const { x, y, up } = along([a, [b[0], a[1]], b], (w.t - r.t0) / r.seconds);
+      const [sx, sy] = P(x, y, 0);
+      over.z = x + y + 6;
+      for (let j = -4; j <= 4; j++) for (let i = -12; i <= 12; i++) if ((i / 12) ** 2 + (j / 4) ** 2 < 1) blend(sx + i, sy + j, '#000000', 0.5);
+      ring(sx, sy, 14, TEAM[r.team].trim);
+      const body = figure(r.team, up ? 'back' : 'stand', r.carry ? ['bag'] : GEAR[r.who], 0.62);
+      const top = sy + 3 - body.h - (Math.abs(Math.sin(t * 10)) * 3 | 0);
+      stamp(body, sx, top + body.h);
+      over.z = 1e9;
+      chip(sx, top - 16, r.who, TEAM[r.team].glow);
+    }
+
+    over.z = 1e9;
+    for (const f of w.flows) flight(f, w.t);
+
+    for (const [key, desk] of Object.entries(w.desks)) {
+      const [x, y] = SPOT[key].c, top = Math.max(4, y - TEAM[key].h - 62), label = `${desk.who} IS REVIEWING`;
+      const width = textBits(label, 8, 700).w + 18, left = Math.round(x - width / 2);
+      panel(left, top, width, 27, TEAM[key].glow);
+      text(x, top + 4, label, '#ffffff', { weight: 700, align: 'center' });
+      for (let i = 0; i < width - 12; i++) for (let j = 0; j < 4; j++) put(left + 6 + i, top + 18 + j, i < (width - 12) * clamp01((w.t - desk.t0) / desk.seconds) ? TEAM[key].trim : '#2a3044', 3);
+    }
+
+    if (job.bait) {
+      const [bx, by] = PLACE[job.bait === 'free' ? 'vpnFree' : 'vpnGhost'];
+      if (job.baited) { if (Math.sin(t * 8) > -0.3) chip(bx, by - 74, 'TRAP SPRUNG!', '#ffd95a', '#ffd95a'); }
+      else chip(bx, by - 74 + Math.round(Math.sin(t * 2) * 2), 'HONEYPOT', TEAM.blue.glow, '#9ad4ff');
+    }
+
+    chip(PLACE.vault[0], PLACE.vault[1] + 14, `VAULT ${Sim.money(w.chain.balance('VAULT', job.token))}`, '#ffd95a', '#ffd95a');
+  }
+
+  // ---------- war rooms ----------
+  const CORNERS = [[200, 200], [345, 200], [345, 345], [200, 345]];
+  // does the straight walk from a to b cut through the planning table?
+  const blocked = (a, b) => {
+    for (let i = 1; i < 20; i++) {
+      const x = lerp(a[0], b[0], i / 20), y = lerp(a[1], b[1], i / 20);
+      if (x > 210 && x < 330 && y > 210 && y < 330) return true;
+    }
+    return false;
+  };
+  const route_ = (a, b) => {
+    const length = path => path.reduce((sum, p, i) => sum + (i ? Math.hypot(p[0] - path[i - 1][0], p[1] - path[i - 1][1]) : 0), 0);
+    const open = path => path.every((p, i) => !i || !blocked(path[i - 1], p));
+    const paths = [[a, b], ...CORNERS.map(c => [a, c, b]), ...CORNERS.flatMap(c => CORNERS.map(d => [a, c, d, b]))];
+    return paths.filter(open).sort((p, q) => length(p) - length(q))[0] || [a, b];
+  };
+
+  function stance(w, agent) {
+    const spot = place => SPOTS[agent.team][place === 'home' ? agent.name : place];
+    const p = clamp01((w.t - agent.since) / 2.5);
+    const { x, y, up } = along(route_(spot(agent.from), spot(agent.place)), p);
+    const platform = agent.place === 'phone' && p === 1 ? 6 : 0;
+    return { agent, x, y, walking: p < 1, pose: p < 1 && up ? 'back' : 'stand', z: platform };
+  }
+
+  function room(team) {
+    return (w, t) => {
+      const T = TEAM[team], job = w.job;
+      if (team === 'red') pool(t, 430, 130, 561, 34, 116, job.bags.some(b => b.state === 'mixing') ? 340 : 90, job.bags.some(b => b.state === 'mixing') ? 4 : 1);
+
+      over.z = 541; // sparks off the planning table
+      for (let n = 0; n < 46; n++) {
+        const [sx, sy] = P(228 + hash(n, 14) * 84, 228 + hash(n, 16) * 84, 24 + (t * 16 + hash(n, 18) * 44) % 44);
+        put(sx, sy, T.trim); put(sx, sy - 1, T.trim);
+      }
+
+      const crew = Object.values(w.crew).filter(a => a.team === team && !a.away).map(a => stance(w, a)).sort((a, b) => a.x + a.y - b.x - b.y);
+      crew.forEach((s, n) => {
+        const [sx, sy] = P(s.x, s.y, s.z);
+        const lift = s.walking ? Math.abs(Math.sin(t * 10)) * 4 | 0 : Math.sin(t * 2.4 + n * 2) > 0.3 ? 1 : 0;
+        over.z = s.x + s.y;
+        for (let j = -7; j <= 7; j++) for (let i = -21; i <= 21; i++) if ((i / 21) ** 2 + (j / 7) ** 2 < 1) blend(sx + i, sy + j, '#000000', 0.5);
+        ring(sx, sy, 24, T.trim);
+        stamp(figure(team, s.pose, GEAR[s.agent.name], 1.25), sx, sy + 4 - lift);
+      });
+
+      over.z = 1e9;
+      for (const s of crew) {
+        const [sx, sy] = P(s.x, s.y, s.z);
+        chip(sx, sy + 14, s.agent.name, T.glow);
+        if (s.agent.say && w.t < s.agent.say.until) bubble(s.x, s.y, s.z + 74, s.agent.say.text, team);
+      }
+      if (team === 'blue' && w.crew.DIAL.place === 'phone') {
+        const [sx, sy] = P(460, 152, 36);
+        for (let n = 0; n < 3; n++) { const k = (t * 1.4 + n / 3) % 1; ring(sx, sy, 6 + k * 40, shade('!#ff6a6a', 1 - k * 0.6)); }
+      }
+    };
+  }
+
+  // ---------- scenes ----------
+  const enter = s => { ({ W, H, SC, OX, OY } = s); };
+
+  // a transparent pair of canvases: the pixels, and the light they give off
+  function layer(s) {
+    const [paint, halo] = ['pix', 'halo'].map(name => {
+      const c = Object.assign(document.createElement('canvas'), { width: s.W, height: s.H, className: name });
+      s.root.append(c);
+      return c.getContext('2d');
+    });
+    const rgba = new ImageData(s.W, s.H), glow = new ImageData(s.W, s.H);
+    return (z, draw) => {
+      rgba.data.fill(0); glow.data.fill(0);
+      over = { rgba: rgba.data, glow: glow.data, depth: s.depth, z };
+      draw();
+      over = null;
+      paint.putImageData(rgba, 0, 0); halo.putImageData(glow, 0, 0);
+    };
+  }
+
+  function rain(s) {
+    const c = Object.assign(document.createElement('canvas'), { width: s.W, height: s.H, className: 'rain' });
+    s.root.append(c);
+    const g = c.getContext('2d');
+    return t => {
+      g.clearRect(0, 0, c.width, c.height);
+      g.strokeStyle = 'rgba(150,180,255,0.13)'; g.lineWidth = 0.7; g.beginPath();
+      for (let i = 0; i < 420; i++) {
+        const l = 8 + hash(i, 93) * 16, y = mod(hash(i, 92) * c.height + t * (260 + l * 8), c.height + l) - l;
+        const x = mod(hash(i, 91) * c.width - y * 0.28, c.width);
+        g.moveTo(x, y); g.lineTo(x - l * 0.28, y + l);
+      }
+      g.stroke();
+    };
+  }
+
+  function scene(name, stage, bake) {
+    const root = Object.assign(document.createElement('div'), { className: 'scene' });
+    const back = document.createElement('canvas');
+    root.append(back);
+    stage.append(root);
+    bake(back);
+    const s = { name, root, W, H, SC, OX, OY, depth };
+    root.style.setProperty('--ratio', W / H);
+    return s;
+  }
+
+  // bake everything; `progress` is awaited before each slow step so the page can repaint
+  async function build(stage, progress, names = {}, trap = true) {
+    const scenes = {};
+    await progress('raising the city', 0);
+    const c = scenes.city = scene('city', stage, target => bakeCity(target, names));
+    const cityLayer = layer(c), weather = rain(c);
+    c.draw = (w, t) => { cityLayer(0, () => city(w, t)); weather(t); };
+
+    for (const [n, team] of ['red', 'blue'].entries()) {
+      await progress(`furnishing the ${team} war room`, (n + 1) / 3);
+      const s = scenes[team] = scene(team, stage, target => drawRoom(team, { live: true, trap, target }));
+      const walls = layer(s), crew = layer(s), draw = room(team);
+      let next = 0;
+      s.draw = (w, t) => {
+        if (t >= next) { walls(-1e8, () => paintScreens(team, w.view())); next = t + 0.25; }
+        crew(0, () => draw(w, t));
+      };
+    }
+    return scenes;
+  }
+
+  return { build, enter, HIT };
+})();
+</script>
+<script>
+// The page: one clock, one place on screen at a time, and the panel where you talk to the teams.
+(async () => {
+  const $ = id => document.getElementById(id);
+  const el = (tag, text = '', className = '') => Object.assign(document.createElement(tag), { textContent: text, className });
+  // a page written by range/watch.js carries a round to act out
+  const stage = $('stage'), world = window.ROUND ? Replay.create(window.ROUND) : Sim.create(Date.now() % 100000);
+  let scenes, view = 'city', team = 'blue', speed = 1, card = null;
+
+  // ---------- places you can inspect ----------
+  const desk = (w, key) => w.desks[key] ? `${w.desks[key].who} is reviewing a case` : 'The line is quiet';
+  const frozen = (w, token) => Sim.money(w.job.bags.filter(b => b.state === 'frozen' && b.token === token).reduce((sum, b) => sum + b.amount, 0));
+  const issuer = (name, token) => ({
+    title: name.toUpperCase(), blurb: `Issues ${token}. Can freeze a wallet and send the money home, once it believes you.`,
+    facts: w => [`Desk: ${Sim.STAFF[name].join(', ')}`, desk(w, name), `Frozen right now: ${frozen(w, token)}`, `In circulation: ${Sim.money(w.chain.supply(token))}`],
+  });
+  const vpn = (key, name) => ({
+    title: `${name} VPN`, blurb: 'A VPN stall in the alley. One of the two is the honeypot.',
+    facts: w => [w.job.bait === key ? 'Blue has bait here tonight' : 'No bait here tonight', w.job.vpnUsed === key ? 'Red logged in here' : 'Nobody from red has logged in'],
+  });
+  const PLACES = {
+    tether: issuer('tether', 'tUSD'),
+    circle: issuer('circle', 'cUSD'),
+    coinbase: {
+      title: 'COINBASE', blurb: 'The door to real cash. Blocks deposits from wallets blue can point to.',
+      facts: w => [`Desk: ${Sim.STAFF.coinbase.join(', ')}`, desk(w, 'coinbase'), `Wallets on watch: ${w.job.watch.size}`],
+    },
+    vault: {
+      title: 'THE VAULT', blurb: 'Where the money sleeps between nights. Red wants in.',
+      facts: w => [`${Sim.money(w.chain.balance('VAULT', 'tUSD'))} tUSD`, `${Sim.money(w.chain.balance('VAULT', 'cUSD'))} cUSD`],
+    },
+    mixer: {
+      title: 'THE MIXER', blurb: 'Money goes in, money comes out, and nobody can say for sure whose is whose.',
+      facts: w => [`Inside: ${Sim.money(w.chain.balance('MIXER', 'tUSD') + w.chain.balance('MIXER', 'cUSD') + w.chain.balance('MIXER', 'HRC'))}`],
+    },
+    swap: {
+      title: 'SWAP STALL', blurb: 'Trades stable coins for HRC, the native coin. No company stands behind HRC, so nobody can freeze it.',
+      facts: w => [`HRC out there: ${Sim.money(w.chain.supply('HRC'))}`, w.books.blue.watchSwap ? 'Blue has eyes on this stall' : 'Blue is not watching'],
+    },
+    vpnFree: vpn('free', 'FREE'),
+    vpnGhost: vpn('ghost', 'GHOST'),
+  };
+
+  const place = key => ({ ...PLACES[key], ...world.cards?.[key] });
+  function showCard(key) {
+    card = key;
+    $('card').hidden = !key;
+    if (!key) return;
+    const { title, blurb } = place(key), close = el('button', 'X'), list = el('ul');
+    close.onclick = () => showCard(null);
+    $('card').replaceChildren(close, el('h2', title), el('p', blurb), list);
+    fillCard();
+  }
+  const fillCard = () => card && $('card').querySelector('ul').replaceChildren(...place(card).facts(world).map(f => el('li', f)));
+
+  // ---------- moving around ----------
+  const press = (selector, key, value) => document.querySelectorAll(selector).forEach(b => b.setAttribute('aria-pressed', b.dataset[key] === String(value)));
+  const panel = open => { $('panel').hidden = !open; $('talk').hidden = open || view === 'city'; };
+
+  function open(next) {
+    view = next;
+    showCard(null);
+    stage.classList.remove('zoomed', 'pointing');
+    stage.classList.toggle('zoomable', view !== 'city');
+    for (const [name, s] of Object.entries(scenes)) s.root.hidden = name !== view;
+    press('nav button', 'view', view);
+    if (view !== 'city') {
+      pick(view);
+      $('talk').textContent = `TALK TO ${view.toUpperCase()} TEAM`;
+      $('talk').style.setProperty('--team', `var(--${view})`);
+    }
+    // the city keeps the panel beside it; a war room gets the whole window
+    panel(view === 'city' && innerWidth > 900);
+    $('hint').textContent = view === 'city' ? 'CLICK AN HQ TO GO INSIDE. CLICK ANYTHING ELSE TO SEE WHAT IT IS.' : 'CLICK TO ZOOM. ESC FOR THE CITY.';
+    lastFrame = 0;
+  }
+
+  // the pointer in the city's own pixels
+  function at(event) {
+    const s = scenes[view], r = s.root.getBoundingClientRect();
+    return [(event.clientX - r.left) / r.width * s.W, (event.clientY - r.top) / r.height * s.H];
+  }
+  const under = event => {
+    const [x, y] = at(event);
+    return Object.keys(Views.HIT).find(k => { const [l, t, r, b] = Views.HIT[k]; return x >= l && x <= r && y >= t && y <= b; });
+  };
+  function zoomAt(event) {
+    const r = stage.getBoundingClientRect();
+    scenes[view].root.style.transformOrigin = `${(event.clientX - r.left) / r.width * 100}% ${(event.clientY - r.top) / r.height * 100}%`;
+  }
+  stage.addEventListener('mousemove', event => {
+    if (view === 'city') stage.classList.toggle('pointing', !!under(event));
+    else if (stage.classList.contains('zoomed')) zoomAt(event);
+  });
+  stage.addEventListener('click', event => {
+    if (event.target.closest('.float')) return;
+    if (view !== 'city') { zoomAt(event); stage.classList.toggle('zoomed'); return; }
+    const key = under(event);
+    if (key === 'red' || key === 'blue') open(key); else showCard(key || null);
+  });
+  document.querySelectorAll('nav button').forEach(b => b.onclick = () => open(b.dataset.view));
+  addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    if (card) showCard(null); else open('city');
+  });
+  $('toggle').onclick = () => panel($('panel').hidden);
+  $('talk').onclick = () => { panel(true); $('input').focus(); };
+
+  const setSpeed = value => { speed = value; press('.speed button', 'speed', value); };
+  document.querySelectorAll('.speed button').forEach(b => b.onclick = () => setSpeed(+b.dataset.speed));
+
+  // ---------- chat ----------
+  const talk = { red: [], blue: [] };
+  const QUICK = world.quick || {
+    red: ['status', 'where is the money?', 'use ghost vpn', 'swap to HRC', 'skip the mixer', 'lay low', 'playbook'],
+    blue: ['status', 'where is the money?', 'freeze it', 'honeypot ghost', 'trace faster', 'playbook'],
+  };
+  function showChat() {
+    $('chat').replaceChildren(...talk[team].map(m => {
+      const li = el('li', '', m.who ? '' : 'you');
+      if (m.who) li.append(el('b', m.who), m.text); else li.textContent = m.text;
+      return li;
+    }));
+    $('chat').scrollTop = $('chat').scrollHeight;
+  }
+  function add(side, message) {
+    talk[side].push(message);
+    if (talk[side].length > 60) talk[side].shift();
+    if (side === team) showChat();
+  }
+  function ask(text) {
+    if (!text.trim()) return;
+    const side = team;
+    add(side, { text });
+    const answer = Chat.reply(world, side, text);
+    setTimeout(() => add(side, answer), 450);
+  }
+  function pick(side) {
+    team = side;
+    $('chat-box').classList.toggle('red-team', side === 'red');
+    press('.tabs button', 'team', side);
+    $('input').placeholder = `message ${side} team...`;
+    $('quick').replaceChildren(...QUICK[side].map(q => Object.assign(el('button', q), { type: 'button', onclick: () => ask(q) })));
+    showChat();
+  }
+  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => pick(b.dataset.team));
+  $('form').onsubmit = event => { event.preventDefault(); ask($('input').value); $('input').value = ''; };
+  talk.red.push({ who: 'VIPER', text: world.hello?.red || 'Who let you in? Fine. Say help.' });
+  talk.blue.push({ who: 'WARDEN', text: world.hello?.blue || 'Blue team here. Say help, or give an order.' });
+  for (const [id, label] of Object.entries(world.labels || {})) $(id).previousElementSibling.textContent = label;
+  if (world.note) document.querySelector('.note').textContent = world.note;
+
+  // ---------- the panel ----------
+  const seen = {};
+  const changed = (key, value) => seen[key] !== value && (seen[key] = value, true);
+  const short = a => a.startsWith('0x') || /^[A-Z]+$/.test(a) ? a : a.slice(0, 7);
+
+  function ledgerRow(tx) {
+    const li = el('li');
+    const kind = tx.memo === 'FREEZE' ? 'frozen' : tx.to === 'CASHOUT' ? 'gone' : tx.memo === 'returned' ? 'back' : '';
+    const what = tx.memo === 'FREEZE' ? `${tx.from} FROZE ${tx.to}` : `${short(tx.from)} > ${short(tx.to)}`;
+    li.className = kind;
+    li.append(el('span', what), el('span', `${Sim.money(tx.amount)} ${tx.token}`));
+    return li;
+  }
+  function refresh() {
+    const w = world;
+    $('night').textContent = w.round;
+    $('phase').textContent = w.phase;
+    $('risk').textContent = Sim.money(w.atRisk());
+    $('recovered').textContent = Sim.money(w.score.recovered);
+    $('lost').textContent = Sim.money(w.score.lost);
+    $('red-wins').textContent = w.score.red;
+    $('blue-wins').textContent = w.score.blue;
+    if (changed('txs', w.chain.history.length)) $('ledger').replaceChildren(...w.chain.history.slice(-8).reverse().map(ledgerRow));
+    const block = w.chain.blocks[w.chain.blocks.length - 1];
+    if (block) $('block').textContent = `BLOCK ${block.height}  ${block.hash}`;
+    if (changed('feed', w.feed[w.feed.length - 1])) {
+      $('feed').replaceChildren(...w.feed.slice(-30).map(f => { const li = el('li', '', f.team); li.append(el('b', f.who), ` ${f.text}`); return li; }));
+      $('feed').scrollTop = $('feed').scrollHeight;
+    }
+    fillCard();
+  }
+
+  // ---------- go ----------
+  const pause = ms => new Promise(r => setTimeout(r, ms));
+  await Promise.race([Promise.all(['8px', '700 8px'].map(f => document.fonts.load(`${f} Silkscreen`))).catch(() => {}), pause(3000)]);
+  scenes = await Views.build(stage, async (message, fraction) => {
+    $('loading-text').textContent = message;
+    $('loading-bar').value = fraction;
+    await pause(60);
+  }, world.plates, !world.replay);
+
+  let last = performance.now(), lastFrame = 0, lastPanel = 0;
+  function frame(now) {
+    const dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    if (speed) world.tick(dt * speed);
+    if (now - lastFrame >= 32) {
+      lastFrame = now;
+      const s = scenes[view];
+      Views.enter(s);
+      s.draw(world, now / 1000);
+    }
+    if (now - lastPanel >= 200) { lastPanel = now; refresh(); }
+    requestAnimationFrame(frame);
+  }
+  pick('blue');
+  setSpeed(1);
+  open('city');
+  $('loading').hidden = true;
+  requestAnimationFrame(frame);
+  window.game = { world, open };
+})();
+</script>
+</body>
+</html>

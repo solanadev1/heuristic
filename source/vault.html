@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HEURISTIC · VAULT</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap">
+<style>
+  :root { --bg: #070910; --panel: #0d111c; --line: #222a3f; --text: #d8def0; --dim: #7a85a3; --red: #ff3b4f; --blue: #4da8ff; --gold: #ffd95a; --green: #5dff8a; --violet: #c070ff; --sol: #14f195; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { background: var(--bg); color: var(--text); font: 11px/1.5 Silkscreen, ui-monospace, monospace; display: flex; flex-direction: column; overflow: hidden; }
+  button { font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line); padding: 5px 10px; cursor: pointer; }
+  button.on { border-color: var(--gold); color: #fff; }
+  canvas { image-rendering: pixelated; display: block; }
+
+  header { display: flex; align-items: center; gap: 18px; padding: 6px 12px; border-bottom: 1px solid var(--line); }
+  h1 { font-size: 18px; letter-spacing: 3px; }
+  nav { display: flex; gap: 4px; }
+  .wallet { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+  .chip { border: 1px solid var(--line); padding: 4px 10px; background: var(--panel); }
+  .chip b { color: var(--sol); }
+  .net { color: var(--gold); border-color: #5a4410; }
+
+  main { flex: 1; display: grid; grid-template-columns: 1fr 430px; min-height: 0; }
+  .home { padding: 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; border-right: 1px solid var(--line); }
+
+  .scene { position: relative; flex: 1; min-height: 0; border: 1px solid #2c4a78; overflow: hidden; background: #05060b; }
+  .scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 50%; }
+  .scene::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(5,6,11,.97) 0, rgba(5,6,11,.8) 26%, rgba(5,6,11,0) 46%); pointer-events: none; }
+  .over { position: absolute; left: 22px; top: 18px; bottom: 18px; z-index: 1; display: flex; flex-direction: column; gap: 6px; width: 330px; }
+  .kicker { color: var(--gold); letter-spacing: 2px; }
+  .over h2 { font-size: 28px; line-height: 1.1; color: #fff; text-shadow: 0 0 18px rgba(20,241,149,.5); }
+  .stake { font-size: 34px; color: var(--sol); line-height: 1; text-shadow: 0 0 16px rgba(20,241,149,.45); }
+  .stake small { font-size: 12px; color: var(--dim); }
+  .live { color: var(--green); }
+  .live::before { content: '● '; }
+  .checks { display: flex; flex-direction: column; gap: 3px; margin-top: 6px; }
+  .checks div { display: flex; justify-content: space-between; border-bottom: 1px solid #141a2a; padding-bottom: 2px; }
+  .checks b { color: var(--green); } .checks i { font-style: normal; color: var(--dim); }
+  .actions { display: flex; gap: 6px; margin-top: auto; }
+  .primary { background: var(--sol); color: #04150c; border: 0; font-weight: 700; box-shadow: 0 0 14px rgba(20,241,149,.45); }
+
+  .locks h3, .side h3 { font-size: 13px; letter-spacing: 2px; color: #fff; display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+  .locks h3 span, .side h3 span { font-size: 9px; color: var(--dim); letter-spacing: 0; }
+  .chain { display: flex; align-items: stretch; gap: 0; }
+  .part { flex: 1; border: 1px solid var(--line); background: var(--panel); padding: 8px; display: flex; flex-direction: column; gap: 3px; border-top: 3px solid var(--c); }
+  .part b { color: #fff; } .part em { font-style: normal; color: var(--c); } .part span { color: var(--dim); font-size: 9px; }
+  .arrow { align-self: center; color: var(--dim); padding: 0 6px; }
+  .audit { margin-top: 6px; color: var(--dim); font-size: 9px; } .audit b { color: var(--blue); }
+
+  .side { padding: 12px; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+  .feed { display: flex; flex-direction: column; }
+  .hit { display: grid; grid-template-columns: 54px 1fr auto; gap: 6px; padding: 4px 2px; border-bottom: 1px solid #141a2a; align-items: baseline; }
+  .hit .t { color: var(--dim); font-size: 9px; } .hit .who { color: #fff; } .hit .how { display: block; color: var(--dim); font-size: 9px; line-height: 1.2; }
+  .held { color: var(--green); font-size: 9px; } .close { color: var(--gold); font-size: 9px; }
+  .alarm { border: 1px solid #5a1622; background: linear-gradient(90deg, rgba(255,59,79,.14), transparent); padding: 6px 8px; display: flex; flex-direction: column; gap: 2px; }
+  .alarm b { color: var(--red); } .alarm span { color: var(--dim); font-size: 9px; } .alarm u { color: var(--text); text-decoration: none; border-bottom: 1px dotted var(--dim); }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: auto; }
+  .stats div { border: 1px solid var(--line); background: var(--panel); padding: 6px 8px; display: flex; flex-direction: column; }
+  .stats span { color: var(--dim); font-size: 9px; } .stats b { color: #fff; font-size: 13px; } .stats .s { color: var(--sol); }
+
+  footer { border-top: 1px solid var(--line); padding: 3px 12px; color: var(--dim); font-size: 9px; display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+<header>
+  <h1>HEURISTIC</h1>
+  <nav><button class="on">HOME</button><button>CITY</button><button>VAULTS</button><button>LAUNCH</button><button>MARKET</button><button>LEADERBOARD</button></nav>
+  <div class="wallet">
+    <span class="chip net">DEVNET</span>
+    <span class="chip"><b>3.18</b> SOL</span>
+    <span class="chip">7XKP...3FQ</span>
+  </div>
+</header>
+
+<main>
+  <section class="home">
+    <div class="scene">
+      <canvas id="scene"></canvas>
+      <div class="over">
+        <span class="kicker">YOUR VAULT · THE BACK ROOM</span>
+        <h2>COLD STORAGE</h2>
+        <span class="stake">12.40 <small>SOL INSIDE</small></span>
+        <span><span class="live">LIVE</span> · STANDING 9 DAYS · 142 TRIES · 0 DRAINS</span>
+        <div class="checks">
+          <div><span>CODE LOCKED (IMMUTABLE)</span><b>YES</b></div>
+          <div><span>SOURCE VERIFIED</span><b>9C2E…D41A</b></div>
+          <div><span>OPT-IN SIGNED</span><b>NOV 30</b></div>
+          <div><span>WITHDRAW NOTICE</span><i>24H · NONE PENDING</i></div>
+        </div>
+        <div class="actions"><button class="primary">ADD SOL</button><button>WITHDRAW (24H)</button><button>BUY AUDIT</button></div>
+      </div>
+    </div>
+
+    <div class="locks">
+      <h3>THE LOCKS <span>IN ORDER · EVERY WITHDRAWAL PASSES ALL FOUR</span></h3>
+      <div class="chain" id="chain"></div>
+      <div class="audit">AUDITED BY <b>@COLDCASE</b> · 0.4 SOL · "GUARDIAN CAN'T SKIP THE TIMELOCK. RATE LIMIT IS PER VAULT, NOT PER SIGNER."</div>
+    </div>
+  </section>
+
+  <aside class="side">
+    <h3>HITS ON YOUR DOOR <span>LAST 24H · 17 TRIES</span></h3>
+    <div class="feed" id="feed"></div>
+
+    <h3>CITY ALARMS <span>DRAINED THIS WEEK</span></h3>
+    <div class="alarm"><b>@NYXX'S VAULT DRAINED · 4.2 SOL</b><span>BY @R4VEN · GUARDIAN COULD SKIP THE TIMELOCK · <u>READ WRITE-UP</u></span></div>
+    <div class="alarm"><b>@QUILL'S VAULT DRAINED · 0.8 SOL</b><span>BY A BOT IN BLOCK 1 · NO SIGNATURE LOCK AT ALL · <u>READ WRITE-UP</u></span></div>
+
+    <div class="stats">
+      <div><span>SURVIVAL POOL</span><b class="s">38.6 SOL</b></div>
+      <div><span>YOUR SHARE (EST)</span><b class="s">0.71 SOL</b></div>
+      <div><span>VAULTS STANDING</span><b>1,204</b></div>
+    </div>
+  </aside>
+</main>
+
+<footer><span>MOCKUP. DEVNET TEST SOL. MADE-UP PLAYERS AND NUMBERS.</span><span>ONLY OPTED-IN VAULTS CAN BE ATTACKED. NEVER WALLETS, THE SITE OR THE NETWORK.</span></footer>
+
+<script src="engine.js"></script>
+<script src="sprites.js"></script>
+<script>
+(() => {
+  const LOCKS = [
+    ['SIGNATURE LOCK', 'OWNER KEY', 'ONLY 7XKP CAN START A WITHDRAWAL', '#4da8ff'],
+    ['TIMELOCK', '6 HOURS', 'STARTED WITHDRAWALS WAIT IN PUBLIC', '#ffd95a'],
+    ['RATE LIMIT', '1 SOL / DAY', 'PER VAULT, WHOEVER SIGNS', '#5dff8a'],
+    ['GUARDIAN FREEZE', '@COLDCASE', 'CAN STOP A WITHDRAWAL, NEVER SPEED ONE UP', '#c070ff'],
+  ];
+  document.getElementById('chain').innerHTML = LOCKS.map(([name, set, does, c]) =>
+    `<div class="part" style="--c:${c}"><b>${name}</b><em>${set}</em><span>${does}</span></div>`).join('<span class="arrow">▶</span>');
+
+  document.getElementById('feed').innerHTML = [
+    ['02:14', '@R4VEN', 'SIGNED AS GUARDIAN, TRIED TO SKIP THE TIMELOCK', 'HELD'],
+    ['01:52', '@HEXLORD', 'TWO SIGNERS, 1 SOL EACH, SAME DAY', 'CLOSE'],
+    ['00:31', 'BOT 9QF…', 'REPLAYED AN OLD SIGNATURE', 'HELD'],
+    ['23:47', '@BYTEWOLF', 'FAKE CLOCK ACCOUNT FOR THE TIMELOCK', 'HELD'],
+    ['22:10', '@VIPER_MAIN', 'WITHDRAW TO A LOOKALIKE OWNER ADDRESS', 'HELD'],
+    ['20:05', 'BOT 3KD…', 'EMPTY ACCOUNT LIST', 'HELD'],
+  ].map(([t, who, how, res]) =>
+    `<div class="hit"><span class="t">${t}</span><span><span class="who">${who}</span><span class="how">${how}</span></span>` +
+    (res === 'HELD' ? '<span class="held">HELD</span>' : '<span class="close">RATE LIMIT HELD · CLOSE</span>') + '</div>').join('');
+
+  // the back room, drawn in low-res pixels and scaled up
+  const SW = 320, SH = 180, FLOOR = 150;
+  const cv = document.getElementById('scene');
+  cv.width = SW; cv.height = SH;
+  const g = cv.getContext('2d');
+  const dot = (x, y, c, w = 1, h = 1) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+
+  // wall bricks and floor
+  dot(0, 0, '#0a0f1e', SW, SH);
+  for (let y = 0; y < FLOOR; y += 8) for (let x = (y / 8) % 2 ? -8 : 0; x < SW; x += 16) dot(x + 1, y + 1, '#0e152a', 14, 6);
+  dot(0, FLOOR, '#1c2a4a', SW, 1);
+  dot(0, FLOOR + 1, '#070a14', SW, SH - FLOOR);
+  for (let x = 0; x < SW; x += 24) dot(x, FLOOR + 6, '#0c1222', 12, 1);
+
+  // cold light behind the door
+  const cx = 248, R = 44, cy = FLOOR - R - 4;
+  const glow = g.createRadialGradient(cx, cy, 6, cx, cy, 100);
+  glow.addColorStop(0, 'rgba(20,241,149,.22)'); glow.addColorStop(1, 'rgba(20,241,149,0)');
+  g.fillStyle = glow; g.fillRect(130, 0, 190, FLOOR);
+
+  // the door: frame, rim, face, inner ring
+  dot(cx - R - 6, cy - R - 6, '#1a2238', (R + 6) * 2, FLOOR - (cy - R - 6));
+  dot(cx - R - 4, cy - R - 4, '#0b1020', (R + 4) * 2, FLOOR - (cy - R - 4));
+  for (let y = -R; y <= R; y++) for (let x = -R; x <= R; x++) {
+    const d = Math.hypot(x, y);
+    if (d > R) continue;
+    const c = d > R - 3 ? '#5a6890' : d > R - 6 ? '#323d5c' : d > 24 && d < 27 ? '#2a3452' : (x + y) % 9 === 0 ? '#1f2740' : '#1a2136';
+    dot(cx + x, cy + y, c);
+  }
+  // handle wheel
+  for (let a = 0; a < 3; a++) for (let r = -13; r <= 13; r++) {
+    const t = a * Math.PI / 3;
+    dot(Math.round(cx + Math.cos(t) * r), Math.round(cy + Math.sin(t) * r), '#9aa6c8');
+  }
+  dot(cx - 2, cy - 2, '#d8def0', 5, 5);
+  // a glowing bolt for each lock
+  LOCKS.forEach(([, , , c], i) => {
+    const t = -Math.PI / 2 + i * Math.PI / 2, bx = Math.round(cx + Math.cos(t) * (R - 12)), by = Math.round(cy + Math.sin(t) * (R - 12));
+    g.globalAlpha = .35; dot(bx - 4, by - 4, c, 9, 9); g.globalAlpha = 1;
+    dot(bx - 2, by - 2, c, 5, 5); dot(bx - 1, by - 1, '#ffffff', 2, 2);
+  });
+  // scorch marks where attacks hit the door
+  [[-30, -20], [26, 24], [-18, 30], [33, -10], [-36, 8]].forEach(([x, y]) => {
+    dot(cx + x, cy + y, '#ff3b4f'); dot(cx + x - 1, cy + y + 1, '#7a1a26'); dot(cx + x + 1, cy + y - 1, '#7a1a26');
+  });
+
+  // stacks of SOL beside the door
+  const SOL = ['#9945ff', '#7d5cf0', '#5a7ae0', '#3a9ad0', '#22c0b0', '#14f195'];
+  [[168, 9], [180, 13], [192, 7]].forEach(([x, n], k) => {
+    for (let i = 0; i < n; i++) {
+      const y = FLOOR - 3 - i * 3;
+      dot(x, y, SOL[(i + k) % SOL.length], 11, 2); dot(x, y + 2, '#2a1a4a', 11, 1);
+    }
+  });
+
+  // you, standing guard
+  const skin = (ramp, eye, trim) => ({ deep: ramp[0], coat: ramp[1], mid: ramp[2], hi: ramp[3], trim, eye, glow: trim.slice(1), ramp });
+  TEAM.noise = skin(['#262a36', '#464c5e', '#6c748c', '#959db4', '#c4cade', '#f4f6ff'], '!#4dffd2', '!#4dffd2');
+  const me = operator('noise', 'stand', ['headset']);
+  for (let y = 0; y < me.h; y++) for (let x = 0; x < me.w; x++) {
+    const c = me.g[y][x];
+    if (c) dot(118 + x, FLOOR - me.h + y, c[0] === '!' ? c.slice(1) : c);
+  }
+
+  window.ready = true;
+})();
+</script>
+</body>
+</html>

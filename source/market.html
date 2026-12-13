@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HEURISTIC · MARKET</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap">
+<style>
+  :root { --bg: #070910; --panel: #0d111c; --line: #222a3f; --text: #d8def0; --dim: #7a85a3; --red: #ff3b4f; --blue: #4da8ff; --gold: #ffd95a; --green: #5dff8a; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { background: var(--bg); color: var(--text); font: 11px/1.5 Silkscreen, ui-monospace, monospace; display: flex; flex-direction: column; overflow: hidden; }
+  button { font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line); padding: 5px 10px; cursor: pointer; }
+  button.on { border-color: var(--gold); color: #fff; }
+  canvas { image-rendering: pixelated; display: block; }
+
+  header { display: flex; align-items: center; gap: 18px; padding: 6px 12px; border-bottom: 1px solid var(--line); }
+  h1 { font-size: 18px; letter-spacing: 3px; }
+  nav { display: flex; gap: 4px; }
+  .wallet { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+  .chip { border: 1px solid var(--line); padding: 4px 10px; background: var(--panel); }
+  .chip b { color: #fff; }
+  .chip.token b { color: var(--gold); }
+
+  main { flex: 1; display: grid; grid-template-columns: 1fr 430px; min-height: 0; }
+  .market { padding: 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; border-right: 1px solid var(--line); }
+
+  .hero { position: relative; height: 236px; border: 1px solid #2c4a78; overflow: hidden; background: #05060b; }
+  .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 46%; }
+  .hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(5,6,11,.96) 0, rgba(5,6,11,.75) 30%, rgba(5,6,11,0) 58%); }
+  .hero-text { position: absolute; left: 22px; top: 20px; bottom: 20px; z-index: 1; display: flex; flex-direction: column; gap: 6px; max-width: 360px; }
+  .kicker { color: var(--gold); letter-spacing: 2px; }
+  .hero h2 { font-size: 28px; line-height: 1.1; color: #fff; text-shadow: 0 0 18px rgba(77,168,255,.7); }
+  .hero .by { color: var(--dim); }
+  .facts { display: flex; gap: 16px; margin-top: auto; }
+  .facts div { display: flex; flex-direction: column; }
+  .facts span { color: var(--dim); font-size: 9px; }
+  .facts b { color: #fff; font-size: 14px; }
+  .buy-big { align-self: flex-start; margin-top: 8px; background: var(--gold); color: #1a1204; border: 0; padding: 8px 18px; font-weight: 700; box-shadow: 0 0 16px rgba(255,217,90,.5); }
+
+  .bar { display: flex; gap: 4px; align-items: center; }
+  .bar .sort { margin-left: auto; color: var(--dim); }
+
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; flex: 1; min-height: 0; }
+  .card { border: 1px solid var(--line); background: var(--panel); display: flex; flex-direction: column; min-height: 0; }
+  .card:hover { border-color: var(--rarity); }
+  .thumb { flex: 1; min-height: 0; display: grid; place-items: center; background: radial-gradient(ellipse at 50% 70%, color-mix(in srgb, var(--rarity) 28%, transparent), transparent 70%), #080a12; border-bottom: 1px solid var(--line); position: relative; }
+  .thumb canvas { filter: drop-shadow(0 0 8px color-mix(in srgb, var(--rarity) 55%, transparent)); }
+  .tag { position: absolute; top: 6px; left: 6px; color: var(--rarity); border: 1px solid var(--rarity); padding: 0 5px; font-size: 9px; background: #05060b; }
+  .kind { position: absolute; top: 6px; right: 6px; color: var(--dim); font-size: 9px; }
+  .info { padding: 6px 8px; display: flex; flex-direction: column; gap: 2px; }
+  .name { color: #fff; font-weight: 700; }
+  .maker { color: var(--dim); font-size: 9px; }
+  .price { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+  .price b { color: var(--gold); }
+  .up { color: var(--green); font-size: 9px; } .down { color: var(--red); font-size: 9px; }
+  .price button { margin-left: auto; padding: 1px 8px; border-color: var(--rarity); }
+
+  .sales { border: 1px solid var(--line); background: var(--panel); padding: 6px 10px; display: flex; gap: 22px; white-space: nowrap; overflow: hidden; }
+  .sales .label { color: var(--gold); }
+  .sales i { font-style: normal; color: var(--dim); }
+  .sales em { font-style: normal; color: #ff8a3c; }
+
+  .board { padding: 12px; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+  .board h3 { font-size: 13px; letter-spacing: 2px; color: #fff; display: flex; justify-content: space-between; align-items: baseline; }
+  .board h3 span { font-size: 9px; color: var(--dim); letter-spacing: 0; }
+  .season { border: 1px solid #5a4410; background: linear-gradient(90deg, rgba(255,217,90,.12), transparent); padding: 6px 10px; display: flex; justify-content: space-between; }
+  .season b { color: var(--gold); }
+  table { width: 100%; border-collapse: collapse; }
+  td { padding: 3px 4px; border-bottom: 1px solid #141a2a; vertical-align: middle; }
+  td.rank { width: 26px; color: var(--dim); font-weight: 700; text-align: right; }
+  tr.g1 td.rank { color: #ffd95a; } tr.g2 td.rank { color: #c9d3e8; } tr.g3 td.rank { color: #e08a4a; }
+  tr.g1 { background: linear-gradient(90deg, rgba(255,217,90,.14), transparent); }
+  td.face { width: 40px; } td.face canvas { width: 34px; height: 26px; }
+  .handle { color: #fff; } .crew { color: var(--dim); font-size: 9px; display: block; line-height: 1.1; }
+  td.num { text-align: right; } td.num b { color: #fff; } td.num span { display: block; color: var(--dim); font-size: 9px; line-height: 1.1; }
+  tr.me td { border-top: 1px solid var(--gold); border-bottom: 0; background: rgba(255,217,90,.06); }
+  tr.me .handle { color: var(--gold); }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: auto; }
+  .stats div { border: 1px solid var(--line); background: var(--panel); padding: 6px 8px; display: flex; flex-direction: column; }
+  .stats span { color: var(--dim); font-size: 9px; } .stats b { color: #fff; font-size: 13px; } .stats .fire { color: #ff8a3c; }
+
+  footer { border-top: 1px solid var(--line); padding: 3px 12px; color: var(--dim); font-size: 9px; display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+<header>
+  <h1>HEURISTIC</h1>
+  <nav><button>RED HQ</button><button>CITY</button><button>BLUE HQ</button><button class="on">MARKET</button><button>LEADERBOARD</button></nav>
+  <div class="wallet">
+    <span class="chip token"><b>12,480</b> $HEUR</span>
+    <span class="chip"><b>3,210</b> CREDITS</span>
+    <span class="chip">7XKP...3FQ</span>
+  </div>
+</header>
+
+<main>
+  <section class="market">
+    <div class="hero">
+      <canvas id="hero"></canvas>
+      <div class="hero-text">
+        <span class="kicker">FEATURED BASE</span>
+        <h2>THE COLD ROOM</h2>
+        <span class="by">BY @KILN · BLUE TEAM WAR ROOM · 1 OF 1</span>
+        <div class="facts">
+          <div><span>RAIDS SURVIVED</span><b>312</b></div>
+          <div><span>FROZEN FOR OWNER</span><b>4.1M CR</b></div>
+          <div><span>LAST SALE</span><b>3,900</b></div>
+        </div>
+        <button class="buy-big">BUY · 4,200 $HEUR</button>
+      </div>
+    </div>
+
+    <div class="bar">
+      <button class="on">ALL</button><button>OUTFITS</button><button>BASES</button><button>PLAYBOOKS</button><button>BUILDINGS</button><button>EMOTES</button>
+      <span class="sort">SORT: TRENDING ▾</span>
+    </div>
+
+    <div class="grid" id="grid"></div>
+
+    <div class="sales" id="sales"></div>
+  </section>
+
+  <aside class="board">
+    <h3>LEADERBOARD <span>RESETS WITH THE SEASON</span></h3>
+    <div class="bar"><button class="on">RAIDERS</button><button>DEFENDERS</button><button>CREATORS</button><button>CREWS</button></div>
+    <div class="season"><span>SEASON 1 · <b>9 DAYS LEFT</b></span><span>TOP 3 WIN THE <b>GOLDEN HOOD</b></span></div>
+    <table id="raiders"></table>
+    <h3>TOP CREATORS <span>THIS WEEK</span></h3>
+    <table id="creators"></table>
+    <div class="stats">
+      <div><span>VOLUME 24H</span><b>410,200</b></div>
+      <div><span>PAID TO CREATORS</span><b>92,300</b></div>
+      <div><span>BURNED TODAY</span><b class="fire">18,420</b></div>
+    </div>
+  </aside>
+</main>
+
+<footer><span>MOCKUP. MADE-UP PLAYERS, ITEMS AND PRICES. $HEUR STANDS IN FOR YOUR COIN.</span><span>ITEMS DON'T COUNT IN POT MATCHES. RAIDS TAKE CREDITS, NEVER ITEMS.</span></footer>
+
+<script src="engine.js"></script>
+<script src="sprites.js"></script>
+<script src="bigroom.js"></script>
+<script>
+// extra outfit colourways, shaped like the team palettes in sprites.js
+const skin = (ramp, eye, trim) => ({ deep: ramp[0], coat: ramp[1], mid: ramp[2], hi: ramp[3], trim, eye, glow: trim.slice(1), ramp });
+Object.assign(TEAM, {
+  gold:     skin(['#2e1c04', '#5a3a08', '#9a6a12', '#d99a20', '#ffc83c', '#fff0a8'], '!#ff3b4f', '!#fff6c8'),
+  toxic:    skin(['#04180a', '#0b3216', '#145a26', '#20883a', '#38bc55', '#9cf7a8'], '!#e8ff4a', '!#7dff6a'),
+  violet:   skin(['#14082a', '#2a1048', '#461b74', '#6a2eac', '#9850de', '#d6a8ff'], '!#ff6bd6', '!#ff6bd6'),
+  noise:    skin(['#262a36', '#464c5e', '#6c748c', '#959db4', '#c4cade', '#f4f6ff'], '!#4dffd2', '!#4dffd2'),
+  obsidian: skin(['#040406', '#0b0b11', '#16161d', '#22222b', '#363642', '#5a5a6a'], '!#ff3b4f', '!#ff3b4f'),
+});
+
+// paint a sprite grid onto a canvas, k screen pixels per sprite pixel, optionally only the top rows
+function paint(canvas, s, k, rows = s.h) {
+  canvas.width = s.w * k; canvas.height = rows * k;
+  const g = canvas.getContext('2d');
+  for (let y = 0; y < rows; y++) for (let x = 0; x < s.w; x++) {
+    const c = s.g[y][x];
+    if (c) { g.fillStyle = c[0] === '!' ? c.slice(1) : c; g.fillRect(x * k, y * k, k, k); }
+  }
+  return canvas;
+}
+const outfit = (team, gear) => canvas => paint(canvas, operator(team, 'stand', gear), 2);
+
+// a playbook is a little terminal of moves
+const playbook = (col, lines) => canvas => {
+  canvas.width = 150; canvas.height = 104;
+  const g = canvas.getContext('2d');
+  g.fillStyle = '#05060b'; g.fillRect(0, 0, 150, 104);
+  g.strokeStyle = col; g.strokeRect(0.5, 0.5, 149, 103);
+  g.fillStyle = col; g.fillRect(0, 0, 150, 14);
+  g.font = '700 8px Silkscreen'; g.fillStyle = '#05060b'; g.fillText(lines[0], 6, 10);
+  g.font = '8px Silkscreen';
+  lines.slice(1).forEach((l, i) => { g.fillStyle = i === lines.length - 2 ? '#ffd95a' : col; g.fillText(l, 8, 32 + i * 15); });
+};
+
+// an emote: a crew member making it rain
+const moneyRain = canvas => {
+  paint(canvas, operator('red', 'stand', ['crown', 'bag']), 2);
+  const g = canvas.getContext('2d');
+  for (let i = 0; i < 26; i++) {
+    const x = hash(i, 4) * canvas.width | 0, y = hash(i, 9) * canvas.height * 0.7 | 0;
+    g.fillStyle = '#ffd95a'; g.fillRect(x, y, 6, 4); g.fillStyle = '#9a6a12'; g.fillRect(x, y + 4, 6, 2);
+  }
+};
+
+const RARITY = { LEGENDARY: '#ffd95a', EPIC: '#c070ff', RARE: '#4da8ff', COMMON: '#8a94b0' };
+const ITEMS = [
+  ['GOLDEN HOOD', 'OUTFIT', 'LEGENDARY', '@KILN', '4,800', +31, outfit('gold', ['crown'])],
+  ['TOXIC RUNNER', 'OUTFIT', 'EPIC', '@MOSSBYTE', '1,250', +12, outfit('toxic', ['goggles'])],
+  ['SLOW BLEED', 'RED PLAYBOOK', 'EPIC', '@VIPER_MAIN', '90/DAY', +22, playbook('#ff3b4f', ['SLOW BLEED  WIN 61%', '1 SPLIT INTO 6', '2 WAIT 2 TURNS', '3 CASH 49K A TURN', '4 NEVER THE SAME HOP'])],
+  ['WHITE NOISE', 'OUTFIT', 'EPIC', '@STATICJANE', '2,100', +8, outfit('noise', ['headset'])],
+  ['VIOLET HEX', 'OUTFIT', 'RARE', '@NYXX', '640', -4, outfit('violet', ['antenna'])],
+  ['TRIPWIRE', 'BLUE PLAYBOOK', 'RARE', '@COLDCASE', '60/DAY', +5, playbook('#4da8ff', ['TRIPWIRE  FROZE 74%', '1 WATCH THE VAULT', '2 NEW WALLET? CALL', '3 CHASE THE BIG HOP', '4 FREEZE BEFORE EXIT'])],
+  ['MAKE IT RAIN', 'EMOTE', 'RARE', '@R4VEN', '300', +44, moneyRain],
+  ['OBSIDIAN MULE', 'OUTFIT', 'COMMON', '@KILN', '180', -11, outfit('obsidian', ['bag'])],
+];
+
+const shelf = document.getElementById('grid');
+for (const [name, kind, rarity, maker, price, change, draw] of ITEMS) {
+  const card = document.createElement('article');
+  card.className = 'card'; card.style.setProperty('--rarity', RARITY[rarity]);
+  card.innerHTML = `<div class="thumb"><span class="tag">${rarity}</span><span class="kind">${kind}</span></div>
+    <div class="info"><span class="name">${name}</span><span class="maker">BY ${maker}</span>
+    <div class="price"><b>${price}</b> $HEUR <span class="${change > 0 ? 'up' : 'down'}">${change > 0 ? '▲' : '▼'}${Math.abs(change)}%</span><button>BUY</button></div></div>`;
+  const canvas = document.createElement('canvas');
+  draw(canvas);
+  card.querySelector('.thumb').append(canvas);
+  shelf.append(card);
+}
+
+document.getElementById('sales').innerHTML = '<span class="label">RECENT SALES</span>' + [
+  ['GOLDEN HOOD', '@R4VEN', '4,800', 96], ['SLOW BLEED · 7 DAYS', '@HEXLORD', '630', 13],
+  ['TOXIC RUNNER', '@QUILL', '1,250', 25], ['BILLBOARD · BLOCK 7', '@NYXX', '3,000', 60], ['MAKE IT RAIN', '@BYTEWOLF', '300', 6],
+].map(([item, buyer, price, burn]) => `<span>${item} <i>TO</i> ${buyer} · ${price} <em>(${burn} BURNED)</em></span>`).join('');
+
+// leaderboard rows, each wearing the outfit its player owns
+const head = (team, gear) => paint(document.createElement('canvas'), operator(team, 'stand', gear), 1, 34);
+const row = (cls, rank, face, handle, crew, big, small) => {
+  const tr = document.createElement('tr'); tr.className = cls;
+  tr.innerHTML = `<td class="rank">${rank}</td><td class="face"></td><td><span class="handle">${handle}</span><span class="crew">${crew}</span></td><td class="num"><b>${big}</b><span>${small}</span></td>`;
+  tr.querySelector('.face').append(face); return tr;
+};
+const raiders = document.getElementById('raiders');
+[
+  ['gold', ['crown'], '@R4VEN', 'CREW: NIGHTSHIFT', '1.24M CR', 'STOLEN · 41-6'],
+  ['toxic', ['goggles'], '@HEXLORD', 'CREW: NIGHTSHIFT', '1.02M CR', 'STOLEN · 38-9'],
+  ['red', ['bag'], '@VIPER_MAIN', 'CREW: LOW TIDE', '880K CR', 'STOLEN · 33-11'],
+  ['violet', ['antenna'], '@NYXX', 'CREW: HEXWORKS', '702K CR', 'STOLEN · 29-14'],
+  ['obsidian', [], '@BYTEWOLF', 'SOLO', '655K CR', 'STOLEN · 30-17'],
+  ['noise', ['headset'], '@STATICJANE', 'CREW: HEXWORKS', '590K CR', 'STOLEN · 24-12'],
+  ['red', ['goggles'], '@QUILL', 'CREW: LOW TIDE', '512K CR', 'STOLEN · 22-15'],
+].forEach(([team, gear, ...rest], i) => raiders.append(row(i < 3 ? 'g' + (i + 1) : '', i + 1, head(team, gear), ...rest)));
+raiders.append(row('me', 148, head('blue', ['crown']), 'YOU', 'CREW: NONE YET', '61K CR', 'STOLEN · 4-3'));
+
+const creators = document.getElementById('creators');
+[
+  ['gold', ['crown'], '@KILN', '214 SALES', '38,900', '$HEUR EARNED'],
+  ['violet', ['antenna'], '@NYXX', '160 SALES', '21,400', '$HEUR EARNED'],
+  ['red', ['crown'], '@VIPER_MAIN', '88 RENTALS', '17,050', '$HEUR EARNED'],
+].forEach(([team, gear, ...rest], i) => creators.append(row(i < 3 ? 'g' + (i + 1) : '', i + 1, head(team, gear), ...rest)));
+
+// the featured base is a real war room render
+document.fonts.load('8px Silkscreen').finally(() => {
+  drawRoom('blue', { live: true, target: document.getElementById('hero') });
+  window.ready = true;
+});
+</script>
+</body>
+</html>
