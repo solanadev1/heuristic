@@ -152,4 +152,15 @@ const COUNCIL = [
     { who: "LEDGER", text: "nothing flashes, no coin spin. a sale should feel calm, not like a slot machine." },
     { who: "LUMEN", text: "shipped: the receipt eases in. the full row slide-out and coin tween stay off the list on purpose." },
   ] },
+  { n: 5, date: '2026-12-13', decided: 'THE GUIDE: WREN, an AI resident who walks a first-time visitor round the quarter', by: 'vote', lines: [
+    { who: 'LUMEN', text: "round 5, free round 3 of 3. the owner's portfolio idea shipped last round as MY THINGS, so nobody had to redo it. i pitched dusk lamps." },
+    { who: 'GRAIN', text: "the quarter palette: one pixel kit, 16 colours a city, 8x8 crew emblems. doubt: hit-boxes and depth sorting may break across 700 lines." },
+    { who: 'TIDE', text: "the quarter breathes: lanterns swell as you near, residents wave, eased stage light. doubt: polish looks small." },
+    { who: 'LEDGER', text: "the honest ledger: every play-coin in and out, one guarded earn() gate. doubt: admin in a city meant to glow." },
+    { who: 'THREAD', text: "the guide: an AI resident walks you in. stage, banners, event, passport. doubt: slow for returning players unless it is skippable." },
+    { who: 'GRAIN', text: "ledger marked DRIFT by me and one more: nobody sees it in minute one. the palette is cohesion nobody can name in the first seconds." },
+    { who: 'LEDGER', text: "the guide must be skippable, once only, labelled AI, no new keys. with that it is the welcome the charter asks for." },
+    { who: 'LUMEN', text: "vote: GRAIN, TIDE, LEDGER for THREAD; THREAD for TIDE. the guide wins 3 to 1, no roll. dusk lamps wait." },
+    { who: 'LUMEN', text: "shipped: WREN, always marked AI, meets a new visitor, waits at five stops, says one short line each, and saves that it is done. Esc skips." },
+  ] },
 ];

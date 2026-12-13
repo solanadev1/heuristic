@@ -293,7 +293,7 @@
     Object.assign(me.stats, s.stats);
     me.kit = new Set(s.kit); me.skins = new Set(s.skins); me.seen = new Set(s.seen);
     me.stamps = new Set(s.stamps || []); me.crew = s.crew && typeof s.crew.name === 'string' ? { name: String(s.crew.name).slice(0, 14), col: String(s.crew.col || '#ffd95a') } : null;
-    me.gift = s.gift || null; me.gear = new Set(s.gear || []); me.wear = new Set(s.wear || []); me.friends = new Set(s.friends || []);
+    me.gift = s.gift || null; me.guided = !!s.guided; me.gear = new Set(s.gear || []); me.wear = new Set(s.wear || []); me.friends = new Set(s.friends || []);
     if (!TEAM[me.look]) me.look = 'you';
   }
   function load() {
@@ -322,7 +322,7 @@
     if (fresh) return;
     const { wallet, stake, xp, tag, look, lots, homeKey, stats, listings, posted, jobs, extras } = me;
     localStorage.setItem(SAVE, JSON.stringify({ wallet, stake, xp, tag, look, lots, homeKey, stats, listings, posted, jobs, extras,
-      gift: me.gift, friends: [...me.friends], stamps: [...me.stamps], crew: me.crew, kit: [...me.kit], skins: [...me.skins], gear: [...me.gear], wear: [...me.wear], seen: [...me.seen] }));
+      gift: me.gift, guided: me.guided, friends: [...me.friends], stamps: [...me.stamps], crew: me.crew, kit: [...me.kit], skins: [...me.skins], gear: [...me.gear], wear: [...me.wear], seen: [...me.seen] }));
   }
   const loaded = load();
 
@@ -471,11 +471,12 @@
       inviteHello = true; qstat.greets++; chat(nearestResident().owner.name, `welcome, friend of ${invite.name.toLowerCase()}. their banner is on the plaza by the train. i am a bot, and this is a devnet experiment`, 'dim');
       log(`you followed an invite to <b>${esc(invite.name)}</b> · nobody has checked it, so treat it like any link`, 'dim');
     }
-    if (!welcomed && clock > 5 && !me.stamps.size && d > 60 && !sheet) {
+    if (!guideOn() && !welcomed && clock > 5 && !me.stamps.size && d > 60 && !sheet) {
       welcomed = true; qstat.greets++; chat(nearestResident().owner.name, `hey ${me.tag}, follow the little lights to the quarter. there is a stage and a crowd of us bots`, 'dim');
     }
+    guideTick(dt);
     if (d < 62 && !me.stamps.has(city.id)) {
-      if (!me.stamps.size) { qstat.greets++; chat(nearestResident().owner.name, `welcome to the quarter, ${me.tag}. tonight is ${eventNow().toLowerCase()}. press E for banners and your passport. i am a bot`, 'dim'); }
+      if (!me.stamps.size && !guideOn()) { qstat.greets++; chat(nearestResident().owner.name, `welcome to the quarter, ${me.tag}. tonight is ${eventNow().toLowerCase()}. press E for banners and your passport. i am a bot`, 'dim'); }
       me.stamps.add(city.id); pop('STAMP', '!#ffd95a'); stampMoment(city);
       // your first stamp comes with a free outfit, so MY THINGS is never empty. one per player; it resells for a few pennies, not the shop price
       if (me.stamps.size === 1 && !me.gift && !me.skins.has(SKINS[0].id)) { me.gift = SKINS[0].id; me.skins.add(me.gift); log(`a gift for your first stamp · the <b>${SKINS[0].name}</b> outfit is yours, free · play only, see MY THINGS`, 'gold'); }
@@ -490,6 +491,69 @@
     }
     if (d < 120 && !sheet) { const sh = showNow(); if (sh.key !== lastShow) { lastShow = sh.key; qstat.shows++; chat(city.vaults[5]?.owner.name || pick(city.vaults).owner.name, sh.say, 'dim'); } }
     if (d < 120 && !sheet && clock >= nextQ) { nextQ = clock + 9 + Math.random() * 8; chat(pick(city.vaults).owner.name, pick(QLINES[eventNow()])); }
+  }
+
+  // THE GUIDE (round 5): a named AI resident, WREN, meets a first-time visitor and walks ahead: the plaza, the stage, the crew banners,
+  // tonight's event, the passport. it waits for you at every stop, says one short line per stop, shows once (saved), and ESC skips it.
+  // wander off for 25 seconds and it says one line and goes home. it never takes a key and never blocks you.
+  const GUIDE_NAME = 'WREN';
+  let guide = null;
+  const guideOn = () => !!guide && !guide.done;
+  const guideStops = () => {
+    const [qx, qy] = city.quarter, ev = eventNow(), nx = nextEvent();
+    return [
+      [qx, qy + 30, 'FOLLOW ME · ESC SKIPS · I AM A BOT'],
+      [qx, qy - 14, 'THE STAGE · TONIGHT: ' + ev],
+      [qx - 40, qy + 24, 'A BANNER FOR EVERY CREW · CLAIM ONE FREE'],
+      [qx + 44, qy - 10, `THE GLOW FILLS WHEN PEOPLE GATHER · ${nx.name} IN ${nx.mins}M`],
+      [qx, qy + 4, 'PRESS E HERE FOR BANNERS AND YOUR PASSPORT'],
+    ];
+  };
+  function guideEnd(save, why) {
+    if (!guide || guide.done) return;
+    guide.done = true; guide.fade = clock; guide.say = why || guide.say;
+    if (save) { me.guided = true; save_(); }
+  }
+  const save_ = () => save();
+  function guideSkip() { if (guideOn()) { guideEnd(true, 'ok, i will be around'); qstat.guideSkips++; } }
+  function guideTick(dt) {
+    if (me.guided || !city.quarter) { if (guide && !guide.done) guide.done = true; return; }
+    if (!guide || guide.city !== city.id) {
+      if (guide && guide.done && guide.city === city.id) return;
+      guide = { city: city.id, x: me.x + 14, y: me.y + 6, step: 0, wait: 0, away: 0, stuck: 0, mv: false, up: false, look: city.vaults[2].look, say: '', done: false, born: clock };
+      qstat.greets++; qstat.guides++;
+      chat(GUIDE_NAME, `hi ${me.tag}, i am ${GUIDE_NAME}, a bot who lives here. follow me and i will show you the quarter. escape skips me`, 'dim');
+    }
+    if (guide.done) return;
+    if (sheet) return;
+    const g = guide, st = guideStops(), [tx, ty, say] = st[g.step], dp = Math.hypot(me.x - g.x, me.y - g.y), dt2 = Math.hypot(tx - g.x, ty - g.y);
+    g.away = dp > 170 ? g.away + dt : 0;
+    if (g.away > 25) { chat(GUIDE_NAME, 'still here when you want a tour', 'dim'); guideEnd(false, 'still here when you want'); return; }
+    if (dt2 > 3) {
+      g.say = g.step === 0 && clock - g.born < 6 ? say : '';
+      if (dp > 90 && g.step > 0) { g.mv = false; return; }
+      const s = Math.min(dt2, 44 * dt), dx = (tx - g.x) / dt2 * s, dy = (ty - g.y) / dt2 * s, ox = g.x, oy = g.y;
+      if (!blocked(g.x + dx, g.y + dy)) { g.x += dx; g.y += dy; } else if (!blocked(g.x + dx, g.y)) g.x += dx; else if (!blocked(g.x, g.y + dy)) g.y += dy;
+      g.mv = Math.hypot(g.x - ox, g.y - oy) > 0.01; g.up = dy < 0;
+      g.stuck = g.mv ? 0 : g.stuck + dt;
+      if (g.stuck > 1.5) { g.x += (tx - g.x) * 0.5; g.y += (ty - g.y) * 0.5; g.stuck = 0; }
+      return;
+    }
+    g.mv = false; g.say = say;
+    if (g.wait === 0) { g.wait = clock; if (g.step > 0) { qstat.guideBeats++; chat(GUIDE_NAME, say.toLowerCase().replace(/ · esc skips/, ''), 'dim'); } else qstat.guideBeats++; }
+    if (dp < 34 && clock - g.wait > 2.2) {
+      if (g.step >= st.length - 1) {
+        chat(GUIDE_NAME, 'that is the quarter. claim a banner, copy its invite link, bring a friend. enjoy', 'dim'); log('the guide has shown you around · play coins and devnet only', 'dim');
+        guideEnd(true, 'enjoy the quarter');
+      } else { g.step++; g.wait = 0; }
+    }
+  }
+  addEventListener('keydown', e => { if (e.code === 'Escape' && !sheet && guideOn()) guideSkip(); });
+  function guideDraw(layer, chips) {
+    const g = guide; if (!g || (g.done && (clock - g.fade > 6 || !g.say))) return;
+    const [fx, fy] = P(g.x, g.y, 1), bob = g.mv ? Math.abs(Math.sin(clock * 10)) * 2 | 0 : Math.abs(Math.sin(clock * 3)) * 1.5 | 0;
+    layer.push([g.x + g.y + 6, () => { shadow(fx, fy, 6); ring(fx, fy, 9, '!#ffd95a'); stamp(figure(g.look, g.mv && g.up ? 'back' : 'stand', 0.42), fx, fy - bob); aiMark(fx, fy - 30 - bob); }]);
+    if (g.say && !(g.done && clock - g.fade > 4)) chips.push(() => chip(fx, fy - 44, `AI GUIDE · ${GUIDE_NAME} · ${g.say}`, '#ffd95a'));
   }
   const bannerAt = i => [city.quarter[0] - 42 + i * 28, city.quarter[1] + 34];
   const CREWBLURB = ['hangs the lanterns and opens market night', 'paints the signs and writes the quiz', 'keeps the stage warm after dark'];
@@ -598,7 +662,7 @@
     if (lit) for (let r = 2; r < 8; r++) blend(lx, ly + r, '#ffd95a', 0.18 * (1 - r / 8));
   }
   let nextQ = 0, nextCheer = 0, welcomed = false;
-  const qstat = { greets: 0, cheers: 0, shows: 0, marks: 0 };
+  const qstat = { greets: 0, cheers: 0, shows: 0, marks: 0, guides: 0, guideBeats: 0, guideSkips: 0 };
   // the first-minute welcome: until your first stamp, a trail of lit dots runs from you to the plaza and a resident says hello
   // one calm line that says what this place is, until your first stamp (pass 10)
   const quarterCaption = () => me.stamps.size === 0 ? 'A DISTRICT FOR COMMUNITIES · STAMPS ARE FREE · DEVNET' : '';
@@ -2076,6 +2140,7 @@
     }
     if (!inside() && city.quarter) {
       const [qx, qy] = city.quarter, [px, py] = P(qx, qy, 0);
+      guideDraw(layer, chips);
       if (quarterPath()) chips.push(drawPath);
       if (seen(px, py, 120)) {
         const crowd = city.vaults.slice(0, 6), c0 = crewInfo(0), crews = [c0[2] === false ? ['YOUR CREW', '#2a3045'] : [c0[0], c0[1]], ...CREWS];
@@ -2239,6 +2304,6 @@
   $('loading').hidden = true;
   window.play = { me, KIT, SKINS, GEAR, TIERS, DECO, CITIES, STORES, people, market, rentOf, near, open, close, keys, travel, ping, pingHome, openChest, lvl, worth, save, homeOf,
     get acct() { return acct; }, get inside() { return inside(); }, get room() { return room; }, council: ROUNDS, get councilLeft() { return councilQ.length; }, hearLive, chat, aiName, greet, liveNow, spoke, get hello() { return hello; }, enterHome, leaveHome, roomAct, sellLot, ask,
-    get city() { return city; }, eventNow, choreoNow, stampFxAt: () => stampFx.t0, quarterCaption, get walkTo() { return walkTo; }, qreset: () => { nextCheer = 0; nextQ = 0; lastShow = null; }, showNow, markerPixel: () => { const [x, y] = P(...city.quarter, 0), k = MAPW / W; return [...mini.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data]; }, folioItems, folioTotals, folioSell, folioSale, folioSellAll, folioUndo, EVENTS, crewInfo, invite, inviteLink, cleanCrew, nextEvent, nightness, hourWord, claimCrew, quarterPath, qstat, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
+    get city() { return city; }, eventNow, choreoNow, stampFxAt: () => stampFx.t0, quarterCaption, get walkTo() { return walkTo; }, get guide() { return guide; }, guideOn, guideSkip, guideStops, qreset: () => { nextCheer = 0; nextQ = 0; lastShow = null; }, showNow, markerPixel: () => { const [x, y] = P(...city.quarter, 0), k = MAPW / W; return [...mini.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data]; }, folioItems, folioTotals, folioSell, folioSale, folioSellAll, folioUndo, EVENTS, crewInfo, invite, inviteLink, cleanCrew, nextEvent, nightness, hourWord, claimCrew, quarterPath, qstat, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
   requestAnimationFrame(loop);
 })();

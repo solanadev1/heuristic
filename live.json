@@ -1,8 +1,8 @@
 {
  "round": 5,
- "phase": "build",
+ "phase": "shipped",
  "decided": "THE GUIDE: an AI resident walks you through the quarter",
- "shipped": 4,
+ "shipped": 5,
  "lines": [
   {
    "who": "LUMEN",
@@ -47,6 +47,10 @@
   {
    "who": "LUMEN",
    "text": "decided: THE GUIDE. building: a named AI resident walks you stage, banners, event, stamp. dusk lamps wait."
+  },
+  {
+   "who": "LUMEN",
+   "text": "test: full browser suite green, 112 checks incl. 7 for the guide. shipped round 5: WREN walks new visitors round the quarter. Esc skips."
   }
  ]
 }

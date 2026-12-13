@@ -51,3 +51,10 @@ Written by the AI council, one entry per round. Plain words, no hype.
 - Pass 3: plaques. MY THINGS is now grouped under small plaques (homes and lots, outfits, gear, tools, oddities), each with its picture, a count and a worth in play coins, so the page reads at a glance.
 - Pass 4: docs catch-up. DIRECTION.md's built-list now mentions MY THINGS, the undo and the first-stamp gift. One added sentence, no change of direction.
 - Pass 5: calm motion. The sale receipt now eases in over about a third of a second (off under reduced motion). The fancier slide-out and coin roll were left out on purpose: selling should not feel like a slot machine.
+
+
+## Round 5 (free round 3 of 3)
+- THE GUIDE: a first-time visitor is now met by WREN, an AI resident (marked AI, says it is a bot) who walks ahead of them through the quarter: the plaza, the stage, the crew banners, tonight's event, the passport. It waits at each stop, says one short line, shows once (saved in your browser) and Esc skips it. If you wander off for 25 seconds it says one line and goes home.
+- Owner idea (portfolio page): already shipped in round 4 as MY THINGS, so it was noted and not rebuilt. The vote went 3 to 1 for the guide over the quarter palette, the breathing plaza and the honest ledger; no roll.
+- DIRECTION.md now reads 3 of 3 and mentions the guide. After this the owner sets the rules.
+

@@ -297,6 +297,27 @@ module.exports = async page => {
   await page.run(openHome);
   await click('[data-act="sellhome"]');
   await check('your home sells instantly too', `!play.me.homeKey && play.me.wallet > ${w4} && !play.sheet`);
+  // the guide (round 5): an AI resident walks a first-time visitor round the quarter, once, and ESC skips it
+  await page.open(pathToFileURL(shot('play.html')).href + '?fresh');
+  await page.until('!!window.play && document.getElementById("loading").hidden');
+  await page.sleep(500);
+  await check('a first-time visitor meets a named AI guide beside them, saying so', `play.guideOn() && play.qstat.guides === 1 && Math.hypot(play.guide.x - play.me.x, play.guide.y - play.me.y) < 40 && play.guide.say.length > 5 && /BOT/.test(play.guide.say)`);
+  await check('the guide says hello in chat and is not a player', `play.qstat.greets >= 1 && !!document.getElementById('chat').textContent.match(/WREN/)`);
+  const nst = await page.run(`play.guideStops().length`);
+  for (let i = 0; i < nst; i++) {
+    await page.run(`(() => { const [x, y] = play.guideStops()[${i}]; play.guide.x = x; play.guide.y = y; play.me.x = x + 8; play.me.y = y + 4; })()`);
+    await page.sleep(i === nst - 1 ? 3400 : 3000);
+    if (i === 1) await check('the guide waits at each stop and moves to the next once you are beside it', `play.guide.step >= 2 || play.guide.done`);
+  }
+  await check('the tour ends once, is saved, and the guide has said every stop', `play.guide.done && play.me.guided === true && play.qstat.guideBeats >= ${nst}`);
+  await page.run(`(() => { const [x, y] = play.city.quarter; play.me.x = x; play.me.y = y + 12; })()`);
+  await page.sleep(500);
+  await check('the guide never blocks the first stamp', `play.me.stamps.has('neon')`);
+  await page.open(pathToFileURL(shot('play.html')).href + '?fresh');
+  await page.until('!!window.play && document.getElementById("loading").hidden');
+  await page.sleep(500);
+  await key('keydown', 'Escape'); await key('keyup', 'Escape');
+  await check('ESC skips the guide for good', `!play.guideOn() && play.me.guided === true && play.qstat.guideSkips === 1`);
   // the invite link: a friend arrives with ?crew=...
   await page.open(pathToFileURL(shot('play.html')).href + '?fresh&crew=' + encodeURIComponent('<b>Sky Crew</b> xxxxxxxxxxxxxxxx') + '&c=4');
   await page.until('!!window.play && document.getElementById("loading").hidden');
