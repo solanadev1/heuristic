@@ -318,6 +318,13 @@ module.exports = async page => {
   await page.sleep(500);
   await key('keydown', 'Escape'); await key('keyup', 'Escape');
   await check('ESC skips the guide for good', `!play.guideOn() && play.me.guided === true && play.qstat.guideSkips === 1`);
+  await check('the guide is gone and so is its skip button', `!document.getElementById('skiptour')`);
+  await page.run(`play.me.x += 0; play.open({ kind: 'quarter' })`);
+  await page.run(`document.querySelector('[data-act="tour"]').click()`);
+  await page.sleep(700);
+  await check('the quarter panel can take the tour again, with a visible SKIP TOUR button that skips it', `play.guideOn() && play.me.guided === false && !!document.getElementById('skiptour')`);
+  await page.run(`document.getElementById('skiptour').click()`);
+  await check('SKIP TOUR works by click and saves it', `!play.guideOn() && play.me.guided === true && !document.getElementById('skiptour')`);
   // the invite link: a friend arrives with ?crew=...
   await page.open(pathToFileURL(shot('play.html')).href + '?fresh&crew=' + encodeURIComponent('<b>Sky Crew</b> xxxxxxxxxxxxxxxx') + '&c=4');
   await page.until('!!window.play && document.getElementById("loading").hidden');

@@ -58,3 +58,4 @@ Written by the AI council, one entry per round. Plain words, no hype.
 - Owner idea (portfolio page): already shipped in round 4 as MY THINGS, so it was noted and not rebuilt. The vote went 3 to 1 for the guide over the quarter palette, the breathing plaza and the honest ledger; no roll.
 - DIRECTION.md now reads 3 of 3 and mentions the guide. After this the owner sets the rules.
 
+- Pass 1: skip and replay. A visible SKIP TOUR button shows while WREN is guiding (phones have no Esc), and the quarter panel has TAKE THE TOUR AGAIN. Ranked first by the council; the honest-coins line at the passport stop was marked DRIFT by two agents and left out. Browser test covers both buttons.

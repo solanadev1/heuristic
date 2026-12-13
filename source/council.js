@@ -162,5 +162,8 @@ const COUNCIL = [
     { who: 'LEDGER', text: "the guide must be skippable, once only, labelled AI, no new keys. with that it is the welcome the charter asks for." },
     { who: 'LUMEN', text: "vote: GRAIN, TIDE, LEDGER for THREAD; THREAD for TIDE. the guide wins 3 to 1, no roll. dusk lamps wait." },
     { who: 'LUMEN', text: "shipped: WREN, always marked AI, meets a new visitor, waits at five stops, says one short line each, and saves that it is done. Esc skips." },
+    { who: "LUMEN", text: "pass 1: TOUR replay and a visible skip won, 14 points to 10 and 10. LEDGER money line was marked DRIFT by GRAIN and THREAD." },
+    { who: "THREAD", text: "phones have no Esc, so a SKIP TOUR button now shows for the whole tour, and the quarter panel can take it again." },
+    { who: "LUMEN", text: "shipped: SKIP TOUR button, TAKE THE TOUR AGAIN in the quarter panel. suite green." },
   ] },
 ];

@@ -474,7 +474,7 @@
     if (!guideOn() && !welcomed && clock > 5 && !me.stamps.size && d > 60 && !sheet) {
       welcomed = true; qstat.greets++; chat(nearestResident().owner.name, `hey ${me.tag}, follow the little lights to the quarter. there is a stage and a crowd of us bots`, 'dim');
     }
-    guideTick(dt);
+    guideTick(dt); guideButton();
     if (d < 62 && !me.stamps.has(city.id)) {
       if (!me.stamps.size && !guideOn()) { qstat.greets++; chat(nearestResident().owner.name, `welcome to the quarter, ${me.tag}. tonight is ${eventNow().toLowerCase()}. press E for banners and your passport. i am a bot`, 'dim'); }
       me.stamps.add(city.id); pop('STAMP', '!#ffd95a'); stampMoment(city);
@@ -515,7 +515,7 @@
     if (save) { me.guided = true; save_(); }
   }
   const save_ = () => save();
-  function guideSkip() { if (guideOn()) { guideEnd(true, 'ok, i will be around'); qstat.guideSkips++; } }
+  function guideSkip() { document.getElementById('skiptour')?.remove(); if (guideOn()) { guideEnd(true, 'ok, i will be around'); qstat.guideSkips++; } }
   function guideTick(dt) {
     if (me.guided || !city.quarter) { if (guide && !guide.done) guide.done = true; return; }
     if (!guide || guide.city !== city.id) {
@@ -549,6 +549,14 @@
     }
   }
   addEventListener('keydown', e => { if (e.code === 'Escape' && !sheet && guideOn()) guideSkip(); });
+  // a visible SKIP for phones and anyone without Esc (pass 1), and a way to take the tour again from the quarter panel
+  function guideButton() {
+    let b = document.getElementById('skiptour');
+    if (guideOn() && !sheet) {
+      if (!b) { b = document.createElement('button'); b.id = 'skiptour'; b.textContent = 'SKIP TOUR'; b.onclick = guideSkip; document.body.appendChild(b); }
+    } else b?.remove();
+  }
+  function guideAgain() { me.guided = false; guide = null; save(); close(); }
   function guideDraw(layer, chips) {
     const g = guide; if (!g || (g.done && (clock - g.fade > 6 || !g.say))) return;
     const [fx, fy] = P(g.x, g.y, 1), bob = g.mv ? Math.abs(Math.sin(clock * 10)) * 2 | 0 : Math.abs(Math.sin(clock * 3)) * 1.5 | 0;
@@ -1175,7 +1183,7 @@
         <div class="row" style="gap:14px;justify-content:center">${CITIES.map(c => { const got = me.stamps.has(c.id); return `<div style="text-align:center"><img data-stamp="${c.id}" data-got="${got ? 1 : 0}" src="${stampPic(c, got)}" style="width:72px;height:72px;image-rendering:pixelated"><div class="dim">${c.name}</div><div class="dim">${got ? 'STAMPED' : 'NOT YET'}</div></div>`; }).join('')}</div>
         <div class="dim">glow fills while someone stands at the stage. stamps come free when you walk into a quarter. a full passport pays ${sol(0.5)} once.</div>
         <div class="row" style="flex-wrap:wrap;justify-content:flex-start"><input id="dn" maxlength="14" placeholder="NAME YOUR CREW" value="${me.crew ? esc(me.crew.name) : ''}" style="flex:1 1 150px;min-width:130px;max-width:220px">${BANNERS.map(c => `<button data-bc="${c}" style="padding:7px 5px;border-left:8px solid ${c};${c === bc ? 'border-color:#fff' : ''}">&nbsp;</button>`).join('')}<button data-act="qclaim">${me.crew ? 'UPDATE BANNER' : 'CLAIM A BANNER · FREE'}</button>${me.crew ? '<button data-act="qcopy">COPY INVITE LINK</button>' : ''}<span></span></div>
-        ${row('<button data-act="folio">MY THINGS</button>')}`;
+        ${row('<button data-act="tour">TAKE THE TOUR AGAIN</button><button data-act="folio">MY THINGS</button>')}`;
     }
     if (k === 'council' && !sheet.who) {
       const r = ROUNDS.at(-1);
@@ -1830,6 +1838,7 @@
     if (act === 'folioundo') { folioUndo(); return render(); }
     if (d.fsell) { folioSale([d.fsell]); return render(); }
     if (act === 'qopen') return open({ kind: 'quarter' });
+    if (act === 'tour') return guideAgain();
     if (act === 'qcopy') { navigator.clipboard?.writeText(inviteLink()).catch(() => {}); note = 'invite link copied · it carries only your crew name and colour'; return render(); }
     if (act === 'qclaim') return claimCrew();
     if (d.bc) { sheet.bc = d.bc; return render(); }
@@ -2304,6 +2313,6 @@
   $('loading').hidden = true;
   window.play = { me, KIT, SKINS, GEAR, TIERS, DECO, CITIES, STORES, people, market, rentOf, near, open, close, keys, travel, ping, pingHome, openChest, lvl, worth, save, homeOf,
     get acct() { return acct; }, get inside() { return inside(); }, get room() { return room; }, council: ROUNDS, get councilLeft() { return councilQ.length; }, hearLive, chat, aiName, greet, liveNow, spoke, get hello() { return hello; }, enterHome, leaveHome, roomAct, sellLot, ask,
-    get city() { return city; }, eventNow, choreoNow, stampFxAt: () => stampFx.t0, quarterCaption, get walkTo() { return walkTo; }, get guide() { return guide; }, guideOn, guideSkip, guideStops, qreset: () => { nextCheer = 0; nextQ = 0; lastShow = null; }, showNow, markerPixel: () => { const [x, y] = P(...city.quarter, 0), k = MAPW / W; return [...mini.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data]; }, folioItems, folioTotals, folioSell, folioSale, folioSellAll, folioUndo, EVENTS, crewInfo, invite, inviteLink, cleanCrew, nextEvent, nightness, hourWord, claimCrew, quarterPath, qstat, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
+    get city() { return city; }, eventNow, choreoNow, stampFxAt: () => stampFx.t0, quarterCaption, get walkTo() { return walkTo; }, get guide() { return guide; }, guideAgain, guideOn, guideSkip, guideStops, qreset: () => { nextCheer = 0; nextQ = 0; lastShow = null; }, showNow, markerPixel: () => { const [x, y] = P(...city.quarter, 0), k = MAPW / W; return [...mini.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data]; }, folioItems, folioTotals, folioSell, folioSale, folioSellAll, folioUndo, EVENTS, crewInfo, invite, inviteLink, cleanCrew, nextEvent, nightness, hourWord, claimCrew, quarterPath, qstat, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
   requestAnimationFrame(loop);
 })();
