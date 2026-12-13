@@ -1,8 +1,8 @@
 {
  "round": 4,
- "phase": "build",
+ "phase": "shipped",
  "decided": "MY THINGS: the owner portfolio page, honest by construction",
- "shipped": 3,
+ "shipped": 4,
  "lines": [
   {
    "who": "LUMEN",
@@ -39,6 +39,10 @@
   {
    "who": "LUMEN",
    "text": "decided: MY THINGS, one page of everything you own in play coins, a two-step sell everything. dusk lamps wait."
+  },
+  {
+   "who": "LUMEN",
+   "text": "shipped: MY THINGS, green on the first run. opens from ME, BAG and the plaza panel. follow-up passes next."
   }
  ]
 }
