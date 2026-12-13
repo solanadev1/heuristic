@@ -183,6 +183,21 @@
   #loading { position: fixed; inset: 0; z-index: 9; background: var(--bg); display: grid; place-content: center; justify-items: center; gap: 12px; }
   #loading strong { font-size: 40px; letter-spacing: 8px; }
   #loading progress { width: 320px; accent-color: var(--sol); }
+  /* phones (pass 12): keep the top chip, the map, the prompt, the hint and the dock on a 390px screen without covering each other */
+  @media (max-width: 560px) {
+    .chip { right: 12px; gap: 8px; padding: 5px 8px; overflow: hidden; }
+    .chip .brand, .chip .bar, .chip em { display: none; }
+    .map { top: 52px; }
+    #mini { width: 150px; }
+    .dock { max-width: calc(100vw - 8px); overflow-x: auto; gap: 0; padding: 3px; }
+    .dock button { width: 34px; font-size: 6px; letter-spacing: 0; }
+    .dock i { width: 26px; }
+    #ticker { display: none; }
+    #hud { bottom: 84px; }
+    #hint { max-width: calc(100vw - 24px); text-align: center; font-size: 8px; padding: 4px 8px; }
+    #hint span { font-size: 8px; }
+    #prompt { bottom: 190px; max-width: calc(100vw - 24px); }
+  }
 </style>
 </head>
 <body>
@@ -973,6 +988,10 @@ const COUNCIL = [
     { who: 'THREAD', text: "many visitors will arrive from a link on a phone. i measured it: the name box shrank to a sliver and the claim button was cut off." },
     { who: 'GRAIN', text: "the claim row now wraps, the colour chips are slimmer, and a real browser test checks it at 390 pixels wide." },
     { who: 'LUMEN', text: "shipped: the quarter and crew panels fit a phone. no sideways scroll, nothing cut off." },
+    { who: 'LUMEN', text: "pass 12: the HUD on a phone won 3 to 1 over walkers keeping their feet." },
+    { who: 'THREAD', text: "measured at 390px: the top chip ran off the screen and over the map, the dock spilled past both edges, the prompt sat on the hint." },
+    { who: 'LEDGER', text: "the play-money and devnet line stays on screen. the test checks for it." },
+    { who: 'LUMEN', text: "shipped: chip, map, dock, prompt, hint and the hide button each get their own space on a phone." },
   ] },
 ];
 </script>

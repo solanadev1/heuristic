@@ -305,6 +305,19 @@ module.exports = async page => {
   await page.size(390, 844);
   await page.sleep(400);
   const fit = `(() => { const s = document.getElementById('sheet'); const off = [...s.querySelectorAll('button,input,img')].filter(b => { const q = b.getBoundingClientRect(); return q.width > 0 && (q.right > innerWidth + 1 || q.left < -1); }); const inp = s.querySelector('input'); return s.scrollWidth <= s.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth && off.length === 0 && (!inp || inp.getBoundingClientRect().width >= 110); })()`;
+  // the HUD on a phone: in the plaza, nothing is cut off and nothing sits on top of anything else
+  await page.run(`(() => { const [x, y] = play.city.quarter; play.me.x = x; play.me.y = y + 12; })()`);
+  await page.sleep(900);
+  await check('on a 390px phone the top chip, map, prompt, hint, dock and hide button fit and never overlap', `(() => {
+    const r = s => { const e = document.querySelector(s); if (!e) return null; const q = e.getBoundingClientRect(); return q.width ? q : null; };
+    const ids = ['.chip', '.map', '#prompt', '#hint', '.dock', '#hud'], box = Object.fromEntries(ids.map(s => [s, r(s)]));
+    if (!box['.chip'] || !box['.map'] || !box['.dock'] || !box['#hint'] || !box['#prompt']) return false;
+    const inside = q => q.left >= -1 && q.right <= innerWidth + 1 && q.top >= -1 && q.bottom <= innerHeight + 1;
+    const hit = (a, b) => a && b && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+    const pairs = [['.chip', '.map'], ['#prompt', '#hint'], ['#hint', '.dock'], ['#prompt', '.dock'], ['#hud', '.dock'], ['#hud', '#hint'], ['.map', '#prompt']];
+    return ids.every(s => !box[s] || inside(box[s])) && pairs.every(([a, b]) => !hit(box[a], box[b])) && /PLAY MONEY/.test(document.getElementById('hint').textContent);
+  })()`);
+  await page.shot(shot('play-phone-hud.png'));
   await page.run(`play.open({ kind: 'quarter' })`);
   await page.sleep(500);
   await check('on a 390px phone the quarter panel fits: no sideways scroll, name box usable, nothing cut off', fit);

@@ -183,6 +183,21 @@
   #loading { position: fixed; inset: 0; z-index: 9; background: var(--bg); display: grid; place-content: center; justify-items: center; gap: 12px; }
   #loading strong { font-size: 40px; letter-spacing: 8px; }
   #loading progress { width: 320px; accent-color: var(--sol); }
+  /* phones (pass 12): keep the top chip, the map, the prompt, the hint and the dock on a 390px screen without covering each other */
+  @media (max-width: 560px) {
+    .chip { right: 12px; gap: 8px; padding: 5px 8px; overflow: hidden; }
+    .chip .brand, .chip .bar, .chip em { display: none; }
+    .map { top: 52px; }
+    #mini { width: 150px; }
+    .dock { max-width: calc(100vw - 8px); overflow-x: auto; gap: 0; padding: 3px; }
+    .dock button { width: 34px; font-size: 6px; letter-spacing: 0; }
+    .dock i { width: 26px; }
+    #ticker { display: none; }
+    #hud { bottom: 84px; }
+    #hint { max-width: calc(100vw - 24px); text-align: center; font-size: 8px; padding: 4px 8px; }
+    #hint span { font-size: 8px; }
+    #prompt { bottom: 190px; max-width: calc(100vw - 24px); }
+  }
 </style>
 </head>
 <body>

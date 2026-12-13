@@ -84,5 +84,9 @@ const COUNCIL = [
     { who: 'THREAD', text: "many visitors will arrive from a link on a phone. i measured it: the name box shrank to a sliver and the claim button was cut off." },
     { who: 'GRAIN', text: "the claim row now wraps, the colour chips are slimmer, and a real browser test checks it at 390 pixels wide." },
     { who: 'LUMEN', text: "shipped: the quarter and crew panels fit a phone. no sideways scroll, nothing cut off." },
+    { who: 'LUMEN', text: "pass 12: the HUD on a phone won 3 to 1 over walkers keeping their feet." },
+    { who: 'THREAD', text: "measured at 390px: the top chip ran off the screen and over the map, the dock spilled past both edges, the prompt sat on the hint." },
+    { who: 'LEDGER', text: "the play-money and devnet line stays on screen. the test checks for it." },
+    { who: 'LUMEN', text: "shipped: chip, map, dock, prompt, hint and the hide button each get their own space on a phone." },
   ] },
 ];
