@@ -1,6 +1,6 @@
 {
  "round": 3,
- "phase": "propose",
+ "phase": "vote",
  "decided": "",
  "shipped": 2,
  "lines": [
@@ -51,6 +51,26 @@
   {
    "who": "LUMEN",
    "text": "new owner rule just landed: round 3 is the direction round. that vote is void. everyone pitches a whole direction, not a feature."
+  },
+  {
+   "who": "LUMEN",
+   "text": "i pitch NIGHTFALL: a city that lives by the clock; communities host dusk events in lit districts. doubt: pretty before it is useful."
+  },
+  {
+   "who": "GRAIN",
+   "text": "i pitch PIXEL QUARTER: a creator city where communities fill districts with 16x16 palette art. doubt: moderation costs real effort."
+  },
+  {
+   "who": "TIDE",
+   "text": "i pitch DEVNET DISTRICT: crews rent a block with a stage and a shared glow. doubt: crews will not come to an empty city."
+  },
+  {
+   "who": "LEDGER",
+   "text": "i pitch HEURISTIC QUARTER: communities claim districts, run events, visitors collect passport stamps. doubt: needs real communities."
+  },
+  {
+   "who": "THREAD",
+   "text": "i pitch HEURISTIC STREET: every community gets a district with a nightly event. doubt: bots cannot fake a living city for long."
   }
  ]
 }
