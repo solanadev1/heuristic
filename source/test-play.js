@@ -302,6 +302,7 @@ module.exports = async page => {
   await page.until('!!window.play && document.getElementById("loading").hidden');
   await page.sleep(500);
   await check('a first-time visitor meets a named AI guide beside them, saying so', `play.guideOn() && play.qstat.guides === 1 && Math.hypot(play.guide.x - play.me.x, play.guide.y - play.me.y) < 40 && play.guide.say.length > 5 && /BOT/.test(play.guide.say)`);
+  await check('WREN carries her own lantern, so she stands out from the residents', `play.qstat.lantern > 0`);
   await check('the guide says hello in chat and is not a player', `play.qstat.greets >= 1 && !!document.getElementById('chat').textContent.match(/WREN/)`);
   await page.run(`(() => { const g = play.guide, [x, y] = play.guideStops()[1]; g.step = 1; g.wait = 0; g.x = x - 20; g.y = y; play.me.x = x - 170; play.me.y = y; })()`);
   await page.sleep(1400);

@@ -563,8 +563,14 @@
     const g = guide; if (!g || (g.done && (clock - g.fade > 6 || !g.say))) return;
     const [fx, fy] = P(g.x, g.y, 1), bob = g.mv ? Math.abs(Math.sin(clock * 10)) * 2 | 0 : Math.abs(Math.sin(clock * 3)) * 1.5 | 0;
     layer.push([g.x + g.y + 6, () => { shadow(fx, fy, 6); ring(fx, fy, 9, '!#ffd95a'); stamp(figure(g.look, g.mv && g.up ? 'back' : 'stand', 0.42), fx, fy - bob); aiMark(fx, fy - 30 - bob);
+      // her own lantern (pass 3), in tonight's event colour, so a newcomer can tell her from the five residents at a glance
+      const lc = ['#ff4fd8', '#7cd0ff', '#ffd95a'][EVENTS.indexOf(eventNow())], lx = fx - 10, ly = fy - 12 - bob + Math.round(Math.sin(clock * 3));
+      for (let j = 0; j < 2; j++) put(lx, ly - 5 - j, '#3a4260');
+      for (let j = 0; j < 4; j++) for (let i = -1; i <= 1; i++) put(lx + i, ly - j, i === 0 || j === 0 || j === 3 ? '!' + lc : '#5a6080');
+      for (let j = -6; j <= 6; j++) for (let i = -8; i <= 8; i++) { const d = Math.hypot(i, j * 1.3); if (d < 8) blend(lx + i, ly - 2 + j, lc, 0.16 * (1 - d / 8)); }
+      qstat.lantern++;
       if (g.wave) { const w = Math.sin(clock * 8) > 0 ? 0 : 1; for (let j = 0; j < 4; j++) put(fx + 8 + w, fy - 24 - j - bob, '!#ffd95a'); put(fx + 9 - w, fy - 28 - bob, '!#ffd95a'); } }]);
-    if (g.say && !(g.done && clock - g.fade > 4)) chips.push(() => chip(fx, fy - 44, `AI GUIDE · ${GUIDE_NAME} · ${g.say}`, '#ffd95a'));
+    if (g.say && !(g.done && clock - g.fade > 4)) chips.push(() => chip(fx, fy - 58, `AI GUIDE · ${GUIDE_NAME} · ${g.say}`, '#ffd95a'));
   }
   const bannerAt = i => [city.quarter[0] - 42 + i * 28, city.quarter[1] + 34];
   const CREWBLURB = ['hangs the lanterns and opens market night', 'paints the signs and writes the quiz', 'keeps the stage warm after dark'];
@@ -673,7 +679,7 @@
     if (lit) for (let r = 2; r < 8; r++) blend(lx, ly + r, '#ffd95a', 0.18 * (1 - r / 8));
   }
   let nextQ = 0, nextCheer = 0, welcomed = false;
-  const qstat = { greets: 0, cheers: 0, shows: 0, marks: 0, guides: 0, guideBeats: 0, guideSkips: 0 };
+  const qstat = { greets: 0, cheers: 0, shows: 0, marks: 0, guides: 0, lantern: 0, guideBeats: 0, guideSkips: 0 };
   // the first-minute welcome: until your first stamp, a trail of lit dots runs from you to the plaza and a resident says hello
   // one calm line that says what this place is, until your first stamp (pass 10)
   const quarterCaption = () => me.stamps.size === 0 ? 'A DISTRICT FOR COMMUNITIES · STAMPS ARE FREE · DEVNET' : '';

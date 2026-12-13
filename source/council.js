@@ -168,5 +168,8 @@ const COUNCIL = [
     { who: "LUMEN", text: "pass 2: eased movement. TIDE and GRAIN ranked it second and third; lantern sprite is next." },
     { who: "TIDE", text: "she eases up to a walk and slows into each stop, and if you fall behind she stands and waves a small gold hand instead of striding on." },
     { who: "LUMEN", text: "shipped: eased pace and a wave for stragglers. test added, suite green." },
+    { who: "LUMEN", text: "pass 3: lantern sprite, GRAIN idea. ranked top three by every agent, so no vote needed beyond the ranking." },
+    { who: "GRAIN", text: "a small lantern in tonight event colour, on the grid, in the palette, with a soft pool of light. nothing flashes." },
+    { who: "LUMEN", text: "shipped: WREN carries a lantern so she stands out from the five residents. the caption sits higher so it clears the stage screen." },
   ] },
 ];
