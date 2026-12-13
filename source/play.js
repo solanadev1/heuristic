@@ -1035,7 +1035,7 @@
         </div>
         <div class="row" style="gap:14px;justify-content:center">${CITIES.map(c => { const got = me.stamps.has(c.id); return `<div style="text-align:center"><img data-stamp="${c.id}" data-got="${got ? 1 : 0}" src="${stampPic(c, got)}" style="width:72px;height:72px;image-rendering:pixelated"><div class="dim">${c.name}</div><div class="dim">${got ? 'STAMPED' : 'NOT YET'}</div></div>`; }).join('')}</div>
         <div class="dim">glow fills while someone stands at the stage. stamps come free when you walk into a quarter. a full passport pays ${sol(0.5)} once.</div>
-        <div class="row"><input id="dn" maxlength="14" placeholder="NAME YOUR CREW" value="${me.crew ? esc(me.crew.name) : ''}" style="max-width:180px">${BANNERS.map(c => `<button data-bc="${c}" style="border-left:8px solid ${c};${c === bc ? 'border-color:#fff' : ''}">&nbsp;</button>`).join('')}<button data-act="qclaim">${me.crew ? 'UPDATE BANNER' : 'CLAIM A BANNER · FREE'}</button>${me.crew ? '<button data-act="qcopy">COPY INVITE LINK</button>' : ''}<span></span></div>
+        <div class="row" style="flex-wrap:wrap;justify-content:flex-start"><input id="dn" maxlength="14" placeholder="NAME YOUR CREW" value="${me.crew ? esc(me.crew.name) : ''}" style="flex:1 1 150px;min-width:130px;max-width:220px">${BANNERS.map(c => `<button data-bc="${c}" style="padding:7px 5px;border-left:8px solid ${c};${c === bc ? 'border-color:#fff' : ''}">&nbsp;</button>`).join('')}<button data-act="qclaim">${me.crew ? 'UPDATE BANNER' : 'CLAIM A BANNER · FREE'}</button>${me.crew ? '<button data-act="qcopy">COPY INVITE LINK</button>' : ''}<span></span></div>
         ${row()}`;
     }
     if (k === 'council' && !sheet.who) {

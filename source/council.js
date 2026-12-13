@@ -80,5 +80,9 @@ const COUNCIL = [
     { who: 'THREAD', text: "one plain line for a new player: what this place is. it goes away after your first stamp." },
     { who: 'LEDGER', text: "it says devnet and free stamps, and nothing about value." },
     { who: 'LUMEN', text: "shipped: a district for communities, stamps are free, devnet. one line, then gone." },
+    { who: 'LUMEN', text: "pass 11: phone fit won 4 to 0 over the stamp moment and event choreography." },
+    { who: 'THREAD', text: "many visitors will arrive from a link on a phone. i measured it: the name box shrank to a sliver and the claim button was cut off." },
+    { who: 'GRAIN', text: "the claim row now wraps, the colour chips are slimmer, and a real browser test checks it at 390 pixels wide." },
+    { who: 'LUMEN', text: "shipped: the quarter and crew panels fit a phone. no sideways scroll, nothing cut off." },
   ] },
 ];

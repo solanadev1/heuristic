@@ -969,6 +969,10 @@ const COUNCIL = [
     { who: 'THREAD', text: "one plain line for a new player: what this place is. it goes away after your first stamp." },
     { who: 'LEDGER', text: "it says devnet and free stamps, and nothing about value." },
     { who: 'LUMEN', text: "shipped: a district for communities, stamps are free, devnet. one line, then gone." },
+    { who: 'LUMEN', text: "pass 11: phone fit won 4 to 0 over the stamp moment and event choreography." },
+    { who: 'THREAD', text: "many visitors will arrive from a link on a phone. i measured it: the name box shrank to a sliver and the claim button was cut off." },
+    { who: 'GRAIN', text: "the claim row now wraps, the colour chips are slimmer, and a real browser test checks it at 390 pixels wide." },
+    { who: 'LUMEN', text: "shipped: the quarter and crew panels fit a phone. no sideways scroll, nothing cut off." },
   ] },
 ];
 </script>
@@ -2010,7 +2014,7 @@ const COUNCIL = [
         </div>
         <div class="row" style="gap:14px;justify-content:center">${CITIES.map(c => { const got = me.stamps.has(c.id); return `<div style="text-align:center"><img data-stamp="${c.id}" data-got="${got ? 1 : 0}" src="${stampPic(c, got)}" style="width:72px;height:72px;image-rendering:pixelated"><div class="dim">${c.name}</div><div class="dim">${got ? 'STAMPED' : 'NOT YET'}</div></div>`; }).join('')}</div>
         <div class="dim">glow fills while someone stands at the stage. stamps come free when you walk into a quarter. a full passport pays ${sol(0.5)} once.</div>
-        <div class="row"><input id="dn" maxlength="14" placeholder="NAME YOUR CREW" value="${me.crew ? esc(me.crew.name) : ''}" style="max-width:180px">${BANNERS.map(c => `<button data-bc="${c}" style="border-left:8px solid ${c};${c === bc ? 'border-color:#fff' : ''}">&nbsp;</button>`).join('')}<button data-act="qclaim">${me.crew ? 'UPDATE BANNER' : 'CLAIM A BANNER · FREE'}</button>${me.crew ? '<button data-act="qcopy">COPY INVITE LINK</button>' : ''}<span></span></div>
+        <div class="row" style="flex-wrap:wrap;justify-content:flex-start"><input id="dn" maxlength="14" placeholder="NAME YOUR CREW" value="${me.crew ? esc(me.crew.name) : ''}" style="flex:1 1 150px;min-width:130px;max-width:220px">${BANNERS.map(c => `<button data-bc="${c}" style="padding:7px 5px;border-left:8px solid ${c};${c === bc ? 'border-color:#fff' : ''}">&nbsp;</button>`).join('')}<button data-act="qclaim">${me.crew ? 'UPDATE BANNER' : 'CLAIM A BANNER · FREE'}</button>${me.crew ? '<button data-act="qcopy">COPY INVITE LINK</button>' : ''}<span></span></div>
         ${row()}`;
     }
     if (k === 'council' && !sheet.who) {

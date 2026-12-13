@@ -301,6 +301,18 @@ module.exports = async page => {
   await check('a resident welcomes the friend and says it is a bot', `play.qstat.greets >= 1`);
   await page.run(`play.me.crew = { name: 'MY CREW', col: '#ff8a3a' }`);
   await check('your own invite link carries only your crew name and colour', `/[?]crew=MY%20CREW&c=1$/.test(play.inviteLink()) && !/address|wallet|key/i.test(play.inviteLink())`);
+  // phone fit (pass 11): the quarter and crew panels fit a 390px screen
+  await page.size(390, 844);
+  await page.sleep(400);
+  const fit = `(() => { const s = document.getElementById('sheet'); const off = [...s.querySelectorAll('button,input,img')].filter(b => { const q = b.getBoundingClientRect(); return q.width > 0 && (q.right > innerWidth + 1 || q.left < -1); }); const inp = s.querySelector('input'); return s.scrollWidth <= s.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth && off.length === 0 && (!inp || inp.getBoundingClientRect().width >= 110); })()`;
+  await page.run(`play.open({ kind: 'quarter' })`);
+  await page.sleep(500);
+  await check('on a 390px phone the quarter panel fits: no sideways scroll, name box usable, nothing cut off', fit);
+  await page.shot(shot('play-phone-quarter.png'));
+  await page.run(`play.close(); play.open({ kind: 'crew', i: 0 })`);
+  await page.sleep(500);
+  await check('on a 390px phone the crew board fits too', fit);
+  await page.run(`play.close()`);
   await check('no page errors', `true`);
   console.log(page.errors.length ? 'ERRORS ' + page.errors.join(' | ') : 'no errors');
   console.log(bad ? `play: ${bad} failed` : 'play ok');
