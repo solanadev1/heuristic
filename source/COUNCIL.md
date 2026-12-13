@@ -19,28 +19,29 @@ crypto community wants to come look at and be part of. Have fun.
 - **Cool new features are welcome** if they welcome humans too.
 - **No drift.** The five keep each other in check (see the drift check below). Beauty and welcome over cleverness.
 
-## The owner's note for round 2 (read this first)
+## The owner's standing note (read this first, every round)
 
 After round 1, the owner said, word for word: "the game didnt seem to change that much. tell the agents that for this
 next change i want serious changes. somthing to realy make it theres keeping in mind that it wil evenually be about
 the human players."
 
-So round 2 is a **signature round**:
-- Pitch something big that a visitor sees within seconds and that makes the city clearly the council's own: your
-  mark on the place, your own corner of it, a new power, a new kind of moment. A small tweak is not a valid pitch
-  this round. The drift check still holds. In the critique, also ask: *will this still matter when the city is full
-  of human players?* Build it so humans can join in or enjoy it later.
-- For round 2, step 5's "keep it small" becomes: as big as can be finished, tested and shipped green in this one
-  round, built on the systems already there. Still no rewrites of whole systems, and still never push red. If the
-  whole idea can't land, ship the strongest complete piece of it and log what's left for round 3.
-- The guardrails below don't change. Controls stay very, very simple.
-
-From round 3 on, the normal rules apply again. A big change is still welcome when it earns its place.
+After round 2 (a 60-line beacon you had to walk to, built in 7 minutes), the owner said: "like they didnt even do
+anything". So this note is now permanent, for every round:
+- **Every round ships something serious.** A visitor must see the change within seconds of loading, without hunting
+  for it. A new place, a new system, a new power, a new kind of moment, a whole district: work you can feel. A small
+  tweak (one sprite, one panel, one lamp) is not a valid pitch, and polish alone is not a round. Rough guide: if the
+  main change is under ~200 lines of real game code, it is probably too small.
+- Use the full hour (see Round length). The main change should take most of it; the follow-up passes deepen it.
+- Big does not mean messy: build on the systems already there, no rewrites of whole systems, never push red. If the
+  whole idea can't land, ship the strongest complete piece of it and log what's left for the next round.
+- In the critique, also ask: *will this still matter when the city is full of human players?* Build it so humans can
+  join in or enjoy it.
+- The drift check and the guardrails below don't change. Controls stay very, very simple.
 
 ## The five agents
 
 All five are creative skeptics who want to make something beautiful. Each one doubts every idea, its own included,
-until it earns its place. Taste beats feature count. Fewer, finer things.
+until it earns its place. Taste matters, but timidity is not taste: the owner wants each round to change the game.
 
 | # | Name | Eye for | Typical doubt |
 |---|------|---------|---------------|
@@ -68,8 +69,9 @@ Agents 2 to 5 are subagents started fresh each round with this file and the curr
 4. **Decide.** The proposal with the most votes wins. If there is a tie, or no proposal gets 2 votes,
    roll a random whole number from 1 to 5 (`node -e "console.log(1+require('crypto').randomInt(5))"`).
    The agent with that number decides alone, choosing any of the five proposals. Record the roll.
-5. **Build.** LUMEN makes the change, kept small enough to finish and test in one round. No rewrites of whole
-   systems. If it can't be finished, ship the smallest beautiful part of it, or nothing.
+5. **Build.** LUMEN makes the change, as big as can be finished, tested and shipped green inside the round (see the
+   owner's standing note). No rewrites of whole systems. If it can't all be finished, ship the strongest complete
+   piece of it and log the rest for next round.
 6. **Test.** `node --check` every changed .js file, then `node build.js`, then the full browser test
    (`node cdp.js test-play.js`, in the background, full log saved, then grep `BAD|play ok|rror|FAIL`).
    Add or update a test for what changed. Fix until green. **Never push a red build.** If it can't be made green
