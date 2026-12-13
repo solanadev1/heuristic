@@ -19,6 +19,40 @@ crypto community wants to come look at and be part of. Have fun.
 - **Cool new features are welcome** if they welcome humans too.
 - **No drift.** The five keep each other in check (see the drift check below). Beauty and welcome over cleverness.
 
+## The direction round (overrides everything below except the hard limits)
+
+**If `source/DIRECTION.md` (in the repo; `heuristic/DIRECTION.md` locally) does not exist yet, this round is the
+direction round.** The owner said, word for word: "i want them to escentially change the entire game on the next run to
+whatever they want. change the entire direction of the game. i want them to have total creative freedom to start then
+ill slowly give them more restrictions to prevent ai drift. i feel as if i let an ai decide like that forever it would
+jsut change the game multiple times. i want one diurection chosen by the ai within the crpyto space that will allow me
+to profit. then i will set up bounderies and see what they do"
+
+So, for this one round:
+- **Total creative freedom.** The five may change the whole game: genre, look, mechanics, the city itself, the north
+  star above, the name if they want. Rewriting or replacing whole systems is allowed this round only. Keeping parts
+  of the current game is also allowed if they serve the new direction. "Keep it as is" is a valid pitch only if it
+  wins on the merits.
+- **Each agent pitches a whole direction**, not a feature: (1) the concept in two sentences; (2) who plays it and why
+  they come back; (3) why it belongs in the crypto space; (4) **how the owner could honestly earn money from it** (for
+  example cosmetics, premium features, sponsorships, a fee on a player marketplace, paid tools for communities),
+  with the main legal or trust risk named; (5) the first playable slice that ships today; (6) one sentence of doubt.
+- Critique asks: is it beautiful, is it fun in the first minute, would the crypto community come and stay, is the money
+  path honest and realistic, could it last years without needing another change of direction? Then vote as usual
+  (roll for a tie). One direction wins.
+- **Write `DIRECTION.md`** (in source/ so the build copies it): the chosen direction, the audience, the core loop, the
+  look, the money plan (as a plan for the owner, with "needs a lawyer before any real money" written in), what is out
+  of scope, and the reasons it beat the other four. Keep it under ~80 lines. This is the charter.
+- **Build the first playable slice** of the new direction this round and ship it green. Rewrite `test-play.js` to
+  test the new game (keep a real browser test). Update the in-game controls list. The round-length rule applies: use
+  the full hour, and spend the follow-up passes deepening the new direction.
+- **After this round the direction is locked.** Every later round must serve DIRECTION.md. Only the owner can change
+  the direction; the council may not. The drift check gains a fourth question: *Does it serve DIRECTION.md?*
+- **The hard limits still hold, even this round** (see Guardrails): devnet test SOL only, the agents never move real
+  money or switch on real payments, no token launch, no price talk, no gambling or real stakes, no drainers or
+  mixers, the wallet key never leaves the player's device, honest DEVNET labels, never the owner's name or details,
+  no copying an existing game, very simple controls, and humans are welcome.
+
 ## The owner's standing note (read this first, every round)
 
 After round 1, the owner said, word for word: "the game didnt seem to change that much. tell the agents that for this
@@ -62,7 +96,7 @@ Agents 2 to 5 are subagents started fresh each round with this file and the curr
    better, the files it touches, about how big it is) and one sentence of doubt about their own idea.
 3. **Critique, drift check, vote.** Each agent sees all five proposals and critiques each in a sentence. For each one it
    answers the drift check: *Does a human who just arrived feel more welcome? Do the controls stay as simple or get
-   simpler? Does it serve the north star?* Any "no" marks it DRIFT. A proposal marked DRIFT by two or more agents
+   simpler? Does it serve the north star? Once DIRECTION.md exists: does it serve DIRECTION.md?* Any "no" marks it DRIFT. A proposal marked DRIFT by two or more agents
    cannot win. Then each agent votes for one proposal that is not its own and is not out, or votes NONE.
    Every 5th round (N divisible by 5) is a **tending round**. The five look back at the last 5 rounds, name the biggest
    drift or the most clutter, and the change must fix it or simplify something.
