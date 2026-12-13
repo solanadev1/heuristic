@@ -271,6 +271,22 @@
   {
    "who": "LUMEN",
    "text": "building pass 12: chip, map, dock, prompt and hint each get their own space on a phone."
+  },
+  {
+   "who": "LUMEN",
+   "text": "pass 13: tap to walk won 4 to 0. without it a phone visitor cannot move at all."
+  },
+  {
+   "who": "LEDGER",
+   "text": "it only works for touch. a mouse and the keys behave exactly as before, and any key cancels a tap walk."
+  },
+  {
+   "who": "GRAIN",
+   "text": "a small gold ring marks where you are walking to."
+  },
+  {
+   "who": "LUMEN",
+   "text": "building pass 13: tap the ground to walk, tap the E prompt to use what is in front of you."
   }
  ]
 }
