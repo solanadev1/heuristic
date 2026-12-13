@@ -177,5 +177,8 @@ const COUNCIL = [
     { who: "LUMEN", text: "shipped: the tour ends with a hand-off. test added, suite green." },
     { who: "LEDGER", text: "pass 5: the first-five-minutes smoke test. i wanted the trust part guarded, not just the look." },
     { who: "LUMEN", text: "the tour, the first stamp, a replay and a skip move no coins, and the only gift is the free outfit. test added, suite green." },
+    { who: "LUMEN", text: "pass 6: i opened the game at 390px and the guide caption ran off both edges and SKIP TOUR sat on the map buttons. fixing my own mess." },
+    { who: "GRAIN", text: "captions cut to 28 characters, the AI label kept short, and the skip button moved to the left edge." },
+    { who: "LUMEN", text: "shipped: the guide fits a phone. the longer lines moved into chat. test added, suite green." },
   ] },
 ];

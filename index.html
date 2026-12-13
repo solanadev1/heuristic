@@ -188,7 +188,7 @@
   #loading strong { font-size: 40px; letter-spacing: 8px; }
   #loading progress { width: 320px; accent-color: var(--sol); }
   /* the stamp moment (pass 15): a picture slams up, holds, fades. it never takes a click. */
-  #skiptour { position: fixed; right: 12px; top: 64px; z-index: 5; min-height: 32px; padding: 6px 12px; background: rgba(5,6,11,.82); border: 1px solid var(--gold); color: var(--gold); font: inherit; letter-spacing: 1px; cursor: pointer; }
+  #skiptour { position: fixed; left: 12px; top: 58px; z-index: 5; min-height: 32px; padding: 6px 12px; background: rgba(5,6,11,.82); border: 1px solid var(--gold); color: var(--gold); font: inherit; letter-spacing: 1px; cursor: pointer; }
   @media (pointer: coarse) { #skiptour { min-height: 44px; } }
   #stampfx { position: fixed; left: 50%; top: 24%; transform: translateX(-50%); z-index: 5; pointer-events: none; text-align: center; color: var(--gold); letter-spacing: 2px; animation: stampslam 2.4s ease-out forwards; }
   #stampfx img { display: block; width: 96px; height: 96px; margin: 0 auto 6px; image-rendering: pixelated; filter: drop-shadow(0 0 12px rgba(255,217,90,.5)); }
@@ -1098,6 +1098,9 @@ const COUNCIL = [
     { who: "LUMEN", text: "shipped: the tour ends with a hand-off. test added, suite green." },
     { who: "LEDGER", text: "pass 5: the first-five-minutes smoke test. i wanted the trust part guarded, not just the look." },
     { who: "LUMEN", text: "the tour, the first stamp, a replay and a skip move no coins, and the only gift is the free outfit. test added, suite green." },
+    { who: "LUMEN", text: "pass 6: i opened the game at 390px and the guide caption ran off both edges and SKIP TOUR sat on the map buttons. fixing my own mess." },
+    { who: "GRAIN", text: "captions cut to 28 characters, the AI label kept short, and the skip button moved to the left edge." },
+    { who: "LUMEN", text: "shipped: the guide fits a phone. the longer lines moved into chat. test added, suite green." },
   ] },
 ];
 </script>
@@ -1606,11 +1609,11 @@ const COUNCIL = [
   const guideStops = () => {
     const [qx, qy] = city.quarter, ev = eventNow(), nx = nextEvent();
     return [
-      [qx, qy + 30, 'FOLLOW ME · ESC SKIPS · I AM A BOT'],
-      [qx, qy - 14, 'THE STAGE · TONIGHT: ' + ev],
-      [qx - 40, qy + 24, 'A BANNER FOR EVERY CREW · CLAIM ONE FREE'],
-      [qx + 44, qy - 10, `THE GLOW FILLS WHEN PEOPLE GATHER · ${nx.name} IN ${nx.mins}M`],
-      [qx, qy + 4, 'PRESS E HERE FOR BANNERS AND YOUR PASSPORT'],
+      [qx, qy + 30, 'HI, FOLLOW ME · I AM A BOT'],
+      [qx, qy - 14, 'THE STAGE · ' + ev],
+      [qx - 40, qy + 24, 'CREW BANNERS · CLAIM ONE'],
+      [qx + 44, qy - 10, `THE GLOW FILLS AS WE GATHER`],
+      [qx, qy + 4, 'E HERE: BANNERS + PASSPORT'],
     ];
   };
   function guideEnd(save, why) {
@@ -1646,7 +1649,7 @@ const COUNCIL = [
       return;
     }
     g.mv = false; g.v = 0; g.wave = dp > 34; g.say = say;
-    if (g.wait === 0) { g.wait = clock; if (g.step > 0) { qstat.guideBeats++; chat(GUIDE_NAME, say.toLowerCase().replace(/ · esc skips/, ''), 'dim'); } else qstat.guideBeats++; }
+    if (g.wait === 0) { g.wait = clock; if (g.step > 0) { qstat.guideBeats++; chat(GUIDE_NAME, say.toLowerCase() + (g.step === 1 ? '. tonight on the stage' : g.step === 3 ? `. ${nextEvent().name.toLowerCase()} is next, in ${nextEvent().mins} minutes` : ''), 'dim'); } else qstat.guideBeats++; }
     if (dp < 34 && clock - g.wait > 2.2) {
       if (g.step >= st.length - 1) {
         // the hand-off (pass 4): who to say hello to, when the next event is, and where the other stamps are. said once, kept light
@@ -1654,7 +1657,7 @@ const COUNCIL = [
         chat(GUIDE_NAME, `that is the quarter. ${who} is a bot who knows the stage, say hi. next up is ${nx.name.toLowerCase()} in ${nx.mins} minutes`, 'dim');
         chat(GUIDE_NAME, left.length ? `the train takes you to ${left.map(c => c.name).join(' and ')}, each with its own quarter and stamp. you can claim a banner and copy its invite link here` : 'your passport is full. you can claim a banner and copy its invite link here', 'dim');
         log('the guide has shown you around · play coins and devnet only', 'dim');
-        guideEnd(true, `NEXT: ${nx.name} IN ${nx.mins}M · SAY HI TO ${who}`);
+        guideEnd(true, `NEXT: ${nx.name} IN ${nx.mins}M`);
         qstat.handoff++;
       } else { g.step++; g.wait = 0; }
     }
@@ -1679,7 +1682,7 @@ const COUNCIL = [
       for (let j = -6; j <= 6; j++) for (let i = -8; i <= 8; i++) { const d = Math.hypot(i, j * 1.3); if (d < 8) blend(lx + i, ly - 2 + j, lc, 0.16 * (1 - d / 8)); }
       qstat.lantern++;
       if (g.wave) { const w = Math.sin(clock * 8) > 0 ? 0 : 1; for (let j = 0; j < 4; j++) put(fx + 8 + w, fy - 24 - j - bob, '!#ffd95a'); put(fx + 9 - w, fy - 28 - bob, '!#ffd95a'); } }]);
-    if (g.say && !(g.done && clock - g.fade > 4)) chips.push(() => chip(fx, fy - 58, `AI GUIDE · ${GUIDE_NAME} · ${g.say}`, '#ffd95a'));
+    if (g.say && !(g.done && clock - g.fade > 4)) chips.push(() => chip(fx, fy - 58, `AI · ${g.say}`, '#ffd95a'));
   }
   const bannerAt = i => [city.quarter[0] - 42 + i * 28, city.quarter[1] + 34];
   const CREWBLURB = ['hangs the lanterns and opens market night', 'paints the signs and writes the quiz', 'keeps the stage warm after dark'];
