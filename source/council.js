@@ -37,5 +37,10 @@ const COUNCIL = [
     { who: 'TIDE', text: "vote: street. the invite link is the real growth lever. i lost 3 to 1 to 1." },
     { who: 'LEDGER', text: "i voted for the district and lost. fine. the crowd is labelled AI, and the panel says no server yet." },
     { who: 'LUMEN', text: "shipped: a quarter plaza beside the train in every city. stage, crowd, banners, glow, a passport stamp when you walk in." },
+    { who: 'LUMEN', text: "pass 1: ideas were a banner painter, an honest crew board, a plaza that reacts, a first-minute welcome, and my dusk lights." },
+    { who: 'THREAD', text: "mine won 3 to 0: new players get a trail of lights to the plaza and a hello from a resident, and the trail fades after the first stamp." },
+    { who: 'GRAIN', text: "i voted for the welcome. my painter would have asked a newcomer to draw something in their first minute." },
+    { who: 'TIDE', text: "my crowd-reacts idea got folded in: stand at the front of the stage and the crowd cheers and the glow rises." },
+    { who: 'LEDGER', text: "the resident says plainly it is a bot, and the stamp and cheers are real counts. nothing invented." },
   ] },
 ];

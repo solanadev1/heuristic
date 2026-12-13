@@ -458,15 +458,35 @@
     const q = city.quarter; if (!q || inside()) return;
     const d = Math.hypot(me.x - q[0], me.y - (q[1] - 4));
     city.glow = d < 80 ? Math.min(1, (city.glow || 0) + dt * 0.03) : Math.max(0, (city.glow || 0) - dt * 0.004);
+    if (!welcomed && clock > 5 && !me.stamps.size && d > 60 && !sheet) {
+      welcomed = true; qstat.greets++; chat(nearestResident().owner.name, `hey ${me.tag}, follow the little lights to the quarter. there is a stage and a crowd of us bots`, 'dim');
+    }
     if (d < 62 && !me.stamps.has(city.id)) {
+      if (!me.stamps.size) { qstat.greets++; chat(nearestResident().owner.name, `welcome to the quarter, ${me.tag}. tonight is ${eventNow().toLowerCase()}. press E for banners and your passport. i am a bot`, 'dim'); }
       me.stamps.add(city.id); pop('STAMP', '!#ffd95a');
       log(`passport stamped · <b>${city.name}</b> quarter · ${me.stamps.size} of ${CITIES.length}`, 'gold');
       if (me.stamps.size === CITIES.length) { me.wallet += 0.5; me.xp += 20; log(`passport full · every quarter visited · +${sol(0.5)} play coins`, 'gold'); }
       save();
     }
+    if (Math.hypot(me.x - q[0], me.y - (q[1] - 22)) < 16 && clock >= nextCheer) {
+      nextCheer = clock + 9; qstat.cheers++; city.glow = Math.min(1, (city.glow || 0) + 0.15); pop('CHEERS', '!#ffd95a');
+      for (const v of city.vaults.slice(0, 2)) chat(v.owner.name, pick(['go go go', 'the front row has a star', 'hands up for ' + me.tag.toLowerCase(), 'encore']));
+    }
     if (d < 120 && clock >= nextQ) { nextQ = clock + 9 + Math.random() * 8; chat(pick(city.vaults).owner.name, pick(QLINES[eventNow()])); }
   }
-  let nextQ = 0;
+  let nextQ = 0, nextCheer = 0, welcomed = false;
+  const qstat = { greets: 0, cheers: 0 };
+  // the first-minute welcome: until your first stamp, a trail of lit dots runs from you to the plaza and a resident says hello
+  const quarterPath = () => !!city.quarter && !inside() && me.stamps.size === 0 && Math.hypot(me.x - city.quarter[0], me.y - city.quarter[1]) > 60;
+  const nearestResident = () => city.vaults.slice().sort((a, b) => Math.hypot(a.house.door[0] - me.x, a.house.door[1] - me.y) - Math.hypot(b.house.door[0] - me.x, b.house.door[1] - me.y))[0];
+  function drawPath() {
+    const [qx, qy] = city.quarter, tx = qx, ty = qy + 28, dx = tx - me.x, dy = ty - me.y, d = Math.hypot(dx, dy), n = Math.min(26, d / 9 | 0);
+    for (let i = 1; i <= n; i++) {
+      const f = i / (n + 1) * (d - 20) / d + 14 / d, [px, py] = P(me.x + dx * f, me.y + dy * f, 0), lit = (i - (clock * 5 | 0)) % 6 === 0;
+      for (let j = 0; j < 2; j++) for (let k = 0; k < 2; k++) put(px + k, py + j, lit ? '!#ffe9a8' : '!#b98a2a');
+      if (lit) blend(px, py, '#ffd95a', 0.3);
+    }
+  }
   function claimCrew() {
     const name = ($('dn')?.value || '').toUpperCase().replace(/[^A-Z0-9 ]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14);
     if (!name) { note = 'give your crew a name first'; return render(); }
@@ -1797,6 +1817,7 @@
     }
     if (!inside() && city.quarter) {
       const [qx, qy] = city.quarter, [px, py] = P(qx, qy, 0);
+      if (quarterPath()) chips.push(drawPath);
       if (seen(px, py, 120)) {
         const crowd = city.vaults.slice(0, 6), crews = [me.crew ? [me.crew.name, me.crew.col] : ['YOUR CREW', '#2a3045'], ...CREWS];
         layer.push([qx + qy - 120, () => drawQuarter(qx, qy)]);
@@ -1943,6 +1964,6 @@
   $('loading').hidden = true;
   window.play = { me, KIT, SKINS, GEAR, TIERS, DECO, CITIES, STORES, people, market, rentOf, near, open, close, keys, travel, ping, pingHome, openChest, lvl, worth, save, homeOf,
     get acct() { return acct; }, get inside() { return inside(); }, get room() { return room; }, council: ROUNDS, get councilLeft() { return councilQ.length; }, hearLive, chat, aiName, greet, liveNow, spoke, get hello() { return hello; }, enterHome, leaveHome, roomAct, sellLot, ask,
-    get city() { return city; }, eventNow, claimCrew, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
+    get city() { return city; }, eventNow, claimCrew, quarterPath, qstat, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
   requestAnimationFrame(loop);
 })();

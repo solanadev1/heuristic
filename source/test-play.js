@@ -21,6 +21,7 @@ module.exports = async page => {
   await check('lots: a prime lot plus others, priced by size and place', `(() => { const p = play.city.plots, prime = p.find(l => l.prime);
     return p.length >= 3 && prime && prime.price > Math.min(...p.map(l => l.price)) && p.every(l => l.price >= 1 && /DOWNTOWN|TOWN|OUTSKIRTS/.test(l.label)); })()`);
   await check('some neighbours live in mansions', `play.CITIES.flatMap(c => c.houses || []).some(h => h.mansion)`);
+  await check('a new player sees a lit trail to the quarter before any stamp', `play.quarterPath() && play.me.stamps.size === 0`);
   await page.sleep(600);
   await page.shot(shot('play-start.png'));
 
@@ -215,6 +216,12 @@ module.exports = async page => {
   await page.run(`(() => { const [x, y] = play.city.quarter; play.me.x = x; play.me.y = y + 12; })()`);
   await page.sleep(900);
   await check('walking into the quarter stamps your passport', `play.me.stamps.has('neon') && play.city.glow > 0`);
+  await check('the first stamp brings a hello from a resident and ends the trail', `play.qstat.greets >= 1 && !play.quarterPath()`);
+  await page.run(`(() => { const [x, y] = play.city.quarter; play.me.x = x; play.me.y = y - 14; })()`);
+  await page.sleep(700);
+  await check('standing at the front of the stage makes the crowd cheer', `play.qstat.cheers >= 1`);
+  await page.run(`(() => { const [x, y] = play.city.quarter; play.me.x = x; play.me.y = y + 12; })()`);
+  await page.sleep(300);
   await check('E at the quarter is offered', `play.near()?.kind === 'quarter'`);
   await tap('KeyE');
   await check('E opens the quarter sheet saying the crowd is AI', `play.sheet?.kind === 'quarter' && /AI residents/.test(document.getElementById('sheet').textContent) && /PASSPORT/.test(document.getElementById('sheet').textContent)`);
