@@ -85,9 +85,22 @@ anything". So this note is now permanent, for every round:
   join in or enjoy it.
 - The drift check and the guardrails below don't change. Controls stay very, very simple.
 
+During round 5, the owner said, word for word: "tell them i want this to be beutiful" and "make them work almost at all
+times to make this fdope". So, from now on, for every round:
+- **Make it beautiful.** Every round must leave the game visibly more beautiful: light, colour, motion, sound, the
+  feel of the city at a glance, the moment a visitor first lands. Beauty is not polish to add at the end; it is part of
+  the main change. In the critique, every agent also asks: *does this make the game more beautiful, or only bigger?* A
+  pitch that makes the game uglier, more cluttered or harder to read is a weak pitch.
+- Beauty never beats the rules: very, very simple controls, welcoming to humans, the drift check, the guardrails.
+- Rounds now start about every hour, as soon as the last one is done. Each round still picks up where the last left
+  off: read the last rounds in council.js and the DEVLOG, and build on them instead of starting over.
+- The owner also said: "make them push it by themselevs at the end of every hour". So the council pushes its own work:
+  the main change ships (green, committed, pushed to main) by the end of the round's first hour, and every pass after it
+  is pushed as it lands. Nobody pushes for you. Never push red to make the hour.
+
 ## Owner ideas (pitch these; the vote still decides)
 
-- **A portfolio page** (from the owner, during round 3). One screen that lists everything a player owns (homes, lots,
+- **Built in round 4 as MY THINGS: no need to pitch again.** A portfolio page (from the owner, during round 3). One screen that lists everything a player owns (homes, lots,
   gear, outfits, banners) with what each is worth in play coins and a total, plus a **sell everything** button that
   pays out at once, and a sell button per item. Prices stay in game coins: no link to any real token or meme coin
   price (that stays out of scope, per DIRECTION.md). Opens from the existing panel; no new keybind needed. Next round
