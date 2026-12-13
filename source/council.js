@@ -141,5 +141,9 @@ const COUNCIL = [
     { who: "THREAD", text: "your first stamp now comes with a free outfit, so MY THINGS is never empty on minute one." },
     { who: "LEDGER", text: "one per player, saved. it is marked FREE GIFT, play only, and resells for 0.10 coins, so nobody farms it." },
     { who: "LUMEN", text: "shipped: first stamp, free outfit, a plain line on MY THINGS saying nothing there costs real money. tests green." },
+    { who: "LUMEN", text: "pass 3: category plaques won 2 votes to 1 each for the recent-sales line and sell motion." },
+    { who: "GRAIN", text: "outfits, gear, tools, homes and oddities each get a plaque with a pixel icon, a count and a worth, all play coins." },
+    { who: "THREAD", text: "a new player reads the page at a glance now." },
+    { who: "LUMEN", text: "shipped: MY THINGS grouped under plaques. test added, suite green." },
   ] },
 ];

@@ -1454,9 +1454,9 @@
   const RESALE = 0.5, GIFT_SALE = 0.1;
   function folioItems() {
     const out = [];
-    for (const [key, l] of Object.entries(me.lots)) out.push({ key: 'l:' + key, name: (key === me.homeKey ? 'HOME' : 'LOT ' + l.n) + ' · ' + cityOf(key).name, sub: `${l.tier < 0 ? 'EMPTY' : TIERS[l.tier].name} · ${l.label}`, pic: lotPic(l), worth: lotValue(l), sale: sellFor(l) });
-    for (const i of ALL) if (owns(i.id)) out.push({ key: 'i:' + i.id, name: i.name, sub: i.id === me.gift ? 'FREE GIFT · PLAY ONLY' : { tools: 'TOOL', skins: 'OUTFIT', gear: 'GEAR' }[i.cat], pic: look({ item: i.id }).pic, worth: i.id === me.gift ? GIFT_SALE : i.price, sale: i.id === me.gift ? GIFT_SALE : +(i.price * RESALE).toFixed(2), gift: i.id === me.gift });
-    me.extras.forEach((x, n) => out.push({ key: 'x:' + n, name: x.name, sub: 'ODDITY', pic: look(x).pic, worth: 1, sale: RESALE, ref: x }));
+    for (const [key, l] of Object.entries(me.lots)) out.push({ key: 'l:' + key, name: (key === me.homeKey ? 'HOME' : 'LOT ' + l.n) + ' · ' + cityOf(key).name, sub: `${l.tier < 0 ? 'EMPTY' : TIERS[l.tier].name} · ${l.label}`, pic: lotPic(l), worth: lotValue(l), sale: sellFor(l), cat: 'HOMES AND LOTS' });
+    for (const i of ALL) if (owns(i.id)) out.push({ key: 'i:' + i.id, name: i.name, sub: i.id === me.gift ? 'FREE GIFT · PLAY ONLY' : { tools: 'TOOL', skins: 'OUTFIT', gear: 'GEAR' }[i.cat], pic: look({ item: i.id }).pic, worth: i.id === me.gift ? GIFT_SALE : i.price, sale: i.id === me.gift ? GIFT_SALE : +(i.price * RESALE).toFixed(2), gift: i.id === me.gift, cat: { tools: 'TOOLS', skins: 'OUTFITS', gear: 'GEAR' }[i.cat] });
+    me.extras.forEach((x, n) => out.push({ key: 'x:' + n, name: x.name, sub: 'ODDITY', pic: look(x).pic, worth: 1, sale: RESALE, ref: x, cat: 'ODDITIES' }));
     return out;
   }
   const folioTotals = () => { const it = folioItems(); return { it, worth: it.reduce((a, o) => a + o.worth, 0), sale: it.reduce((a, o) => a + o.sale, 0) }; };
@@ -1512,7 +1512,7 @@
         <div class="dim">play coins only: no real money, no token, no price on any chain. land sells back at 80%, used things at half the shop price.</div>
         ${it.some(o => o.gift) ? '<div class="dim">your first thing, free for your first stamp. nothing here costs real money.</div>' : ''}
         <h4>FOR SALE</h4>
-        ${it.map(row1).join('') || '<div class="dim">you own nothing to sell · the shops and the lots have plenty</div>'}
+        ${['HOMES AND LOTS', 'OUTFITS', 'GEAR', 'TOOLS', 'ODDITIES'].map(c => { const g = it.filter(o => o.cat === c); return g.length ? `<div class="plaque"><span>${img(g[0].pic, 20)} ${c} · ${g.length}</span><em>WORTH ${sol(g.reduce((a, o) => a + o.worth, 0))} · PLAY COINS</em></div>${g.map(row1).join('')}` : ''; }).join('') || '<div class="dim">you own nothing to sell · the shops and the lots have plenty</div>'}
         <h4>KEPT · NOT FOR SALE</h4>
         ${keep('art:~medal', c ? esc(c.name) : 'NO BANNER YET', c ? 'YOUR CREW BANNER' : 'CLAIM ONE AT THE PLAZA')}
         ${keep('art:~medal', `PASSPORT · ${me.stamps.size} OF ${CITIES.length} STAMPS`, 'STAMPS ARE EARNED, NOT BOUGHT')}

@@ -376,6 +376,11 @@ module.exports = async page => {
   await page.run(`document.querySelector('[data-act="folioall"]').click(); document.querySelector('[data-act="folioyes"]').click()`);
   await check('confirmed, everything sells; banner and stamps stay; coins went up', `play.folioItems().length === 0 && play.me.skins.size === 0 && play.me.gear.size === 0 && play.me.kit.size === 0 && !!play.me.crew && play.me.wallet > ${fw0}`);
   await page.run(`play.close()`);
+  // pass 3: category plaques
+  await page.run(`(() => { const p = play; p.me.skins.add(p.SKINS[1].id); p.me.gear.add(p.GEAR[0].id); p.me.kit.add(p.KIT[0].id); p.open({ kind: 'folio' }); })()`);
+  await page.sleep(300);
+  await check('MY THINGS groups things under plaques (outfits, gear, tools) each with a count and a play-coins worth', `(() => { const q = [...document.querySelectorAll('#sheet .plaque')].map(e => e.textContent); return q.length >= 3 && q.some(t => /OUTFITS/.test(t)) && q.some(t => /GEAR/.test(t)) && q.some(t => /TOOLS/.test(t)) && q.every(t => /PLAY COINS/.test(t)); })()`);
+  await page.run(`play.close()`);
   // pass 2: a gift for the first stamp
   await page.run(`(() => { const p = play; p.me.gift = null; p.me.skins.clear(); p.me.stamps.clear(); p.me.gear.clear(); p.me.kit.clear(); p.me.extras.length = 0; p.close(); p.me.x = p.city.quarter[0]; p.me.y = p.city.quarter[1] - 22; })()`);
   await page.sleep(1500);
