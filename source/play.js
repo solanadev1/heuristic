@@ -441,13 +441,14 @@
     box(x - 38, y - 42, 1, 76, 24, 1, '#8a94c0', '#4a5272', '#323a56');
     box(x - 34, y - 40, 2, 68, 16, 5, '#6a7294', '#454c68', '#2e344c');
     box(x - 34, y - 40, 7, 68, 2, 28, '#171b2c', '#10131f', '#0b0d17');
-    for (const sx of [-35, 33]) { box(x + sx, y - 40, 7, 2, 2, 26, '#3a4260', '#262c44', '#1a1f33'); const [lx, ly] = P(x + sx + 1, y - 39, 34); for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) put(lx + i, ly + j, '!' + lamp); for (let r = 2; r < 9; r++) blend(lx, ly + r * 2, lamp, (0.05 + 0.13 * nightness()) * (1 - r / 9)); }
+    const ch = choreoNow();
+    for (const sx of [-35, 33]) { box(x + sx, y - 40, 7, 2, 2, 26, '#3a4260', '#262c44', '#1a1f33'); const [lx, ly] = P(x + sx + 1, y - 39, 34), lit = !ch.sway || ((clock * 2 | 0) + (sx < 0 ? 0 : 1)) % 2 === 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) put(lx + i, ly + j, lit ? '!' + lamp : shade(lamp, 0.35)); if (!lit) continue; for (let r = 2; r < 9; r++) blend(lx, ly + r * 2, lamp, (0.05 + 0.13 * nightness()) * (1 - r / 9)); }
     const [tx, ty] = P(x, y - 38, 26), sh = showNow();
     text(tx, ty - 26, sh.lines[0], '!' + lamp, { weight: 700, align: 'center' });
     text(tx, ty - 15, sh.lines[1], '!#ffffff', { weight: 700, align: 'center' });
     text(tx, ty - 4, 'AI HOST', '#8e99b8', { align: 'center' });
     const [px, py] = P(x, y - 32, 7);
-    if (perf) { const lift = Math.abs(Math.sin(clock * 6)) * 2 | 0; stamp(figure(perf, 'stand', 0.42), px, py - lift); aiMark(px, py - 30 - lift); }
+    if (perf) { const lift = Math.abs(Math.sin(clock * 6)) * 2 | 0, sw = ch.sway ? Math.round(Math.sin(clock * 3) * 3) : 0; stamp(figure(perf, 'stand', 0.42), px + sw, py - lift); aiMark(px + sw, py - 30 - lift); }
   }
   function drawBanner(x, y, col, lit) {
     box(x - 1, y - 1, 0, 2, 2, 26, '#3a4260', '#262c44', '#1a1f33');
@@ -583,11 +584,14 @@
     el.innerHTML = `<img alt="" src="${stampPic(c, true)}"><div>STAMPED · ${esc(c.name)}</div>`;
     document.body.appendChild(el); setTimeout(() => el.remove(), 2400);
   }
+  // event choreography (pass 19): each hourly event has its own calm motion. stage set: the host sways and the stage lamps trade off.
+  // quiz night: the crowd hops when an answer is revealed. market night: the stall lanterns swing. two or three small moves each, nothing flashes.
+  const choreoNow = (e = eventNow(), t = Date.now()) => ({ sway: e === 'STAGE SET', hands: e === 'QUIZ NIGHT' && showNow(e, t).lines[0] === 'ANSWER', swing: e === 'MARKET NIGHT' });
   let lastShow = null;
   function drawStall(x, y, col, lit) {
     box(x - 6, y - 5, 0, 12, 10, 8, '#3a4260', '#262c44', '#1a1f33');
     box(x - 7, y - 6, 8, 14, 12, 2, col, shade(col, 0.68), shade(col, 0.46));
-    const [lx, ly] = P(x, y + 6, 6);
+    const [lx0, ly] = P(x, y + 6, 6), lx = lx0 + (lit ? Math.round(Math.sin(clock * 2 + x) * 2) : 0);
     for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) put(lx + i, ly + j, lit ? '!#ffe9a8' : '#5a6080');
     if (lit) for (let r = 2; r < 8; r++) blend(lx, ly + r, '#ffd95a', 0.18 * (1 - r / 8));
   }
@@ -1991,12 +1995,13 @@
       if (seen(px, py, 120)) {
         const crowd = city.vaults.slice(0, 6), c0 = crewInfo(0), crews = [c0[2] === false ? ['YOUR CREW', '#2a3045'] : [c0[0], c0[1]], ...CREWS];
         qstat.marks = 0;
+        const hands = choreoNow().hands;
         layer.push([qx + qy - 120, () => drawQuarter(qx, qy)]);
         layer.push([qx + qy - 36, () => drawStage(qx, qy, crowd[5]?.look)]);
         [[-54, 12, '#ff8a3a'], [54, 14, '#4da8ff']].forEach(([ox, oy, col]) => layer.push([qx + ox + qy + oy, () => drawStall(qx + ox, qy + oy, col, eventNow() === 'MARKET NIGHT')]));
         layer.push([qx + qy + 20, () => drawGlowPillar(qx + 52, qy - 20, city.glow || 0)]);
         crews.forEach(([nm, col], i) => { const bx = qx - 42 + i * 28, by = qy + 34; layer.push([bx + by, () => drawBanner(bx, by, col, i > 0 || c0[2] !== false)]); });
-        city.crowd.forEach((w, i) => { const v = crowd[i]; if (!v) return; const [fx, fy] = P(qx + w.x, qy + w.y, 1), bob = w.mv ? Math.abs(Math.sin(clock * 10 + i)) * 2 | 0 : Math.abs(Math.sin(clock * 3 + i * 1.7)) * 1.5 | 0;
+        city.crowd.forEach((w, i) => { const v = crowd[i]; if (!v) return; const [fx, fy] = P(qx + w.x, qy + w.y, 1), bob = (w.mv ? Math.abs(Math.sin(clock * 10 + i)) * 2 | 0 : Math.abs(Math.sin(clock * 3 + i * 1.7)) * 1.5 | 0) + (hands ? Math.abs(Math.sin(clock * 7 + i)) * 4 | 0 : 0);
           layer.push([qx + w.x + qy + w.y + 6, () => { shadow(fx, fy, 6); stamp(figure(v.look, w.mv && w.dy < 0 ? 'back' : 'stand', 0.42), fx, fy - bob); aiMark(fx, fy - 30 - bob); }]);
           if (Math.hypot(me.x - (qx + w.x), me.y - (qy + w.y)) < 26) chips.push(() => chip(fx, fy - 34, `AI · ${v.owner.name}`, '#8fd3ff')); });
         chips.push(() => {
@@ -2149,6 +2154,6 @@
   $('loading').hidden = true;
   window.play = { me, KIT, SKINS, GEAR, TIERS, DECO, CITIES, STORES, people, market, rentOf, near, open, close, keys, travel, ping, pingHome, openChest, lvl, worth, save, homeOf,
     get acct() { return acct; }, get inside() { return inside(); }, get room() { return room; }, council: ROUNDS, get councilLeft() { return councilQ.length; }, hearLive, chat, aiName, greet, liveNow, spoke, get hello() { return hello; }, enterHome, leaveHome, roomAct, sellLot, ask,
-    get city() { return city; }, eventNow, stampFxAt: () => stampFx.t0, quarterCaption, get walkTo() { return walkTo; }, qreset: () => { nextCheer = 0; nextQ = 0; lastShow = null; }, showNow, markerPixel: () => { const [x, y] = P(...city.quarter, 0), k = MAPW / W; return [...mini.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data]; }, EVENTS, crewInfo, invite, inviteLink, cleanCrew, nextEvent, nightness, hourWord, claimCrew, quarterPath, qstat, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
+    get city() { return city; }, eventNow, choreoNow, stampFxAt: () => stampFx.t0, quarterCaption, get walkTo() { return walkTo; }, qreset: () => { nextCheer = 0; nextQ = 0; lastShow = null; }, showNow, markerPixel: () => { const [x, y] = P(...city.quarter, 0), k = MAPW / W; return [...mini.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data]; }, EVENTS, crewInfo, invite, inviteLink, cleanCrew, nextEvent, nightness, hourWord, claimCrew, quarterPath, qstat, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
   requestAnimationFrame(loop);
 })();

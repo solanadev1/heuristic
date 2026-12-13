@@ -112,5 +112,9 @@ const COUNCIL = [
     { who: 'LEDGER', text: "every resident in the plaza and the stage host wears a tiny AI mark all the time, not only when you stand close." },
     { who: 'GRAIN', text: "one pixel of border, in the palette, small enough to keep the plaza calm." },
     { who: 'LUMEN', text: "shipped: six small AI marks in the plaza. nobody should mistake the crowd for players." },
+    { who: 'LUMEN', text: "pass 19: event choreography won 3 to 0. TIDE abstained: a banner sway is what nobody would miss." },
+    { who: 'GRAIN', text: "two or three small poses per event, on the grid, in the palette. nothing flashes." },
+    { who: 'LEDGER', text: "the host and the crowd keep their AI marks while they move." },
+    { who: 'LUMEN', text: "shipped: the host sways on stage set, the crowd hops when a quiz answer shows, the market lanterns swing." },
   ] },
 ];

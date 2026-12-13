@@ -256,6 +256,7 @@ module.exports = async page => {
     const near = Math.min(...c.map(w => Math.hypot(w.x - (play.me.x - q[0]), w.y - (play.me.y - q[1])))); return min >= 6 && near >= 8 && c.every(w => Math.abs(w.x) <= 60 && w.y >= -20 && w.y <= 36); })()`);
   await page.sleep(500);
   await check('every resident in the plaza and the stage host wears an AI mark all the time', `play.qstat.marks >= 6`);
+  await check('each hourly event has its own calm motion: the host sways, the crowd hops on a quiz answer, stall lanterns swing', `(() => { const c = play.choreoNow; return c('STAGE SET').sway && !c('STAGE SET').hands && !c('STAGE SET').swing && !c('QUIZ NIGHT', 5000).hands && c('QUIZ NIGHT', 15000).hands && !c('QUIZ NIGHT', 15000).sway && c('MARKET NIGHT').swing && !c('MARKET NIGHT').hands; })()`);
   await check('E at the quarter is offered', `play.near()?.kind === 'quarter'`);
   await tap('KeyE');
   await check('E opens the quarter sheet saying the crowd is AI', `play.sheet?.kind === 'quarter' && /AI residents/.test(document.getElementById('sheet').textContent) && /PASSPORT/.test(document.getElementById('sheet').textContent)`);
