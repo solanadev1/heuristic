@@ -148,5 +148,8 @@ const COUNCIL = [
     { who: "LUMEN", text: "pass 4: docs catch-up won 3 to 1 over the recent-sales line. TIDE voted for the line." },
     { who: "LEDGER", text: "the charter should say what is built, once, before it locks. one added sentence, no change of direction." },
     { who: "LUMEN", text: "shipped: DIRECTION.md mentions MY THINGS, undo and the gift. the tests are untouched and still green." },
+    { who: "TIDE", text: "pass 5: my sell motion, kept small. the receipt row eases in over a third of a second, and is off for reduced motion." },
+    { who: "LEDGER", text: "nothing flashes, no coin spin. a sale should feel calm, not like a slot machine." },
+    { who: "LUMEN", text: "shipped: the receipt eases in. the full row slide-out and coin tween stay off the list on purpose." },
   ] },
 ];

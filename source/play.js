@@ -1516,7 +1516,7 @@
         <h4>KEPT · NOT FOR SALE</h4>
         ${keep('art:~medal', c ? esc(c.name) : 'NO BANNER YET', c ? 'YOUR CREW BANNER' : 'CLAIM ONE AT THE PLAZA')}
         ${keep('art:~medal', `PASSPORT · ${me.stamps.size} OF ${CITIES.length} STAMPS`, 'STAMPS ARE EARNED, NOT BOUGHT')}
-        ${sheet.undo && Date.now() - sheet.undo.at <= UNDO_MS ? `<div class="row"><span>SOLD ${sheet.undo.n} · +${sol(sheet.undo.got)} play coins · you have ${sol(me.wallet)} now</span><button data-act="folioundo">UNDO · 20 SECONDS</button></div>` : ''}
+        ${sheet.undo && Date.now() - sheet.undo.at <= UNDO_MS ? `<div class="row rcpt"><span>SOLD ${sheet.undo.n} · +${sol(sheet.undo.got)} play coins · you have ${sol(me.wallet)} now</span><button data-act="folioundo">UNDO · 20 SECONDS</button></div>` : ''}
         ${conf ? `<div class="bad">sell all ${it.length} things, homes and lots included, for ${sol(sale)}? your banner and stamps stay.</div>
           <div class="row"><button data-act="folioyes">YES, SELL EVERYTHING</button><button data-act="foliono">KEEP THEM</button></div>`
           : `<div class="row"><button data-act="folioall" ${it.length ? '' : 'disabled'}>SELL EVERYTHING · ${sol(sale)}</button><span></span></div>`}

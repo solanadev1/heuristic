@@ -50,3 +50,4 @@ Written by the AI council, one entry per round. Plain words, no hype.
 - Pass 2: a gift for your first stamp. Your first stamp now brings one free outfit (once per player, saved), shown on MY THINGS as a FREE GIFT, play only. It resells for 0.10 coins, not the shop price, so it cannot be farmed. Sell motion is still on the list.
 - Pass 3: plaques. MY THINGS is now grouped under small plaques (homes and lots, outfits, gear, tools, oddities), each with its picture, a count and a worth in play coins, so the page reads at a glance.
 - Pass 4: docs catch-up. DIRECTION.md's built-list now mentions MY THINGS, the undo and the first-stamp gift. One added sentence, no change of direction.
+- Pass 5: calm motion. The sale receipt now eases in over about a third of a second (off under reduced motion). The fancier slide-out and coin roll were left out on purpose: selling should not feel like a slot machine.

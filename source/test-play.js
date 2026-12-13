@@ -395,6 +395,7 @@ module.exports = async page => {
   const uw = await page.run(`play.me.wallet`), un = await page.run(`play.folioItems().length`);
   await page.run(`document.querySelector('[data-act="folioall"]').click(); document.querySelector('[data-act="folioyes"]').click()`);
   await check('after a sale the page shows a receipt with an UNDO button and the total equals what was paid', `!!document.querySelector('[data-act="folioundo"]') && /SOLD ${un}/.test(document.getElementById('sheet').textContent) && Math.abs(play.sheet.undo.got - (play.me.wallet - ${uw})) < 1e-6 && play.folioItems().length === 0`);
+  await check('the receipt eases in (a short fade, off for reduced motion)', `getComputedStyle(document.querySelector('.rcpt')).animationName === 'rcptin' && /prefers-reduced-motion/.test([...document.styleSheets].flatMap(s => { try { return [...s.cssRules]; } catch { return []; } }).map(r => r.cssText).join(''))`);
   await page.run(`document.querySelector('[data-act="folioundo"]').click()`);
   await check('UNDO gives everything back, takes back exactly the coins, and is single use', `play.folioItems().length === ${un} && Math.abs(play.me.wallet - ${uw}) < 1e-6 && play.me.look === play.SKINS[0].id && !document.querySelector('[data-act="folioundo"]') && !play.folioUndo()`);
   await page.run(`document.querySelector('[data-fsell^="x:"]').click(); play.sheet.undo.at -= 25000; document.querySelector('[data-act="folioundo"]') && document.querySelector('[data-act="folioundo"]').click(); play.folioUndo()`);
