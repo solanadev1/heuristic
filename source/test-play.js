@@ -301,6 +301,26 @@ module.exports = async page => {
   await check('a resident welcomes the friend and says it is a bot', `play.qstat.greets >= 1`);
   await page.run(`play.me.crew = { name: 'MY CREW', col: '#ff8a3a' }`);
   await check('your own invite link carries only your crew name and colour', `/[?]crew=MY%20CREW&c=1$/.test(play.inviteLink()) && !/address|wallet|key/i.test(play.inviteLink())`);
+  // tap to walk (pass 13): touch taps walk you there, mouse clicks do not, any key cancels, tapping the E prompt uses it
+  await page.run(`(() => { const [x, y] = play.city.quarter; play.me.x = x - 20; play.me.y = y + 30; })()`);
+  await page.sleep(500);
+  const tapAt = async (type, dx, dy) => page.run(`(() => { const r = document.getElementById('world').getBoundingClientRect(), x = play.me.x + ${dx}, y = play.me.y + ${dy}, [sx, sy] = P(x, y, 0);
+    document.getElementById('world').dispatchEvent(new PointerEvent('pointerdown', { pointerType: '${type}', clientX: r.left + sx * 2, clientY: r.top + sy * 2, bubbles: true })); return [x, y]; })()`);
+  await tapAt('mouse', 30, 0);
+  await check('a mouse click does not walk you (desktop is unchanged)', `play.walkTo === null`);
+  const [tx, ty] = await tapAt('touch', 30, 0);
+  await check('a touch tap on open ground sets a walk target', `!!play.walkTo && Math.hypot(play.walkTo.x - ${tx}, play.walkTo.y - ${ty}) < 3`);
+  await page.sleep(1800);
+  await check('you walk to where you tapped and stop', `Math.hypot(play.me.x - ${tx}, play.me.y - ${ty}) < 5 && play.walkTo === null`);
+  await tapAt('touch', -30, 0);
+  await page.sleep(100);
+  await key('keydown', 'KeyD'); await page.sleep(150); await key('keyup', 'KeyD');
+  await check('pressing a key cancels a tap walk', `play.walkTo === null`);
+  await page.run(`(() => { const [x, y] = play.city.quarter; play.me.x = x; play.me.y = y + 12; })()`);
+  await page.sleep(500);
+  await page.run(`document.getElementById('prompt').click()`);
+  await check('tapping the E prompt opens what is in front of you', `play.sheet?.kind === 'quarter'`);
+  await page.run(`play.close()`);
   // phone fit (pass 11): the quarter and crew panels fit a 390px screen
   await page.size(390, 844);
   await page.sleep(400);

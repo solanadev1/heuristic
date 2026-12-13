@@ -725,9 +725,24 @@
     if (sx < 14 || sx > W - 14 || sy < 40 || sy > H - 6) return true;
     return city.solids.some(hit) || city.live.some(hit);
   };
+  // tap to walk (pass 13): on a touch screen, tap the ground and you walk there; tap the E prompt to use what is in front of you.
+  // a mouse and the keys work exactly as before, and any key press cancels a walk.
+  let walkTo = null;
+  function walkStep(dt) {
+    const dx = walkTo.x - me.x, dy = walkTo.y - me.y, d = Math.hypot(dx, dy);
+    if (d < 3) { walkTo = null; me.moving = false; return; }
+    const step = Math.min(d, SPEED * dt * (has('sneakers') ? 4 / 3 : 1)), mx = dx / d * step, my = dy / d * step;
+    const before = [me.x, me.y];
+    if (!blocked(me.x + mx, me.y)) me.x += mx;
+    if (!blocked(me.x, me.y + my)) me.y += my;
+    me.moving = true; me.up = dx + dy < 0;
+    if (me.x === before[0] && me.y === before[1]) { walkTo = null; me.moving = false; }
+  }
   function walk(dt) {
     const ax = (keys.has('ArrowRight') || keys.has('KeyD')) - (keys.has('ArrowLeft') || keys.has('KeyA'));
     const ay = (keys.has('ArrowDown') || keys.has('KeyS')) - (keys.has('ArrowUp') || keys.has('KeyW'));
+    if ((ax || ay) && walkTo) walkTo = null;
+    if (!ax && !ay && walkTo && !sheet && !inside()) return walkStep(dt);
     me.moving = !!(ax || ay) && !sheet;
     if (!me.moving) return;
     // screen direction to world direction: screen right is +x -y, screen down is +x +y
@@ -809,6 +824,18 @@
     if (sheet) close();
     document.querySelectorAll('.pop.open').forEach(p => togglePop(p.id));
     bigMap(false);
+  });
+
+  document.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'touch' || sheet || busy || inside() || e.target.closest('#sheet, .pop, .dock, .map, .chip, #hud, #ticker, #prompt, #hint, input, button')) return;
+    const r = world.getBoundingClientRect(), [x, y] = gx((e.clientX - r.left) / ZOOM, (e.clientY - r.top) / ZOOM);
+    if (!blocked(x, y)) walkTo = { x, y };
+  });
+  $('prompt').addEventListener('click', () => {
+    const n = near(); if (!n || sheet) return;
+    if (n.kind === 'chest') return openChest(n.ch);
+    if (n.kind === 'room') return roomAct(n.f);
+    open(n);
   });
 
   // ---------- world chat (simulated: the other runners are bots until there is a server) ----------
@@ -1945,6 +1972,7 @@
     layer.sort((a, b) => a[0] - b[0]).forEach(([z, f]) => { over.z = z; f(); });
     over.z = 1e9;
     chips.forEach(f => f());
+    if (walkTo) { const [wx, wy] = P(walkTo.x, walkTo.y, 0); ring(wx, wy, 5 + Math.sin(clock * 8) * 1.5, '!#ffd95a'); }
     // the ping: a pillar where it is, an arrow by you that points there
     if (me.ping) {
       const [px, py] = P(me.ping.x, me.ping.y, 0), t = clock * 1.5 % 1;
@@ -2076,6 +2104,6 @@
   $('loading').hidden = true;
   window.play = { me, KIT, SKINS, GEAR, TIERS, DECO, CITIES, STORES, people, market, rentOf, near, open, close, keys, travel, ping, pingHome, openChest, lvl, worth, save, homeOf,
     get acct() { return acct; }, get inside() { return inside(); }, get room() { return room; }, council: ROUNDS, get councilLeft() { return councilQ.length; }, hearLive, chat, aiName, greet, liveNow, spoke, get hello() { return hello; }, enterHome, leaveHome, roomAct, sellLot, ask,
-    get city() { return city; }, eventNow, quarterCaption, qreset: () => { nextCheer = 0; nextQ = 0; lastShow = null; }, showNow, markerPixel: () => { const [x, y] = P(...city.quarter, 0), k = MAPW / W; return [...mini.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data]; }, EVENTS, crewInfo, invite, inviteLink, cleanCrew, nextEvent, nightness, hourWord, claimCrew, quarterPath, qstat, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
+    get city() { return city; }, eventNow, quarterCaption, get walkTo() { return walkTo; }, qreset: () => { nextCheer = 0; nextQ = 0; lastShow = null; }, showNow, markerPixel: () => { const [x, y] = P(...city.quarter, 0), k = MAPW / W; return [...mini.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data]; }, EVENTS, crewInfo, invite, inviteLink, cleanCrew, nextEvent, nightness, hourWord, claimCrew, quarterPath, qstat, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
   requestAnimationFrame(loop);
 })();

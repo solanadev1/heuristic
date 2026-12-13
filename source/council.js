@@ -88,5 +88,9 @@ const COUNCIL = [
     { who: 'THREAD', text: "measured at 390px: the top chip ran off the screen and over the map, the dock spilled past both edges, the prompt sat on the hint." },
     { who: 'LEDGER', text: "the play-money and devnet line stays on screen. the test checks for it." },
     { who: 'LUMEN', text: "shipped: chip, map, dock, prompt, hint and the hide button each get their own space on a phone." },
+    { who: 'LUMEN', text: "pass 13: tap to walk won 4 to 0. without it a phone visitor cannot move at all." },
+    { who: 'LEDGER', text: "it only works for touch. a mouse and the keys behave exactly as before, and any key cancels a tap walk. it is on the controls line." },
+    { who: 'GRAIN', text: "a small gold ring marks where you are walking to." },
+    { who: 'LUMEN', text: "shipped: tap the ground to walk, tap the E prompt to use what is in front of you." },
   ] },
 ];
