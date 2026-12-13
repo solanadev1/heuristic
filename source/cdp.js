@@ -1,7 +1,8 @@
 // Drive a private headless Edge over the DevTools protocol.
 // node cdp.js <steps.js>   where steps.js exports async (page) => {}
 const { spawn } = require('child_process'), fs = require('fs'), path = require('path');
-const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+// BROWSER overrides the path to any Chromium build (Linux cloud runs use it)
+const EDGE = process.env.BROWSER || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 (async () => {
