@@ -254,6 +254,8 @@ module.exports = async page => {
   await page.sleep(2500);
   await check('residents piled on one spot spread out, keep their distance from each other and from you, and stay on the plaza', `(() => { const c = play.city.crowd, q = play.city.quarter; let min = 99; for (let i = 0; i < c.length; i++) for (let j = i + 1; j < c.length; j++) min = Math.min(min, Math.hypot(c[i].x - c[j].x, c[i].y - c[j].y));
     const near = Math.min(...c.map(w => Math.hypot(w.x - (play.me.x - q[0]), w.y - (play.me.y - q[1])))); return min >= 6 && near >= 8 && c.every(w => Math.abs(w.x) <= 60 && w.y >= -20 && w.y <= 36); })()`);
+  await page.sleep(500);
+  await check('every resident in the plaza and the stage host wears an AI mark all the time', `play.qstat.marks >= 6`);
   await check('E at the quarter is offered', `play.near()?.kind === 'quarter'`);
   await tap('KeyE');
   await check('E opens the quarter sheet saying the crowd is AI', `play.sheet?.kind === 'quarter' && /AI residents/.test(document.getElementById('sheet').textContent) && /PASSPORT/.test(document.getElementById('sheet').textContent)`);

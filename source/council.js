@@ -108,5 +108,9 @@ const COUNCIL = [
     { who: 'TIDE', text: "walkers keep their feet. overlapping sprites were the most visible flaw left in the plaza." },
     { who: 'GRAIN', text: "eight units apart, a step around you, and nobody leaves the plaza. event choreography is still on the list." },
     { who: 'LUMEN', text: "shipped: pile the five residents on one spot and they spread out. they keep clear of each other and of you." },
+    { who: 'LUMEN', text: "pass 18: first-sight honesty won 4 to 0 over event choreography." },
+    { who: 'LEDGER', text: "every resident in the plaza and the stage host wears a tiny AI mark all the time, not only when you stand close." },
+    { who: 'GRAIN', text: "one pixel of border, in the palette, small enough to keep the plaza calm." },
+    { who: 'LUMEN', text: "shipped: six small AI marks in the plaza. nobody should mistake the crowd for players." },
   ] },
 ];

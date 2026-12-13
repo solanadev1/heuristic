@@ -447,7 +447,7 @@
     text(tx, ty - 15, sh.lines[1], '!#ffffff', { weight: 700, align: 'center' });
     text(tx, ty - 4, 'AI HOST', '#8e99b8', { align: 'center' });
     const [px, py] = P(x, y - 32, 7);
-    if (perf) stamp(figure(perf, 'stand', 0.42), px, py - (Math.abs(Math.sin(clock * 6)) * 2 | 0));
+    if (perf) { const lift = Math.abs(Math.sin(clock * 6)) * 2 | 0; stamp(figure(perf, 'stand', 0.42), px, py - lift); aiMark(px, py - 30 - lift); }
   }
   function drawBanner(x, y, col, lit) {
     box(x - 1, y - 1, 0, 2, 2, 26, '#3a4260', '#262c44', '#1a1f33');
@@ -548,6 +548,14 @@
       const st = Math.min(d, 14 * dt); c.x += dx / d * st; c.y += dy / d * st; c.dy = dy; c.mv = true;
     }
   }
+  // first-sight honesty (pass 18): every resident in the plaza, and the stage host, wears a tiny AI mark all the time,
+  // so nobody can mistake the crowd for players.
+  function aiMark(x, y) {
+    for (let j = 0; j < 7; j++) for (let i = -6; i <= 6; i++) put(x + i, y + j, '#0b0d17');
+    for (let i = -6; i <= 6; i++) { put(x + i, y - 1, '#4a6a9a'); put(x + i, y + 7, '#4a6a9a'); }
+    text(x, y - 1, 'AI', '!#8fd3ff', { size: 6, weight: 700, align: 'center' });
+    qstat.marks++;
+  }
   // the passport card (pass 6): each city's stamp is a small picture on a 24 by 24 grid, in the city's own two colours.
   // earned stamps are lit, the rest are grey outlines. drawn once and kept.
   const stampArt = {};
@@ -584,7 +592,7 @@
     if (lit) for (let r = 2; r < 8; r++) blend(lx, ly + r, '#ffd95a', 0.18 * (1 - r / 8));
   }
   let nextQ = 0, nextCheer = 0, welcomed = false;
-  const qstat = { greets: 0, cheers: 0, shows: 0 };
+  const qstat = { greets: 0, cheers: 0, shows: 0, marks: 0 };
   // the first-minute welcome: until your first stamp, a trail of lit dots runs from you to the plaza and a resident says hello
   // one calm line that says what this place is, until your first stamp (pass 10)
   const quarterCaption = () => me.stamps.size === 0 ? 'A DISTRICT FOR COMMUNITIES · STAMPS ARE FREE · DEVNET' : '';
@@ -1982,13 +1990,14 @@
       if (quarterPath()) chips.push(drawPath);
       if (seen(px, py, 120)) {
         const crowd = city.vaults.slice(0, 6), c0 = crewInfo(0), crews = [c0[2] === false ? ['YOUR CREW', '#2a3045'] : [c0[0], c0[1]], ...CREWS];
+        qstat.marks = 0;
         layer.push([qx + qy - 120, () => drawQuarter(qx, qy)]);
         layer.push([qx + qy - 36, () => drawStage(qx, qy, crowd[5]?.look)]);
         [[-54, 12, '#ff8a3a'], [54, 14, '#4da8ff']].forEach(([ox, oy, col]) => layer.push([qx + ox + qy + oy, () => drawStall(qx + ox, qy + oy, col, eventNow() === 'MARKET NIGHT')]));
         layer.push([qx + qy + 20, () => drawGlowPillar(qx + 52, qy - 20, city.glow || 0)]);
         crews.forEach(([nm, col], i) => { const bx = qx - 42 + i * 28, by = qy + 34; layer.push([bx + by, () => drawBanner(bx, by, col, i > 0 || c0[2] !== false)]); });
         city.crowd.forEach((w, i) => { const v = crowd[i]; if (!v) return; const [fx, fy] = P(qx + w.x, qy + w.y, 1), bob = w.mv ? Math.abs(Math.sin(clock * 10 + i)) * 2 | 0 : Math.abs(Math.sin(clock * 3 + i * 1.7)) * 1.5 | 0;
-          layer.push([qx + w.x + qy + w.y + 6, () => { shadow(fx, fy, 6); stamp(figure(v.look, w.mv && w.dy < 0 ? 'back' : 'stand', 0.42), fx, fy - bob); }]);
+          layer.push([qx + w.x + qy + w.y + 6, () => { shadow(fx, fy, 6); stamp(figure(v.look, w.mv && w.dy < 0 ? 'back' : 'stand', 0.42), fx, fy - bob); aiMark(fx, fy - 30 - bob); }]);
           if (Math.hypot(me.x - (qx + w.x), me.y - (qy + w.y)) < 26) chips.push(() => chip(fx, fy - 34, `AI · ${v.owner.name}`, '#8fd3ff')); });
         chips.push(() => {
           const [cx, cy] = P(qx, qy - 40, 44);
