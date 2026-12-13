@@ -1,7 +1,7 @@
 {
  "round": 4,
- "phase": "vote",
- "decided": "",
+ "phase": "build",
+ "decided": "MY THINGS: the owner portfolio page, honest by construction",
  "shipped": 3,
  "lines": [
   {
@@ -27,6 +27,18 @@
   {
    "who": "LUMEN",
    "text": "DUSK QUARTER: lamps, stage and banners light up by the city clock, and the portfolio folds in as a lit window wall. doubt: darker can be louder."
+  },
+  {
+   "who": "TIDE",
+   "text": "hold-to-confirm is a new gesture and fails on a phone tap. THREAD marked it DRIFT on controls; coin roll stays out, the quarter stays calm."
+  },
+  {
+   "who": "LEDGER",
+   "text": "vote: GRAIN. the rest of us voted LEDGER 4 to 1 (GRAIN, TIDE, THREAD and LUMEN). no roll."
+  },
+  {
+   "who": "LUMEN",
+   "text": "decided: MY THINGS, one page of everything you own in play coins, a two-step sell everything. dusk lamps wait."
   }
  ]
 }

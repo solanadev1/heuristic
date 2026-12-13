@@ -358,6 +358,24 @@ module.exports = async page => {
   await page.sleep(500);
   await check('on a 390px phone the crew board fits too', fit);
   await page.run(`play.close()`);
+  // MY THINGS (round 4): the portfolio page
+  await page.run(`(() => { const p = play; p.me.crew = { name: 'TESTERS', col: '#ffd95a' }; p.me.skins.add(p.SKINS[0].id); p.me.gear.add(p.GEAR[0].id); p.me.kit.add(p.KIT[0].id); p.me.extras.push({ name: 'ODD THING', says: 'x' }); p.close(); p.open({ kind: 'folio' }); })()`);
+  await page.sleep(400);
+  await check('MY THINGS lists outfit, gear, tool, oddity with a worth, a total and a play-coins-only line', `(() => { const t = document.getElementById('sheet').textContent; return play.sheet.kind === 'folio' && play.folioItems().length >= 4 && /WORTH/.test(t) && /SELLS FOR/.test(t) && /play coins only/i.test(t) && document.querySelectorAll('[data-fsell]').length >= 4; })()`);
+  await check('the crew banner and stamps are shown as NOT FOR SALE and have no sell button', `(() => { const t = document.getElementById('sheet').textContent; return /TESTERS/.test(t) && (t.match(/NOT FOR SALE/g) || []).length >= 2 && !play.folioItems().some(o => /TESTERS|STAMP/.test(o.name)); })()`);
+  await check('every used thing sells for less than it is worth, so a buy and sell loop only loses coins', `play.folioItems().every(o => o.sale < o.worth)`);
+  await check('MY THINGS fits a 390px phone with thumb-sized buttons', fit);
+  await page.shot(shot('play-folio.png'));
+  const fw0 = await page.run(`play.me.wallet`), fn0 = await page.run(`play.folioItems().length`);
+  await page.run(`document.querySelector('[data-fsell^="x:"]').click()`);
+  await check('selling one thing pays its price once and removes it', `play.folioItems().length === ${fn0} - 1 && play.me.wallet > ${fw0} && play.me.extras.length === 0`);
+  await page.run(`document.querySelector('[data-act="folioall"]').click()`);
+  await check('SELL EVERYTHING needs a second press: the first only asks, naming what goes', `play.folioItems().length === ${fn0} - 1 && /YES, SELL/.test(document.getElementById('sheet').textContent)`);
+  await page.run(`document.querySelector('[data-act="foliono"]').click()`);
+  await check('KEEP THEM backs out and sells nothing', `play.folioItems().length === ${fn0} - 1`);
+  await page.run(`document.querySelector('[data-act="folioall"]').click(); document.querySelector('[data-act="folioyes"]').click()`);
+  await check('confirmed, everything sells; banner and stamps stay; coins went up', `play.folioItems().length === 0 && play.me.skins.size === 0 && play.me.gear.size === 0 && play.me.kit.size === 0 && !!play.me.crew && play.me.wallet > ${fw0}`);
+  await page.run(`play.close()`);
   await check('no page errors', `true`);
   console.log(page.errors.length ? 'ERRORS ' + page.errors.join(' | ') : 'no errors');
   console.log(bad ? `play: ${bad} failed` : 'play ok');

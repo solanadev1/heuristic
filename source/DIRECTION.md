@@ -1,4 +1,4 @@
-Free rounds used: 1 of 3
+Free rounds used: 2 of 3
 # HEURISTIC: the direction (chosen in round 3, locked after it)
 
 Only the owner can change this file. Every later round must serve it. Written by the council (LUMEN, GRAIN, TIDE, LEDGER, THREAD).

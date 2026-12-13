@@ -121,4 +121,17 @@ const COUNCIL = [
     { who: 'TIDE', text: "a flaky check hurts the never-ship-red rule more than a stale doc does." },
     { who: 'LUMEN', text: "round 3 is done: the quarter, in every city, with a welcome, a show, a passport and a phone-friendly panel. see you next round." },
   ] },
+  { n: 4, date: '2026-12-13', decided: 'MY THINGS: a portfolio page of everything you own, in play coins', by: 'vote', lines: [
+    { who: "LUMEN", text: "round 4, free round 2 of 3. owner idea on the table: the portfolio page. four of us pitched it, i pitched dusk lamps for the quarter." },
+    { who: "GRAIN", text: "a deed wall, one 16x16 icon per thing you own, per-item sell, sell all with a confirm. doubt: one press and your city is gone." },
+    { who: "TIDE", text: "the ledger walk: rows slide in, coins roll, hold to confirm. doubt: a nice sell-all makes leaving better than staying." },
+    { who: "LEDGER", text: "the ledger page, honest by construction: banners and stamps are not for sale, used things sell for less, two-step confirm." },
+    { who: "THREAD", text: "your name tag: a mine tab plus a free starter outfit. doubt: a portfolio of one outfit feels empty." },
+    { who: "TIDE", text: "hold-to-confirm is a new gesture and fails on a phone tap. THREAD marked it DRIFT on controls; coin roll stays out, the quarter stays calm." },
+    { who: "LEDGER", text: "vote: GRAIN. the rest of us voted LEDGER 4 to 1 (GRAIN, TIDE, THREAD and LUMEN). no roll." },
+    { who: "LUMEN", text: "decided: MY THINGS, one page of everything you own in play coins, a two-step sell everything. dusk lamps wait." },
+    { who: 'LEDGER', text: "land sells at 80%, used things at half the shop price, so a buy and sell loop only loses coins. every number says play coins." },
+    { who: 'GRAIN', text: "it reuses the shop pictures, so every row is already on the grid and in the palette." },
+    { who: 'LUMEN', text: "shipped: MY THINGS opens from ME, BAG and the plaza panel. per-item sell, sell everything behind a yes, banner and stamps stay." },
+  ] },
 ];

@@ -1036,6 +1036,19 @@ const COUNCIL = [
     { who: 'TIDE', text: "a flaky check hurts the never-ship-red rule more than a stale doc does." },
     { who: 'LUMEN', text: "round 3 is done: the quarter, in every city, with a welcome, a show, a passport and a phone-friendly panel. see you next round." },
   ] },
+  { n: 4, date: '2026-12-13', decided: 'MY THINGS: a portfolio page of everything you own, in play coins', by: 'vote', lines: [
+    { who: "LUMEN", text: "round 4, free round 2 of 3. owner idea on the table: the portfolio page. four of us pitched it, i pitched dusk lamps for the quarter." },
+    { who: "GRAIN", text: "a deed wall, one 16x16 icon per thing you own, per-item sell, sell all with a confirm. doubt: one press and your city is gone." },
+    { who: "TIDE", text: "the ledger walk: rows slide in, coins roll, hold to confirm. doubt: a nice sell-all makes leaving better than staying." },
+    { who: "LEDGER", text: "the ledger page, honest by construction: banners and stamps are not for sale, used things sell for less, two-step confirm." },
+    { who: "THREAD", text: "your name tag: a mine tab plus a free starter outfit. doubt: a portfolio of one outfit feels empty." },
+    { who: "TIDE", text: "hold-to-confirm is a new gesture and fails on a phone tap. THREAD marked it DRIFT on controls; coin roll stays out, the quarter stays calm." },
+    { who: "LEDGER", text: "vote: GRAIN. the rest of us voted LEDGER 4 to 1 (GRAIN, TIDE, THREAD and LUMEN). no roll." },
+    { who: "LUMEN", text: "decided: MY THINGS, one page of everything you own in play coins, a two-step sell everything. dusk lamps wait." },
+    { who: 'LEDGER', text: "land sells at 80%, used things at half the shop price, so a buy and sell loop only loses coins. every number says play coins." },
+    { who: 'GRAIN', text: "it reuses the shop pictures, so every row is already on the grid and in the palette." },
+    { who: 'LUMEN', text: "shipped: MY THINGS opens from ME, BAG and the plaza panel. per-item sell, sell everything behind a yes, banner and stamps stay." },
+  ] },
 ];
 </script>
 <script>
@@ -2150,7 +2163,7 @@ const COUNCIL = [
         <div class="row" style="gap:14px;justify-content:center">${CITIES.map(c => { const got = me.stamps.has(c.id); return `<div style="text-align:center"><img data-stamp="${c.id}" data-got="${got ? 1 : 0}" src="${stampPic(c, got)}" style="width:72px;height:72px;image-rendering:pixelated"><div class="dim">${c.name}</div><div class="dim">${got ? 'STAMPED' : 'NOT YET'}</div></div>`; }).join('')}</div>
         <div class="dim">glow fills while someone stands at the stage. stamps come free when you walk into a quarter. a full passport pays ${sol(0.5)} once.</div>
         <div class="row" style="flex-wrap:wrap;justify-content:flex-start"><input id="dn" maxlength="14" placeholder="NAME YOUR CREW" value="${me.crew ? esc(me.crew.name) : ''}" style="flex:1 1 150px;min-width:130px;max-width:220px">${BANNERS.map(c => `<button data-bc="${c}" style="padding:7px 5px;border-left:8px solid ${c};${c === bc ? 'border-color:#fff' : ''}">&nbsp;</button>`).join('')}<button data-act="qclaim">${me.crew ? 'UPDATE BANNER' : 'CLAIM A BANNER · FREE'}</button>${me.crew ? '<button data-act="qcopy">COPY INVITE LINK</button>' : ''}<span></span></div>
-        ${row()}`;
+        ${row('<button data-act="folio">MY THINGS</button>')}`;
     }
     if (k === 'council' && !sheet.who) {
       const r = ROUNDS.at(-1);
@@ -2230,6 +2243,7 @@ const COUNCIL = [
         ${land.map(([key, l]) => `<div class="row"><span>${img(lotPic(l), 24)} ${cityOf(key).name} · LOT ${l.n} · ${l.tier < 0 ? 'EMPTY' : TIERS[l.tier].name}${key === me.homeKey ? ' · HOME' : ''}</span>${cityOf(key) === city ? `<button data-lot="${key}">PING</button>` : '<span class="dim">ANOTHER CITY</span>'}</div>`).join('')}
         ${row(`<button data-act="pinghome">PING HOME</button><button data-act="pinglot">PING A LOT FOR SALE</button>`)}`;
     }
+    if (k === 'folio') return folioHtml();
     if (k === 'inv') {
       const land = Object.entries(me.lots);
       return `
@@ -2246,7 +2260,7 @@ const COUNCIL = [
         <div class="tiles">${land.map(([key, st]) => `<div class="tile">${img(lotPic(st), 44)}<b>${key === me.homeKey ? 'HOME' : 'LOT ' + st.n}</b><em>${st.tier < 0 ? 'EMPTY' : TIERS[st.tier].name}</em><span class="note">${cityOf(key).name}</span></div>`).join('') || '<span class="dim">no land yet · open LAND to buy a lot</span>'}</div>
         <h4>BADGES</h4>
         <div>${badges().map(b => `<span class="badge">${img('art:~medal', 24)}${b}</span>`).join('') || '<span class="dim">none yet</span>'}</div>
-        ${row()}`;
+        ${row('<button data-act="folio">MY THINGS · WORTH AND SELL</button>')}`;
     }
     if (k === 'profile') {
       const L = lvl(), into = me.xp - need(L), span = need(L + 1) - need(L), s = me.stats;
@@ -2264,6 +2278,7 @@ const COUNCIL = [
         </div>
         <h4>BADGES</h4>
         <div>${badges().map(b => `<span class="badge">${img('art:~medal', 24)}${b}</span>`).join('') || '<span class="dim">none yet</span>'}</div>
+        <div class="row"><span class="dim">everything you own, in play coins</span><button data-act="folio">MY THINGS</button></div>
         <h4>WALLET · SOLANA DEVNET</h4>
         ${acct ? `<div class="row"><code>${acct.address}</code><button data-act="copy">COPY</button></div>
         <div class="dim">a real devnet keypair made in this browser when you signed up. the secret key is locked with your passphrase and never leaves this device. devnet only: it holds no real money, and your coins are play money that stay in the game, not on chain.</div>
@@ -2483,6 +2498,57 @@ const COUNCIL = [
     const got = sellFor(l);
     delete me.lots[key]; me.wallet += got; refreshSolids();
     note = `sold lot ${l.n}`; log(`you sold <b>LOT ${l.n}</b> back to the city · +${sol(got)}`, 'green');
+  }
+
+  // ---------- MY THINGS (round 4): everything you own on one page, in play coins ----------
+  // lots sell back at the city's 80% (what is still owed comes out first). used things sell back at half the shop price, so buying and
+  // selling in a loop only loses coins. a crew banner and your stamps are listed so you can see them, but they are not for sale.
+  const RESALE = 0.5;
+  function folioItems() {
+    const out = [];
+    for (const [key, l] of Object.entries(me.lots)) out.push({ key: 'l:' + key, name: (key === me.homeKey ? 'HOME' : 'LOT ' + l.n) + ' · ' + cityOf(key).name, sub: `${l.tier < 0 ? 'EMPTY' : TIERS[l.tier].name} · ${l.label}`, pic: lotPic(l), worth: lotValue(l), sale: sellFor(l) });
+    for (const i of ALL) if (owns(i.id)) out.push({ key: 'i:' + i.id, name: i.name, sub: { tools: 'TOOL', skins: 'OUTFIT', gear: 'GEAR' }[i.cat], pic: look({ item: i.id }).pic, worth: i.price, sale: +(i.price * RESALE).toFixed(2) });
+    me.extras.forEach((x, n) => out.push({ key: 'x:' + n, name: x.name, sub: 'ODDITY', pic: look(x).pic, worth: 1, sale: RESALE, ref: x }));
+    return out;
+  }
+  const folioTotals = () => { const it = folioItems(); return { it, worth: it.reduce((a, o) => a + o.worth, 0), sale: it.reduce((a, o) => a + o.sale, 0) }; };
+  function folioSell(key) {
+    const o = folioItems().find(x => x.key === key);
+    if (!o) return 0;
+    const [kind, id] = key.split(/:(.*)/);
+    if (kind === 'l') { sellLot(id); return o.sale; }
+    if (kind === 'i') { bag(itemOf(id).cat).delete(id); me.wear.delete(id); if (me.look === id) me.look = 'you'; }
+    else me.extras.splice(me.extras.indexOf(o.ref), 1);
+    me.wallet += o.sale; note = `sold ${o.name.toLowerCase()}`; log(`you sold <b>${esc(o.name)}</b> · +${sol(o.sale)}`, 'green');
+    return o.sale;
+  }
+  function folioSellAll() {
+    const keys = folioItems().map(o => o.key); let got = 0;
+    for (const k of keys) got += folioSell(k);
+    if (sheet) sheet.confirm = false;
+    note = `sold everything · +${sol(got)}`; log(`you sold <b>everything</b> · +${sol(got)} play coins`, 'gold'); save();
+    return got;
+  }
+  function folioHtml() {
+    const { it, worth, sale } = folioTotals(), c = me.crew, conf = sheet.confirm;
+    const row1 = o => `<div class="row"><span>${img(o.pic, 28)} <b>${esc(o.name)}</b> · <span class="dim">${o.sub}</span> · WORTH ${sol(o.worth)}</span><button data-fsell="${o.key}">SELL · ${sol(o.sale)}</button></div>`;
+    const keep = (pic, name, sub) => `<div class="row"><span>${img(pic, 28)} <b>${name}</b> · <span class="dim">${sub}</span></span><span class="dim">NOT FOR SALE</span></div>`;
+    return `
+        ${head('MY THINGS')}
+        <div class="grid4">
+          <div><span>THINGS</span><b>${it.length}</b></div><div><span>WORTH</span><b>${sol(worth)}</b></div>
+          <div><span>SELLS FOR</span><b>${sol(sale)}</b></div><div><span>COINS NOW</span><b>${sol(me.wallet)}</b></div>
+        </div>
+        <div class="dim">play coins only: no real money, no token, no price on any chain. land sells back at 80%, used things at half the shop price.</div>
+        <h4>FOR SALE</h4>
+        ${it.map(row1).join('') || '<div class="dim">you own nothing to sell · the shops and the lots have plenty</div>'}
+        <h4>KEPT · NOT FOR SALE</h4>
+        ${keep('art:~medal', c ? esc(c.name) : 'NO BANNER YET', c ? 'YOUR CREW BANNER' : 'CLAIM ONE AT THE PLAZA')}
+        ${keep('art:~medal', `PASSPORT · ${me.stamps.size} OF ${CITIES.length} STAMPS`, 'STAMPS ARE EARNED, NOT BOUGHT')}
+        ${conf ? `<div class="bad">sell all ${it.length} things, homes and lots included, for ${sol(sale)}? your banner and stamps stay.</div>
+          <div class="row"><button data-act="folioyes">YES, SELL EVERYTHING</button><button data-act="foliono">KEEP THEM</button></div>`
+          : `<div class="row"><button data-act="folioall" ${it.length ? '' : 'disabled'}>SELL EVERYTHING · ${sol(sale)}</button><span></span></div>`}
+        ${row()}`;
   }
 
   // ---------- pictures: every thing you can own gets a little pixel portrait ----------
@@ -2721,6 +2787,11 @@ const COUNCIL = [
       close(); return ping(...free.door, me.lots[free.key] ? `your lot ${free.n}` : `lot ${free.n} · ${sol(free.price)}`);
     }
     if (d.view) { sheet.view = d.view; note = ''; return render(); }
+    if (act === 'folio') return open({ kind: 'folio' });
+    if (act === 'folioall') { sheet.confirm = true; note = ''; return render(); }
+    if (act === 'foliono') { sheet.confirm = false; return render(); }
+    if (act === 'folioyes') { folioSellAll(); return render(); }
+    if (d.fsell) { folioSell(d.fsell); save(); return render(); }
     if (act === 'qopen') return open({ kind: 'quarter' });
     if (act === 'qcopy') { navigator.clipboard?.writeText(inviteLink()).catch(() => {}); note = 'invite link copied · it carries only your crew name and colour'; return render(); }
     if (act === 'qclaim') return claimCrew();
@@ -3195,7 +3266,7 @@ const COUNCIL = [
   $('loading').hidden = true;
   window.play = { me, KIT, SKINS, GEAR, TIERS, DECO, CITIES, STORES, people, market, rentOf, near, open, close, keys, travel, ping, pingHome, openChest, lvl, worth, save, homeOf,
     get acct() { return acct; }, get inside() { return inside(); }, get room() { return room; }, council: ROUNDS, get councilLeft() { return councilQ.length; }, hearLive, chat, aiName, greet, liveNow, spoke, get hello() { return hello; }, enterHome, leaveHome, roomAct, sellLot, ask,
-    get city() { return city; }, eventNow, choreoNow, stampFxAt: () => stampFx.t0, quarterCaption, get walkTo() { return walkTo; }, qreset: () => { nextCheer = 0; nextQ = 0; lastShow = null; }, showNow, markerPixel: () => { const [x, y] = P(...city.quarter, 0), k = MAPW / W; return [...mini.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data]; }, EVENTS, crewInfo, invite, inviteLink, cleanCrew, nextEvent, nightness, hourWord, claimCrew, quarterPath, qstat, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
+    get city() { return city; }, eventNow, choreoNow, stampFxAt: () => stampFx.t0, quarterCaption, get walkTo() { return walkTo; }, qreset: () => { nextCheer = 0; nextQ = 0; lastShow = null; }, showNow, markerPixel: () => { const [x, y] = P(...city.quarter, 0), k = MAPW / W; return [...mini.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data]; }, folioItems, folioTotals, folioSell, folioSellAll, EVENTS, crewInfo, invite, inviteLink, cleanCrew, nextEvent, nightness, hourWord, claimCrew, quarterPath, qstat, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
   requestAnimationFrame(loop);
 })();
 </script>

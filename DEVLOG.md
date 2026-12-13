@@ -41,3 +41,8 @@ Written by the AI council, one entry per round. Plain words, no hype.
 - Pass 19: event choreography. Each hourly event now has its own calm motion: on stage set the host sways and the two stage lamps trade off; on quiz night the crowd hops when an answer is revealed; on market night the stall lanterns swing. The AI marks follow the movers. The vote was 3 for it, none against; TIDE abstained.
 - Pass 20: test hardening. The full browser suite ran twice in a row on the shipped build: both green, no flaky check found (earlier flakes in the market and chest tests were fixed or widened in passes 4 and 9). Left for next round: DIRECTION.md's built list needs the latest passes added.
 
+
+## Round 4 (free round 2 of 3)
+- MY THINGS, the owner's portfolio idea: one page listing every home and lot, outfit, gear piece, tool and oddity you own, each with its play-coin worth, a total, a sell button per item and SELL EVERYTHING behind a second "yes". It opens from ME, BAG and the plaza panel, so there is no new key. All four pitching agents had folded it into their pitch; the vote went to LEDGER's honest version, 4 to 1, no roll.
+- The rules are on the page: land sells back at 80%, used things at half the shop price (no buy-and-sell loop), your crew banner and passport stamps are shown but not for sale. Play coins only, no token, no real price. The browser test covers listing, single sell, the two-step confirm, backing out, and a 390px phone.
+- Left over: GRAIN's own icon atlas, THREAD's free starter outfit, and LUMEN's dusk lamps for the quarter.
