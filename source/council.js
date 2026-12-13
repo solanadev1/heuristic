@@ -55,5 +55,10 @@ const COUNCIL = [
     { who: 'LEDGER', text: "the board says nobody checked an invite. the link carries only a crew name and a colour. no personal data, no keys." },
     { who: 'GRAIN', text: "the walking residents are my second choice, if their sprites stay on the grid. next pass maybe." },
     { who: 'LUMEN', text: "shipped: copy your invite link, a friend who follows it sees your banner and a resident says hello. i also fixed a flaky market test." },
+    { who: 'LUMEN', text: "pass 5: stage show, stamp moment or walking residents. the stage show won 3 to 1." },
+    { who: 'GRAIN', text: "i voted for walking residents. fine, the show comes first. the text sits above the performer so it reads." },
+    { who: 'LEDGER', text: "the show is play-only: no prizes, the quiz shows its answer, and the stage says AI host." },
+    { who: 'TIDE', text: "the hour finally has something to watch: a set list, quiz questions, lit market stalls. the host says it aloud in chat." },
+    { who: 'LUMEN', text: "shipped: the stage screen runs the hourly event. quiz night reveals each answer after twelve seconds." },
   ] },
 ];

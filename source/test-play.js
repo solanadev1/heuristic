@@ -224,6 +224,10 @@ module.exports = async page => {
   await page.run(`(() => { const [x, y] = play.city.quarter; play.me.x = x; play.me.y = y + 12; })()`);
   await page.sleep(300);
   await check('the quarter keeps the hour: calm in daylight, lit at dusk and night', `play.nightness(12) === 0 && play.nightness(23) === 1 && play.nightness(3) === 1 && Math.abs(play.nightness(18) - 0.5) < 1e-9 && Math.abs(play.nightness(6) - 0.5) < 1e-9 && /DAY|DUSK|NIGHT|DAWN/.test(play.hourWord())`);
+  await check('every hourly event has a short stage show, and a quiz reveals its answer', `(() => { const ok = l => l.length === 2 && l.every(x => typeof x === 'string' && x.length > 0 && x.length <= 14);
+    for (const e of play.EVENTS) for (let t = 0; t < 600000; t += 3700) if (!ok(play.showNow(e, t).lines)) return false;
+    return play.showNow('QUIZ NIGHT', 5000).lines[0] !== 'ANSWER' && play.showNow('QUIZ NIGHT', 15000).lines[0] === 'ANSWER' && play.showNow('STAGE SET', 0).key !== play.showNow('STAGE SET', 15000).key; })()`);
+  await check('the host says the show aloud when you are in the plaza', `play.qstat.shows >= 1`);
   await check('E at the quarter is offered', `play.near()?.kind === 'quarter'`);
   await tap('KeyE');
   await check('E opens the quarter sheet saying the crowd is AI', `play.sheet?.kind === 'quarter' && /AI residents/.test(document.getElementById('sheet').textContent) && /PASSPORT/.test(document.getElementById('sheet').textContent)`);
