@@ -319,6 +319,7 @@ module.exports = async page => {
   await page.run(`(() => { const [x, y] = play.city.quarter; play.me.x = x; play.me.y = y + 12; })()`);
   await page.sleep(500);
   await check('the guide never blocks the first stamp', `play.me.stamps.has('neon')`);
+  await check('first five minutes: the tour and the first stamp moved no coins, and the only gift is the outfit', `play.me.wallet === 5 && play.me.stamps.size === 1 && play.me.gift === play.SKINS[0].id && play.me.skins.has(play.me.gift)`);
   await page.open(pathToFileURL(shot('play.html')).href + '?fresh');
   await page.until('!!window.play && document.getElementById("loading").hidden');
   await page.sleep(500);
@@ -331,6 +332,7 @@ module.exports = async page => {
   await check('the quarter panel can take the tour again, with a visible SKIP TOUR button that skips it', `play.guideOn() && play.me.guided === false && !!document.getElementById('skiptour')`);
   await page.run(`document.getElementById('skiptour').click()`);
   await check('SKIP TOUR works by click and saves it', `!play.guideOn() && play.me.guided === true && !document.getElementById('skiptour')`);
+  await check('taking the tour again, or skipping it, never pays anything', `play.me.wallet === 5 && play.me.stamps.size === 0`);
   // the invite link: a friend arrives with ?crew=...
   await page.open(pathToFileURL(shot('play.html')).href + '?fresh&crew=' + encodeURIComponent('<b>Sky Crew</b> xxxxxxxxxxxxxxxx') + '&c=4');
   await page.until('!!window.play && document.getElementById("loading").hidden');
