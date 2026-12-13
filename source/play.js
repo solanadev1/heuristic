@@ -462,6 +462,10 @@
     const q = city.quarter; if (!q || inside()) return;
     const d = Math.hypot(me.x - q[0], me.y - (q[1] - 4));
     city.glow = d < 80 ? Math.min(1, (city.glow || 0) + dt * 0.03) : Math.max(0, (city.glow || 0) - dt * 0.004);
+    if (invite && !inviteHello && clock > 3 && !sheet) {
+      inviteHello = true; qstat.greets++; chat(nearestResident().owner.name, `welcome, friend of ${invite.name.toLowerCase()}. their banner is on the plaza by the train. i am a bot, and this is a devnet experiment`, 'dim');
+      log(`you followed an invite to <b>${esc(invite.name)}</b> · nobody has checked it, so treat it like any link`, 'dim');
+    }
     if (!welcomed && clock > 5 && !me.stamps.size && d > 60 && !sheet) {
       welcomed = true; qstat.greets++; chat(nearestResident().owner.name, `hey ${me.tag}, follow the little lights to the quarter. there is a stage and a crowd of us bots`, 'dim');
     }
@@ -480,7 +484,13 @@
   }
   const bannerAt = i => [city.quarter[0] - 42 + i * 28, city.quarter[1] + 34];
   const CREWBLURB = ['hangs the lanterns and opens market night', 'paints the signs and writes the quiz', 'keeps the stage warm after dark'];
-  const crewInfo = i => i === 0 ? (me.crew ? [me.crew.name, me.crew.col, true] : ['AN OPEN BANNER', '#2a3045', false]) : [CREWS[i - 1][0], CREWS[i - 1][1], null];
+  // the invite link (pass 4): ?crew=NAME&c=N shows a friend a crew's banner and a hello. only a name and a colour travel in it,
+  // cleaned to letters, digits and spaces and cut to 14, and the panel says plainly that nobody checked it. nothing is stored.
+  const cleanCrew = v => String(v || '').toUpperCase().replace(/[^A-Z0-9 ]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14);
+  const invite = (() => { const q = new URLSearchParams(location.search), name = cleanCrew(q.get('crew')), c = parseInt(q.get('c'), 10); return name ? { name, col: BANNERS[c >= 0 && c < BANNERS.length ? c : 2] } : null; })();
+  const inviteLink = () => me.crew ? `${location.href.split(/[?#]/)[0]}?crew=${encodeURIComponent(me.crew.name)}&c=${Math.max(0, BANNERS.indexOf(me.crew.col))}` : '';
+  let inviteHello = false;
+  const crewInfo = i => i === 0 ? (me.crew ? [me.crew.name, me.crew.col, true] : invite ? [invite.name, invite.col, 'invite'] : ['AN OPEN BANNER', '#2a3045', false]) : [CREWS[i - 1][0], CREWS[i - 1][1], null];
   const nextEvent = () => ({ name: EVENTS[(Math.floor(Date.now() / 36e5) + 1) % 3], mins: Math.ceil((36e5 - Date.now() % 36e5) / 6e4) });
   let nextQ = 0, nextCheer = 0, welcomed = false;
   const qstat = { greets: 0, cheers: 0 };
@@ -496,7 +506,7 @@
     }
   }
   function claimCrew() {
-    const name = ($('dn')?.value || '').toUpperCase().replace(/[^A-Z0-9 ]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14);
+    const name = cleanCrew($('dn')?.value);
     if (!name) { note = 'give your crew a name first'; return render(); }
     me.crew = { name, col: sheet?.bc || me.crew?.col || BANNERS[2] }; save();
     note = `${name} has a banner in every quarter`; log(`your crew <b>${esc(name)}</b> has a banner in every quarter · only you can see it until there is a server`, 'gold'); render();
@@ -938,17 +948,21 @@
         ${row(`<button data-act="talkto">CHAT</button> <button data-act="friend">${pal ? 'UNFRIEND' : 'ADD FRIEND'}</button>`)}`;
     }
     if (k === 'crew') {
-      const [nm, col, mine] = crewInfo(sheet.i), ne = nextEvent();
+      const [nm, col, who] = crewInfo(sheet.i), ne = nextEvent(), kind = who === true ? 'mine' : who === 'invite' ? 'invite' : who === false ? 'open' : 'ai';
+      const text = { ai: `an AI crew. it is run by the city's AI residents, not by people. it ${CREWBLURB[sheet.i - 1]}.`,
+        mine: 'your crew. only you can see this banner for now: there is no server yet, so no other human can join. you can still send a friend the invite link.',
+        invite: 'a crew a friend invited you to. anyone can make an invite link, nobody has checked it, and it carries only a name and a colour. be kind, be careful, and never share a secret key with anyone.',
+        open: 'nobody has claimed this banner yet. it is waiting for you.' }[kind];
       return `
         <div class="kicker">THE QUARTER · ${city.name} · CREW BOARD</div>
         <div class="stake" style="color:${col}">${esc(nm)}</div>
-        <div class="dim">${mine === null ? `an AI crew. it is run by the city's AI residents, not by people. it ${CREWBLURB[sheet.i - 1]}.` : mine ? 'your crew. only you can see this banner for now: there is no server yet, so no other human can join or see it.' : 'nobody has claimed this banner yet. it is waiting for you.'} play coins only, devnet, no money.</div>
+        <div class="dim">${text} play coins only, devnet, no money.</div>
         <div class="grid4">
-          <div><span>RUN BY</span><b>${mine === null ? 'AI RESIDENTS' : mine ? 'YOU' : 'NOBODY YET'}</b></div><div><span>YOUR STAMPS</span><b>${me.stamps.size} OF ${CITIES.length}</b></div>
+          <div><span>RUN BY</span><b>${{ ai: 'AI RESIDENTS', mine: 'YOU', invite: 'NOT VERIFIED', open: 'NOBODY YET' }[kind]}</b></div><div><span>YOUR STAMPS</span><b>${me.stamps.size} OF ${CITIES.length}</b></div>
           <div><span>ON NOW</span><b>${eventNow()}</b></div><div><span>NEXT</span><b>${ne.name} IN ${ne.mins} MIN</b></div>
         </div>
         <div class="dim">no scores and no rankings. a crew is just a place to belong.</div>
-        ${row(mine === false || mine === true ? `<button data-act="qopen">${mine ? 'CHANGE YOUR BANNER' : 'CLAIM THIS BANNER · FREE'}</button>` : '')}`;
+        ${row(kind === 'ai' ? '' : `<button data-act="qopen">${kind === 'mine' ? 'CHANGE YOUR BANNER' : 'CLAIM A BANNER OF YOUR OWN · FREE'}</button>${kind === 'mine' ? '<button data-act="qcopy">COPY INVITE LINK</button>' : ''}`)}`;
     }
     if (k === 'quarter') {
       const e = eventNow(), bc = sheet.bc || me.crew?.col || BANNERS[2];
@@ -961,7 +975,7 @@
           <div><span>STAMPS</span><b>${CITIES.map(c => me.stamps.has(c.id) ? c.name.split(' ')[0] : '·').join(' ')}</b></div><div><span>YOUR CREW</span><b>${me.crew ? esc(me.crew.name) : 'NONE YET'}</b></div>
         </div>
         <div class="dim">glow fills while someone stands at the stage. stamps come free when you walk into a quarter. a full passport pays ${sol(0.5)} once.</div>
-        <div class="row"><input id="dn" maxlength="14" placeholder="NAME YOUR CREW" value="${me.crew ? esc(me.crew.name) : ''}" style="max-width:180px">${BANNERS.map(c => `<button data-bc="${c}" style="border-left:8px solid ${c};${c === bc ? 'border-color:#fff' : ''}">&nbsp;</button>`).join('')}<button data-act="qclaim">${me.crew ? 'UPDATE BANNER' : 'CLAIM A BANNER · FREE'}</button><span></span></div>
+        <div class="row"><input id="dn" maxlength="14" placeholder="NAME YOUR CREW" value="${me.crew ? esc(me.crew.name) : ''}" style="max-width:180px">${BANNERS.map(c => `<button data-bc="${c}" style="border-left:8px solid ${c};${c === bc ? 'border-color:#fff' : ''}">&nbsp;</button>`).join('')}<button data-act="qclaim">${me.crew ? 'UPDATE BANNER' : 'CLAIM A BANNER · FREE'}</button>${me.crew ? '<button data-act="qcopy">COPY INVITE LINK</button>' : ''}<span></span></div>
         ${row()}`;
     }
     if (k === 'council' && !sheet.who) {
@@ -1534,6 +1548,7 @@
     }
     if (d.view) { sheet.view = d.view; note = ''; return render(); }
     if (act === 'qopen') return open({ kind: 'quarter' });
+    if (act === 'qcopy') { navigator.clipboard?.writeText(inviteLink()).catch(() => {}); note = 'invite link copied · it carries only your crew name and colour'; return render(); }
     if (act === 'qclaim') return claimCrew();
     if (d.bc) { sheet.bc = d.bc; return render(); }
     if (act === 'opensignup') return open({ kind: 'signup', tab: true });
@@ -1845,17 +1860,17 @@
       const [qx, qy] = city.quarter, [px, py] = P(qx, qy, 0);
       if (quarterPath()) chips.push(drawPath);
       if (seen(px, py, 120)) {
-        const crowd = city.vaults.slice(0, 6), crews = [me.crew ? [me.crew.name, me.crew.col] : ['YOUR CREW', '#2a3045'], ...CREWS];
+        const crowd = city.vaults.slice(0, 6), c0 = crewInfo(0), crews = [c0[2] === false ? ['YOUR CREW', '#2a3045'] : [c0[0], c0[1]], ...CREWS];
         layer.push([qx + qy - 120, () => drawQuarter(qx, qy)]);
         layer.push([qx + qy - 36, () => drawStage(qx, qy, crowd[5]?.look)]);
         layer.push([qx + qy + 20, () => drawGlowPillar(qx + 52, qy - 20, city.glow || 0)]);
-        crews.forEach(([nm, col], i) => { const bx = qx - 42 + i * 28, by = qy + 34; layer.push([bx + by, () => drawBanner(bx, by, col, i > 0 || !!me.crew)]); });
+        crews.forEach(([nm, col], i) => { const bx = qx - 42 + i * 28, by = qy + 34; layer.push([bx + by, () => drawBanner(bx, by, col, i > 0 || c0[2] !== false)]); });
         QOFF.forEach(([ox, oy], i) => { const v = crowd[i]; if (!v) return; const [fx, fy] = P(qx + ox, qy + oy, 1), bob = Math.abs(Math.sin(clock * 3 + i * 1.7)) * 1.5 | 0; layer.push([qx + ox + qy + oy + 6, () => { shadow(fx, fy, 6); stamp(figure(v.look, 'stand', 0.42), fx, fy - bob); }]); });
         chips.push(() => {
           const [cx, cy] = P(qx, qy - 40, 44);
           const dq = Math.hypot(me.x - qx, me.y - qy); if (dq < 150 && dq > 70) chip(cx, cy - 8, `THE QUARTER · ${eventNow()} · ${hourWord()}`, '#ffd95a');
           if (spot && spot.kind === 'quarter') ring(px, py - 4, 60 + Math.sin(clock * 6) * 2, '!#ffd95a');
-          crews.forEach(([nm, col], i) => { if (Math.hypot(me.x - (qx - 42 + i * 28), me.y - (qy + 34)) > 18) return; const [bx, by] = P(qx - 42 + i * 28, qy + 34, 40); chip(bx, by, i === 0 && !me.crew ? 'CLAIM A BANNER · E' : nm, col); });
+          crews.forEach(([nm, col], i) => { if (Math.hypot(me.x - (qx - 42 + i * 28), me.y - (qy + 34)) > 18) return; const [bx, by] = P(qx - 42 + i * 28, qy + 34, 40); chip(bx, by, i === 0 && c0[2] === false ? 'CLAIM A BANNER · E' : i === 0 && c0[2] === 'invite' ? nm + ' · INVITE' : nm, col); });
         });
       }
     }
@@ -1991,6 +2006,6 @@
   $('loading').hidden = true;
   window.play = { me, KIT, SKINS, GEAR, TIERS, DECO, CITIES, STORES, people, market, rentOf, near, open, close, keys, travel, ping, pingHome, openChest, lvl, worth, save, homeOf,
     get acct() { return acct; }, get inside() { return inside(); }, get room() { return room; }, council: ROUNDS, get councilLeft() { return councilQ.length; }, hearLive, chat, aiName, greet, liveNow, spoke, get hello() { return hello; }, enterHome, leaveHome, roomAct, sellLot, ask,
-    get city() { return city; }, eventNow, crewInfo, nextEvent, nightness, hourWord, claimCrew, quarterPath, qstat, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
+    get city() { return city; }, eventNow, crewInfo, invite, inviteLink, cleanCrew, nextEvent, nightness, hourWord, claimCrew, quarterPath, qstat, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
   requestAnimationFrame(loop);
 })();

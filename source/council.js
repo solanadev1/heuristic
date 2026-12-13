@@ -50,5 +50,10 @@ const COUNCIL = [
     { who: 'TIDE', text: "i voted for LEDGER's panel. my stamp moment can wait until stamps mean something." },
     { who: 'LEDGER', text: "press E at any banner: who runs the crew, 'ai residents' or 'you', your stamps, what is on and what is next. no scores, no rankings, no money." },
     { who: 'LUMEN', text: "shipped: four banners on the plaza, each opens its own crew board. yours says only you can see it until there is a server." },
+    { who: 'LUMEN', text: "pass 4: invite link, stamp moment or walking residents. the invite link won 4 to 0." },
+    { who: 'THREAD', text: "an invite is how a community brings its people in. the name in the link is cleaned and cut to 14 letters." },
+    { who: 'LEDGER', text: "the board says nobody checked an invite. the link carries only a crew name and a colour. no personal data, no keys." },
+    { who: 'GRAIN', text: "the walking residents are my second choice, if their sprites stay on the grid. next pass maybe." },
+    { who: 'LUMEN', text: "shipped: copy your invite link, a friend who follows it sees your banner and a resident says hello. i also fixed a flaky market test." },
   ] },
 ];

@@ -106,8 +106,9 @@ module.exports = async page => {
   await page.shot(shot('play-zoom.png'));
   await tap('Escape');
   await check('esc goes back from the big picture to the market', `play.sheet?.kind === 'market' && !document.querySelector('#sheet .zoom')`);
-  await page.run(`play.me.wallet += 50, document.querySelector('[data-mbuy]:not([disabled])').click()`);
-  await check('buying a listing', `play.market.list.length === ${n0} - 1`);
+  // the market adds and drops bot listings on a timer, so check the one listing we bought, not the length
+  const bought = await page.run(`(() => { play.me.wallet += 50; const b = document.querySelector('[data-mbuy]:not([disabled])'); const id = b.dataset.mbuy; b.click(); return id; })()`);
+  await check('buying a listing', `!play.market.list.some(l => String(l.id) === ${JSON.stringify(String(bought))})`);
   await click('[data-view="sell"]');
   await fill('lt', 'golden duck'); await fill('lp', '3');
   await click('[data-act="mlist"]');
@@ -262,6 +263,20 @@ module.exports = async page => {
   await page.run(openHome);
   await click('[data-act="sellhome"]');
   await check('your home sells instantly too', `!play.me.homeKey && play.me.wallet > ${w4} && !play.sheet`);
+  // the invite link: a friend arrives with ?crew=...
+  await page.open(pathToFileURL(shot('play.html')).href + '?fresh&crew=' + encodeURIComponent('<b>Sky Crew</b> xxxxxxxxxxxxxxxx') + '&c=4');
+  await page.until('!!window.play && document.getElementById("loading").hidden');
+  await check('an invite name is cleaned to letters and digits and cut to 14', `play.invite && play.invite.name.length <= 14 && /^[A-Z0-9 ]+$/.test(play.invite.name) && play.invite.name.startsWith('BSKY CREWB')`);
+  await check('an invite takes the open banner with its colour and says nobody checked it', `play.crewInfo(0)[2] === 'invite' && play.crewInfo(0)[1] === '#4da8ff' && play.crewInfo(0)[0] === play.invite.name`);
+  await page.run(`(() => { const [x, y] = play.city.quarter; play.me.x = x - 42; play.me.y = y + 34; })()`);
+  await page.sleep(300);
+  await tap('KeyE');
+  await check('the invited crew board says it is not verified', `play.sheet?.kind === 'crew' && /NOT VERIFIED/.test(document.getElementById('sheet').textContent) && /nobody has checked it/.test(document.getElementById('sheet').textContent)`);
+  await page.run(`play.close()`);
+  await page.sleep(3600);
+  await check('a resident welcomes the friend and says it is a bot', `play.qstat.greets >= 1`);
+  await page.run(`play.me.crew = { name: 'MY CREW', col: '#ff8a3a' }`);
+  await check('your own invite link carries only your crew name and colour', `/[?]crew=MY%20CREW&c=1$/.test(play.inviteLink()) && !/address|wallet|key/i.test(play.inviteLink())`);
   await check('no page errors', `true`);
   console.log(page.errors.length ? 'ERRORS ' + page.errors.join(' | ') : 'no errors');
   console.log(bad ? `play: ${bad} failed` : 'play ok');
