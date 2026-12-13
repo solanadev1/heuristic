@@ -478,6 +478,10 @@
     }
     if (d < 120 && clock >= nextQ) { nextQ = clock + 9 + Math.random() * 8; chat(pick(city.vaults).owner.name, pick(QLINES[eventNow()])); }
   }
+  const bannerAt = i => [city.quarter[0] - 42 + i * 28, city.quarter[1] + 34];
+  const CREWBLURB = ['hangs the lanterns and opens market night', 'paints the signs and writes the quiz', 'keeps the stage warm after dark'];
+  const crewInfo = i => i === 0 ? (me.crew ? [me.crew.name, me.crew.col, true] : ['AN OPEN BANNER', '#2a3045', false]) : [CREWS[i - 1][0], CREWS[i - 1][1], null];
+  const nextEvent = () => ({ name: EVENTS[(Math.floor(Date.now() / 36e5) + 1) % 3], mins: Math.ceil((36e5 - Date.now() % 36e5) / 6e4) });
   let nextQ = 0, nextCheer = 0, welcomed = false;
   const qstat = { greets: 0, cheers: 0 };
   // the first-minute welcome: until your first stamp, a trail of lit dots runs from you to the plaza and a resident says hello
@@ -677,6 +681,10 @@
     const ch = city.chests.find(c => at([c.x, c.y], REACH - 6));
     if (ch) return { kind: 'chest', ch };
     if (at(city.beacon, REACH + 6)) return { kind: 'council', who: null };
+    if (city.quarter) {
+      const i = [0, 1, 2, 3].find(i => at(bannerAt(i), 15));
+      if (i !== undefined) return { kind: 'crew', i };
+    }
     if (city.quarter && at([city.quarter[0], city.quarter[1] - 4], 62)) return { kind: 'quarter' };
     return null;
   };
@@ -928,6 +936,19 @@
           <div><span>OUTFIT</span><b>${SKINS.find(s => s.id === v.look)?.name || 'CLASSIC'}</b></div><div><span>CITY</span><b>${city.name}</b></div>
         </div>
         ${row(`<button data-act="talkto">CHAT</button> <button data-act="friend">${pal ? 'UNFRIEND' : 'ADD FRIEND'}</button>`)}`;
+    }
+    if (k === 'crew') {
+      const [nm, col, mine] = crewInfo(sheet.i), ne = nextEvent();
+      return `
+        <div class="kicker">THE QUARTER · ${city.name} · CREW BOARD</div>
+        <div class="stake" style="color:${col}">${esc(nm)}</div>
+        <div class="dim">${mine === null ? `an AI crew. it is run by the city's AI residents, not by people. it ${CREWBLURB[sheet.i - 1]}.` : mine ? 'your crew. only you can see this banner for now: there is no server yet, so no other human can join or see it.' : 'nobody has claimed this banner yet. it is waiting for you.'} play coins only, devnet, no money.</div>
+        <div class="grid4">
+          <div><span>RUN BY</span><b>${mine === null ? 'AI RESIDENTS' : mine ? 'YOU' : 'NOBODY YET'}</b></div><div><span>YOUR STAMPS</span><b>${me.stamps.size} OF ${CITIES.length}</b></div>
+          <div><span>ON NOW</span><b>${eventNow()}</b></div><div><span>NEXT</span><b>${ne.name} IN ${ne.mins} MIN</b></div>
+        </div>
+        <div class="dim">no scores and no rankings. a crew is just a place to belong.</div>
+        ${row(mine === false || mine === true ? `<button data-act="qopen">${mine ? 'CHANGE YOUR BANNER' : 'CLAIM THIS BANNER · FREE'}</button>` : '')}`;
     }
     if (k === 'quarter') {
       const e = eventNow(), bc = sheet.bc || me.crew?.col || BANNERS[2];
@@ -1512,6 +1533,7 @@
       close(); return ping(...free.door, me.lots[free.key] ? `your lot ${free.n}` : `lot ${free.n} · ${sol(free.price)}`);
     }
     if (d.view) { sheet.view = d.view; note = ''; return render(); }
+    if (act === 'qopen') return open({ kind: 'quarter' });
     if (act === 'qclaim') return claimCrew();
     if (d.bc) { sheet.bc = d.bc; return render(); }
     if (act === 'opensignup') return open({ kind: 'signup', tab: true });
@@ -1948,6 +1970,7 @@
       plot: () => me.lots[n.p.key] ? `YOUR LOT ${n.p.n}` : `${n.p.label} LOT · ${sol(ask(n.p))}`,
       person: () => `${n.v.owner.name} · PROFILE`,
       council: () => 'THE COUNCIL · FIVE AIS',
+      crew: () => `${crewInfo(n.i)[0]} · CREW BOARD`,
       quarter: () => `THE QUARTER · ${eventNow()} · ${hourWord()} · BANNERS AND PASSPORT`,
     })[n.kind]();
     if (sheet && !sheet.tab && !n) close();
@@ -1968,6 +1991,6 @@
   $('loading').hidden = true;
   window.play = { me, KIT, SKINS, GEAR, TIERS, DECO, CITIES, STORES, people, market, rentOf, near, open, close, keys, travel, ping, pingHome, openChest, lvl, worth, save, homeOf,
     get acct() { return acct; }, get inside() { return inside(); }, get room() { return room; }, council: ROUNDS, get councilLeft() { return councilQ.length; }, hearLive, chat, aiName, greet, liveNow, spoke, get hello() { return hello; }, enterHome, leaveHome, roomAct, sellLot, ask,
-    get city() { return city; }, eventNow, nightness, hourWord, claimCrew, quarterPath, qstat, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
+    get city() { return city; }, eventNow, crewInfo, nextEvent, nightness, hourWord, claimCrew, quarterPath, qstat, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
   requestAnimationFrame(loop);
 })();

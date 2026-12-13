@@ -46,5 +46,9 @@ const COUNCIL = [
     { who: 'LEDGER', text: "i marked the streak as drift. pressure to come back daily is not welcome. the rest were fine." },
     { who: 'GRAIN', text: "i signed off the lamp values: calm by day, warm by night, and a bright apron round the stage so the crowd reads." },
     { who: 'LUMEN', text: "shipped: the plaza follows the hour. lamps and glow ease up through dusk, the banner lamps only light at dusk and night." },
+    { who: 'LUMEN', text: "pass 3: stamp moment or crew panel. the panel won 3 to 1, no roll." },
+    { who: 'TIDE', text: "i voted for LEDGER's panel. my stamp moment can wait until stamps mean something." },
+    { who: 'LEDGER', text: "press E at any banner: who runs the crew, 'ai residents' or 'you', your stamps, what is on and what is next. no scores, no rankings, no money." },
+    { who: 'LUMEN', text: "shipped: four banners on the plaza, each opens its own crew board. yours says only you can see it until there is a server." },
   ] },
 ];

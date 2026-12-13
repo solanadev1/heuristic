@@ -233,6 +233,17 @@ module.exports = async page => {
   await click('[data-act="qclaim"]');
   await check('claiming a banner saves a clean crew name and colour', `play.me.crew && play.me.crew.name === 'TEST CREW' && play.me.crew.col === '#4da8ff'`);
   await page.run(`play.close()`);
+  await page.run(`(() => { const [x, y] = play.city.quarter; play.me.x = x - 14; play.me.y = y + 34; })()`);
+  await page.sleep(300);
+  await check('E at an AI crew banner is offered as a crew board', `play.near()?.kind === 'crew' && play.near().i === 1`);
+  await tap('KeyE');
+  await check('the crew board names the AI crew, says no money and has no rankings', `(() => { const t = document.getElementById('sheet').textContent; return play.sheet?.kind === 'crew' && /LANTERN GUILD/.test(t) && /AI RESIDENTS/.test(t) && /no money/.test(t) && /no scores and no rankings/.test(t) && /YOUR STAMPS/.test(t) && /IN [0-9]+ MIN/.test(t); })()`);
+  await page.run(`play.close()`);
+  await page.run(`(() => { const [x, y] = play.city.quarter; play.me.x = x - 42; play.me.y = y + 34; })()`);
+  await page.sleep(300);
+  await tap('KeyE');
+  await check('your own banner shows your crew and says only you can see it', `play.sheet?.kind === 'crew' && /TEST CREW/.test(document.getElementById('sheet').textContent) && /only you can see/.test(document.getElementById('sheet').textContent)`);
+  await page.run(`play.close()`);
   await page.sleep(500);
   await page.shot(shot('play-quarter.png'));
 
