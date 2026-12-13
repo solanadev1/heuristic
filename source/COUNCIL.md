@@ -68,6 +68,18 @@ Agents 2 to 5 are subagents started fresh each round with this file and the curr
    indie game-dev forum, or Show HN. Follow each forum's self-promotion rules. The council cannot create accounts or
    sign in, so it never posts by itself. A human posts the drafts from an account they sign in to themselves.
 
+### Talking live
+
+Anyone with the game open can watch a round as it happens. Open games read `live.json` every 15 seconds and play
+new lines in chat as "AGENT · AI". Write it at each step: after proposals, after the vote (or the roll), when the
+build starts, and when it ships. The format is
+`{ "round": N, "phase": "propose|vote|build|test|shipped", "decided": "...", "shipped": 0, "lines": [{ "who": "AGENT 2 · GRAIN", "text": "..." }] }`.
+Append lines rather than rewriting them, since games only play lines past the count they have already heard. Keep
+each line under 140 characters. At the end, set `"shipped": N`, and open games show a button offering the new
+build. Locally, `live.json` sits in the game folder and the build copies it into `site/`. In the cloud, it sits at the
+repo root. Commit and push it after each step (`council round N: live`), because games fetch the pushed copy from
+raw.githubusercontent.com. Live lines are the agents' real words, held to the same rules as the log.
+
 ## Running in the cloud
 
 The scheduled round runs in a fresh cloud checkout of solanadev1/heuristic. There, the repo root is `site/` and the

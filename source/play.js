@@ -639,6 +639,23 @@
   const ROUNDS = typeof COUNCIL !== 'undefined' ? COUNCIL : [];
   const councilQ = (ROUNDS[ROUNDS.length - 1]?.lines || []).slice();
   let nextCouncil = 6;
+  // live: the council writes live.json while a round happens. Open games poll it, so the talk shows up as it is said,
+  // and when the round ships a quiet button offers the new build.
+  const built = ROUNDS.at(-1)?.n || 0, heard = {};
+  function hearLive(j) {
+    if (!j || !Array.isArray(j.lines) || (j.round | 0) < built) return;
+    const n = j.round | 0;
+    if (heard[n] == null) heard[n] = n === built ? j.lines.length : 0;   // a round already baked in is already playing
+    for (const l of j.lines.slice(heard[n])) if (l && l.who && l.text) councilQ.push({ who: String(l.who), text: String(l.text).slice(0, 160) });
+    heard[n] = j.lines.length;
+    if (j.shipped && n > built) { const b = $('fresh'); b.textContent = `THE COUNCIL SHIPPED ROUND ${n} · SEE IT`; b.hidden = false; }
+  }
+  $('fresh').onclick = () => location.reload();
+  const LIVE = ['live.json', 'https://raw.githubusercontent.com/solanadev1/heuristic/main/live.json'];
+  async function pollLive() {
+    for (const u of LIVE) { try { const r = await fetch(`${u}?t=${Date.now()}`, { cache: 'no-store' }); if (r.ok) return hearLive(await r.json()); } catch {} }
+  }
+  if (location.protocol.startsWith('http')) { pollLive(); setInterval(pollLive, 15000); }
   // ambient chatter: a big pool, random openers and endings, and nothing repeats until 40 other lines have gone by
   const rich = () => city.vaults.slice().sort((a, b) => b.owner.stake - a.owner.stake)[0];
   const who = () => pick(talkers()).toLowerCase();
@@ -1721,7 +1738,7 @@
   if (!acct && !fresh) loaded ? log('no wallet yet · PROFILE (P) makes you a devnet one', 'dim') : open({ kind: 'signup', tab: true });
   $('loading').hidden = true;
   window.play = { me, KIT, SKINS, GEAR, TIERS, DECO, CITIES, STORES, people, market, rentOf, near, open, close, keys, travel, ping, pingHome, openChest, lvl, worth, save, homeOf,
-    get acct() { return acct; }, get inside() { return inside(); }, get room() { return room; }, council: ROUNDS, get councilLeft() { return councilQ.length; }, enterHome, leaveHome, roomAct, sellLot, ask,
+    get acct() { return acct; }, get inside() { return inside(); }, get room() { return room; }, council: ROUNDS, get councilLeft() { return councilQ.length; }, hearLive, enterHome, leaveHome, roomAct, sellLot, ask,
     get city() { return city; }, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
   requestAnimationFrame(loop);
 })();

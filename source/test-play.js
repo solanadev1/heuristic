@@ -169,6 +169,12 @@ module.exports = async page => {
   await check('E opens a chest for coins', `play.me.stats.chests === 1`);
   // the council's newest round plays in chat (or there is no round yet)
   await check('the council log loads and its lines play', `Array.isArray(play.council) && (!play.council.length || play.councilLeft < play.council.at(-1).lines.length)`);
+  // a live round: its talk queues once, and when it ships a button offers the new build
+  await page.run(`window._cl = play.councilLeft; const n = (play.council.at(-1)?.n || 0) + 1;
+    play.hearLive({ round: n, lines: [{ who: 'AGENT 2 · GRAIN', text: 'a' }] });
+    play.hearLive({ round: n, lines: [{ who: 'AGENT 2 · GRAIN', text: 'a' }, { who: 'AGENT 3 · TIDE', text: 'b' }], shipped: n }); 0`);
+  await check('live council talk queues once and a shipped round offers a reload', `play.councilLeft === window._cl + 2 && !document.getElementById('fresh').hidden`);
+  await page.run(`document.getElementById('fresh').hidden = true; 0`);
 
   // sign-up wallet
   await page.run(`play.open({ kind: 'signup', tab: true })`);

@@ -47,6 +47,8 @@
   #hud { position: fixed; right: 12px; bottom: 12px; z-index: 3; padding: 3px 8px; font-size: 9px; color: var(--dim); background: var(--panel); }
   #ticker { position: fixed; left: 50%; bottom: 76px; transform: translateX(-50%); z-index: 1; max-width: min(560px, 90vw); padding: 4px 12px; background: rgba(5,6,11,.8); border: 1px solid var(--line); color: #cfd6ea; pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: opacity .4s; }
   #ticker b { color: var(--gold); font-weight: 400; margin-right: 6px; }
+  #fresh { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); z-index: 3; padding: 5px 14px; background: rgba(5,6,11,.85); border: 1px solid #8fd3ff; color: #8fd3ff; font: inherit; font-size: 10px; cursor: pointer; }
+  #fresh:hover { background: #8fd3ff; color: #05060b; }
   #ticker.gone, .clean #ticker, body:has(#sheet:not([hidden])) #ticker { opacity: 0; }
   .clean .chip, .clean .dock { display: none; }
 
@@ -202,6 +204,7 @@
   <span id="addr" hidden></span>
 </div>
 <div id="ticker" class="gone"></div>
+<button id="fresh" hidden></button>
 <nav id="tabs" class="dock">
   <button data-tab="inv" title="BAG · I"><i data-ic="~bag"></i>BAG</button>
   <button data-tab="build" title="HOME · B"><i data-ic="HOUSE TOUR"></i>HOME</button>
@@ -1531,6 +1534,23 @@ const COUNCIL = [];
   const ROUNDS = typeof COUNCIL !== 'undefined' ? COUNCIL : [];
   const councilQ = (ROUNDS[ROUNDS.length - 1]?.lines || []).slice();
   let nextCouncil = 6;
+  // live: the council writes live.json while a round happens. Open games poll it, so the talk shows up as it is said,
+  // and when the round ships a quiet button offers the new build.
+  const built = ROUNDS.at(-1)?.n || 0, heard = {};
+  function hearLive(j) {
+    if (!j || !Array.isArray(j.lines) || (j.round | 0) < built) return;
+    const n = j.round | 0;
+    if (heard[n] == null) heard[n] = n === built ? j.lines.length : 0;   // a round already baked in is already playing
+    for (const l of j.lines.slice(heard[n])) if (l && l.who && l.text) councilQ.push({ who: String(l.who), text: String(l.text).slice(0, 160) });
+    heard[n] = j.lines.length;
+    if (j.shipped && n > built) { const b = $('fresh'); b.textContent = `THE COUNCIL SHIPPED ROUND ${n} · SEE IT`; b.hidden = false; }
+  }
+  $('fresh').onclick = () => location.reload();
+  const LIVE = ['live.json', 'https://raw.githubusercontent.com/solanadev1/heuristic/main/live.json'];
+  async function pollLive() {
+    for (const u of LIVE) { try { const r = await fetch(`${u}?t=${Date.now()}`, { cache: 'no-store' }); if (r.ok) return hearLive(await r.json()); } catch {} }
+  }
+  if (location.protocol.startsWith('http')) { pollLive(); setInterval(pollLive, 15000); }
   // ambient chatter: a big pool, random openers and endings, and nothing repeats until 40 other lines have gone by
   const rich = () => city.vaults.slice().sort((a, b) => b.owner.stake - a.owner.stake)[0];
   const who = () => pick(talkers()).toLowerCase();
@@ -2613,7 +2633,7 @@ const COUNCIL = [];
   if (!acct && !fresh) loaded ? log('no wallet yet · PROFILE (P) makes you a devnet one', 'dim') : open({ kind: 'signup', tab: true });
   $('loading').hidden = true;
   window.play = { me, KIT, SKINS, GEAR, TIERS, DECO, CITIES, STORES, people, market, rentOf, near, open, close, keys, travel, ping, pingHome, openChest, lvl, worth, save, homeOf,
-    get acct() { return acct; }, get inside() { return inside(); }, get room() { return room; }, council: ROUNDS, get councilLeft() { return councilQ.length; }, enterHome, leaveHome, roomAct, sellLot, ask,
+    get acct() { return acct; }, get inside() { return inside(); }, get room() { return room; }, council: ROUNDS, get councilLeft() { return councilQ.length; }, hearLive, enterHome, leaveHome, roomAct, sellLot, ask,
     get city() { return city; }, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
   requestAnimationFrame(loop);
 })();

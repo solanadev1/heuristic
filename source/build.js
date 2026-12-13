@@ -17,8 +17,10 @@ bundle('play-shell.html', ['engine', 'sprites', 'city', 'council', 'play'], 'pla
 fs.mkdirSync(path.join(__dirname, 'site'), { recursive: true });
 fs.copyFileSync(path.join(__dirname, 'play.html'), path.join(__dirname, 'site', 'index.html'));
 fs.writeFileSync(path.join(__dirname, 'site', '.nojekyll'), '');
+// live.json is what the council is saying right now; it sits beside the page, not in the source
+if (fs.existsSync(path.join(__dirname, 'live.json'))) fs.copyFileSync(path.join(__dirname, 'live.json'), path.join(__dirname, 'site', 'live.json'));
 // the source rides along in site/source, so the repo always has what built the page
-const src = path.join(__dirname, 'site', 'source'), skip = new Set(['site', 'node_modules', 'play.html', 'heuristic.html']);
+const src = path.join(__dirname, 'site', 'source'), skip = new Set(['site', 'node_modules', 'play.html', 'heuristic.html', 'live.json']);
 const keep = p => { const b = path.basename(p); return !skip.has(b) && !b.endsWith('.png') && !b.startsWith('.'); };
 fs.rmSync(src, { recursive: true, force: true });
 for (const name of fs.readdirSync(__dirname)) if (keep(name)) fs.cpSync(path.join(__dirname, name), path.join(src, name), { recursive: true, filter: keep });
