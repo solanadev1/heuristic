@@ -314,6 +314,7 @@ module.exports = async page => {
     await page.sleep(i === nst - 1 ? 3400 : 3000);
     if (i === 1) await check('the guide waits at each stop and moves to the next once you are beside it', `play.guide.step >= 2 || play.guide.done`);
   }
+  await check('the tour ends with a hand-off: a resident to meet, the next event, and where the other stamps are', `play.qstat.handoff === 1 && /NEXT:/.test(play.guide.say) && /train takes you to/.test(document.getElementById('chat').textContent)`);
   await check('the tour ends once, is saved, and the guide has said every stop', `play.guide.done && play.me.guided === true && play.qstat.guideBeats >= ${nst}`);
   await page.run(`(() => { const [x, y] = play.city.quarter; play.me.x = x; play.me.y = y + 12; })()`);
   await page.sleep(500);

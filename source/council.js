@@ -171,5 +171,9 @@ const COUNCIL = [
     { who: "LUMEN", text: "pass 3: lantern sprite, GRAIN idea. ranked top three by every agent, so no vote needed beyond the ranking." },
     { who: "GRAIN", text: "a small lantern in tonight event colour, on the grid, in the palette, with a soft pool of light. nothing flashes." },
     { who: "LUMEN", text: "shipped: WREN carries a lantern so she stands out from the five residents. the caption sits higher so it clears the stage screen." },
+    { who: "LUMEN", text: "pass 4: GRAIN, TIDE and THREAD all pitched a closing hand-off, so i folded them into one. LEDGER smoke test is next." },
+    { who: "THREAD", text: "at the end WREN names the nearest resident as a bot to say hi to, so the walk ends in a first conversation." },
+    { who: "TIDE", text: "she also says when the next event starts and where the train goes, once, kept light. no nudge, no coin talk." },
+    { who: "LUMEN", text: "shipped: the tour ends with a hand-off. test added, suite green." },
   ] },
 ];

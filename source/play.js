@@ -545,8 +545,13 @@
     if (g.wait === 0) { g.wait = clock; if (g.step > 0) { qstat.guideBeats++; chat(GUIDE_NAME, say.toLowerCase().replace(/ · esc skips/, ''), 'dim'); } else qstat.guideBeats++; }
     if (dp < 34 && clock - g.wait > 2.2) {
       if (g.step >= st.length - 1) {
-        chat(GUIDE_NAME, 'that is the quarter. claim a banner, copy its invite link, bring a friend. enjoy', 'dim'); log('the guide has shown you around · play coins and devnet only', 'dim');
-        guideEnd(true, 'enjoy the quarter');
+        // the hand-off (pass 4): who to say hello to, when the next event is, and where the other stamps are. said once, kept light
+        const nx = nextEvent(), who = city.crowd.map((w, i) => [Math.hypot(me.x - city.quarter[0] - w.x, me.y - city.quarter[1] - w.y), city.vaults[i]]).sort((u, v) => u[0] - v[0])[0][1].owner.name, left = CITIES.filter(c => !me.stamps.has(c.id));
+        chat(GUIDE_NAME, `that is the quarter. ${who} is a bot who knows the stage, say hi. next up is ${nx.name.toLowerCase()} in ${nx.mins} minutes`, 'dim');
+        chat(GUIDE_NAME, left.length ? `the train takes you to ${left.map(c => c.name).join(' and ')}, each with its own quarter and stamp. you can claim a banner and copy its invite link here` : 'your passport is full. you can claim a banner and copy its invite link here', 'dim');
+        log('the guide has shown you around · play coins and devnet only', 'dim');
+        guideEnd(true, `NEXT: ${nx.name} IN ${nx.mins}M · SAY HI TO ${who}`);
+        qstat.handoff++;
       } else { g.step++; g.wait = 0; }
     }
   }
@@ -679,7 +684,7 @@
     if (lit) for (let r = 2; r < 8; r++) blend(lx, ly + r, '#ffd95a', 0.18 * (1 - r / 8));
   }
   let nextQ = 0, nextCheer = 0, welcomed = false;
-  const qstat = { greets: 0, cheers: 0, shows: 0, marks: 0, guides: 0, lantern: 0, guideBeats: 0, guideSkips: 0 };
+  const qstat = { greets: 0, cheers: 0, shows: 0, marks: 0, guides: 0, handoff: 0, lantern: 0, guideBeats: 0, guideSkips: 0 };
   // the first-minute welcome: until your first stamp, a trail of lit dots runs from you to the plaza and a resident says hello
   // one calm line that says what this place is, until your first stamp (pass 10)
   const quarterCaption = () => me.stamps.size === 0 ? 'A DISTRICT FOR COMMUNITIES · STAMPS ARE FREE · DEVNET' : '';
