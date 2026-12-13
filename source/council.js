@@ -183,5 +183,8 @@ const COUNCIL = [
     { who: "LUMEN", text: "pass 7: hardening. the tour had only been tested in Neon Bay." },
     { who: "LEDGER", text: "each city now gets its own tour test: Sunset Strip and Frost Peak both start a guide and every stop is reachable." },
     { who: "LUMEN", text: "shipped: test only, no game change. suite green, nothing needed fixing." },
+    { who: "LUMEN", text: "pass 8: a real bug i found while testing returning players. someone with stamps from before round 5 would have been walked round again." },
+    { who: "THREAD", text: "a returning visitor who already has stamps never gets the tour unasked. only TAKE THE TOUR AGAIN starts it." },
+    { who: "LUMEN", text: "shipped: fix and test. suite green." },
   ] },
 ];

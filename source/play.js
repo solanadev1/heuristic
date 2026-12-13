@@ -497,7 +497,7 @@
   // tonight's event, the passport. it waits for you at every stop, says one short line per stop, shows once (saved), and ESC skips it.
   // wander off for 25 seconds and it says one line and goes home. it never takes a key and never blocks you.
   const GUIDE_NAME = 'WREN';
-  let guide = null;
+  let guide = null, guideForce = false;
   const guideOn = () => !!guide && !guide.done;
   const guideStops = () => {
     const [qx, qy] = city.quarter, ev = eventNow(), nx = nextEvent();
@@ -520,6 +520,8 @@
     if (me.guided || !city.quarter) { if (guide && !guide.done) guide.done = true; return; }
     if (!guide || guide.city !== city.id) {
       if (guide && guide.done && guide.city === city.id) return;
+      // a returning visitor who already has stamps never gets the tour unasked (pass 8); only TAKE THE TOUR AGAIN starts it
+      if (me.stamps.size && !guideForce) { me.guided = true; save(); return; }
       guide = { city: city.id, x: me.x + 14, y: me.y + 6, step: 0, wait: 0, away: 0, stuck: 0, mv: false, up: false, look: city.vaults[2].look, say: '', done: false, born: clock };
       qstat.greets++; qstat.guides++;
       chat(GUIDE_NAME, `hi ${me.tag}, i am ${GUIDE_NAME}, a bot who lives here. follow me and i will show you the quarter. escape skips me`, 'dim');
@@ -563,7 +565,7 @@
       if (!b) { b = document.createElement('button'); b.id = 'skiptour'; b.textContent = 'SKIP TOUR'; b.onclick = guideSkip; document.body.appendChild(b); }
     } else b?.remove();
   }
-  function guideAgain() { me.guided = false; guide = null; save(); close(); }
+  function guideAgain() { me.guided = false; guideForce = true; guide = null; save(); close(); }
   function guideDraw(layer, chips) {
     const g = guide; if (!g || (g.done && (clock - g.fade > 6 || !g.say))) return;
     const [fx, fy] = P(g.x, g.y, 1), bob = g.mv ? Math.abs(Math.sin(clock * 10)) * 2 | 0 : Math.abs(Math.sin(clock * 3)) * 1.5 | 0;
@@ -2327,6 +2329,6 @@
   $('loading').hidden = true;
   window.play = { me, KIT, SKINS, GEAR, TIERS, DECO, CITIES, STORES, people, market, rentOf, near, open, close, keys, travel, ping, pingHome, openChest, lvl, worth, save, homeOf,
     get acct() { return acct; }, get inside() { return inside(); }, get room() { return room; }, council: ROUNDS, get councilLeft() { return councilQ.length; }, hearLive, chat, aiName, greet, liveNow, spoke, get hello() { return hello; }, enterHome, leaveHome, roomAct, sellLot, ask,
-    get city() { return city; }, eventNow, choreoNow, stampFxAt: () => stampFx.t0, quarterCaption, get walkTo() { return walkTo; }, get guide() { return guide; }, guideAgain, guideOn, guideSkip, guideStops, qreset: () => { nextCheer = 0; nextQ = 0; lastShow = null; }, showNow, markerPixel: () => { const [x, y] = P(...city.quarter, 0), k = MAPW / W; return [...mini.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data]; }, folioItems, folioTotals, folioSell, folioSale, folioSellAll, folioUndo, EVENTS, crewInfo, invite, inviteLink, cleanCrew, nextEvent, nightness, hourWord, claimCrew, quarterPath, qstat, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
+    get city() { return city; }, eventNow, choreoNow, stampFxAt: () => stampFx.t0, quarterCaption, get walkTo() { return walkTo; }, get guide() { return guide; }, guideReset: () => { guide = null; guideForce = false; }, guideAgain, guideOn, guideSkip, guideStops, qreset: () => { nextCheer = 0; nextQ = 0; lastShow = null; }, showNow, markerPixel: () => { const [x, y] = P(...city.quarter, 0), k = MAPW / W; return [...mini.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data]; }, folioItems, folioTotals, folioSell, folioSale, folioSellAll, folioUndo, EVENTS, crewInfo, invite, inviteLink, cleanCrew, nextEvent, nightness, hourWord, claimCrew, quarterPath, qstat, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
   requestAnimationFrame(loop);
 })();

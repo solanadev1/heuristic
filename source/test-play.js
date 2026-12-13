@@ -334,9 +334,14 @@ module.exports = async page => {
   await page.run(`document.getElementById('skiptour').click()`);
   await check('SKIP TOUR works by click and saves it', `!play.guideOn() && play.me.guided === true && !document.getElementById('skiptour')`);
   await check('taking the tour again, or skipping it, never pays anything', `play.me.wallet === 5 && play.me.stamps.size === 0`);
+  // a returning visitor with stamps is not walked round unasked
+  await page.run(`play.me.guided = false; play.me.stamps.add('neon'); play.guideReset()`);
+  await page.sleep(700);
+  await check('a returning visitor who already has stamps is not given the tour unasked', `!play.guideOn() && play.me.guided === true`);
+  await page.run(`play.me.stamps.clear()`);
   // the guide in the other cities: a new tour starts in each, and every stop is reachable
   for (const [ci, id] of [[1, 'sun'], [2, 'frost']]) {
-    await page.run(`play.me.guided = false; void play.travel(play.CITIES[${ci}])`);
+    await page.run(`play.me.guided = false; play.me.stamps.clear(); void play.travel(play.CITIES[${ci}])`);
     await page.until(`play.city.id === '${id}' && document.getElementById('loading').hidden`);
     await page.sleep(800);
     await check(`${id}: a new guide meets you in this city's quarter`, `play.guideOn() && play.guide.city === '${id}'`);
