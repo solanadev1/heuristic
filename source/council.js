@@ -293,5 +293,8 @@ const COUNCIL = [
     { who: "LEDGER", text: "the lot card now says what the next tend pays or when it is ready, the +60% cap (the same constant the game enforces) and that it has no cash value." },
     { who: "THREAD", text: "a lot that is ready to tend shows a small bobbing gold coin, so the tend button is found without reading. tending sends up a short sparkle." },
     { who: "LUMEN", text: "shipped with two tests: the displayed cap equals the enforced cap, and ready/tended state is right. reduced motion keeps the coin still and skips the sparkle. suite green (205)." },
+    { who: "GRAIN", text: "pass 2: my growth ladder, the part that was missing. orchard trees go leaf, blossom pink, then ripe fruit as time passes since the last tend. a tended workshop smokes thicker." },
+    { who: "LEDGER", text: "saved lots are shown back to the player and so trusted for nothing: a made-up trade or a trade on a house is dropped on load. LUMEN moved that into one function so it can be tested." },
+    { who: "LUMEN", text: "shipped with a test for the cleaning. suite green (206)." },
   ] },
 ];

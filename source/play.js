@@ -324,6 +324,8 @@
     me.gift = s.gift || null; me.guided = !!s.guided; me.gear = new Set(s.gear || []); me.wear = new Set(s.wear || []); me.friends = new Set(s.friends || []);
     if (!TEAM[me.look]) me.look = 'you';
   }
+  // saved lots come back from the browser, so a trade is only kept if it is a real one on an empty lot
+  function cleanLot(l, k) { l.key = k; if (l.trade && (!TRADES[l.trade] || l.tier >= 0)) delete l.trade; l.tend = +l.tend || 0; delete l.burst; return l; }
   function load() {
     if (fresh) return false;
     try {
@@ -332,7 +334,7 @@
       common(s);
       Object.assign(me, { wallet: s.wallet, stake: s.stake, lots: s.lots || {}, homeKey: s.homeKey || null,
         listings: s.listings || [], posted: s.posted || [], jobs: s.jobs || [], extras: s.extras || [] });
-      for (const k in me.lots) { const l = me.lots[k]; l.key = k; if (l.trade && (!TRADES[l.trade] || l.tier >= 0)) delete l.trade; l.tend = +l.tend || 0; }
+      for (const k in me.lots) cleanLot(me.lots[k], k);
       return true;
     } catch { return false; }
   }
@@ -2240,7 +2242,7 @@
       box(g.x + 8, g.y + 6, 2, 8, 1, 9, '!#ff9a3a');
       box(g.x + s - 16, g.y + 8, 18, 4, 4, 14, '#7a4a3a', '#5a3428', '#3e241c');
       const [cx, cy] = P(g.x + s - 14, g.y + 10, 32);
-      for (let i = 0; i < 7; i++) { const t = (clock * 0.7 + i / 7) % 1; put(cx + Math.sin(clock + i) * 2 + t * 3, cy - t * 14, shade('#8a93ad', 1 - t * 0.5)); }
+      for (let i = 0; i < (tended(st) ? 11 : 5); i++) { const t = (clock * 0.7 + i / (tended(st) ? 11 : 5)) % 1; put(cx + Math.sin(clock + i) * 2 + t * 3, cy - t * 14, shade('#8a93ad', 1 - t * 0.5)); }
       if (clock % 0.9 < 0.2) { const [sx, sy] = P(g.x + 10, g.y + 4, 4); put(sx, sy, '!#ffd95a'); put(sx + 1, sy - 1, '!#ff9a3a'); }
     } else {
       box(g.x + 2, g.y + 2, 2, s - 4, s - 4, 1, (u, v) => hash(u / 3 | 0, v / 3 | 0, 43) > 0.55 ? '#2a5c40' : '#1f4e36', '#1a4230', '#143626');
@@ -2249,7 +2251,7 @@
         const tx = g.x + fx * s - 3, ty = g.y + fy * s - 3;
         box(tx + 2, ty + 2, 3, 2, 2, 8, '#6a4a2a', '#4a3220', '#3a2618');
         box(tx - 1, ty - 1, 10, 8, 8, 8, '#3f8f4a', '#2f7040', '#235c32');
-        box(tx + 1, ty + 7, 12, 2, 1, 2, i % 2 ? '!#ffd95a' : '!#ff8ab8');
+        box(tx + 1, ty + 7, 12, 2, 1, 2, stage === 2 ? (i % 2 ? '!#ff7a4a' : '!#ffd95a') : stage === 1 ? '!#ff8ab8' : '#3f8f4a');
         const [fxp, fyp] = P(tx + 3, ty + 3, 22);
         put(fxp + Math.sin(clock * 1.3 + i * 2) * 7, fyp + Math.cos(clock * 1.7 + i) * 5, clock % 2 < 1.5 ? '!#d8ff7a' : '#5a7a3a');
       }
@@ -2533,7 +2535,7 @@
   if (me.migrated) log(`update: homes are bought now · your old land, home and vault came back as ${sol(me.migrated)}`, 'gold');
   if (!acct && !fresh) loaded ? log('no wallet yet · PROFILE (P) makes you a devnet one', 'dim') : open({ kind: 'signup', tab: true });
   $('loading').hidden = true;
-  window.play = { BONUS_CAP, ready, TRADES, nameOf, rentOf, bonusOf, lotValue, tended, plotAt, postcardPass, postcardTime, pcTrailOn: () => clock < pcTrail, postcardOn: () => !!pc, postcardHide, postcardShow, pcReset: () => { pcSeen.clear(); }, me, KIT, SKINS, GEAR, TIERS, DECO, CITIES, STORES, people, market, rentOf, near, open, close, keys, travel, ping, pingHome, openChest, lvl, worth, save, homeOf,
+  window.play = { cleanLot, BONUS_CAP, ready, TRADES, nameOf, rentOf, bonusOf, lotValue, tended, plotAt, postcardPass, postcardTime, pcTrailOn: () => clock < pcTrail, postcardOn: () => !!pc, postcardHide, postcardShow, pcReset: () => { pcSeen.clear(); }, me, KIT, SKINS, GEAR, TIERS, DECO, CITIES, STORES, people, market, rentOf, near, open, close, keys, travel, ping, pingHome, openChest, lvl, worth, save, homeOf,
     get acct() { return acct; }, get inside() { return inside(); }, get room() { return room; }, council: ROUNDS, get councilLeft() { return councilQ.length; }, hearLive, chat, aiName, greet, liveNow, spoke, get hello() { return hello; }, enterHome, leaveHome, roomAct, sellLot, ask,
     get city() { return city; }, eventNow, choreoNow, stampFxAt: () => stampFx.t0, quarterCaption, get walkTo() { return walkTo; }, get guide() { return guide; }, guideReset: () => { guide = null; guideForce = false; }, guideAgain, guideOn, guideSkip, guideStops, callIn, LANTERN_RAMP, nightShelf, cleanNights, FAREWELL, evLabel, applause, calmSet: v => { calm = v; }, finaleSkew: v => { skew = v === 0 ? baseSkew() : v; }, hereReset: () => { here = ''; lateSaid = ''; }, finaleF, curtainC, lampNow, hourKey, qreset: () => { nextCheer = 0; nextQ = 0; lastShow = null; }, showNow, markerPixel: () => { const [x, y] = P(...city.quarter, 0), k = MAPW / W; return [...mini.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data]; }, folioItems, folioTotals, folioSell, folioSale, folioSellAll, folioUndo, EVENTS, crewInfo, invite, inviteLink, cleanCrew, nextEvent, nightness, hourWord, claimCrew, quarterPath, qstat, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
   requestAnimationFrame(loop);
