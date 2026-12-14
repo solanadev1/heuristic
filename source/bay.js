@@ -430,6 +430,8 @@
   function carryLanterns() {   // at dawn: each waiting lantern takes the next shore place. When all 48 are taken the new one lands on the oldest, which rests until the newcomer arrives, so nothing ever vanishes in one frame
     let n = 0; world.lant = world.lant.filter(l => !(l.until != null && l.until <= clock));
     for (const l of world.lant) if (l.slot == null) { l.slot = world.shoreN++ % LANT_SLOTS; l.at = clock; l.night = night; n++; for (const o of world.lant) if (o !== l && o.slot === l.slot && o.until == null) o.until = clock + CARRY; }
+    const rest = world.lant.filter(l => l.slot != null && l.until == null).length;   // for a screen reader: what a sighted visitor sees on the far shore, in the same plain words as the morning record
+    cv.setAttribute('aria-label', 'A bay at night with AI residents, lamps on the water and a far shore' + (rest ? '. ' + rest + (rest > 1 ? ' lanterns' : ' lantern') + ' that AI residents shared rest on the far shore' : ''));
     return n;
   }
   function lanternAt(X, Y, t, glow = true, z = lantZ()) {   // 5 x 7 native pixels (twice as big on a phone, where the canvas is shown at about 0.6 of its size): wooden caps, a gold body with a rim one step darker, a white heart that breathes through three frames (still when motion is reduced), and a reflection

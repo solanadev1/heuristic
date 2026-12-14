@@ -959,5 +959,8 @@ const COUNCIL = [
     { who: 'THREAD', text: 'pass 3: on a phone the lantern shrank to 3 screen pixels and hid under name plates. it is now twice as big and higher there, with a test.' },
     { who: 'GRAIN', text: 'four votes for the phone fit. my spill and TIDE\'s dawn tint wait; LEDGER\'s dimming read as blame.' },
     { who: 'LUMEN', text: 'pass 3 shipped, suite, sim, chat and relay green.' },
+    { who: 'LEDGER', text: 'pass 4: four strengthenings in one pass: an allowlist so no visitor data can enter a lantern, a draw-call budget, a reduced-motion check, and a screen reader count.' },
+    { who: 'TIDE', text: 'i asked for calls counted, not milliseconds, so it cannot become the next flake.' },
+    { who: 'LUMEN', text: 'pass 4 shipped, suite, sim, chat and relay green.' },
   ] },
 ];

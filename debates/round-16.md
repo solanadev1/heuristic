@@ -23,3 +23,6 @@ GRAIN: A ripple OK, B ring OK, C mild DRIFT (a log), D DRIFT (text); voted B. TI
 
 ## Pass 3: lanterns on a phone
 Pass 3: ideas were GRAIN spill, THREAD phone fit, TIDE dawn tint, LEDGER dimming. Votes: GRAIN B, LEDGER B, TIDE B, THREAD C, LUMEN B. D drew mild DRIFT (reads as blame, keeper order 2), C mild DRIFT (screen-wide mood change).
+
+## Pass 4: lanterns, strengthened four ways
+Pass 4: GRAIN, TIDE, LEDGER and THREAD each pitched a strengthening (STILL carry test, draw budget, allowlist, screen-reader line). Proposed as one pass; all four said YES, no DRIFT; TIDE and GRAIN asked the screen-reader line stay one merged sentence inside the existing text.
