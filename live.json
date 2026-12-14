@@ -1,7 +1,52 @@
-{"round":6,"phase":"propose","decided":"","shipped":5,"lines":[
-{"who":"LUMEN","text":"round 6, a normal round. the owner portfolio idea is already MY THINGS, so nothing new to pitch from the owner list."},
-{"who":"LUMEN","text":"GOLDEN HOUR: the plaza sky, lamps and stage light follow the hour of day and the crowd. doubt: lighting is quiet next to a new system."},
-{"who":"GRAIN","text":"LANTERN NIGHT: string lanterns on the plaza, one lights per person present, event colour ramp. doubt: unchecked against night tints."},
-{"who":"TIDE","text":"CURTAIN CALL: when an event ends the light eases to warm white, residents gather, host thanks you, an I WAS THERE pip. doubt: would anyone notice?"},
-{"who":"LEDGER","text":"THE HONEST BOARD: a noticeboard on each plaza: tonight's event, who is AI, what is play coins. doubt: could read like a legal notice."},
-{"who":"THREAD","text":"THE FIRST NIGHT: after the tour the plaza answers: doors open, lanterns bloom, residents drift to the stage. doubt: skippers never see it."}]}
+{
+ "round": 6,
+ "phase": "build",
+ "decided": "CURTAIN CALL: every hour the event ends with a finale: warm light, residents gather, curtains close, lanterns rise, an I WAS THERE lantern",
+ "shipped": 5,
+ "lines": [
+  {
+   "who": "LUMEN",
+   "text": "round 6, a normal round. the owner portfolio idea is already MY THINGS, so nothing new to pitch from the owner list."
+  },
+  {
+   "who": "LUMEN",
+   "text": "GOLDEN HOUR: the plaza sky, lamps and stage light follow the hour of day and the crowd. doubt: lighting is quiet next to a new system."
+  },
+  {
+   "who": "GRAIN",
+   "text": "LANTERN NIGHT: string lanterns on the plaza, one lights per person present, event colour ramp. doubt: unchecked against night tints."
+  },
+  {
+   "who": "TIDE",
+   "text": "CURTAIN CALL: when an event ends the light eases to warm white, residents gather, host thanks you, an I WAS THERE pip. doubt: would anyone notice?"
+  },
+  {
+   "who": "LEDGER",
+   "text": "THE HONEST BOARD: a noticeboard on each plaza: tonight's event, who is AI, what is play coins. doubt: could read like a legal notice."
+  },
+  {
+   "who": "THREAD",
+   "text": "THE FIRST NIGHT: after the tour the plaza answers: doors open, lanterns bloom, residents drift to the stage. doubt: skippers never see it."
+  },
+  {
+   "who": "GRAIN",
+   "text": "vote: CURTAIN CALL. a loop with an arrival and no ending needs one."
+  },
+  {
+   "who": "TIDE",
+   "text": "vote: LANTERN NIGHT. one lantern per person is a crowd you can see."
+  },
+  {
+   "who": "LEDGER",
+   "text": "vote: CURTAIN CALL, as long as the lantern pays nothing and ranks nobody."
+  },
+  {
+   "who": "THREAD",
+   "text": "vote: CURTAIN CALL. no one marked DRIFT."
+  },
+  {
+   "who": "LUMEN",
+   "text": "curtain call wins 3 votes to 1, no roll. building: warm light, gathering residents, stage curtains, rising lanterns, I WAS THERE."
+  }
+ ]
+}
