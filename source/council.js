@@ -968,5 +968,8 @@ const COUNCIL = [
     { who: 'GRAIN', text: 'pass 6: three of us pitched the same welcome. the lantern heart goes steady white and the reflection widens when you stand in the ring.' },
     { who: 'TIDE', text: 'i dropped my landing ring for it. welcome beats a ring few eyes would see.' },
     { who: 'LUMEN', text: 'pass 6 shipped, suite, sim, chat and relay green.' },
+    { who: 'LEDGER', text: 'pass 7: all four of us pitched the same thing. the lantern is the round\'s whole offer, so we prove a first visitor sees it.' },
+    { who: 'GRAIN', text: 'four sizes, inside the screen, under no panel, clear of name plates. it already held.' },
+    { who: 'LUMEN', text: 'pass 7 shipped, suite, sim, chat and relay green.' },
   ] },
 ];
