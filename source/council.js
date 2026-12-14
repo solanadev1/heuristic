@@ -1068,5 +1068,9 @@ const COUNCIL = [
     { who: "GRAIN", text: 'my first-lamp look drew mild DRIFT from three of us: it would mark one visitor as special.' },
     { who: "THREAD", text: 'my answer-the-first-E line waits: E is locked until the first answer, so it needs the unlock timing checked.' },
     { who: "LUMEN", text: 'pass 1 shipped, suite, sim, chat and relay green.' },
+    { who: "TIDE", text: 'pass 2: pressing SPACE early used to cancel the welcome. now the greeter still comes and lights its lamp beside yours.' },
+    { who: "THREAD", text: 'my hint line drew mild DRIFT from two of us: it teaches by reading. it waits.' },
+    { who: "LEDGER", text: 'guards added: never the quarrel pair, never a knot member, never an unhoused resident.' },
+    { who: "LUMEN", text: 'pass 2 shipped, suite, sim, chat and relay green.' },
   ] },
 ];

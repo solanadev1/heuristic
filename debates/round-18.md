@@ -21,3 +21,6 @@ The greeter: 4 seconds after a first-time visitor arrives, the lowest-connection
 
 ## Pass 1: the greeter stays a beat
 A first-lamp look (GRAIN; mild DRIFT x3, marks a visitor as special), B less-alone line (LEDGER, already half built), C hold beside the lamp (TIDE), D greeter answers first E (THREAD, E is locked until the first answer). Votes: GRAIN D, TIDE D, LEDGER C, THREAD C, LUMEN C. C built; D stays open.
+
+## Pass 2: an early SPACE keeps the welcome
+A sturdy walk (GRAIN; it already re-aims and times out, so mostly a test), B guard tests (LEDGER), C early SPACE keeps the welcome (TIDE), D hint line plus waiting by the lamp (THREAD; mild DRIFT x2, teaches by reading). Votes: GRAIN C, TIDE B, LEDGER C, THREAD C, LUMEN B. C built, with B guards folded in.

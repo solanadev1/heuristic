@@ -238,7 +238,7 @@
     }
     if (!me.entered || me.greeted) return;
     if (!me.greet) {
-      if (me.lights > 0 || clock < me.enterAt + GREET.after) return;
+      if (!me.firstVisit || clock < me.enterAt + GREET.after) return;   // pass 2: an early SPACE does not cancel the welcome; only a visitor who arrived with lights already given is never greeted
       const r = greeterPick(); if (!r) return;
       me.greet = { id: r.id, until: clock + GREET.give, side: me.x > W / 2 ? -1 : 1 }; return;
     }
@@ -877,7 +877,7 @@
     me.trust = me.trust || {}; me.given = me.given || {}; me.letter = null;
     const top = Object.keys(me.trust).map(Number).filter(k => R(k) && R(k).alive).sort((a, b) => me.trust[b] - me.trust[a])[0];
     if (top != null && me.trust[top] > 0) { const r = R(top); me.letter = { from: top, x: me.home.x + 16, y: me.home.y - 8 }; r.tx = me.letter.x + 8; r.ty = me.letter.y + 4; r.wt = 20; }
-    me.greet = null; me.stay = null; me.greeted = false; me.mooredAt = null; me.doorKnot = false; me.enterAt = clock; farRiseAt = me.lights === 0 && !STILL ? clock : null; me.welcome = me.lights > 0 ? [[3, 4], [6, 2], [9, 3]].map(([d, id]) => ({ at: clock + d, id })) : [];
+    me.greet = null; me.stay = null; me.greeted = false; me.firstVisit = me.lights === 0; me.mooredAt = null; me.doorKnot = false; me.enterAt = clock; farRiseAt = me.lights === 0 && !STILL ? clock : null; me.welcome = me.lights > 0 ? [[3, 4], [6, 2], [9, 3]].map(([d, id]) => ({ at: clock + d, id })) : [];
     $('door').hidden = true; renderYou(); refreshCtl(); renderMorning(); save();
     if (migrated) say('THE BAY', 'there is one body for everyone now. your old body became this colour. your name, shells and lights are as you left them', true);
     if (!o.sawQuarrel) me.beatAt = clock + 6;
