@@ -64,3 +64,7 @@ LUMEN built orders 6 and 7 in source/bay.js (2x canvas, one body, 72 machine-pic
 - **LEDGER:** the visitor's colour should reach the name plate and the lamps they give. Doubt: only grepped.
 - **THREAD:** the same gap, plus tint the visitor's side of the talk card. Doubt: a visitor-coloured lamp could be read as ownership of a kept promise.
 - Outcome: name plate, lamp colour and facing built; the rest held.
+
+## Pass 8 (final review)
+- **GRAIN:** residents overlap in the screenshot; add a small separation push. **TIDE:** slow the residents' step cycle (about 3 a second) and ease starts and stops (ease already exists for the visitor). **LEDGER:** the palette test is looser than its title; add a scenery-only check and fix the header. **THREAD:** the door heading is unclear about the preview being you, and says "body" in places.
+- Outcome: all four fit, no vote. Held: easing for residents' starts and stops.

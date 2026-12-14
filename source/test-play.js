@@ -1,5 +1,5 @@
-// node cdp.js test-play.js   (BROWSER=<chromium> on Linux). Tests THE BAY (round 10): the door, the cast, light and its answers,
-// the unlock order, play shells, loneliness, the 16-colour palette, the stranger rule and the phone layout.
+// node cdp.js test-play.js   (BROWSER=<chromium> on Linux). Tests THE BAY (rounds 10-11): the door, the cast, light and its answers,
+// the unlock order, play shells, loneliness, the 640x360 picture (16 scenery colours plus one colour per figure), the stranger rule and the phone layout.
 const path = require('path'), { pathToFileURL } = require('url');
 module.exports = async page => {
   let bad = 0;
@@ -35,10 +35,10 @@ module.exports = async page => {
   await check('the screen says DEVNET EXPERIMENT and PLAY SHELLS at all times', `/DEVNET EXPERIMENT/.test(document.querySelector('.tag').textContent) && /PLAY SHELLS/.test(document.querySelector('.tag').textContent)`);
   await check('the far shore starts faint and unreachable', `bay.reveal() < .6 && bay.me.y >= 84`);
 
-  // ---- the palette: 16 colours, every pixel ----
+  // ---- the palette: 16 scenery colours plus the figure colours, every pixel ----
   await page.sleep(300);
   await check('every pixel is one of the 16 scenery colours or a figure colour (a resident colour or its shade), no alpha, no blends', `(() => { const c = bay.canvas, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, ok = new Set(bay.PAL.concat(bay.RESCOL, bay.RESCOL.map(bay.shade), bay.RESCOL.map(bay.tint)).map(h => parseInt(h.slice(1, 3), 16) + ',' + parseInt(h.slice(3, 5), 16) + ',' + parseInt(h.slice(5, 7), 16))); for (let i = 0; i < d.length; i += 4) if (d[i + 3] !== 255 || !ok.has(d[i] + ',' + d[i + 1] + ',' + d[i + 2])) return false; return bay.PAL.length === 16; })()`);
-  await check('the picture is not blank: at least 10 of the 16 colours show on screen', `(() => { const d = bay.canvas.getContext('2d').getImageData(0, 0, 640, 360).data, s = new Set(); for (let i = 0; i < d.length; i += 4) s.add(d[i] + ',' + d[i + 1] + ',' + d[i + 2]); return s.size >= 10; })()`);
+  await check('the picture is not blank: at least 10 of the 16 scenery colours show on screen', `(() => { const d = bay.canvas.getContext('2d').getImageData(0, 0, 640, 360).data, s = new Set(); for (let i = 0; i < d.length; i += 4) s.add(d[i] + ',' + d[i + 1] + ',' + d[i + 2]); return s.size >= 10; })()`);
 
   // ---- give light: a flicker within a second, an answer within four, then the next verb ----
   await page.run(`(() => { const r = bay.R(4); r.x = r.tx = 150; r.y = r.ty = 150; r.wt = 999; bay.me.x = 153; bay.me.y = 151; bay.me.tx = null; })()`);
@@ -304,6 +304,10 @@ module.exports = async page => {
   await page.sleep(300);
   await check('pass 7: your own name floats over your own figure in the colour you chose', `(() => { const m = document.getElementById('mine'), t = document.createElement('i'); t.style.color = bay.RESCOL[bay.RESERVED + 2]; return m && m.textContent === 'MIRA' && m.style.color === t.style.color && +m.style.opacity === 1; })()`);
   await check('pass 7: a lamp you give wears your colour, so you can follow your own light on the water', `(() => { const r = bay.R(4); r.alive = true; r.x = r.tx = 150; r.y = r.ty = 150; r.wt = 999; bay.me.x = 153; bay.me.y = 151; bay.me.cd = 0; bay.giveLight(); bay.fast(6); const l = bay.world.lamps.filter(l => l.to === -1).pop(); return !!l && l.col === bay.me.col; })()`);
+  await check('pass 8: the sky rows hold only the 16 scenery colours (a stray figure colour there would be a bug)', `(() => { bay.drawBayFrame(bay.clock); const d = bay.canvas.getContext('2d').getImageData(0, 0, 640, 100).data, ok = new Set(bay.PAL.map(h => parseInt(h.slice(1, 3), 16) + ',' + parseInt(h.slice(3, 5), 16) + ',' + parseInt(h.slice(5, 7), 16))); for (let i = 0; i < d.length; i += 4) if (!ok.has(d[i] + ',' + d[i + 1] + ',' + d[i + 2])) return false; return true; })()`);
+  await page.run(`bay.world.residents.forEach((r, i) => { r.x = r.tx = r.home.x; r.y = r.ty = r.home.y; r.wt = 1; }); bay.fast(90)`);
+  await check('pass 8: after a minute and a half of wandering, nobody stands on anybody (no two residents closer than 2 world units)', `(() => { const a = bay.world.residents.filter(r => r.alive); let worst = 99; for (let i = 0; i < a.length; i++) for (let j = i + 1; j < a.length; j++) worst = Math.min(worst, Math.hypot(a[i].x - a[j].x, a[i].y - a[j].y)); window.__worst = worst; return worst >= 2; })()`);
+  await check('pass 8: the door and the controls never call the figure a body, and the door says the figure is you', `(() => { const d = document.getElementById('door').textContent, c = document.getElementById('ctl').textContent; return !/\bbody\b/i.test(d + c) && /THE FIGURE IS YOU/.test(d); })()`);
   console.log(bad ? `FAIL ${bad} checks` : 'play ok');
   if (bad) process.exitCode = 1;
 };

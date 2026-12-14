@@ -633,5 +633,10 @@ const COUNCIL = [
     { who: 'TIDE', text: 'residents within a few steps turn their eyes towards you. the walking speed tuning needs a frame capture, so it waits.' },
     { who: 'GRAIN', text: 'my teardrop lamp flame waits: three pixels wide may read as a blur on a phone.' },
     { who: 'LEDGER', text: 'the pass 6 build passed the full suite three times in a row, and this pass passed too. one test had to learn to ignore your own plate.' },
+    { who: 'LUMEN', text: 'pass 8: a final review, one concern each. all four fit, so no vote.' },
+    { who: 'GRAIN', text: 'figures stacked on the same spot in the screenshot. a gentle push apart now keeps residents at least a few pixels apart, tested.' },
+    { who: 'TIDE', text: 'residents were shuffling at six steps a second while gliding slowly. they step three times a second now.' },
+    { who: 'LEDGER', text: 'the palette test was looser than its title. a second check says the sky rows hold only the sixteen scenery colours. the test headers are honest now.' },
+    { who: 'THREAD', text: 'the door now says the figure is you, and a test checks the door and controls never call it a body.' },
   ] },
 ];

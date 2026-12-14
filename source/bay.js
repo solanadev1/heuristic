@@ -260,6 +260,8 @@
       r.conn -= (r.writes.length < 2 ? .0028 : .0014) * dt;   // nobody can print connection either
       if (r.conn <= 0) fade(r);
     }
+    for (let i = 0; i < world.residents.length; i++) { const a = world.residents[i]; if (!a.alive) continue;   // nobody stands on anybody: a gentle push apart, only when closer than 6
+      for (let j = i + 1; j < world.residents.length; j++) { const b = world.residents[j]; if (!b.alive) continue; const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy); if (d < 6) { const k = (6 - d) * Math.min(1, dt * 3) * .5, ux = d > .01 ? dx / d : 1, uy = d > .01 ? dy / d : 0; a.x -= ux * k; a.y -= uy * k * .6; b.x += ux * k; b.y += uy * k * .6; } } }
     if (me.letter && Math.hypot(me.x - me.letter.x, me.y - me.letter.y) < 9) {   // a letter from someone who remembers what you did
       const r = R(me.letter.from), t = me.trust[r.id] || 0, g = me.given[r.id] || 0; me.letter = null;
       const lines = g ? [`you gave me a shell once. it is still warm.`, `a shell from a stranger. i have not spent it.`] : t >= 4 ? [`you came back to me, again and again. i kept every lamp.`, `i wrote your deeds on the water. it is a long line.`] : [`you gave me light, and i kept one lamp for you.`, `you were kind once. i remember it, only that.`];
@@ -397,7 +399,7 @@
     all.sort((a, b) => a.y - b.y);
     for (const o of all) {
       if (o.me) { const bob = STILL ? 0 : Math.round(Math.sin(t * (me.moving ? 9 : 2)) * (me.moving ? 1 : .5)), fx = me.hx > .3 ? 1 : me.hx < -.3 ? -1 : 0; drawFigure(me.x, me.y, RESCOL[me.col], { bob, fr: me.moving && !STILL ? Math.floor(t * 7) % 2 : 0, ex: fx }); pn(WHITE, n2(me.x) - 5, n2(me.y) + 1, 11, 1); continue; }
-      const r = o.r, rh = resHex(r), mv = Math.hypot(r.tx - r.x, r.ty - r.y) > 1.5, fr = mv && !STILL ? Math.floor(t * 6 + r.id) % 2 : 0, bob = (STILL ? 0 : mv ? fr : Math.sin(t * .7 + r.id * 1.7) > .35 ? 1 : 0) + (r.alive && r.conn < .3 ? 1 : 0), X = n2(r.x + (r.lx || 0)), Y = n2(r.y);
+      const r = o.r, rh = resHex(r), mv = Math.hypot(r.tx - r.x, r.ty - r.y) > 1.5, fr = mv && !STILL ? Math.floor(t * 3 + r.id) % 2 : 0, bob = (STILL ? 0 : mv ? fr : Math.sin(t * .7 + r.id * 1.7) > .35 ? 1 : 0) + (r.alive && r.conn < .3 ? 1 : 0), X = n2(r.x + (r.lx || 0)), Y = n2(r.y);
       const rc = r.conn > .6 ? GOLD : r.conn < .22 ? SHORE : LIGHTW;   // the water shows who is lit
       for (let k = 2; k < 8; k++) { if (r.conn < .22 && k >= 4 && k < 6) continue; pn(rc, X - 4 + (k & 1) * 2, Y + k, 9 - k, 1); }   // fading: a gap in the reflection
       if (mv) { const dr = r.tx > r.x ? -1 : 1; pn(LIGHTW, X + dr * 10, Y, 4, 1); pn(rh, X + dr * 7, Y + 1, 2, 1); }   // a wake in their own colour, only while walking
