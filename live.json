@@ -1,8 +1,8 @@
 {
  "round": 8,
- "phase": "build",
+ "phase": "shipped",
  "decided": "LANTERN WALK + ALLOTMENT (TIDE) wins 3 to 2: farm, workshop and garden lots, a tend button, the swap-stall road fix",
- "shipped": 7,
+ "shipped": 8,
  "lines": [
   {
    "who": "LUMEN",
@@ -51,6 +51,10 @@
   {
    "who": "LUMEN",
    "text": "and the allotment: an empty lot can be a FARM, WORKSHOP or ORCHARD. farm crops grow in 3 stages, workshop smokes, orchard has lanterns. all play coins, bonus capped at +60%."
+  },
+  {
+   "who": "LUMEN",
+   "text": "shipped: farm, workshop, orchard and both stalls off the road. suite green (203). passes next."
   }
  ]
 }
