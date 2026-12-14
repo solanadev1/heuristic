@@ -768,6 +768,11 @@ const COUNCIL = [
     { who: 'THREAD', text: 'a quiet line once, ever, after eight still seconds: click yourself to sign. never again, remembered on this device.' },
     { who: 'TIDE', text: 'the drain was already eased (a smoothstep), so only the sound is new: one soft low note as the water draws back and one as it fills, only if sound is on. honest: i cannot hear it, the test only knows it is asked for.' },
     { who: 'LUMEN', text: 'suite green, 156 checks. the doubt stays: two tabs on one device count as two strangers, we have no ids to tell.' },
+    { who: 'LUMEN', text: 'pass 3: four ideas. LEDGER\'s reference relay is the big one now; GRAIN\'s still-mode and ring clamp, TIDE\'s soft arrival and THREAD\'s warm line come in pass 4.' },
+    { who: 'LEDGER', text: 'the relay must use the game\'s own cleaner, not a copy. it does: tide.js now also exports itself for node, and relay.js requires it. oversize frames close, five messages a second per connection, nothing logged, no address kept.' },
+    { who: 'LEDGER', text: 'my doubt stands: hand-rolled websocket framing is easy to get subtly wrong. it is about forty lines and tested against real clients, but RELAY.md tells the owner to have it reviewed before it faces the public.' },
+    { who: 'THREAD', text: 'RELAY.md says plainly that moderation is the owner\'s: strangers can only be rude by standing somewhere, and a relay-wide block list and a person who reads reports do not exist.' },
+    { who: 'LUMEN', text: 'test-relay.js starts it on a free port and drives real clients: good messages arrive with five fields, hostile ones die, a flood is limited, Echo becomes Stranger. green. the relay is not running anywhere and nothing in the game says it is.' },
   ] },
 ];
 </script>
@@ -820,7 +825,9 @@ const COUNCIL = [
       close() { try { chan && chan.close(); } catch {} try { ws && ws.close(); } catch {} },
     };
   }
-  window.TIDE = { RELAY_URL, EMOTES, clean, cleanName, link, SEND_EVERY, MAX_PEERS };
+  const api = { RELAY_URL, EMOTES, clean, cleanName, link, SEND_EVERY, MAX_PEERS };
+  if (typeof window !== 'undefined') window.TIDE = api;
+  if (typeof module !== 'undefined') module.exports = api;   // the reference relay (relay/relay.js) uses this very cleaner, so client and server cannot drift apart
 })();
 </script>
 <script>
@@ -1359,8 +1366,8 @@ const COUNCIL = [
   const sPlates = Array.from({ length: 6 }, () => { const d = document.createElement('div'); d.className = 'pl sp'; d.style.opacity = 0; $('names').appendChild(d); return d; });
   function strangerPlates(rect, sc) {   // every echo says ECHO, every real stranger says STRANGER, on the plate and for screen readers
     const list = strangers().slice().sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y)).slice(0, 6);
-    const taken = [...plates, mine].filter(d => +d.style.opacity > 0).map(d => ({ x: parseFloat(d.style.left), y: parseFloat(d.style.top) }));   // each plate claims its own slot: one that would sit on another steps up, in whole 10px steps
-    sPlates.forEach((d, i) => { const s = list[i]; if (!s) { d.style.opacity = 0; return; } const txt = (s.echo ? 'ECHO · ' + s.name : s.name + ' · STRANGER').toUpperCase(); if (d.textContent !== txt) d.textContent = txt; d.setAttribute('aria-label', s.echo ? 'echo ' + s.name + ': a replayed walk, not a person' : 'stranger ' + s.name); d.style.color = RESCOL[s.col]; let px = rect.left + s.x * sc, py = rect.top + (s.y - 9) * sc; for (let n = 0; n < 5 && taken.some(o => Math.abs(o.x - px) < 84 && Math.abs(o.y - py) < 12); n++) py -= 12; taken.push({ x: px, y: py }); d.style.left = px + 'px'; d.style.top = py + 'px'; d.style.opacity = .85; });
+    const taken = [...plates, mine].filter(d => +d.style.opacity > 0).map(d => ({ x: parseFloat(d.style.left), y: parseFloat(d.style.top), w: d.offsetWidth }));   // each plate claims its own slot: one that would sit on another steps up in whole steps
+    sPlates.forEach((d, i) => { const s = list[i]; if (!s) { d.style.opacity = 0; return; } const txt = (s.echo ? 'ECHO · ' + s.name : s.name + ' · STRANGER').toUpperCase(); if (d.textContent !== txt) d.textContent = txt; d.setAttribute('aria-label', s.echo ? 'echo ' + s.name + ': a replayed walk, not a person' : 'stranger ' + s.name); d.style.color = RESCOL[s.col]; let px = rect.left + s.x * sc, py = rect.top + (s.y - 9) * sc; const w = d.offsetWidth; for (let n = 0; n < 8 && taken.some(o => Math.abs(o.x - px) < (o.w + w) / 2 + 3 && Math.abs(o.y - py) < 17); n++) py -= 17; taken.push({ x: px, y: py, w }); d.style.left = px + 'px'; d.style.top = py + 'px'; d.style.opacity = .85; });
   }
   const emoBox = $('emo');   // click yourself: six small signs open around you; no key
   SIGN_TEXT.forEach((n, i) => { const b = document.createElement('button'), c = mkCanvas(7, 7), x = c.getContext('2d'), col = { W: WHITE, G: GOLD, C: CYAN, A: AMBER, P: PALE }; GLYPH[n].forEach((row, j) => [...row].forEach((ch, k) => { if (ch !== '.') { x.fillStyle = PAL[col[ch]]; x.fillRect(k, j, 1, 1); } })); b.setAttribute('aria-label', n); b.title = n; const an = -1.5708 + i / 6 * 6.283; b.style.left = Math.round(Math.cos(an) * 42) + 'px'; b.style.top = Math.round(Math.sin(an) * 42) + 'px'; b.appendChild(c); b.onclick = ev => { ev.stopPropagation(); doEmote(i + 1); }; emoBox.appendChild(b); });

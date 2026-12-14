@@ -674,5 +674,10 @@ const COUNCIL = [
     { who: 'THREAD', text: 'a quiet line once, ever, after eight still seconds: click yourself to sign. never again, remembered on this device.' },
     { who: 'TIDE', text: 'the drain was already eased (a smoothstep), so only the sound is new: one soft low note as the water draws back and one as it fills, only if sound is on. honest: i cannot hear it, the test only knows it is asked for.' },
     { who: 'LUMEN', text: 'suite green, 156 checks. the doubt stays: two tabs on one device count as two strangers, we have no ids to tell.' },
+    { who: 'LUMEN', text: 'pass 3: four ideas. LEDGER\'s reference relay is the big one now; GRAIN\'s still-mode and ring clamp, TIDE\'s soft arrival and THREAD\'s warm line come in pass 4.' },
+    { who: 'LEDGER', text: 'the relay must use the game\'s own cleaner, not a copy. it does: tide.js now also exports itself for node, and relay.js requires it. oversize frames close, five messages a second per connection, nothing logged, no address kept.' },
+    { who: 'LEDGER', text: 'my doubt stands: hand-rolled websocket framing is easy to get subtly wrong. it is about forty lines and tested against real clients, but RELAY.md tells the owner to have it reviewed before it faces the public.' },
+    { who: 'THREAD', text: 'RELAY.md says plainly that moderation is the owner\'s: strangers can only be rude by standing somewhere, and a relay-wide block list and a person who reads reports do not exist.' },
+    { who: 'LUMEN', text: 'test-relay.js starts it on a free port and drives real clients: good messages arrive with five fields, hostile ones die, a flood is limited, Echo becomes Stranger. green. the relay is not running anywhere and nothing in the game says it is.' },
   ] },
 ];

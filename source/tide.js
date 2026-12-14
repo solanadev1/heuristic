@@ -46,5 +46,7 @@
       close() { try { chan && chan.close(); } catch {} try { ws && ws.close(); } catch {} },
     };
   }
-  window.TIDE = { RELAY_URL, EMOTES, clean, cleanName, link, SEND_EVERY, MAX_PEERS };
+  const api = { RELAY_URL, EMOTES, clean, cleanName, link, SEND_EVERY, MAX_PEERS };
+  if (typeof window !== 'undefined') window.TIDE = api;
+  if (typeof module !== 'undefined') module.exports = api;   // the reference relay (relay/relay.js) uses this very cleaner, so client and server cannot drift apart
 })();
