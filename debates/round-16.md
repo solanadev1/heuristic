@@ -59,3 +59,6 @@ Pass 14: A pre-dawn heart (TIDE, THREAD voted), B shore reflection (GRAIN, LEDGE
 
 ## Pass 15: the shore over three nights
 Pass 15: TIDE a three-night check; GRAIN a pre-dawn halo; THREAD a pre-dawn dimming; LEDGER far windows from lanterns again (already marked DRIFT). The three-night check was built as the only strengthening that was not a repeat or an earlier DRIFT.
+
+## Pass 16: a lantern that waits before dawn
+Pass 16: halo ring (GRAIN; DRIFT from TIDE, LEDGER so out), pre-dawn rest (THREAD; votes TIDE, LEDGER, LUMEN), edge clamp (TIDE), accessible-text check (LEDGER). Pre-dawn rest won 3 to 2 for the halo and was built.

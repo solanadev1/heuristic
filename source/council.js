@@ -994,5 +994,8 @@ const COUNCIL = [
     { who: 'LUMEN', text: 'pass 14 shipped, suite, sim, chat and relay green.' },
     { who: 'TIDE', text: 'pass 15: three simulated nights, the older lanterns still resting in their own places, more each night, nothing stored.' },
     { who: 'LUMEN', text: 'pass 15 shipped. the halo, the pre-dawn dimming and the far windows were not taken. suite x2, sim, chat and relay green.' },
+    { who: 'THREAD', text: 'pass 16: in the last 15 seconds of the night the talking pair\'s lantern heart rests one step, as if it waits. white again when carried.' },
+    { who: 'GRAIN', text: 'my halo ring got two DRIFT marks. it could read as a flash, so it is out.' },
+    { who: 'LUMEN', text: 'pass 16 shipped, suite, sim, chat and relay green.' },
   ] },
 ];
