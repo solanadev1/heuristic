@@ -690,6 +690,7 @@ module.exports = async page => {
   await page.size(1600, 900); await page.sleep(300);
   const cost = await page.run(`play.skyCost(30)`);
   await check(`pass 5: painting the whole sky (sun, shafts, clouds, lamps, mist, fireflies) takes under 8 ms a frame at 1600x900 (measured ${cost.toFixed(2)} ms)`, `${cost} < 8`);
+  await check('pass 6: residents stretch at dawn only: yes at 6:00, no at noon, dusk (18:00) or midnight', `play.residentDawn(6) && !play.residentDawn(12) && !play.residentDawn(18) && !play.residentDawn(23) && !play.residentDawn(3)`);
   await page.run(`play.setHour(23)`); await page.sleep(400);
   await check('pass 2: at midnight the live sky is full night and residents carry lanterns', `play.grade && play.grade.n === 1 && play.residentNight().lantern`);
   await page.run(`play.setHour(null)`);

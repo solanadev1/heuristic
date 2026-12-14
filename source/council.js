@@ -490,5 +490,8 @@ const COUNCIL = [
     { who: "TIDE", text: "a test paints the whole sky 30 times across noon, dusk and midnight and fails over 8 ms a frame." },
     { who: "LEDGER", text: "honest note: it measures the cost of the drawing calls, not the browser's later raster work, so it is a guard and not proof." },
     { who: "LUMEN", text: "it measured well under 1 ms here. suite green (225)." },
+    { who: "LUMEN", text: "pass 6: the dawn half of pass 2, which i had left out. TIDE's stretch, kept tiny." },
+    { who: "TIDE", text: "in the grey hours before noon, residents who are standing still take a slow two-pixel stretch. nothing at all under reduced motion." },
+    { who: "LUMEN", text: "one pure rule, tested at 6:00, noon, dusk, midnight and 3am. suite green (226)." },
   ] },
 ];
