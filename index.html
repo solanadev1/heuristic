@@ -1540,6 +1540,7 @@ const COUNCIL = [
     for (const s of STORES) plate(SPOT[s.key].c[0], SPOT[s.key].c[1] - 58, s.name, s.col.slice(1));
     await progress('developing the picture', 0.8);
     c.img = document.createElement('canvas');
+    c.glows = lights.filter(L => L.r >= 16 && L.r <= 70).map(L => [L.sx, L.sy, L.r, L.c]);   // the street lamps and windows, switched on at dusk by the sky (round 9, pass 1)
     present(c.amb, null, c.img);
     c.map = document.createElement('canvas'); c.map.width = MAPW; c.map.height = MAPW * H / W | 0;
     c.map.getContext('2d').drawImage(c.img, 0, 0, c.map.width, c.map.height);
@@ -3888,6 +3889,22 @@ const COUNCIL = [
     const warm = 4 * n * (1 - n), day = 1 - n;
     return { n, warm, day, dayA: 0.46 * day * day, warmA: 0.34 * warm, moonA: 0.16 * n * n, shade: 0.4 * n, clouds: 0.22 * day, shafts: 0.12 * Math.max(day * day, warm), motes: Math.round(34 * n * n), mist: 0.11 * n, dayC: DAYC[id] || DAYC.neon, warmC: WARMC[id] || WARMC.neon };
   }
+  // pass 1: lamps and windows switch on one by one as dusk deepens, and go out one by one at dawn (each has its own hash delay)
+  const lampOn = (i, n) => calm ? (n > 0.5 ? 1 : 0) : clamp01((n - 0.06 - hash(i, 77) * 0.6) / 0.25);
+  const lampsLit = (n = nightness()) => (city.glows || []).reduce((a, g, i) => a + (lampOn(i, n) > 0.5 ? 1 : 0), 0);
+  const glowSprites = {};
+  const glowSprite = c => glowSprites[c] || (glowSprites[c] = (() => { const k = document.createElement('canvas'); k.width = k.height = 48; const g = k.getContext('2d'), r = g.createRadialGradient(24, 24, 0, 24, 24, 24), col = c.map(Math.round).join(','); r.addColorStop(0, `rgba(${col},0.9)`); r.addColorStop(0.35, `rgba(${col},0.35)`); r.addColorStop(1, `rgba(${col},0)`); g.fillStyle = r; g.fillRect(0, 0, 48, 48); return k; })());
+  function lampsPaint(n, w, h) {
+    if (n < 0.06 || !city.glows || !cam) return;
+    sky.globalCompositeOperation = 'lighter';
+    city.glows.forEach((L, i) => {
+      const a = lampOn(i, n); if (a <= 0) return;
+      const x = L[0] * ZOOM + cam[0], y = L[1] * ZOOM + cam[1], r = L[2] * ZOOM * 1.1;
+      if (x < -r || y < -r || x > w + r || y > h + r) return;
+      sky.globalAlpha = 0.5 * a; sky.drawImage(glowSprite(L[3]), x - r, y - r, r * 2, r * 2);
+    });
+    sky.globalAlpha = 1; sky.globalCompositeOperation = 'source-over';
+  }
   let lastGrade = null;
   function skyPaint(t, w, h) {
     const g = lastGrade = skyGrade(nightness(), city.id), K = calm ? 0 : t;
@@ -3913,6 +3930,7 @@ const COUNCIL = [
       const m = sky.createRadialGradient(x, y, 0, x, y, 260); m.addColorStop(0, 'rgba(120,150,230,' + g.mist + ')'); m.addColorStop(1, 'rgba(120,150,230,0)');
       sky.globalCompositeOperation = 'screen'; sky.globalAlpha = 1; sky.fillStyle = m; sky.save(); sky.translate(x, y); sky.scale(2.6, 0.5); sky.translate(-x, -y); sky.fillRect(x - 260, y - 260, 520, 520); sky.restore();
     }
+    lampsPaint(g.n, w, h);
     sky.globalCompositeOperation = 'lighter';   // fireflies: warm motes that wake with the dark
     for (let i = 0; i < g.motes; i++) {
       const x = mod(hash(i, 88) * w + Math.sin(K * 0.5 + i) * 26, w), y = mod(hash(i, 89) * h + Math.cos(K * 0.4 + i * 1.3) * 22, h), a = 0.35 + 0.35 * Math.sin(K * 1.7 + i * 5);
@@ -3999,7 +4017,7 @@ const COUNCIL = [
   if (me.migrated) log(`update: homes are bought now · your old land, home and vault came back as ${sol(me.migrated)}`, 'gold');
   if (!acct && !fresh) loaded ? log('no wallet yet · PROFILE (P) makes you a devnet one', 'dim') : open({ kind: 'signup', tab: true });
   $('loading').hidden = true;
-  window.play = { skyGrade, setHour: h => { hourSet = h; }, get grade() { return lastGrade; }, hourNow, sparkling, chipLabel, tendHint, tendHintReset: () => { tendHinted = false; }, cleanLot, BONUS_CAP, ready, TRADES, nameOf, rentOf, bonusOf, lotValue, tended, plotAt, postcardPass, postcardTime, pcTrailOn: () => clock < pcTrail, postcardOn: () => !!pc, postcardHide, postcardShow, pcReset: () => { pcSeen.clear(); }, me, KIT, SKINS, GEAR, TIERS, DECO, CITIES, STORES, people, market, rentOf, near, open, close, keys, travel, ping, pingHome, openChest, lvl, worth, save, homeOf,
+  window.play = { skyGrade, lampsLit, lampOn, setHour: h => { hourSet = h; }, get grade() { return lastGrade; }, hourNow, sparkling, chipLabel, tendHint, tendHintReset: () => { tendHinted = false; }, cleanLot, BONUS_CAP, ready, TRADES, nameOf, rentOf, bonusOf, lotValue, tended, plotAt, postcardPass, postcardTime, pcTrailOn: () => clock < pcTrail, postcardOn: () => !!pc, postcardHide, postcardShow, pcReset: () => { pcSeen.clear(); }, me, KIT, SKINS, GEAR, TIERS, DECO, CITIES, STORES, people, market, rentOf, near, open, close, keys, travel, ping, pingHome, openChest, lvl, worth, save, homeOf,
     get acct() { return acct; }, get inside() { return inside(); }, get room() { return room; }, council: ROUNDS, get councilLeft() { return councilQ.length; }, hearLive, chat, aiName, greet, liveNow, spoke, get hello() { return hello; }, enterHome, leaveHome, roomAct, sellLot, ask,
     get city() { return city; }, eventNow, choreoNow, stampFxAt: () => stampFx.t0, quarterCaption, get walkTo() { return walkTo; }, get guide() { return guide; }, guideReset: () => { guide = null; guideForce = false; }, guideAgain, guideOn, guideSkip, guideStops, callIn, LANTERN_RAMP, nightShelf, cleanNights, FAREWELL, evLabel, applause, calmSet: v => { calm = v; }, finaleSkew: v => { skew = v === 0 ? baseSkew() : v; }, hereReset: () => { here = ''; lateSaid = ''; }, finaleF, curtainC, lampNow, hourKey, qreset: () => { nextCheer = 0; nextQ = 0; lastShow = null; }, showNow, markerPixel: () => { const [x, y] = P(...city.quarter, 0), k = MAPW / W; return [...mini.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data]; }, folioItems, folioTotals, folioSell, folioSale, folioSellAll, folioUndo, EVENTS, crewInfo, invite, inviteLink, cleanCrew, nextEvent, nightness, hourWord, claimCrew, quarterPath, qstat, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
   requestAnimationFrame(loop);
