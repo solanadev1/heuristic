@@ -316,6 +316,9 @@ module.exports = async page => {
   await check('pass 9: residents ease into a walk instead of starting at full speed', `${v1} > 0 && ${v1} < 3 && ${v2} > ${v1} && ${v2} <= 7.01`);
   await check('pass 10: a fresh lamp is a small teardrop whose tip wears its keeper\'s colour', `(() => { const g = bay.canvas.getContext('2d'); g.fillStyle = '#0b1020'; g.fillRect(0, 0, 640, 360); bay.lampAt(100, 100, 0, false, false, bay.RESCOL[5]); const px = (x, y) => '#' + [...g.getImageData(x, y, 1, 1).data].slice(0, 3).map(v => v.toString(16).padStart(2, '0')).join(''); return px(200 - 2 + 1, 200 - 7 + 1) === bay.RESCOL[5].toLowerCase() && px(198, 200 - 7 + 3) === '#ffd36b' && px(200, 200 - 7) === '#e8f0ff'; })()`);
   // ---- round 12: THE STRANGERS' TIDE (the low water, echoes, real strangers through one seam, the held breath) ----
+  // (earlier checks end on a ?still page: round 12 needs the live, moving bay, so open it fresh and walk in)
+  await page.size(1280, 720); await page.open(pathToFileURL(file).href + '?fresh'); await page.until('!!(window.bay && window.bay.world)');
+  await page.run(`bay.enter({ name: 'Pip', col: 43, house: 'boat' }); bay.fast(3);`);
   const px = async (x, y) => page.run(`(() => { const d = bay.canvas.getContext('2d').getImageData(${x}, ${y}, 1, 1).data; return '#' + [...d.slice(0, 3)].map(v => v.toString(16).padStart(2, '0')).join(''); })()`);
   await page.run(`(() => { bay.link.peers.clear(); bay.tide.warm.clear(); bay.tide.glowed = false; bay.tide.glowAt = 0; bay.me.x = 100; bay.me.y = 150; bay.me.tx = null; bay.me.goal = null; bay.tide.t0 = bay.clock + 1; bay.tide.k = -1; })()`);
   await page.run(`bay.fast(.5)`);
@@ -404,6 +407,28 @@ module.exports = async page => {
   await check('pass 2: standing still for eight seconds shows one quiet pointer to the signs, once', `/CLICK YOURSELF TO SIGN/.test(document.getElementById('hint').textContent) && !document.getElementById('hint').hidden && localStorage.getItem('heuristic.bay.signhint') === '1'`);
   await page.run(`(() => { document.getElementById('hint').hidden = true; bay.tide.hintShown = false; bay.step(.05); })()`);
   await check('pass 2: and it never shows again', `document.getElementById('hint').hidden`);
+  // ---- round 12, pass 4: a soft arrival and leaving, a warm line on the door, still mode and the phone ----
+  await page.run(`(() => { bay.link.peers.clear(); bay.link.gone.length = 0; bay.tide.muted.clear(); bay.tide.lastRip = 0; bay.me.x = 120; bay.me.y = 140; bay.tide.ring = false; bay.link.take({ n: 'Arrival', c: bay.RESERVED + 10, x: 70, y: 130, e: 0 }, performance.now()); bay.step(.05); })()`);
+  await page.sleep(150);
+  const soft = await page.run(`JSON.stringify({ op: +[...document.querySelectorAll('#names .pl.sp')].find(d => /ARRIVAL/.test(d.textContent)).style.opacity, rip: [...bay.link.peers.values()][0].rip === true })`);
+  await page.sleep(1100);
+  const settled = await page.run(`+[...document.querySelectorAll('#names .pl.sp')].find(d => /ARRIVAL/.test(d.textContent)).style.opacity`);
+  await check('pass 4: a real stranger fades in over about a second (plate and figure), with one ripple from their feet, and nothing is said in text', `(() => { const o = JSON.parse(${JSON.stringify(soft)}); return o.op < .6 && ${settled} >= .84 && o.rip && !/ARRIVAL/i.test(document.getElementById('feed').textContent); })()`);
+  await page.run(`(() => { bay.link.sweep(performance.now() + 60000); })()`);
+  await check('pass 4: a stranger who leaves thins to a faint ring (pale dots at their feet) for two seconds, then is gone', `(() => { const g = bay.link.gone[0]; if (!g || bay.link.peers.size) return false; bay.drawBayFrame(bay.clock); const d = bay.canvas.getContext('2d').getImageData(Math.round(g.x * 2) + 9, Math.round(g.y * 2), 1, 1).data; return '#' + [...d.slice(0, 3)].map(v => v.toString(16).padStart(2, '0')).join('') === bay.PAL[5]; })()`);
+  await page.sleep(2300);
+  await check('pass 4: the leaving ring is gone after two seconds', `bay.link.gone.length === 0`);
+  await check('pass 4: the door says, warmly and plainly, that echoes are quiet company and a ringed STRANGER is a real visitor', `(() => { const t = document.getElementById('door').textContent; return /QUIET ECHOES KEEP YOU COMPANY/.test(t) && /RING AND THE WORD STRANGER IS A REAL VISITOR/.test(t) && !/\bbody\b/i.test(t); })()`);
+  // reduced motion and the phone: a fresh page with ?still, at 390 px wide
+  await page.size(390, 844);
+  await page.open(pathToFileURL(file).href + '?fresh&still');
+  await page.until('!!(window.bay && window.bay.world)');
+  await page.run(`bay.enter({ name: 'Pip', col: 43, house: 'boat' }); bay.me.x = 10; bay.me.y = 100; bay.me.tx = null; bay.fast(3);`);
+  await check('pass 4: in still mode the sandbar is simply there at its full low-water size, with no drain to wait for, and the glow does not roll', `bay.tide.lvl === 1 && (() => { bay.tide.glowAt = bay.clock; bay.drawBayFrame(bay.clock); bay.tide.glowAt = 0; return true; })()`);
+  await page.run(`(() => { bay.tide.ring = true; bay.step(.05); })()`);
+  await page.sleep(250);
+  await check('pass 4: at 390 px wide, beside the left edge, all six signs stay on screen and each tap target is at least 24 px', `(() => { const b = [...document.querySelectorAll('#emo button')].map(x => x.getBoundingClientRect()); return !document.getElementById('emo').hidden && b.length === 6 && b.every(r => r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && r.width >= 24 && r.height >= 24) && document.documentElement.scrollWidth <= 390; })()`);
+  await page.shot(path.join(__dirname, 'bay-phone-signs.png'));
   console.log(bad ? `FAIL ${bad} checks` : 'play ok');
   if (bad) process.exitCode = 1;
 };

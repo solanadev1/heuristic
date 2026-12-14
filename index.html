@@ -85,6 +85,7 @@
 <div id="door"><div class="door card">
   <h1>THE BAY</h1>
   <p>A night bay, run by AI residents. Pick a colour, a name and a house, and walk in. Nobody here knows who you are, only what you do.</p>
+  <p class="dim" id="echoline">QUIET ECHOES KEEP YOU COMPANY UNTIL SOMEONE REAL ARRIVES. A FIGURE WITH A RING AND THE WORD STRANGER IS A REAL VISITOR.</p>
   <h4 style="margin-top:8px">1 · A COLOUR, YOURS ALONE (THE FIGURE IS YOU)</h4><div style="display:flex;gap:10px;align-items:center"><canvas id="pv" width="11" height="15" title="this is you" style="width:44px;height:60px"></canvas><div class="row" id="bodies" style="flex:1"></div></div>
   <h4>2 · A NAME</h4><input id="nm" maxlength="12" placeholder="a name, up to 12 letters" autocomplete="off">
   <h4>3 · A HOUSE</h4><div id="houses"></div>
@@ -773,6 +774,11 @@ const COUNCIL = [
     { who: 'LEDGER', text: 'my doubt stands: hand-rolled websocket framing is easy to get subtly wrong. it is about forty lines and tested against real clients, but RELAY.md tells the owner to have it reviewed before it faces the public.' },
     { who: 'THREAD', text: 'RELAY.md says plainly that moderation is the owner\'s: strangers can only be rude by standing somewhere, and a relay-wide block list and a person who reads reports do not exist.' },
     { who: 'LUMEN', text: 'test-relay.js starts it on a free port and drives real clients: good messages arrive with five fields, hostile ones die, a flood is limited, Echo becomes Stranger. green. the relay is not running anywhere and nothing in the game says it is.' },
+    { who: 'LUMEN', text: 'pass 4: the three held ideas, all compatible, built together. an honest find first: my round 12 checks had been running on a page left in still mode by an older check, so they now reopen a live page.' },
+    { who: 'TIDE', text: 'a real stranger now fades in over a second with one ripple from their feet (at most one every three seconds), and one who leaves thins to a faint ring for two seconds. nothing is said in text.' },
+    { who: 'GRAIN', text: 'in still mode the sandbar is simply there at full low water, and the glow does not roll. the signs ring clamps to the screen: at 390px beside the left edge all six stay on screen, each at least 24px to tap. screenshot taken.' },
+    { who: 'THREAD', text: 'the door now says it warmly: quiet echoes keep you company until someone real arrives, and a figure with a ring and the word stranger is a real visitor.' },
+    { who: 'LEDGER', text: 'the doubts: a ripple per arrival could become noise with a relay (capped), and a clamped ring sits off-centre near an edge. tests cover the fade, the ring of the one who left, the door line, still mode and the 390px fit.' },
   ] },
 ];
 </script>
@@ -796,7 +802,7 @@ const COUNCIL = [
     return { n, c, x, y, e };
   }
   function link(okColour, okName, onPeer) {
-    const peers = new Map(), state = { sent: 0, heard: 0, dropped: 0, transport: 'none', last: 0 };
+    const peers = new Map(), gone = [], state = { sent: 0, heard: 0, dropped: 0, transport: 'none', last: 0 };
     let chan = null, ws = null, lastOut = 0;
     const take = (raw, now) => {
       const m = clean(raw, okColour, okName); if (!m) { state.dropped++; return null; }
@@ -804,14 +810,14 @@ const COUNCIL = [
       if (p && now - p.heardAt < HEAR_EVERY) { state.dropped++; return null; }   // rate limit: faster than five a second is ignored
       if (!p && peers.size >= MAX_PEERS) { state.dropped++; return null; }
       state.heard++; const was = p ? p.e : 0;
-      const q = p || { key, name: m.n, col: m.c, x: m.x, y: m.y, tx: m.x, ty: m.y, e: 0, emoteAt: 0, seen: now, fresh: true };
+      const q = p || { born: now, key, name: m.n, col: m.c, x: m.x, y: m.y, tx: m.x, ty: m.y, e: 0, emoteAt: 0, seen: now, fresh: true };
       q.tx = m.x; q.ty = m.y; q.e = m.e; q.heardAt = now; q.seen = now; if (m.e && !was && (!p || now - p.emoteAt >= 3000)) { q.emote = m.e; q.emoteAt = now; q.newEmote = true; }
       peers.set(key, q); if (onPeer) onPeer(q); return q;
     };
     try { if (typeof BroadcastChannel === 'function') { chan = new BroadcastChannel(CHAN); chan.onmessage = ev => take(ev.data, performance.now()); state.transport = 'tabs'; } } catch { chan = null; }
     try { if (RELAY_URL && /^wss:\/\//.test(RELAY_URL) && typeof WebSocket === 'function') { ws = new WebSocket(RELAY_URL); ws.onmessage = ev => { let o = null; try { o = JSON.parse(String(ev.data).slice(0, 400)); } catch {} take(o, performance.now()); }; state.transport = chan ? 'tabs+relay' : 'relay'; } } catch { ws = null; }
     return {
-      peers, state,
+      peers, gone, state,
       // send my own message (a cleaned name, a colour, a position, an emote number); at most four a second, and nothing else is ever put in it
       send(me, now = performance.now()) {
         if (now - lastOut < SEND_EVERY) return false;
@@ -821,7 +827,7 @@ const COUNCIL = [
         try { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); } catch {}
         return true;
       },
-      take, sweep(now = performance.now()) { for (const [k, p] of peers) if (now - p.seen > QUIET_AFTER) peers.delete(k); },
+      take, sweep(now = performance.now()) { for (const [k, p] of peers) if (now - p.seen > QUIET_AFTER) { gone.push({ x: p.x, y: p.y, col: p.col, at: performance.now() }); peers.delete(k); } },   // someone who left thins to a faint ring for two seconds
       close() { try { chan && chan.close(); } catch {} try { ws && ws.close(); } catch {} },
     };
   }
@@ -974,6 +980,7 @@ const COUNCIL = [
     if (tide.t0 == null) tide.t0 = clock + 2;   // the first low water starts two seconds after you walk in
     const p = clock - tide.t0, k = p < 0 ? -1 : Math.floor(p / EB.P), q = p < 0 ? 0 : p % EB.P;
     tide.lvl = p < 0 ? 0 : smooth(q < EB.DRAIN ? q / EB.DRAIN : q < EB.LOW ? 1 : q < EB.FILL ? 1 - (q - EB.LOW) / (EB.FILL - EB.LOW) : 0);
+    if (STILL && p >= 0) tide.lvl = 1;   // reduced motion: the sandbar is simply there, at its full low-water size
     if (k >= 0 && k !== tide.k) { tide.k = k; tide.warm.clear(); tide.glowed = false; ebbStart(); tone(98, 4.5, .03); }   // one soft low swell as the water draws back (only if sound is on)
     if (k >= 0 && tide.fillK !== k && q >= EB.LOW) { tide.fillK = k; tone(82, 4.5, .025); }
     const now = performance.now();
@@ -986,9 +993,11 @@ const COUNCIL = [
     }
     for (const q2 of link.peers.values()) {
       q2.tx = clamp(q2.tx, 6, W - 6); q2.ty = clamp(q2.ty, WATER + 6, H - 10); const k2 = Math.min(1, dt * 6); q2.mv = Math.hypot(q2.tx - q2.x, q2.ty - q2.y) > 1.2; if (q2.mv) q2.fx = q2.tx < q2.x ? -1 : 1; q2.x += (q2.tx - q2.x) * k2; q2.y += (q2.ty - q2.y) * k2;
+      if (q2.fresh) { q2.fresh = false; if (now - (tide.lastRip || 0) > 3000) { tide.lastRip = now; q2.rip = true; } }   // one arrival ripple every few seconds at most
       if (q2.newEmote) { q2.newEmote = false; if (q2.emote === 2 && lampDist(q2) < 26) warmBy(q2.key); }   // a real stranger's light on the lamp counts; an echo's never does
     }
     if (!tide.hintShown && clock - me.enterAt > 8 && !me.moving && !tide.ring && !me.pending && $('hint').hidden && !tide.signSeen) { tide.hintShown = true; try { tide.signSeen = localStorage.getItem('heuristic.bay.signhint') === '1'; if (!tide.signSeen) localStorage.setItem('heuristic.bay.signhint', '1'); } catch {} if (!tide.signSeen) hint('CLICK YOURSELF TO SIGN: WAVE, LIGHT, HUM, SIT, POINT, GOODNIGHT', 7); }   // once ever, a quiet pointer to the signs
+    for (let i = link.gone.length - 1; i >= 0; i--) if (now - link.gone[i].at > 2000) link.gone.splice(i, 1);
     link.send({ name: me.name, col: me.col, x: me.x, y: me.y, e: clock < tide.emoteUntil ? tide.emote : 0 }); link.sweep();
   }
 
@@ -1300,7 +1309,9 @@ const COUNCIL = [
     const X = n2(s.x), Y = n2(s.y), hx = RESCOL[s.col], fr = s.mv && !STILL ? Math.floor(t * 3 + s.col) % 2 : 0, bob = STILL ? 0 : s.mv ? fr : Math.sin(t * .7 + s.col * 1.7) > .35 ? 1 : 0;
     for (let a = 0; a < 28; a++) { const an = a / 28 * 6.283; pn(PALE, X + Math.round(Math.cos(an) * 9), Y + Math.round(Math.sin(an) * 3)); }
     for (let k = 2; k < 6; k++) pn(LIGHTW, X - 3 + (k & 1) * 2, Y + k + 1, 7 - k, 1);
-    drawFigure(s.x, s.y, hx, { bob, fr, ex: s.fx || 1 });
+    const age = s.echo ? 9999 : performance.now() - s.born;
+    if (s.rip && age < 1000 && !STILL) { const rr = 6 + age / 1000 * 20; for (let a = 0; a < 30; a++) { const an = a / 30 * 6.283; pn(LIGHTW, X + Math.round(Math.cos(an) * rr), Y + Math.round(Math.sin(an) * rr * .35), 1, 1); } }   // a single ripple from their feet
+    drawFigure(s.x, s.y, hx, { bob, fr, ex: s.fx || 1, ghost: age < 1000 });   // they settle in over a second
     if (s.emote && performance.now() - s.emoteAt < 3000) drawEmote(s.emote, X, Y - 36);
   }
   function drawBayFrame(t) {
@@ -1320,6 +1331,7 @@ const COUNCIL = [
     const all = world.residents.filter(r => r.alive || (r.fadeAt != null && clock - r.fadeAt < 6)).map(r => ({ r, y: r.y }));
     if (me.entered) all.push({ me: 1, y: me.y });
     for (const st of strangers()) all.push({ s: st, y: st.y });
+    for (const gn of link.gone) { const X = n2(gn.x), Y = n2(gn.y); for (let a = 0; a < 28; a += 2) { const an = a / 28 * 6.283; pn(PALE, X + Math.round(Math.cos(an) * 9), Y + Math.round(Math.sin(an) * 3)); } }   // someone who left: a faint ring that is gone in two seconds
     all.sort((a, b) => a.y - b.y);
     for (const o of all) {
       if (o.s) { drawStranger(o.s, t); continue; }
@@ -1342,7 +1354,7 @@ const COUNCIL = [
     if (me.entered) { const n = near(me.x, me.y, 46, alive()); if (n && me.verbs.includes('talk')) { pn(resHex(n), n2(n.x) - 3, n2(n.y) - 21, 6, 2); pn(PALE, n2(n.x) - 1, n2(n.y) - 24, 2, 2); } }   // a small tick, in their colour: you are close enough to talk
     if (me.entered && !me.lights && !me.sawHalo && clock - me.enterAt < 25 && R(0).alive) { const w = R(0), k = Math.round(Math.sin(clock * 3) + 1); for (let a = 0; a < 28; a++) { const an = a / 28 * 6.283; pn(k ? resHex(w) : PALE, n2(w.x) + Math.cos(an) * (18 + k * 2), n2(w.y) - 8 + Math.sin(an) * (12 + k), 2, 1); } }   // someone troubled, to find first
     if (me.entered && clock - me.enterAt < 3) { const k = ((clock - me.enterAt) % 1.5) / 1.5; for (let a = 0; a < 24; a++) { const an = a / 24 * 6.283, d = 10 + k * 14; pn(RESCOL[me.col], n2(me.x) + Math.cos(an) * d, n2(me.y) - 8 + Math.sin(an) * d * .6, 2, 1); } }   // find yourself: one slow ring, twice, then gone
-    if (tide.glowAt && clock - tide.glowAt < 4) { const k = (clock - tide.glowAt) / 4; for (let n = 0; n < 4; n++) { const q = k - n * .16; if (q <= 0 || q > .84) continue; const rad = q * 330; for (let a = 0; a < 110; a++) { const an = a / 110 * 6.283; pn(n === 0 ? GOLD : n === 1 ? AMBER : n === 2 ? LIGHTW : GLOW, n2(LAMP.x) + Math.cos(an) * rad, n2(LAMP.y) + Math.sin(an) * rad * .38, 3, 1); } } }   // the glow rolls out over the whole bay
+    if (tide.glowAt && clock - tide.glowAt < 4 && !STILL) { const k = (clock - tide.glowAt) / 4; for (let n = 0; n < 4; n++) { const q = k - n * .16; if (q <= 0 || q > .84) continue; const rad = q * 330; for (let a = 0; a < 110; a++) { const an = a / 110 * 6.283; pn(n === 0 ? GOLD : n === 1 ? AMBER : n === 2 ? LIGHTW : GLOW, n2(LAMP.x) + Math.cos(an) * rad, n2(LAMP.y) + Math.sin(an) * rad * .38, 3, 1); } } }   // the glow rolls out over the whole bay
     if (me.pending || me.cd > clock) for (let a = 0; a < 14; a++) { const an = a / 14 * 6.283 + t, d = 13; pn(RESCOL[me.col], n2(me.x) + Math.cos(an) * d, n2(me.y) - 8 + Math.sin(an) * d * .6, 2, 2); }
   }
 
@@ -1367,11 +1379,12 @@ const COUNCIL = [
   function strangerPlates(rect, sc) {   // every echo says ECHO, every real stranger says STRANGER, on the plate and for screen readers
     const list = strangers().slice().sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y)).slice(0, 6);
     const taken = [...plates, mine].filter(d => +d.style.opacity > 0).map(d => ({ x: parseFloat(d.style.left), y: parseFloat(d.style.top), w: d.offsetWidth }));   // each plate claims its own slot: one that would sit on another steps up in whole steps
-    sPlates.forEach((d, i) => { const s = list[i]; if (!s) { d.style.opacity = 0; return; } const txt = (s.echo ? 'ECHO · ' + s.name : s.name + ' · STRANGER').toUpperCase(); if (d.textContent !== txt) d.textContent = txt; d.setAttribute('aria-label', s.echo ? 'echo ' + s.name + ': a replayed walk, not a person' : 'stranger ' + s.name); d.style.color = RESCOL[s.col]; let px = rect.left + s.x * sc, py = rect.top + (s.y - 9) * sc; const w = d.offsetWidth; for (let n = 0; n < 8 && taken.some(o => Math.abs(o.x - px) < (o.w + w) / 2 + 3 && Math.abs(o.y - py) < 17); n++) py -= 17; taken.push({ x: px, y: py, w }); d.style.left = px + 'px'; d.style.top = py + 'px'; d.style.opacity = .85; });
+    sPlates.forEach((d, i) => { const s = list[i]; if (!s) { d.style.opacity = 0; return; } const txt = (s.echo ? 'ECHO · ' + s.name : s.name + ' · STRANGER').toUpperCase(); if (d.textContent !== txt) d.textContent = txt; d.setAttribute('aria-label', s.echo ? 'echo ' + s.name + ': a replayed walk, not a person' : 'stranger ' + s.name); d.style.color = RESCOL[s.col]; let px = rect.left + s.x * sc, py = rect.top + (s.y - 9) * sc; const w = d.offsetWidth; for (let n = 0; n < 8 && taken.some(o => Math.abs(o.x - px) < (o.w + w) / 2 + 3 && Math.abs(o.y - py) < 17); n++) py -= 17; taken.push({ x: px, y: py, w }); d.style.left = px + 'px'; d.style.top = py + 'px'; d.style.opacity = s.echo ? .85 : Math.min(.85, .15 + (performance.now() - s.born) / 1000); });
   }
   const emoBox = $('emo');   // click yourself: six small signs open around you; no key
   SIGN_TEXT.forEach((n, i) => { const b = document.createElement('button'), c = mkCanvas(7, 7), x = c.getContext('2d'), col = { W: WHITE, G: GOLD, C: CYAN, A: AMBER, P: PALE }; GLYPH[n].forEach((row, j) => [...row].forEach((ch, k) => { if (ch !== '.') { x.fillStyle = PAL[col[ch]]; x.fillRect(k, j, 1, 1); } })); b.setAttribute('aria-label', n); b.title = n; const an = -1.5708 + i / 6 * 6.283; b.style.left = Math.round(Math.cos(an) * 42) + 'px'; b.style.top = Math.round(Math.sin(an) * 42) + 'px'; b.appendChild(c); b.onclick = ev => { ev.stopPropagation(); doEmote(i + 1); }; emoBox.appendChild(b); });
-  function emoPos(rect, sc) { emoBox.hidden = !(tide.ring && me.entered); if (!emoBox.hidden) { emoBox.style.left = rect.left + me.x * sc + 'px'; emoBox.style.top = rect.top + (me.y - 7) * sc + 'px'; } }
+  function emoPos(rect, sc) {   // the six signs always stay on screen, even beside the edge or on a phone
+    emoBox.hidden = !(tide.ring && me.entered); if (!emoBox.hidden) { const cx = clamp(rect.left + me.x * sc, 62, Math.max(62, innerWidth - 62)), cy = clamp(rect.top + (me.y - 7) * sc, 62, Math.max(62, innerHeight - 62)); emoBox.style.left = cx + 'px'; emoBox.style.top = cy + 'px'; } }
   function minePlate() {   // your own name, over your own figure, in the colour you chose
     if (!me.entered) { mine.style.opacity = 0; return; }
     const rect = cv.getBoundingClientRect(), sc = rect.width / W;

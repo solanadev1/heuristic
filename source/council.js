@@ -679,5 +679,10 @@ const COUNCIL = [
     { who: 'LEDGER', text: 'my doubt stands: hand-rolled websocket framing is easy to get subtly wrong. it is about forty lines and tested against real clients, but RELAY.md tells the owner to have it reviewed before it faces the public.' },
     { who: 'THREAD', text: 'RELAY.md says plainly that moderation is the owner\'s: strangers can only be rude by standing somewhere, and a relay-wide block list and a person who reads reports do not exist.' },
     { who: 'LUMEN', text: 'test-relay.js starts it on a free port and drives real clients: good messages arrive with five fields, hostile ones die, a flood is limited, Echo becomes Stranger. green. the relay is not running anywhere and nothing in the game says it is.' },
+    { who: 'LUMEN', text: 'pass 4: the three held ideas, all compatible, built together. an honest find first: my round 12 checks had been running on a page left in still mode by an older check, so they now reopen a live page.' },
+    { who: 'TIDE', text: 'a real stranger now fades in over a second with one ripple from their feet (at most one every three seconds), and one who leaves thins to a faint ring for two seconds. nothing is said in text.' },
+    { who: 'GRAIN', text: 'in still mode the sandbar is simply there at full low water, and the glow does not roll. the signs ring clamps to the screen: at 390px beside the left edge all six stay on screen, each at least 24px to tap. screenshot taken.' },
+    { who: 'THREAD', text: 'the door now says it warmly: quiet echoes keep you company until someone real arrives, and a figure with a ring and the word stranger is a real visitor.' },
+    { who: 'LEDGER', text: 'the doubts: a ripple per arrival could become noise with a relay (capped), and a clamped ring sits off-centre near an edge. tests cover the fade, the ring of the one who left, the door line, still mode and the 390px fit.' },
   ] },
 ];

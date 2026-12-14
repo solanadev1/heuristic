@@ -17,7 +17,7 @@
     return { n, c, x, y, e };
   }
   function link(okColour, okName, onPeer) {
-    const peers = new Map(), state = { sent: 0, heard: 0, dropped: 0, transport: 'none', last: 0 };
+    const peers = new Map(), gone = [], state = { sent: 0, heard: 0, dropped: 0, transport: 'none', last: 0 };
     let chan = null, ws = null, lastOut = 0;
     const take = (raw, now) => {
       const m = clean(raw, okColour, okName); if (!m) { state.dropped++; return null; }
@@ -25,14 +25,14 @@
       if (p && now - p.heardAt < HEAR_EVERY) { state.dropped++; return null; }   // rate limit: faster than five a second is ignored
       if (!p && peers.size >= MAX_PEERS) { state.dropped++; return null; }
       state.heard++; const was = p ? p.e : 0;
-      const q = p || { key, name: m.n, col: m.c, x: m.x, y: m.y, tx: m.x, ty: m.y, e: 0, emoteAt: 0, seen: now, fresh: true };
+      const q = p || { born: now, key, name: m.n, col: m.c, x: m.x, y: m.y, tx: m.x, ty: m.y, e: 0, emoteAt: 0, seen: now, fresh: true };
       q.tx = m.x; q.ty = m.y; q.e = m.e; q.heardAt = now; q.seen = now; if (m.e && !was && (!p || now - p.emoteAt >= 3000)) { q.emote = m.e; q.emoteAt = now; q.newEmote = true; }
       peers.set(key, q); if (onPeer) onPeer(q); return q;
     };
     try { if (typeof BroadcastChannel === 'function') { chan = new BroadcastChannel(CHAN); chan.onmessage = ev => take(ev.data, performance.now()); state.transport = 'tabs'; } } catch { chan = null; }
     try { if (RELAY_URL && /^wss:\/\//.test(RELAY_URL) && typeof WebSocket === 'function') { ws = new WebSocket(RELAY_URL); ws.onmessage = ev => { let o = null; try { o = JSON.parse(String(ev.data).slice(0, 400)); } catch {} take(o, performance.now()); }; state.transport = chan ? 'tabs+relay' : 'relay'; } } catch { ws = null; }
     return {
-      peers, state,
+      peers, gone, state,
       // send my own message (a cleaned name, a colour, a position, an emote number); at most four a second, and nothing else is ever put in it
       send(me, now = performance.now()) {
         if (now - lastOut < SEND_EVERY) return false;
@@ -42,7 +42,7 @@
         try { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); } catch {}
         return true;
       },
-      take, sweep(now = performance.now()) { for (const [k, p] of peers) if (now - p.seen > QUIET_AFTER) peers.delete(k); },
+      take, sweep(now = performance.now()) { for (const [k, p] of peers) if (now - p.seen > QUIET_AFTER) { gone.push({ x: p.x, y: p.y, col: p.col, at: performance.now() }); peers.delete(k); } },   // someone who left thins to a faint ring for two seconds
       close() { try { chan && chan.close(); } catch {} try { ws && ws.close(); } catch {} },
     };
   }

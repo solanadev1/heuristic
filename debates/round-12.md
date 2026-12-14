@@ -29,3 +29,6 @@ LUMEN built it in source/bay.js, a new source/tide.js and bay-shell.html: the eb
 ## Pass 3
 - **LEDGER:** a reference relay for the owner using the game's own cleaner (doubt: hand-rolled websocket framing is easy to get wrong). **GRAIN:** ?still shows the sandbar at once and the ring is clamped at 390px (doubt: a clamped ring feels off at the edge). **TIDE:** a soft arrival and leaving for real strangers (doubt: ripples become noise if many arrive). **THREAD:** one warm plain line about echoes and strangers (doubt: it could make echoes feel fake).
 - Outcome: the relay is the pass; the other three are held for pass 4, all compatible.
+
+## Pass 4
+- The three held ideas (TIDE's soft arrival and leaving, THREAD's warm door line, GRAIN's still mode and ring clamp) were all compatible and built together without a vote. Doubts kept: ripples could become noise with a relay (capped at one per three seconds); a clamped ring sits off-centre near an edge.

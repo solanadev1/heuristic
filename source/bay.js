@@ -141,6 +141,7 @@
     if (tide.t0 == null) tide.t0 = clock + 2;   // the first low water starts two seconds after you walk in
     const p = clock - tide.t0, k = p < 0 ? -1 : Math.floor(p / EB.P), q = p < 0 ? 0 : p % EB.P;
     tide.lvl = p < 0 ? 0 : smooth(q < EB.DRAIN ? q / EB.DRAIN : q < EB.LOW ? 1 : q < EB.FILL ? 1 - (q - EB.LOW) / (EB.FILL - EB.LOW) : 0);
+    if (STILL && p >= 0) tide.lvl = 1;   // reduced motion: the sandbar is simply there, at its full low-water size
     if (k >= 0 && k !== tide.k) { tide.k = k; tide.warm.clear(); tide.glowed = false; ebbStart(); tone(98, 4.5, .03); }   // one soft low swell as the water draws back (only if sound is on)
     if (k >= 0 && tide.fillK !== k && q >= EB.LOW) { tide.fillK = k; tone(82, 4.5, .025); }
     const now = performance.now();
@@ -153,9 +154,11 @@
     }
     for (const q2 of link.peers.values()) {
       q2.tx = clamp(q2.tx, 6, W - 6); q2.ty = clamp(q2.ty, WATER + 6, H - 10); const k2 = Math.min(1, dt * 6); q2.mv = Math.hypot(q2.tx - q2.x, q2.ty - q2.y) > 1.2; if (q2.mv) q2.fx = q2.tx < q2.x ? -1 : 1; q2.x += (q2.tx - q2.x) * k2; q2.y += (q2.ty - q2.y) * k2;
+      if (q2.fresh) { q2.fresh = false; if (now - (tide.lastRip || 0) > 3000) { tide.lastRip = now; q2.rip = true; } }   // one arrival ripple every few seconds at most
       if (q2.newEmote) { q2.newEmote = false; if (q2.emote === 2 && lampDist(q2) < 26) warmBy(q2.key); }   // a real stranger's light on the lamp counts; an echo's never does
     }
     if (!tide.hintShown && clock - me.enterAt > 8 && !me.moving && !tide.ring && !me.pending && $('hint').hidden && !tide.signSeen) { tide.hintShown = true; try { tide.signSeen = localStorage.getItem('heuristic.bay.signhint') === '1'; if (!tide.signSeen) localStorage.setItem('heuristic.bay.signhint', '1'); } catch {} if (!tide.signSeen) hint('CLICK YOURSELF TO SIGN: WAVE, LIGHT, HUM, SIT, POINT, GOODNIGHT', 7); }   // once ever, a quiet pointer to the signs
+    for (let i = link.gone.length - 1; i >= 0; i--) if (now - link.gone[i].at > 2000) link.gone.splice(i, 1);
     link.send({ name: me.name, col: me.col, x: me.x, y: me.y, e: clock < tide.emoteUntil ? tide.emote : 0 }); link.sweep();
   }
 
@@ -467,7 +470,9 @@
     const X = n2(s.x), Y = n2(s.y), hx = RESCOL[s.col], fr = s.mv && !STILL ? Math.floor(t * 3 + s.col) % 2 : 0, bob = STILL ? 0 : s.mv ? fr : Math.sin(t * .7 + s.col * 1.7) > .35 ? 1 : 0;
     for (let a = 0; a < 28; a++) { const an = a / 28 * 6.283; pn(PALE, X + Math.round(Math.cos(an) * 9), Y + Math.round(Math.sin(an) * 3)); }
     for (let k = 2; k < 6; k++) pn(LIGHTW, X - 3 + (k & 1) * 2, Y + k + 1, 7 - k, 1);
-    drawFigure(s.x, s.y, hx, { bob, fr, ex: s.fx || 1 });
+    const age = s.echo ? 9999 : performance.now() - s.born;
+    if (s.rip && age < 1000 && !STILL) { const rr = 6 + age / 1000 * 20; for (let a = 0; a < 30; a++) { const an = a / 30 * 6.283; pn(LIGHTW, X + Math.round(Math.cos(an) * rr), Y + Math.round(Math.sin(an) * rr * .35), 1, 1); } }   // a single ripple from their feet
+    drawFigure(s.x, s.y, hx, { bob, fr, ex: s.fx || 1, ghost: age < 1000 });   // they settle in over a second
     if (s.emote && performance.now() - s.emoteAt < 3000) drawEmote(s.emote, X, Y - 36);
   }
   function drawBayFrame(t) {
@@ -487,6 +492,7 @@
     const all = world.residents.filter(r => r.alive || (r.fadeAt != null && clock - r.fadeAt < 6)).map(r => ({ r, y: r.y }));
     if (me.entered) all.push({ me: 1, y: me.y });
     for (const st of strangers()) all.push({ s: st, y: st.y });
+    for (const gn of link.gone) { const X = n2(gn.x), Y = n2(gn.y); for (let a = 0; a < 28; a += 2) { const an = a / 28 * 6.283; pn(PALE, X + Math.round(Math.cos(an) * 9), Y + Math.round(Math.sin(an) * 3)); } }   // someone who left: a faint ring that is gone in two seconds
     all.sort((a, b) => a.y - b.y);
     for (const o of all) {
       if (o.s) { drawStranger(o.s, t); continue; }
@@ -509,7 +515,7 @@
     if (me.entered) { const n = near(me.x, me.y, 46, alive()); if (n && me.verbs.includes('talk')) { pn(resHex(n), n2(n.x) - 3, n2(n.y) - 21, 6, 2); pn(PALE, n2(n.x) - 1, n2(n.y) - 24, 2, 2); } }   // a small tick, in their colour: you are close enough to talk
     if (me.entered && !me.lights && !me.sawHalo && clock - me.enterAt < 25 && R(0).alive) { const w = R(0), k = Math.round(Math.sin(clock * 3) + 1); for (let a = 0; a < 28; a++) { const an = a / 28 * 6.283; pn(k ? resHex(w) : PALE, n2(w.x) + Math.cos(an) * (18 + k * 2), n2(w.y) - 8 + Math.sin(an) * (12 + k), 2, 1); } }   // someone troubled, to find first
     if (me.entered && clock - me.enterAt < 3) { const k = ((clock - me.enterAt) % 1.5) / 1.5; for (let a = 0; a < 24; a++) { const an = a / 24 * 6.283, d = 10 + k * 14; pn(RESCOL[me.col], n2(me.x) + Math.cos(an) * d, n2(me.y) - 8 + Math.sin(an) * d * .6, 2, 1); } }   // find yourself: one slow ring, twice, then gone
-    if (tide.glowAt && clock - tide.glowAt < 4) { const k = (clock - tide.glowAt) / 4; for (let n = 0; n < 4; n++) { const q = k - n * .16; if (q <= 0 || q > .84) continue; const rad = q * 330; for (let a = 0; a < 110; a++) { const an = a / 110 * 6.283; pn(n === 0 ? GOLD : n === 1 ? AMBER : n === 2 ? LIGHTW : GLOW, n2(LAMP.x) + Math.cos(an) * rad, n2(LAMP.y) + Math.sin(an) * rad * .38, 3, 1); } } }   // the glow rolls out over the whole bay
+    if (tide.glowAt && clock - tide.glowAt < 4 && !STILL) { const k = (clock - tide.glowAt) / 4; for (let n = 0; n < 4; n++) { const q = k - n * .16; if (q <= 0 || q > .84) continue; const rad = q * 330; for (let a = 0; a < 110; a++) { const an = a / 110 * 6.283; pn(n === 0 ? GOLD : n === 1 ? AMBER : n === 2 ? LIGHTW : GLOW, n2(LAMP.x) + Math.cos(an) * rad, n2(LAMP.y) + Math.sin(an) * rad * .38, 3, 1); } } }   // the glow rolls out over the whole bay
     if (me.pending || me.cd > clock) for (let a = 0; a < 14; a++) { const an = a / 14 * 6.283 + t, d = 13; pn(RESCOL[me.col], n2(me.x) + Math.cos(an) * d, n2(me.y) - 8 + Math.sin(an) * d * .6, 2, 2); }
   }
 
@@ -534,11 +540,12 @@
   function strangerPlates(rect, sc) {   // every echo says ECHO, every real stranger says STRANGER, on the plate and for screen readers
     const list = strangers().slice().sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y)).slice(0, 6);
     const taken = [...plates, mine].filter(d => +d.style.opacity > 0).map(d => ({ x: parseFloat(d.style.left), y: parseFloat(d.style.top), w: d.offsetWidth }));   // each plate claims its own slot: one that would sit on another steps up in whole steps
-    sPlates.forEach((d, i) => { const s = list[i]; if (!s) { d.style.opacity = 0; return; } const txt = (s.echo ? 'ECHO · ' + s.name : s.name + ' · STRANGER').toUpperCase(); if (d.textContent !== txt) d.textContent = txt; d.setAttribute('aria-label', s.echo ? 'echo ' + s.name + ': a replayed walk, not a person' : 'stranger ' + s.name); d.style.color = RESCOL[s.col]; let px = rect.left + s.x * sc, py = rect.top + (s.y - 9) * sc; const w = d.offsetWidth; for (let n = 0; n < 8 && taken.some(o => Math.abs(o.x - px) < (o.w + w) / 2 + 3 && Math.abs(o.y - py) < 17); n++) py -= 17; taken.push({ x: px, y: py, w }); d.style.left = px + 'px'; d.style.top = py + 'px'; d.style.opacity = .85; });
+    sPlates.forEach((d, i) => { const s = list[i]; if (!s) { d.style.opacity = 0; return; } const txt = (s.echo ? 'ECHO · ' + s.name : s.name + ' · STRANGER').toUpperCase(); if (d.textContent !== txt) d.textContent = txt; d.setAttribute('aria-label', s.echo ? 'echo ' + s.name + ': a replayed walk, not a person' : 'stranger ' + s.name); d.style.color = RESCOL[s.col]; let px = rect.left + s.x * sc, py = rect.top + (s.y - 9) * sc; const w = d.offsetWidth; for (let n = 0; n < 8 && taken.some(o => Math.abs(o.x - px) < (o.w + w) / 2 + 3 && Math.abs(o.y - py) < 17); n++) py -= 17; taken.push({ x: px, y: py, w }); d.style.left = px + 'px'; d.style.top = py + 'px'; d.style.opacity = s.echo ? .85 : Math.min(.85, .15 + (performance.now() - s.born) / 1000); });
   }
   const emoBox = $('emo');   // click yourself: six small signs open around you; no key
   SIGN_TEXT.forEach((n, i) => { const b = document.createElement('button'), c = mkCanvas(7, 7), x = c.getContext('2d'), col = { W: WHITE, G: GOLD, C: CYAN, A: AMBER, P: PALE }; GLYPH[n].forEach((row, j) => [...row].forEach((ch, k) => { if (ch !== '.') { x.fillStyle = PAL[col[ch]]; x.fillRect(k, j, 1, 1); } })); b.setAttribute('aria-label', n); b.title = n; const an = -1.5708 + i / 6 * 6.283; b.style.left = Math.round(Math.cos(an) * 42) + 'px'; b.style.top = Math.round(Math.sin(an) * 42) + 'px'; b.appendChild(c); b.onclick = ev => { ev.stopPropagation(); doEmote(i + 1); }; emoBox.appendChild(b); });
-  function emoPos(rect, sc) { emoBox.hidden = !(tide.ring && me.entered); if (!emoBox.hidden) { emoBox.style.left = rect.left + me.x * sc + 'px'; emoBox.style.top = rect.top + (me.y - 7) * sc + 'px'; } }
+  function emoPos(rect, sc) {   // the six signs always stay on screen, even beside the edge or on a phone
+    emoBox.hidden = !(tide.ring && me.entered); if (!emoBox.hidden) { const cx = clamp(rect.left + me.x * sc, 62, Math.max(62, innerWidth - 62)), cy = clamp(rect.top + (me.y - 7) * sc, 62, Math.max(62, innerHeight - 62)); emoBox.style.left = cx + 'px'; emoBox.style.top = cy + 'px'; } }
   function minePlate() {   // your own name, over your own figure, in the colour you chose
     if (!me.entered) { mine.style.opacity = 0; return; }
     const rect = cv.getBoundingClientRect(), sc = rect.width / W;
