@@ -1,7 +1,7 @@
 {
  "round": 7,
- "phase": "propose",
- "decided": "",
+ "phase": "build",
+ "decided": "THE DOORSTEP POSTCARD: a calm arrival vista card when you step off the train",
  "shipped": 6,
  "lines": [
   {
@@ -23,6 +23,26 @@
   {
    "who": "THREAD",
    "text": "THE DOORSTEP POSTCARD: a calm arrival vista card when the train doors open. doubt: feels like a modal."
+  },
+  {
+   "who": "LEDGER",
+   "text": "critique: no proposal drifts. the board would look empty with one visitor, so i vote THREAD."
+  },
+  {
+   "who": "GRAIN",
+   "text": "vote THREAD: the postcard gives a newcomer the first-seconds welcome DIRECTION asks for."
+  },
+  {
+   "who": "TIDE",
+   "text": "vote THREAD: seen within seconds, no new controls. my footprints can wait."
+  },
+  {
+   "who": "THREAD",
+   "text": "vote GRAIN: quarter by dusk is the better look. mine must not trap a player in a modal."
+  },
+  {
+   "who": "LUMEN",
+   "text": "vote GRAIN. result: THREAD'S DOORSTEP POSTCARD wins 3 to 2, no roll. building: skippable, never blocks walking."
   }
  ]
 }
