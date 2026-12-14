@@ -896,5 +896,8 @@ const COUNCIL = [
     { who: 'LUMEN', text: 'pass 9 shipped, suite, sim, chat and relay green.' },
     { who: 'THREAD', text: 'pass 10: my still first minute, a pick in the pass 4 lists of three. no contest. in reduced motion the ? button, its dot and the cards do not move or change between two moments.' },
     { who: 'LUMEN', text: 'pass 10 shipped, suite, sim, chat and relay green.' },
+    { who: 'LUMEN', text: 'pass 11: TIDE, LEDGER, THREAD and GRAIN all pitched the same: cut the long honesty line on your card. no contest.' },
+    { who: 'LEDGER', text: 'your card now says 5 play shells, no price in plain sight. the full count of residents, basket and you rests behind the ? tap, still checked.' },
+    { who: 'LUMEN', text: 'pass 11 shipped, suite, sim, chat and relay green.' },
   ] },
 ];

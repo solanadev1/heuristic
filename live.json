@@ -379,6 +379,10 @@
   {
    "who": "THREAD",
    "text": "pass 10: a reduced-motion test of the first minute: the ? button, its dot and the cards stay still. suite green."
+  },
+  {
+   "who": "LEDGER",
+   "text": "pass 11: your card says play shells, no price in plain sight; the full count rests behind the ? tap. suite green."
   }
  ]
 }

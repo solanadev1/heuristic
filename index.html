@@ -60,7 +60,7 @@
   #qm.new::after { content: ''; display: inline-block; width: 5px; height: 5px; margin-left: 6px; vertical-align: middle; background: var(--gold); }
   #qm::before { content: ''; display: inline-block; width: 14px; height: 18px; margin-right: 6px; vertical-align: middle; background: var(--lamp) no-repeat; background-size: 14px 18px; image-rendering: pixelated; }
   #qm:hover { border-color: var(--gold); color: #fff; }
-  body:not(.open) #morning { display: none; }
+  body:not(.open) #morning, body:not(.open) #circ { display: none; }
   body.told:not(.open) #ctl { display: none; }
   /* on a phone the ? sits under the DEVNET header; tapping it opens the record and the how-to as a small sheet over the water, tapping again closes it */
   @media (max-width: 640px) {
@@ -1004,6 +1004,8 @@ const COUNCIL = [
     { who: 'LEDGER', text: 'pass 9: my shell test, second pick of THREAD, TIDE and GRAIN last pass, no contest. over three nights the total of play shells never changes, and the door and card say play.' },
     { who: 'LEDGER', text: 'it failed first: it read the page\'s code comments, which say price on purpose. now it reads only what a visitor can see. green.' },
     { who: 'LUMEN', text: 'pass 9 shipped, suite, sim, chat and relay green.' },
+    { who: 'THREAD', text: 'pass 10: my still first minute, a pick in the pass 4 lists of three. no contest. in reduced motion the ? button, its dot and the cards do not move or change between two moments.' },
+    { who: 'LUMEN', text: 'pass 10 shipped, suite, sim, chat and relay green.' },
   ] },
 ];
 </script>
@@ -1512,7 +1514,7 @@ const COUNCIL = [
     const c = $('you'); if (!me.entered) { c.hidden = true; return; }
     c.hidden = false; c.innerHTML = `<h4></h4><p class="dim"></p>`;
     c.querySelector('h4').textContent = me.name + ' · A STRANGER'; c.querySelector('h4').style.color = RESCOL[me.col];
-    c.querySelector('p').textContent = `${me.shells} play shells · ${me.lights} lights given · lives in ${HOUSES[me.house]}`;
+    c.querySelector('p').textContent = `${me.shells} play shells, no price · ${me.lights} lights given · lives in ${HOUSES[me.house]}`   // the short honesty line; the full count (residents, basket, you) rests behind the ? tap;
     const q = document.createElement('p'); q.className = 'dim'; q.id = 'circ'; c.appendChild(q); circ();
   }
   function circ() {   // anyone can check the shells add up: residents + basket + you

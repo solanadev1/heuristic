@@ -447,7 +447,7 @@
     const c = $('you'); if (!me.entered) { c.hidden = true; return; }
     c.hidden = false; c.innerHTML = `<h4></h4><p class="dim"></p>`;
     c.querySelector('h4').textContent = me.name + ' · A STRANGER'; c.querySelector('h4').style.color = RESCOL[me.col];
-    c.querySelector('p').textContent = `${me.shells} play shells · ${me.lights} lights given · lives in ${HOUSES[me.house]}`;
+    c.querySelector('p').textContent = `${me.shells} play shells, no price · ${me.lights} lights given · lives in ${HOUSES[me.house]}`   // the short honesty line; the full count (residents, basket, you) rests behind the ? tap;
     const q = document.createElement('p'); q.className = 'dim'; q.id = 'circ'; c.appendChild(q); circ();
   }
   function circ() {   // anyone can check the shells add up: residents + basket + you
