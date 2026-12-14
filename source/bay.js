@@ -633,9 +633,11 @@
     }
     return out;
   }
-  function drawMist(t) {
-    const cell = mistCell(), step = STILL ? 0 : Math.floor(t / 3), key = cell + '|' + mistWelcome() + '|' + mistGlow() + '|' + mistDawn() + '|' + Math.round(tide.lvl * 20) + '|' + step + '|' + world.lamps.length + '|' + world.rings.length + '|' + Math.floor(world.kept / 6);
-    if (key !== mist.key && (mist.key === '' || clock - mist.at >= .5)) { mist.key = key; mist.at = clock; const k = mist.cv.getContext('2d'); k.clearRect(0, 0, CW, MIST_H); for (const [x, y, c] of mistField(step, cell, mistDawn(), mistGlow(), mistWelcome())) { k.fillStyle = PAL[c]; k.fillRect(x, y - MIST_Y, cell, cell); } }
+  mist.n = 0;   // how many times the cache was painted (a counter for the tests)
+  function drawMist(t) {   // the picture is repainted rarely: a stage change (welcome, glow, dawn, drift) within half a second, a slow change (the tide, a new lamp or ring, kept light) at most every two seconds, so a phone is not repainting it each half second while the water draws back
+    const cell = mistCell(), step = STILL ? 0 : Math.floor(t / 3), stages = cell + '|' + mistWelcome() + '|' + mistGlow() + '|' + mistDawn() + '|' + step, slow = Math.round(tide.lvl * 20) + '|' + world.lamps.length + '|' + world.rings.length + '|' + Math.floor(world.kept / 6);
+    const due = mist.key === '' || (stages !== mist.stages && clock - mist.at >= .5) || (slow !== mist.slow && clock - mist.at >= 2);
+    if (due) { mist.key = stages + '#' + slow; mist.stages = stages; mist.slow = slow; mist.at = clock; mist.n++; const k = mist.cv.getContext('2d'); k.clearRect(0, 0, CW, MIST_H); for (const [x, y, c] of mistField(step, cell, mistDawn(), mistGlow(), mistWelcome())) { k.fillStyle = PAL[c]; k.fillRect(x, y - MIST_Y, cell, cell); } }
     g.drawImage(mist.cv, 0, MIST_Y);
   }
   function drawWater(t) {

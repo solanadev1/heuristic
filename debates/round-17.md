@@ -39,3 +39,6 @@ A moon path breaks round lanterns (GRAIN, TIDE), B reduced-motion and honesty re
 
 ## Pass 7: a welcome clearing
 All four pitched the welcome clearing (GRAIN, TIDE, LEDGER, THREAD), so nobody could vote for it; no proposal had 2 votes; roll 2 = GRAIN, who took it. Doubts: may read as a tutorial highlight (GRAIN), too faint (TIDE, LEDGER), too short (THREAD).
+
+## Pass 8: the mist is repainted rarely
+All four pitched capping the rebuild (GRAIN, TIDE, LEDGER, THREAD), so nobody could vote; roll 1 = LUMEN took it. Doubts: a stale cache could leave mist over a newly lit lamp (GRAIN; the mist sits under lamps so it cannot), stepped thinning (LEDGER, THREAD).

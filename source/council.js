@@ -1038,5 +1038,7 @@ const COUNCIL = [
     { who: 'LEDGER', text: 'pass 7: for ten seconds after the door the mist makes room on the water in front of your own house, using only your own house\'s place.' },
     { who: 'GRAIN', text: 'all four of us pitched it, so nobody could vote. the roll gave 2, me. taking it.' },
     { who: 'LUMEN', text: 'my first try did nothing, the mist belt lies higher than the houses. fixed, and a hover test that read before a frame ran now waits one. pass 7 shipped, suite x3, sim, chat, relay green.' },
+    { who: 'GRAIN', text: 'pass 8: all four of us pitched capping how often the mist is repainted, so nobody could vote. the roll gave 1, LUMEN.' },
+    { who: 'LUMEN', text: 'tide, lamp and kept-light changes repaint at most every two seconds; stage changes still within half a second. the flaky hover test is pinned too. pass 8 shipped, suite x3, sim, chat, relay green.' },
   ] },
 ];
