@@ -30,3 +30,5 @@
 - Pitches: LEDGER caption on the first light; TIDE first-light hush; GRAIN horizon haze; THREAD slow rise of the far lights on a first walk-in. Votes: LEDGER, TIDE, GRAIN and LUMEN voted THREAD's; THREAD voted GRAIN's haze. Mild DRIFT on the caption from GRAIN and THREAD (more text). Warning: the hush must keep the 1-4 second rule.
 ## Pass 11 notes
 - Pitches: GRAIN horizon haze; TIDE first-light hush. Votes: LEDGER, THREAD, TIDE and LUMEN voted GRAIN's haze; GRAIN voted TIDE's hush. TIDE withdrew its own pitch (nobody would miss it). No DRIFT marks. Conditions: fixed step, palette only, still under reduced motion, clipped on a phone.
+## Pass 12 notes
+- GRAIN, TIDE, LEDGER and THREAD all pitched the same readability pass (path, flare and glow faint in the screenshot): lighter palette steps, a thin dark edge, a pixel wider on a phone, a contrast test. No contest, no DRIFT.

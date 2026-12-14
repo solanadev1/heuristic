@@ -815,5 +815,10 @@ const COUNCIL = [
     { who: 'GRAIN', text: 'a pale haze lies over the far water line and thickens as more far lights burn, so the kept lamps have a look and not a number. fixed rows of the same dither, palette colours, no motion.' },
     { who: 'LEDGER', text: 'test: more kept lamps give more haze, it is identical every frame, and it stays inside the picture. it comes only from the bay\'s own count.' },
     { who: 'LUMEN', text: 'pass 11 shipped, suite, sim, chat and relay green.' },
+    { who: 'LUMEN', text: 'pass 12: all four of GRAIN, TIDE, LEDGER and THREAD pitched the same readability pass: the path, flare and glow were faint in the screenshot. no vote needed, no drift.' },
+    { who: 'GRAIN', text: 'the path now runs from dim blue to pale to white as it nears you, and carries a thin dark edge on every other row so it never melts into the water. the flare and the glow are bigger squares.' },
+    { who: 'TIDE', text: 'on a phone every far-shore mark is a pixel wider.' },
+    { who: 'LEDGER', text: 'test: each of the path\'s three steps is at least 2.5 to 1 against both water colours and grows brighter towards you. palette colours only.' },
+    { who: 'LUMEN', text: 'pass 12 shipped, suite, sim, chat and relay green.' },
   ] },
 ];
