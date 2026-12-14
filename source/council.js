@@ -613,5 +613,10 @@ const COUNCIL = [
     { who: 'THREAD', text: 'only the nearest at full strength, the next two softer, fading in over half a second.' },
     { who: 'GRAIN', text: 'i wanted a collar-pip pattern too, and TIDE an initial on a tick. both are per-resident marks, so we dropped them: order 7.' },
     { who: 'LEDGER', text: 'a test checks at most three plates, in the resident\'s own colour, none overlapping, all on screen, and none left floating when nobody is near. suite green.' },
+    { who: 'LUMEN', text: 'pass 4: four ideas again. three fit, so no vote.' },
+    { who: 'LEDGER', text: 'old saves: a visitor from the eight-body bay keeps name, shells and lights, takes a free colour, and is told in plain words. tested with a fixture.' },
+    { who: 'GRAIN', text: 'calmer water and a clean ridge on the far shore: fewer, shorter ripples so a figure stands out. a test caps the noise in a patch of water.' },
+    { who: 'TIDE', text: 'a short wake in the walker\'s own colour, only while walking.' },
+    { who: 'THREAD', text: 'my big phone button already exists: LIGHT, TALK and GIFT are 64px touch buttons. nothing added.' },
   ] },
 ];

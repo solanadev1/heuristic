@@ -285,6 +285,12 @@ module.exports = async page => {
   await check('and far from everyone the plates fade away', `(() => { bay.me.x = 300; bay.me.y = 170; return true; })()`);
   await page.sleep(300);
   await check('no names float when nobody is near', `[...document.querySelectorAll('#names .pl')].every(d => +d.style.opacity === 0 || bay.world.residents.some(r => r.alive && r.name.toUpperCase() === d.textContent && Math.hypot(r.x - bay.me.x, r.y - bay.me.y) < 70))`);
+  await page.run(`localStorage.clear()`);
+  await page.run(`bay.enter({ name: 'Oldtimer', body: 'crab', house: 'room', shells: 3, lights: 5, verbs: ['light', 'talk'], trust: {}, given: {} })`);
+  await check('pass 4: an old save with a body kind keeps its name, shells and lights, takes a free colour of its own, and is told so in plain words', `bay.me.name === 'Oldtimer' && bay.me.shells === 3 && bay.me.lights === 5 && bay.me.col === bay.RESERVED + 4 && !bay.world.residents.some(r => r.col === bay.me.col) && /one body for everyone/.test(document.getElementById('feed').textContent + bay.world.events.map(e => e.text).join(' '))`);
+  await page.run(`bay.enter({ name: 'Newer', col: bay.RESERVED + 6, house: 'room', shells: 3, lights: 5, verbs: ['light'], trust: {}, given: {} })`);
+  await check('a current save is not migrated or announced again', `bay.me.col === bay.RESERVED + 6`);
+  await check('the water is calm: in a patch with no figures, fewer than 40% of neighbouring pixels differ, so a figure stands out', `(() => { bay.world.residents.forEach(r => { r.x = r.tx = 20; r.y = r.ty = 100; }); bay.me.x = 20; bay.me.y = 100; bay.drawBayFrame(bay.clock); const d = bay.canvas.getContext('2d').getImageData(400, 200, 200, 120).data; let diff = 0, n = 0; for (let y = 0; y < 120; y++) for (let x = 0; x < 199; x++) { const i = (y * 200 + x) * 4, j = i + 4; n++; if (d[i] !== d[j] || d[i + 1] !== d[j + 1] || d[i + 2] !== d[j + 2]) diff++; } window.__noise = diff / n; return diff / n < .4; })()`);
   console.log(bad ? `FAIL ${bad} checks` : 'play ok');
   if (bad) process.exitCode = 1;
 };

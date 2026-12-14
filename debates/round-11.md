@@ -36,3 +36,10 @@ LUMEN built orders 6 and 7 in source/bay.js (2x canvas, one body, 72 machine-pic
 ## Pass 3
 - **LUMEN:** always-on names for the nearest three, for colour-blind visitors. **GRAIN, TIDE, LEDGER and THREAD** all backed it with changes: dark plate and own colour (LEDGER), fade in over half a second and dim the second and third (THREAD), no overlap and a cap of three (all). GRAIN also asked for a collar-pip pattern and TIDE for a tiny initial; both are per-resident marks and were dropped under keeper order 7. Shared doubt: three labels may clutter the crowd, checked in a crowded screenshot first.
 - Outcome: no conflict, no vote; built. Suite green.
+
+## Pass 4
+- **LEDGER:** migrate old saves (body kind, colour) to the single body, keep what the visitor earned, and say so. Doubt: a silent change would feel like losing something.
+- **GRAIN:** calmer water and a clean 1px ridge on the far hills, with a noise test. Doubt: flatter water may smear on a phone.
+- **TIDE:** a short wake in a walker's own colour. Doubt: forty colourful trails could clutter the water; kept to one short wake while walking.
+- **THREAD:** a thumb-high GIVE LIGHT button for the first minute on a phone. Doubt: a permanent button adds clutter. LUMEN pointed out the touch buttons (LIGHT, TALK, GIFT, 64px) already exist.
+- Outcome: LEDGER, GRAIN and TIDE built together, no vote; THREAD's already there.

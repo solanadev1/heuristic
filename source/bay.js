@@ -359,12 +359,12 @@
     for (const [x, y, p] of star) { const on = STILL || Math.sin(t * 1.3 + p * 20) > -.6; pn(on ? (p > .8 ? WHITE : PALE) : GLOW, x, y, p > .93 ? 2 : 1, p > .93 ? 2 : 1); }
     for (let j = -6; j <= 6; j++) for (let i = -6; i <= 6; i++) { const d = i * i + j * j; if (d <= 37) pn(d <= 30 && (i + 3) * (i + 3) + (j - 1) * (j - 1) > 30 ? WHITE : GREY, 532 + i, 30 + j); }   // a thin moon
     const rv = reveal();
-    for (let x = 0; x < CW; x++) { const h = 2 * shoreH(x >> 1) + ((x * 7) % 3 === 0 ? 1 : 0); pn(rv > .3 ? SHORE : DEEP, x, 148 - h, 1, h + 8); }
+    for (let x = 0; x < CW; x++) { const h = 2 * shoreH(x >> 1); pn(rv > .3 ? SHORE : DEEP, x, 148 - h, 1, h + 8); if (rv > .3) pn(LIGHTW, x, 148 - h, 1, 1); }   // one clean ridge line over a flat fill
     for (let i = 0; i < Math.floor(rv * 64); i++) { const [x, p] = farLights[i]; pn(STILL || (Math.sin(t * .9 + p * 30) > -.5) ? (p > .5 ? GOLD : AMBER) : SHORE, x, 148 - 2 * shoreH(x >> 1) + 4 + Math.floor(p * 6), p > .6 ? 2 : 1, 1); }
   }
   function drawWater(t) {
     g.drawImage(BG.wat, 0, 156);
-    for (let i = 0; i < 110; i++) { const x = (i * 53 + Math.floor(STILL ? 0 : t * (8 + i % 5 * 2))) % (CW + 20) - 10, y = 160 + (i * 29) % (CH - 164); pn(y < 260 ? LIGHTW : GLOW, x, y, 4 + i % 3 * 2, 1); }
+    for (let i = 0; i < 60; i++) { const x = (i * 97 + Math.floor(STILL ? 0 : t * (8 + i % 5 * 2))) % (CW + 20) - 10, y = 160 + (i * 53) % (CH - 164); pn(y < 260 ? LIGHTW : GLOW, x, y, 3 + i % 3, 1); }   // fewer, shorter ripples: calm water, so figures stand out
     for (let y = 208, k = 0; y < 276; y += 3, k++) { const w = 6 + k, dx = STILL ? 0 : Math.round(Math.sin(t * .5 + k) * 2); pn(world.nights.length || reveal() > .3 ? PALE : GLOW, 524 - (w >> 1) + dx + (k % 2) * 3, y, w, 1); }   // a path of moonlight on the water
     pn(SHORE, 0, 348, CW, 12); pn(WOOD, 0, 348, CW, 2);   // the foreground pier edge, and below it the nights settle
     world.nights.slice(-150).forEach((n, i) => { const h = Math.min(10, 2 + Math.floor(n.kept / 10)), s = Math.min(10, 2 + n.sunk * 2); pn(GOLD, 4 + i * 4, 360 - h, 2, h); pn(PLUM, 6 + i * 4, 360 - s, 2, s); });
@@ -399,7 +399,7 @@
       const r = o.r, rh = resHex(r), mv = Math.hypot(r.tx - r.x, r.ty - r.y) > 1.5, fr = mv && !STILL ? Math.floor(t * 6 + r.id) % 2 : 0, bob = (STILL ? 0 : mv ? fr : Math.sin(t * .7 + r.id * 1.7) > .35 ? 1 : 0) + (r.alive && r.conn < .3 ? 1 : 0), X = n2(r.x + (r.lx || 0)), Y = n2(r.y);
       const rc = r.conn > .6 ? GOLD : r.conn < .22 ? SHORE : LIGHTW;   // the water shows who is lit
       for (let k = 2; k < 8; k++) { if (r.conn < .22 && k >= 4 && k < 6) continue; pn(rc, X - 4 + (k & 1) * 2, Y + k, 9 - k, 1); }   // fading: a gap in the reflection
-      if (mv) pn(LIGHTW, X + (r.tx > r.x ? -10 : 10), Y, 4, 1);
+      if (mv) { const dr = r.tx > r.x ? -1 : 1; pn(LIGHTW, X + dr * 10, Y, 4, 1); pn(rh, X + dr * 7, Y + 1, 2, 1); }   // a wake in their own colour, only while walking
       for (let i = -5; i <= 5; i += 2) pn(rh, X + i, Y, 1, 1);   // a dotted ring under their feet, in their own colour
       if (r.alive && r.flick > 0) { for (let a = 0; a < 20; a++) { const an = a / 20 * 6.283, d = 12 + (1 - r.flick) * 10; pn(r.flick > .5 ? rh : GOLD, r.x * 2 + Math.cos(an) * d, Y - 7 + Math.sin(an) * d * .7, 2, 1); } }   // a ring in their own colour
       const face = (Math.abs(r.tx - r.x) > 1.5 && (r.face = r.tx < r.x), r.face);
@@ -483,7 +483,8 @@
   function enter(o) {
     // a saved record is only ever read through a whitelist: nothing in it can mint shells or invent memories
     const num = (v, lo, hi) => Math.min(hi, Math.max(lo, Math.floor(+v) || 0)), table = m => { const out = {}; if (m && typeof m === 'object') for (const k of Object.keys(m)) if (/^\d+$/.test(k) && +k < 40 && Number.isFinite(+m[k])) out[k] = Math.min(99, Math.max(0, +m[k])); return out; };
-    me.name = cleanName(o.name); me.col = Number.isInteger(o.col) && o.col >= RESERVED && o.col < RESERVED + 12 ? o.col : RESERVED; me.house = HKINDS.includes(o.house) ? o.house : 'boat';
+    me.name = cleanName(o.name); const old = ['boat', 'shell', 'heron', 'fish', 'crab', 'jelly', 'otter', 'moth'].indexOf(o.body), migrated = !Number.isInteger(o.col) && old >= 0;
+    me.col = Number.isInteger(o.col) && o.col >= RESERVED && o.col < RESERVED + 12 ? o.col : RESERVED + Math.max(0, old); me.house = HKINDS.includes(o.house) ? o.house : 'boat';
     me.shells = o.shells == null ? 5 : num(o.shells, 0, 8); me.lights = num(o.lights, 0, 9999); me.trust = table(o.trust); me.given = table(o.given);
     if (o.names && typeof o.names === 'object') for (const k of Object.keys({ ...me.trust, ...me.given })) if (o.names[k] !== R(k).name) { delete me.trust[k]; delete me.given[k]; }   // a count only counts for the same person it was earned with me.sawQuarrel = !!o.sawQuarrel; me.mended = !!o.mended;
     me.verbs = ['light', 'talk', 'gift'].slice(0, Array.isArray(o.verbs) ? Math.max(1, Math.min(3, o.verbs.length)) : 1); me.moored = Number.isInteger(o.moored) && o.moored >= 0 && o.moored < 40 ? o.moored : undefined; me.entered = true;
@@ -495,6 +496,7 @@
     if (top != null && me.trust[top] > 0) { const r = R(top); me.letter = { from: top, x: me.home.x + 16, y: me.home.y - 8 }; r.tx = me.letter.x + 8; r.ty = me.letter.y + 4; r.wt = 20; }
     me.mooredAt = null; me.enterAt = clock; me.welcome = me.lights > 0 ? [[3, 4], [6, 2], [9, 3]].map(([d, id]) => ({ at: clock + d, id })) : [];
     $('door').hidden = true; renderYou(); refreshCtl(); renderMorning(); save();
+    if (migrated) say('THE BAY', 'there is one body for everyone now. your old body became this colour. your name, shells and lights are as you left them', true);
     if (!o.sawQuarrel) me.beatAt = clock + 6;
     hint(me.lights ? 'WELCOME BACK. WALK NEAR SOMEONE AND PRESS SPACE TO GIVE LIGHT' : 'WICK LOOKS TROUBLED. WALK TO HIM AND PRESS SPACE TO GIVE LIGHT', 12);
   }
