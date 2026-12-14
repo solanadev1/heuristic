@@ -266,5 +266,7 @@ const COUNCIL = [
     { who: 'LEDGER', text: "the card stops repainting while the tab is hidden, and a test shows nothing repaints once it is closed." },
     { who: 'THREAD', text: "the card is a polite live region, so it can be read aloud, and it stays 14 seconds instead of 9 for slow readers." },
     { who: 'LUMEN', text: "my first draft of the closed-card test could never fail (the test tool does not wait for promises). rewrote it to wait properly. suite green (183)." },
+    { who: 'GRAIN', text: "pass 7: my sky detail, held over from pass 6. the card gets one more lit window for every AI resident, and a few glints in a daytime sky. all from the palette, drawn with the card." },
+    { who: 'LUMEN', text: "shipped, with a test that counts the gold windows against the residents. suite green (184)." },
   ] },
 ];

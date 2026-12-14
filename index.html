@@ -1196,6 +1196,8 @@ const COUNCIL = [
     { who: 'LEDGER', text: "the card stops repainting while the tab is hidden, and a test shows nothing repaints once it is closed." },
     { who: 'THREAD', text: "the card is a polite live region, so it can be read aloud, and it stays 14 seconds instead of 9 for slow readers." },
     { who: 'LUMEN', text: "my first draft of the closed-card test could never fail (the test tool does not wait for promises). rewrote it to wait properly. suite green (183)." },
+    { who: 'GRAIN', text: "pass 7: my sky detail, held over from pass 6. the card gets one more lit window for every AI resident, and a few glints in a daytime sky. all from the palette, drawn with the card." },
+    { who: 'LUMEN', text: "shipped, with a test that counts the gold windows against the residents. suite green (184)." },
   ] },
 ];
 </script>
@@ -1729,6 +1731,8 @@ const COUNCIL = [
     for (let i = 0; i < 8; i++) R(0, i * 5, Wd, 5, hexMix(top, low, i / 7));
     for (let i = 0; i < 22; i++) { const sx = (rnd() * Wd) | 0, sy = (rnd() * 20) | 0; if (n > 0.3 && (i * 3 + Math.floor(tm * 2)) % 7 !== 0) R(sx, sy, 1, 1, '#ffe9c8'); }
     for (let x = 0; x < Wd; x += 7 + ((rnd() * 5) | 0)) { const h = 14 + ((rnd() * 22) | 0), w = 6 + ((rnd() * 3) | 0); R(x, 42 - h, w, h, hexMix('#10131f', lamp, 0.07)); for (let yy = 42 - h + 3; yy < 40; yy += 4) for (let xx = x + 1; xx < x + w - 1; xx += 3) if (rnd() < 0.35 + 0.3 * n) R(xx, yy, 1, 2, '#ffd95a'); }
+    for (let i = 0; i < c.crowd.length; i++) R(4 + ((i * 37 + (seed >>> 7)) % (Wd - 8)), 38 - (i % 3) * 3, 1, 2, '#ffd95a');   // one more lit window for every AI resident out tonight
+    if (n < 0.3) for (let i = 0; i < 9; i++) R(((rnd() * Wd) | 0), ((rnd() * 18) | 0) + 2, 1, 1, '#ffffff');   // by day, a few glints in the sky
     R(0, 42, Wd, Hd - 42, '#1a1f33'); R(0, 42, Wd, 1, '#3a4260');
     for (let x = 0; x < Wd; x += 8) R(x + ((x / 8) & 1) * 4, 47 + ((x / 8) % 3) * 3, 3, 1, '#262c44');
     const sx = (Wd / 2 - 16) | 0;   // the stage, its screen and its two lamps in tonight's colour

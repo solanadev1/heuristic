@@ -147,6 +147,10 @@
   {
    "who": "LUMEN",
    "text": "building it with a test that counts the gold windows. static, palette colours only."
+  },
+  {
+   "who": "LUMEN",
+   "text": "pass 7 shipped: a lit window per resident on the card, glints by day. suite green, 184 checks."
   }
  ]
 }
