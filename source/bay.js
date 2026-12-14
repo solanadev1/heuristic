@@ -240,7 +240,7 @@
     if (!me.greet) {
       if (!me.firstVisit || clock < me.enterAt + GREET.after) return;   // pass 2: an early SPACE does not cancel the welcome; only a visitor who arrived with lights already given is never greeted
       const r = greeterPick(); if (!r) return;
-      me.greet = { id: r.id, until: clock + GREET.give, side: me.x > W / 2 ? -1 : 1 }; return;
+      me.greet = { id: r.id, d0: Math.hypot(r.x - me.x, r.y - me.y), until: clock + GREET.give, side: me.x > W / 2 ? -1 : 1 }; return;
     }
     const g = me.greet, r = R(g.id);
     if (!r || !r.alive) { me.greet = null; return; }
@@ -760,6 +760,7 @@
       if (r.alive && r.flick > 0) { for (let a = 0; a < 20; a++) { const an = a / 20 * 6.283, d = 12 + (1 - r.flick) * 10; pn(r.flick > .5 ? rh : GOLD, r.x * 2 + Math.cos(an) * d, Y - 7 + Math.sin(an) * d * .7, 2, 1); } }   // a ring in their own colour
       const face = (r.faceLamp > clock ? (r.face = LAMP.x < r.x) : Math.abs(r.tx - r.x) > 1.5 ? (r.face = r.tx < r.x) : me.entered && Math.hypot(me.x - r.x, me.y - r.y) < 40 ? (r.face = me.x < r.x) : r.face);   // someone near turns their eyes towards you
       drawFigure(r.x + (r.lx || 0), r.y, rh, { bob, fr, ex: face ? -1 : 1, ghost: !r.alive || (r.alive && r.conn < .3 && !STILL && Math.floor(t * 1.5 + r.id) % 7 === 0) });
+      if (me.greet && me.greet.id === r.id) { const gk = clamp(1 - Math.hypot(r.x - r.tx, r.y - r.ty) / Math.max(20, me.greet.d0 || 60), 0, 1), sz = gk < .34 ? 1 : gk < .67 ? 2 : 3, flip = STILL || Math.floor(t * 4) % 2 === 0; pn(flip ? RESCOL[me.col] : rh, X + 5, Y - 22 - sz, sz, sz); pn(WHITE, X + 5, Y - 22 - sz, 1, 1); }   // round 18 pass 3: the greeter carries a small spark towards you, growing step by step; it settles into the lamp when they stop
       if (r.alive && !r.housed) { pn(RED, X, Y - 24, 2, 6); pn(RED, X, Y - 16, 2, 2); pn(PALE, X - 6, Y - 28, 11, 1); pn(PALE, X - 6, Y - 27, 1, 2); pn(PALE, X + 4, Y - 27, 1, 2); }   // no house: a hollow shape as well as red
       if (r.alive && r.conn < .22) pn(PALE, X - 3, Y - 20, 6, 1);   // fading: a thin pale mark
     }

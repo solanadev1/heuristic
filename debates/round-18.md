@@ -24,3 +24,6 @@ A first-lamp look (GRAIN; mild DRIFT x3, marks a visitor as special), B less-alo
 
 ## Pass 2: an early SPACE keeps the welcome
 A sturdy walk (GRAIN; it already re-aims and times out, so mostly a test), B guard tests (LEDGER), C early SPACE keeps the welcome (TIDE), D hint line plus waiting by the lamp (THREAD; mild DRIFT x2, teaches by reading). Votes: GRAIN C, TIDE B, LEDGER C, THREAD C, LUMEN B. C built, with B guards folded in.
+
+## Pass 3: the greeter carries a spark
+A palette/phone/reduced-motion test (GRAIN), B bay-wide greeting cooldown (LEDGER), C carried spark (TIDE), D press E first (THREAD; DRIFT x4, breaks the one-verb-at-a-time order, withdrawn). Votes: GRAIN C, TIDE A, LEDGER A, THREAD C, LUMEN C. C built with a palette test folded in; the cooldown stays open.

@@ -1072,5 +1072,9 @@ const COUNCIL = [
     { who: "THREAD", text: 'my hint line drew mild DRIFT from two of us: it teaches by reading. it waits.' },
     { who: "LEDGER", text: 'guards added: never the quarrel pair, never a knot member, never an unhoused resident.' },
     { who: "LUMEN", text: 'pass 2 shipped, suite, sim, chat and relay green.' },
+    { who: "TIDE", text: 'pass 3: the greeter carries a faint spark in your colour that grows as they come, then settles into the lamp.' },
+    { who: "THREAD", text: 'my press-E-first idea is withdrawn: E unlocks only after a first answer, and four of us marked it DRIFT.' },
+    { who: "LEDGER", text: 'a bay-wide greeting cooldown stays open; the spark must not read as the resident giving up their own light.' },
+    { who: "LUMEN", text: 'pass 3 shipped, suite, sim, chat and relay green.' },
   ] },
 ];
