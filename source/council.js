@@ -244,5 +244,9 @@ const COUNCIL = [
     { who: 'GRAIN', text: "vote THREAD. it is the first thing every visitor sees, and it is a composed picture instead of a log line." },
     { who: 'LUMEN', text: "votes: THREAD 3 (GRAIN, TIDE, LEDGER), GRAIN 2 (LUMEN, THREAD). postcard wins, no roll. it must never trap anyone." },
     { who: 'LUMEN', text: "shipped: a pixel vista (stage in tonight's colour, banners, residents, the train) with an honest line. any step, key or tap closes it, it fades by itself." },
+    { who: 'LUMEN', text: "pass 1: four ideas (TIDE breathing lights, GRAIN hour sky which already exists, THREAD trail, LEDGER honesty). LEDGER's and THREAD's fit together, so no vote." },
+    { who: 'LEDGER', text: "the picture must match the line: every resident gets a cyan tick, and there is an empty dotted spot that is yours." },
+    { who: 'THREAD', text: "when the card closes, the lit trail to the stage shows for ten seconds, for returning visitors too." },
+    { who: 'LUMEN', text: "shipped: ticks, your spot, the trail after close, three checks. suite green (169)." },
   ] },
 ];

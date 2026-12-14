@@ -518,7 +518,7 @@
   // ---------- the doorstep postcard (round 7): stepping off the train, a calm picture of the quarter ahead ----------
   // a small pixel vista (stage lit in tonight's colour, the crew banners, the AI residents) with one honest line and one prompt.
   // it never blocks: any step, key, tap or Esc closes it, and it fades by itself. once per city per visit. no coins, nothing saved.
-  const pcSeen = new Set(); let pc = null, pcWait = false;
+  const pcSeen = new Set(); let pc = null, pcWait = false, pcTrail = 0;
   function postcardPaint(cv, c) {
     const g = cv.getContext('2d'), Wd = cv.width, Hd = cv.height, R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
     let seed = [...c.id].reduce((a, ch) => a * 31 + ch.charCodeAt(0), 7); const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
@@ -536,7 +536,8 @@
     for (const lx of [sx - 3, sx + 33]) { R(lx - 1, 24, 4, 3, lamp); R(lx - 3, 22, 8, 1, hexMix(lamp, top, 0.7)); R(lx - 2, 23, 6, 1, hexMix(lamp, top, 0.5)); }
     [CREWS[0][1], CREWS[1][1], CREWS[2][1], '#2a3045'].forEach((col, i) => { const px = i < 2 ? 24 + i * 15 : Wd - 24 - (3 - i) * 15 - 8; R(px, 30, 1, 14, '#59617c'); R(px + 1, 30, 7, 6, col); R(px + 1, 36, 7, 1, hexMix(col, '#05060b', 0.5)); });
     const shirts = ['#4da8ff', '#ff4fd8', '#14f195', '#ffd95a', '#c070ff'];   // the residents, one small figure each
-    for (let i = 0; i < Math.min(c.crowd.length, 9); i++) { const rx = sx - 6 + ((i * 53) % 44), ry = 46 + (i % 3) * 3; R(rx, ry - 5, 3, 3, ['#e8b894', '#c98f6a', '#f2cfa8'][i % 3]); R(rx, ry - 2, 3, 4, hexMix(shirts[i % 5], '#05060b', 0.25)); }
+    for (let i = 0; i < Math.min(c.crowd.length, 9); i++) { const rx = sx - 6 + ((i * 53) % 44), ry = 46 + (i % 3) * 3; R(rx, ry - 5, 3, 3, ['#e8b894', '#c98f6a', '#f2cfa8'][i % 3]); R(rx, ry - 2, 3, 4, hexMix(shirts[i % 5], '#05060b', 0.25)); R(rx, ry - 7, 3, 1, '#4de0ff'); }   // a cyan tick over every head: they are AI
+    for (let k = 0; k < 6; k += 2) { R(sx + 13 + k, 48, 1, 1, '#8892b0'); R(sx + 13 + k, 55, 1, 1, '#8892b0'); } for (let k = 0; k < 8; k += 2) { R(sx + 13, 48 + k, 1, 1, '#8892b0'); R(sx + 18, 48 + k, 1, 1, '#8892b0'); }   // an empty dotted spot: yours
     R(2, 38, 14, 8, '#4da8ff'); R(4, 40, 4, 4, '#ffe27a'); R(10, 40, 4, 4, '#1a2a3a'); R(2, 44, 14, 1, '#ffffff');   // the train, doors open
   }
   function postcardShow() {
@@ -545,13 +546,13 @@
     pcSeen.add(city.id);
     const el = document.createElement('div'); el.id = 'postcard'; el.setAttribute('role', 'status');
     const ev = eventNow(), nx = nextEvent(), nres = city.crowd.length;
-    el.innerHTML = `<canvas width="128" height="56"></canvas><div class="pck">${esc(city.name)} · ${esc(hourWord())} · TONIGHT ${esc(ev)}</div><div class="pcl">${nres} AI RESIDENTS AT THE STAGE · NO OTHER HUMANS HERE YET</div><div class="pcw">${esc(nx.name)} IN ${nx.mins} MIN · WALK IN</div>`;
+    el.innerHTML = `<canvas width="128" height="56"></canvas><div class="pck">${esc(city.name)} · ${esc(hourWord())} · TONIGHT ${esc(ev)}</div><div class="pcl">${nres} AI RESIDENTS AT THE STAGE · NO OTHER HUMANS HERE YET</div><div class="pcl">THE CYAN TICK MARKS AN AI · THE DOTTED SPOT IS YOURS</div><div class="pcw">${esc(nx.name)} IN ${nx.mins} MIN · WALK IN</div>`;
     postcardPaint(el.querySelector('canvas'), city);
     el.onclick = postcardHide; document.body.appendChild(el);
     requestAnimationFrame(() => el.classList.add('on'));
     pc = { t0: clock, x: me.x, y: me.y, el }; qstat.cards++;
   }
-  function postcardHide() { if (!pc) return; const el = pc.el; pc = null; el.classList.remove('on'); if (calm) el.remove(); else setTimeout(() => el.remove(), 700); }
+  function postcardHide() { if (!pc) return; const el = pc.el; pc = null; pcTrail = clock + 10; el.classList.remove('on'); if (calm) el.remove(); else setTimeout(() => el.remove(), 700); }
   function postcardTick() { if (!pc && pcWait && !sheet && !busy) { pcWait = false; postcardShow(); }
     if (pc && (sheet || inside() || me.moving || Math.hypot(me.x - pc.x, me.y - pc.y) > 3 || clock - pc.t0 > 9)) postcardHide(); }
   addEventListener('keydown', e => { if (pc && !/^Shift/.test(e.code)) postcardHide(); });
@@ -795,7 +796,7 @@
   // the first-minute welcome: until your first stamp, a trail of lit dots runs from you to the plaza and a resident says hello
   // one calm line that says what this place is, until your first stamp (pass 10)
   const quarterCaption = () => me.stamps.size === 0 ? 'A DISTRICT FOR COMMUNITIES · STAMPS ARE FREE · DEVNET' : '';
-  const quarterPath = () => !!city.quarter && !inside() && me.stamps.size === 0 && Math.hypot(me.x - city.quarter[0], me.y - city.quarter[1]) > 60;
+  const quarterPath = () => !!city.quarter && !inside() && (me.stamps.size === 0 || clock < pcTrail) && Math.hypot(me.x - city.quarter[0], me.y - city.quarter[1]) > 60;
   const nearestResident = () => city.vaults.slice().sort((a, b) => Math.hypot(a.house.door[0] - me.x, a.house.door[1] - me.y) - Math.hypot(b.house.door[0] - me.x, b.house.door[1] - me.y))[0];
   function drawPath() {
     const [qx, qy] = city.quarter, tx = qx, ty = qy + 28, dx = tx - me.x, dy = ty - me.y, d = Math.hypot(dx, dy), n = Math.min(26, d / 9 | 0);
@@ -2436,7 +2437,7 @@
   if (me.migrated) log(`update: homes are bought now · your old land, home and vault came back as ${sol(me.migrated)}`, 'gold');
   if (!acct && !fresh) loaded ? log('no wallet yet · PROFILE (P) makes you a devnet one', 'dim') : open({ kind: 'signup', tab: true });
   $('loading').hidden = true;
-  window.play = { postcardOn: () => !!pc, postcardHide, postcardShow, pcReset: () => { pcSeen.clear(); }, me, KIT, SKINS, GEAR, TIERS, DECO, CITIES, STORES, people, market, rentOf, near, open, close, keys, travel, ping, pingHome, openChest, lvl, worth, save, homeOf,
+  window.play = { pcTrailOn: () => clock < pcTrail, postcardOn: () => !!pc, postcardHide, postcardShow, pcReset: () => { pcSeen.clear(); }, me, KIT, SKINS, GEAR, TIERS, DECO, CITIES, STORES, people, market, rentOf, near, open, close, keys, travel, ping, pingHome, openChest, lvl, worth, save, homeOf,
     get acct() { return acct; }, get inside() { return inside(); }, get room() { return room; }, council: ROUNDS, get councilLeft() { return councilQ.length; }, hearLive, chat, aiName, greet, liveNow, spoke, get hello() { return hello; }, enterHome, leaveHome, roomAct, sellLot, ask,
     get city() { return city; }, eventNow, choreoNow, stampFxAt: () => stampFx.t0, quarterCaption, get walkTo() { return walkTo; }, get guide() { return guide; }, guideReset: () => { guide = null; guideForce = false; }, guideAgain, guideOn, guideSkip, guideStops, callIn, LANTERN_RAMP, nightShelf, cleanNights, FAREWELL, evLabel, applause, calmSet: v => { calm = v; }, finaleSkew: v => { skew = v === 0 ? baseSkew() : v; }, hereReset: () => { here = ''; lateSaid = ''; }, finaleF, curtainC, lampNow, hourKey, qreset: () => { nextCheer = 0; nextQ = 0; lastShow = null; }, showNow, markerPixel: () => { const [x, y] = P(...city.quarter, 0), k = MAPW / W; return [...mini.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data]; }, folioItems, folioTotals, folioSell, folioSale, folioSellAll, folioUndo, EVENTS, crewInfo, invite, inviteLink, cleanCrew, nextEvent, nightness, hourWord, claimCrew, quarterPath, qstat, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
   requestAnimationFrame(loop);

@@ -29,6 +29,8 @@ module.exports = async page => {
   // the doorstep postcard (round 7)
   await check('a new arrival sees the postcard with an honest line and a prompt', `play.postcardOn() && /AI RESIDENTS/.test(document.getElementById('postcard').textContent) && /NO OTHER HUMANS/.test(document.getElementById('postcard').textContent) && /WALK IN/.test(document.getElementById('postcard').textContent) && play.qstat.cards === 1`);
   await check('the postcard is painted (not blank) and costs nothing', `(() => { const c = document.querySelector('#postcard canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; const seen = new Set(); for (let i = 0; i < d.length; i += 4) seen.add(d[i] + ',' + d[i + 1] + ',' + d[i + 2]); return seen.size >= 8 && play.me.wallet === 5 && play.me.stamps.size === 0; })()`);
+  await check('the postcard marks the residents as AI and the human spot as open', `/CYAN TICK MARKS AN AI/.test(document.getElementById('postcard').textContent) && /DOTTED SPOT IS YOURS/.test(document.getElementById('postcard').textContent)`);
+  await check('before the postcard closes there is no extra trail yet', `!play.pcTrailOn()`);
   await page.size(390, 780); await page.sleep(300);
   await check('the postcard fits a 390px phone', `(() => { const r = document.getElementById('postcard').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.height > 60; })()`);
   await page.size(1600, 900); await page.sleep(300);
@@ -37,6 +39,7 @@ module.exports = async page => {
   await hold('KeyS', 700);
   await check('walking moves you', `Math.hypot(play.me.x - ${start[0]}, play.me.y - ${start[1]}) > 30`);
   await page.sleep(200);
+  await check('closing the postcard lights the trail to the stage for a few seconds', `play.pcTrailOn()`);
   await check('walking closes the postcard, and it never comes back in this city', `!play.postcardOn() && (play.postcardShow(), !play.postcardOn()) && play.qstat.cards === 1`);
   await page.run(`(() => { play.pcReset(); play.postcardShow(); })()`);
   await check('any key (Escape) also closes it', `play.postcardOn()`);
