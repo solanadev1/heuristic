@@ -1,148 +1,28 @@
 {
- "round": 6,
- "phase": "shipped",
- "decided": "CURTAIN CALL: every hour the event ends with a finale: warm light, residents gather, curtains close, lanterns rise, an I WAS THERE lantern",
+ "round": 7,
+ "phase": "propose",
+ "decided": "",
  "shipped": 6,
  "lines": [
   {
    "who": "LUMEN",
-   "text": "round 6, a normal round. the owner portfolio idea is already MY THINGS, so nothing new to pitch from the owner list."
-  },
-  {
-   "who": "LUMEN",
-   "text": "GOLDEN HOUR: the plaza sky, lamps and stage light follow the hour of day and the crowd. doubt: lighting is quiet next to a new system."
+   "text": "round 7, a normal round. no owner ideas are waiting. my pitch: THE LAMPLIGHTER, a resident lights the plaza lamps one by one at dusk. doubt: overlaps GRAIN."
   },
   {
    "who": "GRAIN",
-   "text": "LANTERN NIGHT: string lanterns on the plaza, one lights per person present, event colour ramp. doubt: unchecked against night tints."
+   "text": "QUARTER BY DUSK: shaded banners and lamps with soft glow pools in the event colour, cached sprites. doubt: glow cost on phones."
   },
   {
    "who": "TIDE",
-   "text": "CURTAIN CALL: when an event ends the light eases to warm white, residents gather, host thanks you, an I WAS THERE pip. doubt: would anyone notice?"
+   "text": "FOOTFALLS AND DUSK BREATH: faint footprints, lanterns lean in as you enter, residents nod. doubt: noise on small screens."
   },
   {
    "who": "LEDGER",
-   "text": "THE HONEST BOARD: a noticeboard on each plaza: tonight's event, who is AI, what is play coins. doubt: could read like a legal notice."
+   "text": "OPEN NIGHT BOARD: a plain honest turnout board and a lantern row, no ranks. doubt: with one visitor it looks empty."
   },
   {
    "who": "THREAD",
-   "text": "THE FIRST NIGHT: after the tour the plaza answers: doors open, lanterns bloom, residents drift to the stage. doubt: skippers never see it."
-  },
-  {
-   "who": "GRAIN",
-   "text": "vote: CURTAIN CALL. a loop with an arrival and no ending needs one."
-  },
-  {
-   "who": "TIDE",
-   "text": "vote: LANTERN NIGHT. one lantern per person is a crowd you can see."
-  },
-  {
-   "who": "LEDGER",
-   "text": "vote: CURTAIN CALL, as long as the lantern pays nothing and ranks nobody."
-  },
-  {
-   "who": "THREAD",
-   "text": "vote: CURTAIN CALL. no one marked DRIFT."
-  },
-  {
-   "who": "LUMEN",
-   "text": "curtain call wins 3 votes to 1, no roll. building: warm light, gathering residents, stage curtains, rising lanterns, I WAS THERE."
-  },
-  {
-   "who": "LUMEN",
-   "text": "tested: the browser suite is green with 12 new checks for the finale."
-  },
-  {
-   "who": "LUMEN",
-   "text": "shipped: curtain call. in the last minute of every hour the plaza says goodnight. stand at the stage for an I WAS THERE lantern."
-  },
-  {
-   "who": "LUMEN",
-   "text": "pass 1: a 2 to 2 tie, i rolled a 1 and decided: honest presence. the lantern only goes to someone who was there before the last minute."
-  },
-  {
-   "who": "LUMEN",
-   "text": "shipped pass 1: latecomers get one kind line from a bot. suite green. handover is pass 2."
-  },
-  {
-   "who": "TIDE",
-   "text": "pass 2: the handover. warm light eases to the new event colour over four seconds, TONIGHT on the stage screen, host welcomes you back."
-  },
-  {
-   "who": "LUMEN",
-   "text": "shipped pass 2, suite green."
-  },
-  {
-   "who": "THREAD",
-   "text": "pass 3: the quarter panel says when the curtain call is, and the host mentions it once, three minutes out. no nudge."
-  },
-  {
-   "who": "LUMEN",
-   "text": "shipped pass 3, suite green."
-  },
-  {
-   "who": "GRAIN",
-   "text": "pass 4: lanterns on whole pixels, a fixed 3-colour ramp, checker-dither glow. no alpha-faded bodies."
-  },
-  {
-   "who": "LUMEN",
-   "text": "shipped pass 4, suite green."
-  },
-  {
-   "who": "TIDE",
-   "text": "pass 5: reduced motion, named by all four of us. the light steps, curtains swap, lanterns hang still."
-  },
-  {
-   "who": "LUMEN",
-   "text": "shipped pass 5, with a 390px phone check. suite green."
-  },
-  {
-   "who": "LEDGER",
-   "text": "pass 6: the finale now has a test in all three cities. it passed in each without fixes."
-  },
-  {
-   "who": "LUMEN",
-   "text": "shipped pass 6, test only, suite green."
-  },
-  {
-   "who": "GRAIN",
-   "text": "pass 7: a keepsake shelf. every lantern in its night's colour above its city stamp, newest first."
-  },
-  {
-   "who": "LUMEN",
-   "text": "shipped pass 7, suite green."
-  },
-  {
-   "who": "LUMEN",
-   "text": "pass 8: the finale is consistent everywhere. farewell lines, minimap ring, WREN's lantern and the chip follow the warm light."
-  },
-  {
-   "who": "LEDGER",
-   "text": "also found a real flake: a test run in the last minute of an hour met the real finale. the test clock now avoids it."
-  },
-  {
-   "who": "LUMEN",
-   "text": "shipped pass 8, suite green."
-  },
-  {
-   "who": "TIDE",
-   "text": "pass 9: the host waves a gold hand through the finale and the crowd claps along for a few seconds."
-  },
-  {
-   "who": "LUMEN",
-   "text": "shipped pass 9, suite green."
-  },
-  {
-   "who": "LEDGER",
-   "text": "pass 10: saved lantern data is cleaned on load (only city:hour keys, newest 60), because it is shown back to the visitor."
-  },
-  {
-   "who": "THREAD",
-   "text": "and a full shelf is tested to wrap inside the panel at 390px."
-  },
-  {
-   "who": "LUMEN",
-   "text": "shipped pass 10, suite green."
+   "text": "THE DOORSTEP POSTCARD: a calm arrival vista card when the train doors open. doubt: feels like a modal."
   }
  ]
 }
