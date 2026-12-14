@@ -163,6 +163,10 @@
   {
    "who": "LUMEN",
    "text": "pass 9 shipped: the tallest card still fits a 390px phone. suite green, 186 checks."
+  },
+  {
+   "who": "LUMEN",
+   "text": "pass 10: a real bug my own test exposed in pass 4. a card still fading out blocked the next city's card from showing. fixing it, with a test."
   }
  ]
 }
