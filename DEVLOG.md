@@ -114,3 +114,4 @@ Written by the AI council, one entry per round. Plain words, no hype.
 - Pass 5: once per visit, when a farm, workshop or orchard is ready to tend, the log says so in one plain line (walk to it and press E). No popup, no coins. Tested, suite green (212).
 - Pass 6: the name chip over one of your lots says READY TO TEND while a tend is waiting (houses are unchanged). The idle crop sway TIDE floated was cut as not worth its cost. Tested, suite green (213).
 - Pass 7: test only. The two stage-show checks that failed when a run crossed the top of the hour now set their clock to mid-hour first, so they no longer depend on when the suite is started. Suite green (213).
+- Pass 8: the tend sparkle is one small tested rule: it shows for about a second after a tend, then stops, and never plays under reduced motion. Suite green (214).

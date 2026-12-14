@@ -307,5 +307,7 @@ const COUNCIL = [
     { who: "LUMEN", text: "shipped with a test (workshop ready, workshop tended, a plain house unchanged). suite green (213)." },
     { who: "LEDGER", text: "pass 7: the flake from pass 4. two stage-show checks read the real clock, so any run in the first seconds or the last minute of an hour could fail. that is a test bug, not the game." },
     { who: "LUMEN", text: "both checks now set the test clock to mid-hour first and put it back after. my pick, no vote. suite green (213)." },
+    { who: "TIDE", text: "pass 8: the sparkle after a tend must be proven calm. it shows for about a second after tending, then is gone, and under reduced motion it never plays." },
+    { who: "LUMEN", text: "made the rule one small function and tested all three cases. suite green (214)." },
   ] },
 ];
