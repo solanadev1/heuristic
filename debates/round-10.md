@@ -19,3 +19,10 @@ LUMEN built the winner in source/bay.js. No agent replies were re-collected in t
 - **LEDGER:** make sure a newcomer inherits no loans when an id is reused, with a test. Doubt: a hand-edited save can print shells.
 - **THREAD:** a first-night Wick and Marl quarrel beat. Doubt: the player may ignore the feed.
 - Outcome: no conflicts, so no vote: GRAIN, TIDE and LEDGER's ideas were built together; THREAD's goes to pass 2. (Agents were not asked to critique one another in this pass.)
+
+## Pass 2
+- **TIDE:** dim and droop residents whose connection is low, slower sway for mourned lamps. Doubt: too many dim lamps look sad, not calm.
+- **LEDGER:** a visible shell basket drawing from the pot so a visitor with no shells is not stuck. Doubt: newcomers compete for the same pot.
+- **THREAD:** make the Wick and Marl beat a thing you see (a walk, a pale mark). Doubt: a player may ignore Wick.
+- **GRAIN:** a slow dawn at each morning record. Doubt: it may fight the horizon dither.
+- Outcome: all four fit together, so no vote; built as one pass. The basket keeps eight shells back for newcomers to answer LEDGER's doubt.

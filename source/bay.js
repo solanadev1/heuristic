@@ -87,6 +87,7 @@
   // ---- light: the only thing that can be made, and only by keeping a promise ----
   const addLamp = (x, y, by, to) => { world.lamps.push({ x, y, born: clock, by, to }); if (world.lamps.length > 700) world.lamps.shift(); world.kept++; };
   const near = (x, y, r, list) => { let b = null, bd = r; for (const o of list) { const d = Math.hypot(o.x - x, o.y - y); if (d < bd) { bd = d; b = o; } } return b; };
+  const BASKET = { x: 296, y: 164 };
   const alive = () => world.residents.filter(r => r.alive);
   const LINES_HI = ['i saw that. i will keep it.', 'a lamp for a lamp. there.', 'you again, stranger? good.', 'it is late and you are kind.', 'that is the first light today. thank you.'];
   const LINES_REPAIR = ['that ring has been dark a long time. thank you.', 'you did not have to. the water is lighter.'];
@@ -118,7 +119,7 @@
     const m = mood(r), o = r.grudge != null ? R(r.grudge) : null, debt = Object.keys(r.owes).map(Number).filter(k => r.owes[k] > 0 && R(k).alive)[0];
     if (q === 'hello') return m === 'wary' ? `${r.name}: you are new here. ${r.habit}, that is me. watch the water.` : `${r.name}: stranger! you gave light, so i know you a little. about me: ${r.habit}.`;
     if (q === 'how') return r.conn < .3 ? `${r.name}: quiet. nobody has written in days. i can feel the dark coming in.` : `${r.name}: ${r.shells} shells and ${r.writes.length} letters to answer. i am all right.`;
-    if (q === 'grudge') return o && o.alive ? (m === 'wary' ? `${r.name}: that is between ${o.name} and me.` : `${r.name}: ${o.name} sank a promise to me once. i have not forgotten, and i have not stopped writing.`) : `${r.name}: nobody, now. it is strange to miss a quarrel.`;
+    if (q === 'grudge') return r.id === 1 && me.sawQuarrel && o && o.alive ? `${r.name}: ${o.name} says i have his shells. i have them. i will pay when it stops being said out loud.` : o && o.alive ? (m === 'wary' ? `${r.name}: that is between ${o.name} and me.` : `${r.name}: ${o.name} sank a promise to me once. i have not forgotten, and i have not stopped writing.`) : `${r.name}: nobody, now. it is strange to miss a quarrel.`;
     if (q === 'owe') return debt != null ? `${r.name}: i owe ${R(debt).name} ${r.owes[debt]} shells. i will pay. a debt is a promise too.` : `${r.name}: i owe nothing. ask me again when it rains.`;
     return `${r.name}: ...`;
   }
@@ -140,6 +141,11 @@
     if (me.verbs.includes('gift')) add(`GIFT A SHELL (YOU HAVE ${me.shells})`, () => gift(r));
     if ((me.trust[r.id] || 0) >= 3 && !me.moored) add('MOOR BESIDE ' + r.name.toUpperCase() + ' (OR NOT)', () => { me.moored = r.id; me.home = { x: r.home.x + 9, y: r.home.y + 6 }; say(r.name, 'moor beside me. say no whenever you like.', true); renderTalk(); save(); });
     add('CLOSE', () => { talkTo = null; renderTalk(); });
+  }
+  function takeShell() {   // the bay lends one play shell from the pot; never a charge, never more than the pot can spare
+    if (me.takeAt > clock) { hint('THE BASKET LENDS ONE, THEN WAITS A MOMENT', 3); return; }
+    if (world.pot <= 8) { hint('THE BASKET IS LOW. IT KEEPS THE REST FOR NEWCOMERS', 4); return; }
+    world.pot--; me.shells++; me.takeAt = clock + 10; hint('THE BAY LENDS YOU ONE PLAY SHELL. PLAY ONLY', 4); renderYou(); save();
   }
   function gift(r) {
     if (me.shells < 1 || !r.alive) { hint('NO SHELLS LEFT TO GIVE', 3); return; }
@@ -200,12 +206,16 @@
       r.conn -= (r.writes.length < 2 ? .0028 : .0014) * dt;   // nobody can print connection either
       if (r.conn <= 0) fade(r);
     }
+    if (me.beatAt && clock >= me.beatAt) {   // the first night: a grudge you can see before you press anything
+      me.beatAt = 0; me.sawQuarrel = true; const w = R(0), m = R(1);
+      if (w.alive && m.alive) { w.tx = m.x - 16; w.ty = m.y; w.wt = 14; w.next += 20; say(w.name, 'marl has my three shells. i am not asking twice.', true); me.quarrelUntil = clock + 25; save(); }
+    }
     if (clock >= mornAt) morning();
     if (hintT && clock > hintT) { hintT = 0; $('hint').hidden = true; }
   }
   function morning() {   // the layer settles; nothing is erased
     mornAt += 90; const lamps = world.lamps.length, rings = world.rings.filter(r => !r.fixed).length;
-    world.nights.push({ n: night, kept: lamps, sunk: rings }); night++; renderMorning();
+    world.nights.push({ n: night, kept: lamps, sunk: rings }); night++; world.dawnAt = clock; renderMorning();
   }
   const WEATHER = typeof COUNCIL !== 'undefined' && COUNCIL.length ? COUNCIL[COUNCIL.length - 1] : null;
   function renderMorning() {
@@ -239,7 +249,9 @@
   const farLights = Array.from({ length: 48 }, (_, i) => [Math.floor(rnd() * W), rnd()]);
   const reveal = () => clamp(.12 + world.kept / 90, 0, 1);   // the far shore shows itself slowly, by kept promises; it cannot be reached yet
   function drawSky(t) {
+    const dp = world.dawnAt == null ? 0 : STILL ? (clock - world.dawnAt < 8 ? 1 : 0) : Math.max(0, Math.sin(clamp((clock - world.dawnAt) / 8, 0, 1) * 3.1416)), dr = Math.round(dp * 6);
     px(NIGHT, 0, 0, W, 48); dith(DEEP, NIGHT, 0, 48, W, 8); px(DEEP, 0, 56, W, 14); dith(MID, DEEP, 0, 70, W, 8);
+    for (let k = 0; k < dr; k++) for (let x = 0; x < W; x++) if ((x + k) % 2 === (k < 3 ? 0 : 1)) px(k < 3 ? GLOW : LIGHTW, x, 69 - k);   // a slow dawn, one dithered row at a time
     for (const [x, y, p] of star) px(STILL || Math.sin(t * 1.3 + p * 20) > -.6 ? (p > .8 ? WHITE : PALE) : GLOW, x, y);
     px(GREY, 262, 14, 5, 5); px(WHITE, 263, 14, 3, 3); px(NIGHT, 265, 14, 2, 2);   // a thin moon
     const rv = reveal();
@@ -252,9 +264,9 @@
     px(SHORE, 0, 174, W, 6); px(WOOD, 0, 174, W, 1);   // the foreground pier edge, and below it the nights settle
     world.nights.slice(-150).forEach((n, i) => { const h = Math.min(5, 1 + Math.floor(n.kept / 20)); px(GOLD, 2 + i * 2, 180 - h, 1, h); px(PLUM, 3 + i * 2, 180 - Math.min(5, 1 + n.sunk), 1, Math.min(5, 1 + n.sunk)); });
   }
-  function lampAt(x, y, c, t, old) {
+  function lampAt(x, y, c, t, old, slow) {
     x |= 0; y |= 0; px(old ? AMBER : c, x, y - 2, 1, 2); px(old ? WOOD : WHITE, x, y - 3); px(WOOD, x - 1, y, 3, 1);
-    for (let k = 2; k < 9; k++) if ((k + x) % 2 === 0 || k < 4) px(k < 5 ? (old ? AMBER : GOLD) : LIGHTW, x + Math.round(STILL ? 0 : Math.sin(t * 2 + k + x)), y + k, 1, 1);
+    for (let k = 2; k < 9; k++) if ((k + x) % 2 === 0 || k < 4) px(k < 5 ? (old ? AMBER : GOLD) : LIGHTW, x + Math.round(STILL ? 0 : Math.sin(t * (slow ? 1 : 2) + k + x)), y + k, 1, 1);
   }
   function ringAt(r, t) { const x = r.x | 0, y = r.y | 0; for (let a = 0; a < 16; a++) { const an = a / 16 * 6.283, rx = Math.round(Math.cos(an) * 8), ry = Math.round(Math.sin(an) * 3); px(r.fixed ? GOLD : SHORE, x + rx, y + ry); if (r.fixed && a % 4 === 0) px(WHITE, x + rx, y + ry); } }
   function drawBayFrame(t) {
@@ -263,22 +275,25 @@
     const lit = world.residents.map(r => r.alive && r.conn > .15);
     for (const r of world.residents) if (r.alive && r.housed) drawHouse(r.hk, r.home.x, r.home.y, r.acc, lit[r.id]);
     if (me.entered) drawHouse(me.house, me.home.x, me.home.y, GOLD, true);
-    for (const l of world.lamps) lampAt(l.x, l.y, GOLD, t, clock - l.born > 90);
+    px(WOOD, BASKET.x - 5, BASKET.y, 11, 1); px(WOOD, BASKET.x - 4, BASKET.y + 1, 9, 1); px(SHORE, BASKET.x - 5, BASKET.y - 3, 1, 3); px(SHORE, BASKET.x + 5, BASKET.y - 3, 1, 3);
+    for (let i = 0; i < Math.min(6, Math.floor(world.pot / 7)); i++) px(i % 2 ? PALE : GOLD, BASKET.x - 4 + i * 2 - (i > 4 ? 1 : 0), BASKET.y - 1, 2, 1);
+    for (const l of world.lamps) lampAt(l.x, l.y, GOLD, t, clock - l.born > 90, l.by >= 0 && !world.residents[l.by].alive);   // mourned lamps sway at half speed
     const all = world.residents.filter(r => r.alive || (r.fadeAt != null && clock - r.fadeAt < 6)).map(r => ({ r, y: r.y }));
     if (me.entered) all.push({ me: 1, y: me.y });
     all.sort((a, b) => a.y - b.y);
     for (const o of all) {
       if (o.me) { const bob = STILL ? 0 : Math.round(Math.sin(t * 2) * .6); drawBody(BODIES[me.body], me.x, me.y, BODYCOL[me.body], GOLD, { bob, flip: me.tx != null && me.tx < me.x }); px(WHITE, me.x - 3, me.y + 1, 7, 1); continue; }
-      const r = o.r, bob = STILL ? 0 : Math.round(Math.sin(t * 1.4 + r.id) * .6);
+      const r = o.r, bob = (STILL ? 0 : Math.round(Math.sin(t * 1.4 + r.id) * .6)) + (r.alive && r.conn < .3 ? 1 : 0);
       const rc = r.conn > .6 ? GOLD : r.conn < .22 ? SHORE : LIGHTW;   // the water shows who is lit
       for (let k = 1; k < 4; k++) px(rc, r.x - 2 + k % 2, r.y + k, 4 - k, 1);
       if (Math.hypot(r.tx - r.x, r.ty - r.y) > 1.5) px(LIGHTW, r.x + (r.tx > r.x ? -5 : 5), r.y, 2, 1);
-      drawBody(BODIES[r.body], r.x, r.y, BODYCOL[r.body], r.acc, { bob, flip: r.tx < r.x, ghost: !r.alive });
+      drawBody(BODIES[r.body], r.x, r.y, BODYCOL[r.body], r.acc, { bob, flip: r.tx < r.x, ghost: !r.alive || (r.alive && r.conn < .3 && !STILL && Math.floor(t * 1.5 + r.id) % 7 === 0) });
       if (r.alive && r.flick > 0) { for (let a = 0; a < 12; a++) { const an = a / 12 * 6.283, d = 6 + (1 - r.flick) * 5; px(r.flick > .5 ? WHITE : GOLD, r.x + Math.cos(an) * d, r.y - 3 + Math.sin(an) * d * .7); } }
       if (r.alive && !r.housed) { px(RED, r.x, r.y - 11, 1, 3); px(RED, r.x, r.y - 7); }
       if (r.alive && r.conn < .22) px(PALE, r.x - 1, r.y - 10, 3, 1);   // fading: a thin pale mark
     }
     for (const m of motes) { const k = clamp((clock - m.t0) / Math.max(.2, m.p.at - m.t0), 0, 1), tx = m.p.ring ? m.p.ring.x : m.p.r.x, ty = (m.p.ring ? m.p.ring.y : m.p.r.y) - 4; px(WHITE, m.x0 + (tx - m.x0) * k, m.y0 + (ty - m.y0) * k - Math.sin(k * 3.1416) * 8 + (STILL ? 0 : Math.round(Math.sin(clock * 6))), 1, 1); px(LIGHTW, m.x0 + (tx - m.x0) * k, m.y0 + (ty - m.y0) * k + 1 - Math.sin(k * 3.1416) * 8, 1, 1); }
+    if (me.quarrelUntil > clock && R(1).alive) { const m = R(1); px(PALE, m.x - 1, m.y - 12, 3, 1); px(PALE, m.x, m.y - 11); }   // a pale mark over Marl, for a little while
     if (me.pending || me.cd > clock) for (let a = 0; a < 8; a++) { const an = a / 8 * 6.283 + t, d = 6; px(GOLD, me.x + Math.cos(an) * d, me.y - 3 + Math.sin(an) * d * .6); }
   }
 
@@ -307,7 +322,7 @@
     if (!me.entered) return;
     if (e.code === 'Space') { e.preventDefault(); giveLight(); }
     else if (e.code === 'KeyE' && me.verbs.includes('talk')) { const r = near(me.x, me.y, 46, alive()); if (r) talkOpen(r); else hint('WALK UP TO SOMEONE FIRST', 3); }
-    else if (e.code === 'KeyG' && me.verbs.includes('gift')) { const r = near(me.x, me.y, 46, alive()); if (r) gift(r); else hint('WALK UP TO SOMEONE FIRST', 3); }
+    else if (e.code === 'KeyG' && me.verbs.includes('gift')) { const r = near(me.x, me.y, 46, alive()); if (Math.hypot(me.x - BASKET.x, me.y - BASKET.y) < 16) { takeShell(); return; } if (r) gift(r); else hint('WALK UP TO SOMEONE FIRST', 3); }
     else if (e.code === 'Escape') { talkTo = null; renderTalk(); }
     if (/^Arrow/.test(e.code)) e.preventDefault();
   });
@@ -316,12 +331,13 @@
 
   // ---- the door: a body, a name, a house. No account, no wallet; saved on this device only ----
   const KEY = 'heuristic.bay.v1';
-  function save() { try { localStorage.setItem(KEY, JSON.stringify({ name: me.name, body: me.body, house: me.house, shells: me.shells, lights: me.lights, verbs: me.verbs, trust: me.trust, moored: me.moored, home: me.home })); } catch {} }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify({ name: me.name, body: me.body, house: me.house, shells: me.shells, lights: me.lights, verbs: me.verbs, trust: me.trust, moored: me.moored, home: me.home, sawQuarrel: me.sawQuarrel })); } catch {} }
   const cleanName = s => String(s).replace(/[^A-Za-z ]/g, '').trim().slice(0, 12) || 'Stranger';
   function enter(o) {
     Object.assign(me, o, { entered: true }); me.name = cleanName(me.name);
     if (!o.home) me.home = { x: 160 + (Math.random() * 40 - 20), y: 160 }; me.x = me.home.x; me.y = me.home.y - 8;
     $('door').hidden = true; renderYou(); refreshCtl(); renderMorning(); save();
+    if (!o.sawQuarrel) me.beatAt = clock + 6;
     hint('YOU ARE A STRANGER HERE. WALK NEAR SOMEONE AND PRESS SPACE TO GIVE LIGHT', 12);
   }
   function buildDoor() {
@@ -360,5 +376,5 @@
   $('feed').innerHTML = ''; world.events.length = 0; renderMorning();
   const saved = load(); if (saved) enter(saved);
   requestAnimationFrame(frame);
-  window.bay = { PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, BODIES, KINDS, HKINDS, drawBayFrame, motes, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
+  window.bay = { PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, BODIES, KINDS, HKINDS, drawBayFrame, motes, takeShell, BASKET, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
 })();

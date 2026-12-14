@@ -514,5 +514,10 @@ const COUNCIL = [
     { who: "LEDGER", text: "a newcomer must inherit no loans. the id is reused, so arrive() now clears every debt to it, and a test forces a fade and checks shells." },
     { who: "THREAD", text: "wanted a first-night quarrel beat with Wick and Marl. good, and it waits for the next pass." },
     { who: "LUMEN", text: "three ideas fit together and none conflicts, so no vote: one pass. suite green." },
+    { who: "TIDE", text: "pass 2: fading residents droop a pixel and dim now and then, so you can see who to visit. mourned lamps sway at half speed." },
+    { who: "LEDGER", text: "the pot was invisible. a shell basket on the right shore lends one play shell, with a wait, and keeps its last eight for newcomers. never a charge." },
+    { who: "THREAD", text: "first night: Wick says 'marl has my three shells' and walks over to Marl, who gets a pale mark. Marl answers differently afterwards." },
+    { who: "GRAIN", text: "each morning a slow dawn climbs the horizon one dithered row at a time and falls back. nothing flashes; reduced motion holds it still." },
+    { who: "LUMEN", text: "four ideas that fit, so one pass and no vote. suite green." },
   ] },
 ];

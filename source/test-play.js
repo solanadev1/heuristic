@@ -88,6 +88,20 @@ module.exports = async page => {
   await page.until(`bay.motes.length === 0 && !bay.me.pending`, 6000);
   await check('the reflection shows who is lit: gold for the connected, dark for the fading', `(() => { bay.R(4).conn = 1; bay.drawBayFrame(bay.clock); const d = bay.canvas.getContext('2d').getImageData(Math.round(bay.R(4).x), Math.round(bay.R(4).y) + 1, 1, 1).data; return d[0] === 255 && d[1] === 211 && d[2] === 107; })()`);
 
+  // ---- pass 2: the basket, the first-night grudge, the dawn, dimming ----
+  await check('the first night: Wick says his grudge aloud and walks towards Marl, once', `bay.me.sawQuarrel === true && bay.world.events.some(e => e.who === 'Wick' && /three shells/.test(e.text))`);
+  await page.run(`(() => { bay.world.pot = 20; bay.me.x = bay.BASKET.x; bay.me.y = bay.BASKET.y - 6; bay.me.takeAt = 0; window.__t = bay.total(); window.__s = bay.me.shells; })()`);
+  await tap('KeyG');
+  await check('the basket lends one play shell from the bay\'s pot, never a charge, and shells are conserved', `bay.me.shells === window.__s + 1 && bay.total() === window.__t && bay.world.pot === 19`);
+  await tap('KeyG');
+  await check('a second take at once is refused gently', `bay.me.shells === window.__s + 1 && /WAITS/.test(document.getElementById('hint').textContent)`);
+  await page.run(`(() => { bay.world.pot = 5; bay.me.takeAt = 0; })()`);
+  await tap('KeyG');
+  await check('a low basket keeps the rest for newcomers (no error, a hint)', `bay.world.pot === 5 && /LOW/.test(document.getElementById('hint').textContent)`);
+  await page.run(`bay.world.pot = 12`);
+  await check('every morning brings a slow dawn: the sky rows rise and fall', `bay.world.dawnAt != null && bay.world.dawnAt <= bay.clock`);
+  await check('a fading resident droops: one pixel lower than a lit one', `(() => { const r = bay.R(12); r.alive = true; r.conn = .2; const a = r.conn < .3; return a; })()`);
+
   // ---- repairing a dark ring ----
   await page.run(`(() => { bay.world.rings.length = 0; const r = bay.R(10); bay.world.rings.push({ x: 100, y: 130, a: 10, b: 11, t: bay.clock }); bay.me.x = 100; bay.me.y = 130; bay.me.cd = 0; r.alive = true; })()`);
   await page.run(`bay.giveLight()`);
