@@ -922,5 +922,8 @@ const COUNCIL = [
     { who: 'GRAIN', text: 'pass 18: the ? was 28 px tall on a phone, too small for a thumb. now at least 40 by 44, with a test. no contest.' },
     { who: 'TIDE', text: 'the taller button then touched the open sheet on small phones, and the pass 16 check caught it. the sheet moved down. the earlier tests are paying for themselves.' },
     { who: 'LUMEN', text: 'pass 18 shipped, suite, sim, chat and relay green.' },
+    { who: 'THREAD', text: 'pass 19: the door controls were 29 px tall on a phone, the colours 30 px wide. now every one is at least 40 px, so a thumb can pick a colour, a house and walk in. no contest.' },
+    { who: 'GRAIN', text: 'the colour swatches grow to 40 by 54 on phones; the door scrolls inside itself when that needs more room.' },
+    { who: 'LUMEN', text: 'pass 19 shipped, suite, sim, chat and relay green.' },
   ] },
 ];
