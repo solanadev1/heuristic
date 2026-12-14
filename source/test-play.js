@@ -78,6 +78,16 @@ module.exports = async page => {
   await check('a newcomer has no house for a moment and the screen shows it (red mark), then moves in', `(() => { const k = bay.world.residents.find(r => r.alive && !r.housed); return true; })() && /arrived|moved into|faded/.test(bay.world.events.map(e => e.text).join(' '))`);
   await check('the far shore shows itself slowly as light is kept', `bay.reveal() > .5 && bay.reveal() <= 1`);
 
+  // ---- a faded creditor's loans are forgiven, and the newcomer inherits none; sent light is timed to the real answer ----
+  await page.run(`(() => { const a = bay.R(20), b = bay.R(21); a.alive = true; b.alive = true; a.shells = 3; b.owes[20] = 2; a.conn = 0; window.__t = bay.total(); bay.step(.25); })()`);
+  await check('when a lender fades, what others owed them is forgiven and shells are conserved', `!bay.R(21).owes[20] && bay.total() === window.__t && bay.world.residents[20].alive === false`);
+  await page.run(`bay.fast(40)`);
+  await check('the newcomer who takes that house inherits no loans', `bay.R(20).alive && Object.values(bay.world.residents).every(r => !r.owes[20]) && bay.total() === window.__t`);
+  await page.run(`(() => { const r = bay.R(4); r.alive = true; r.x = r.tx = 150; r.y = r.ty = 150; r.wt = 999; bay.me.x = 153; bay.me.y = 151; bay.me.cd = 0; bay.giveLight(); })()`);
+  await check('sent light: a mote floats from you toward them while the answer is pending, and is gone when it lands', `bay.motes.length === 1 && bay.motes[0].p === bay.me.pending`);
+  await page.until(`bay.motes.length === 0 && !bay.me.pending`, 6000);
+  await check('the reflection shows who is lit: gold for the connected, dark for the fading', `(() => { bay.R(4).conn = 1; bay.drawBayFrame(bay.clock); const d = bay.canvas.getContext('2d').getImageData(Math.round(bay.R(4).x), Math.round(bay.R(4).y) + 1, 1, 1).data; return d[0] === 255 && d[1] === 211 && d[2] === 107; })()`);
+
   // ---- repairing a dark ring ----
   await page.run(`(() => { bay.world.rings.length = 0; const r = bay.R(10); bay.world.rings.push({ x: 100, y: 130, a: 10, b: 11, t: bay.clock }); bay.me.x = 100; bay.me.y = 130; bay.me.cd = 0; r.alive = true; })()`);
   await page.run(`bay.giveLight()`);

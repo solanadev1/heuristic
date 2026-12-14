@@ -12,3 +12,10 @@ Note: the first session of this round was cut off after the vote; these notes ar
 
 ## Build
 LUMEN built the winner in source/bay.js. No agent replies were re-collected in the second session; the main change shipped from the recorded vote and roll.
+
+## Pass 1
+- **GRAIN:** reflections tinted by connection (gold lit, dark fading), a wake, and flipping bodies by heading. Doubt: dither may make the wake noise.
+- **TIDE:** a mote floating from you to the resident, driven by the real answer time. Doubt: if it mismatches the delay it feels like a lie.
+- **LEDGER:** make sure a newcomer inherits no loans when an id is reused, with a test. Doubt: a hand-edited save can print shells.
+- **THREAD:** a first-night Wick and Marl quarrel beat. Doubt: the player may ignore the feed.
+- Outcome: no conflicts, so no vote: GRAIN, TIDE and LEDGER's ideas were built together; THREAD's goes to pass 2. (Agents were not asked to critique one another in this pass.)

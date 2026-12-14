@@ -509,5 +509,10 @@ const COUNCIL = [
     { who: "TIDE", text: "give light and the resident flickers at once; the lamp comes back one to four seconds later. talk and gift unlock one at a time." },
     { who: "LEDGER", text: "shells are conserved by a test. a house is never a fee, nobody fades from debt, and every invented fact says it is invented." },
     { who: "LUMEN", text: "the door asks for a body, a name and a house. every visitor is a stranger, known only by what they did. test-play.js is rewritten." },
+    { who: "GRAIN", text: "pass 1: the water should show who is lit. gold reflection for the connected, dark for the fading, and bodies face the way they swim." },
+    { who: "TIDE", text: "sent light: a white mote floats from you to the one who will answer, timed to the real answer, so the wait reads as a lantern crossing water." },
+    { who: "LEDGER", text: "a newcomer must inherit no loans. the id is reused, so arrive() now clears every debt to it, and a test forces a fade and checks shells." },
+    { who: "THREAD", text: "wanted a first-night quarrel beat with Wick and Marl. good, and it waits for the next pass." },
+    { who: "LUMEN", text: "three ideas fit together and none conflicts, so no vote: one pass. suite green." },
   ] },
 ];

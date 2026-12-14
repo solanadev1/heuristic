@@ -582,6 +582,11 @@ const COUNCIL = [
     { who: "TIDE", text: "give light and the resident flickers at once; the lamp comes back one to four seconds later. talk and gift unlock one at a time." },
     { who: "LEDGER", text: "shells are conserved by a test. a house is never a fee, nobody fades from debt, and every invented fact says it is invented." },
     { who: "LUMEN", text: "the door asks for a body, a name and a house. every visitor is a stranger, known only by what they did. test-play.js is rewritten." },
+    { who: "GRAIN", text: "pass 1: the water should show who is lit. gold reflection for the connected, dark for the fading, and bodies face the way they swim." },
+    { who: "TIDE", text: "sent light: a white mote floats from you to the one who will answer, timed to the real answer, so the wait reads as a lantern crossing water." },
+    { who: "LEDGER", text: "a newcomer must inherit no loans. the id is reused, so arrive() now clears every debt to it, and a test forces a fade and checks shells." },
+    { who: "THREAD", text: "wanted a first-night quarrel beat with Wick and Marl. good, and it waits for the next pass." },
+    { who: "LUMEN", text: "three ideas fit together and none conflicts, so no vote: one pass. suite green." },
   ] },
 ];
 </script>
@@ -665,7 +670,7 @@ const COUNCIL = [
 
   // ---- you: a stranger with a body, a name and a house. Known only by what you do ----
   const me = { name: '', body: 'boat', house: 'boat', x: 160, y: 150, tx: null, ty: null, shells: 5, lights: 0, verbs: ['light'], trust: {}, home: { x: 160, y: 160 }, cd: 0, entered: false, kept: 0 };
-  const verbs = () => me.verbs;
+  const verbs = () => me.verbs, motes = [];   // sent light: a mote that floats from you to the one who will answer, timed to the real answer
   const KEYS = {};
   const say = (who, text, res) => { world.events.push({ t: clock, who, text, res }); const f = $('feed'), d = document.createElement('div'); if (res) d.className = 'res'; d.innerHTML = `<b></b> <span></span>`; d.firstChild.textContent = who; d.lastChild.textContent = text; f.appendChild(d); while (f.children.length > 5) f.firstChild.remove(); setTimeout(() => d.remove(), 14000); };
   const note = text => { world.events.push({ t: clock, who: '', text, quiet: true }); };
@@ -683,9 +688,10 @@ const COUNCIL = [
     const ring = near(me.x, me.y, 22, world.rings.filter(r => !r.fixed));
     const res = near(me.x, me.y, 46, alive());
     if (!ring && !res) { hint('MOVE NEAR SOMEONE, THEN GIVE LIGHT', 4); return; }
-    me.cd = clock + 5; me.lights++;
+    me.cd = clock + 5; me.lights++; me.mote0 = { x: me.x, y: me.y - 4, t: clock };
     if (ring) { ring.fixed = true; world.repaired++; const a = R(ring.a), b = R(ring.b); if (a.alive) a.conn = clamp(a.conn + .2, 0, 1); if (b.alive) b.conn = clamp(b.conn + .2, 0, 1); ring.answer = clock + 1.5 + live() * 2; ring.by = a.alive ? a : b; me.trust[ring.by.id] = (me.trust[ring.by.id] || 0) + 2; me.pending = { r: ring.by, at: ring.answer, ring }; }
     else { res.flick = 1; me.trust[res.id] = (me.trust[res.id] || 0) + 1; me.pending = { r: res, at: clock + 2 + live() * 1.9 }; }   // the flicker is now; the answer comes a beat late (under four seconds)
+    const p = me.pending; motes.push({ x0: me.x, y0: me.y - 4, p, t0: clock });
     save();
   }
   function answerLight(p) {
@@ -702,7 +708,7 @@ const COUNCIL = [
   function talkOpen(r) { if (!me.verbs.includes('talk') || !r || !r.alive) return; talkTo = r; me.pending2 = null; renderTalk(); }
   function mood(r) { const t = me.trust[r.id] || 0; return t >= 4 ? 'friend' : t >= 1 ? 'warm' : 'wary'; }
   function reply(r, q) {
-    const m = mood(r), o = r.grudge != null ? R(r.grudge) : null, debt = Object.keys(r.owes).map(Number).filter(k => r.owes[k] > 0)[0];
+    const m = mood(r), o = r.grudge != null ? R(r.grudge) : null, debt = Object.keys(r.owes).map(Number).filter(k => r.owes[k] > 0 && R(k).alive)[0];
     if (q === 'hello') return m === 'wary' ? `${r.name}: you are new here. ${r.habit}, that is me. watch the water.` : `${r.name}: stranger! you gave light, so i know you a little. about me: ${r.habit}.`;
     if (q === 'how') return r.conn < .3 ? `${r.name}: quiet. nobody has written in days. i can feel the dark coming in.` : `${r.name}: ${r.shells} shells and ${r.writes.length} letters to answer. i am all right.`;
     if (q === 'grudge') return o && o.alive ? (m === 'wary' ? `${r.name}: that is between ${o.name} and me.` : `${r.name}: ${o.name} sank a promise to me once. i have not forgotten, and i have not stopped writing.`) : `${r.name}: nobody, now. it is strange to miss a quarrel.`;
@@ -761,6 +767,7 @@ const COUNCIL = [
   function arrive(r) {   // a new tenant takes the house; for a few seconds it has none, and the world shows it
     const n = SPARE[spareAt++ % SPARE.length] + (spareAt > SPARE.length ? ' ' + 'II' : '');
     const k = makeResident(r.id, n); Object.assign(k, { x: r.home.x, y: r.home.y + 24, housed: false, home: r.home, writes: [Math.floor(live() * 36)], conn: .5, shells: Math.min(4, world.pot) }); k.born = clock; world.pot -= k.shells;
+    for (const o of world.residents) delete o.owes[r.id];   // a newcomer inherits no loans from whoever had this id
     world.residents[r.id] = k; k.houseAt = clock + 14; say('THE BAY', `${k.name} has arrived and has no house yet`, true);
   }
   function step(dt) {
@@ -772,6 +779,7 @@ const COUNCIL = [
       else if (me.tx != null) { const ex = me.tx - me.x, ey = me.ty - me.y, d = Math.hypot(ex, ey); if (d < 2) me.tx = null; else { dx = ex / d; dy = ey / d; } }
       const n = Math.hypot(dx, dy) || 1; me.x = clamp(me.x + dx / n * 46 * dt, 6, W - 6); me.y = clamp(me.y + dy / n * 46 * dt, WATER + 6, H - 10);
     }
+    for (let i = motes.length - 1; i >= 0; i--) if (clock >= motes[i].p.at) motes.splice(i, 1);
     if (me.pending && clock >= me.pending.at) { const p = me.pending; me.pending = null; answerLight(p); }
     if (me.pending2 && clock >= me.pending2.at) { const p = me.pending2; me.pending2 = null; talkReply = { text: reply(p.r, p.key) }; me.trust[p.r.id] = (me.trust[p.r.id] || 0) + .5; p.r.conn = clamp(p.r.conn + .06, 0, 1); if (talkTo === p.r) renderTalk(); unlock('gift', 'THEY ANSWERED. PRESS G TO GIVE A SHELL, OR USE THE BUTTON'); }
     for (const r of world.residents) {
@@ -853,14 +861,17 @@ const COUNCIL = [
     if (me.entered) all.push({ me: 1, y: me.y });
     all.sort((a, b) => a.y - b.y);
     for (const o of all) {
-      if (o.me) { const bob = STILL ? 0 : Math.round(Math.sin(t * 2) * .6); drawBody(BODIES[me.body], me.x, me.y, BODYCOL[me.body], GOLD, { bob }); px(WHITE, me.x - 3, me.y + 1, 7, 1); continue; }
+      if (o.me) { const bob = STILL ? 0 : Math.round(Math.sin(t * 2) * .6); drawBody(BODIES[me.body], me.x, me.y, BODYCOL[me.body], GOLD, { bob, flip: me.tx != null && me.tx < me.x }); px(WHITE, me.x - 3, me.y + 1, 7, 1); continue; }
       const r = o.r, bob = STILL ? 0 : Math.round(Math.sin(t * 1.4 + r.id) * .6);
-      for (let k = 1; k < 4; k++) px(LIGHTW, r.x - 2 + k % 2, r.y + k, 4 - k, 1);
-      drawBody(BODIES[r.body], r.x, r.y, BODYCOL[r.body], r.acc, { bob, flip: r.id % 2, ghost: !r.alive });
+      const rc = r.conn > .6 ? GOLD : r.conn < .22 ? SHORE : LIGHTW;   // the water shows who is lit
+      for (let k = 1; k < 4; k++) px(rc, r.x - 2 + k % 2, r.y + k, 4 - k, 1);
+      if (Math.hypot(r.tx - r.x, r.ty - r.y) > 1.5) px(LIGHTW, r.x + (r.tx > r.x ? -5 : 5), r.y, 2, 1);
+      drawBody(BODIES[r.body], r.x, r.y, BODYCOL[r.body], r.acc, { bob, flip: r.tx < r.x, ghost: !r.alive });
       if (r.alive && r.flick > 0) { for (let a = 0; a < 12; a++) { const an = a / 12 * 6.283, d = 6 + (1 - r.flick) * 5; px(r.flick > .5 ? WHITE : GOLD, r.x + Math.cos(an) * d, r.y - 3 + Math.sin(an) * d * .7); } }
       if (r.alive && !r.housed) { px(RED, r.x, r.y - 11, 1, 3); px(RED, r.x, r.y - 7); }
       if (r.alive && r.conn < .22) px(PALE, r.x - 1, r.y - 10, 3, 1);   // fading: a thin pale mark
     }
+    for (const m of motes) { const k = clamp((clock - m.t0) / Math.max(.2, m.p.at - m.t0), 0, 1), tx = m.p.ring ? m.p.ring.x : m.p.r.x, ty = (m.p.ring ? m.p.ring.y : m.p.r.y) - 4; px(WHITE, m.x0 + (tx - m.x0) * k, m.y0 + (ty - m.y0) * k - Math.sin(k * 3.1416) * 8 + (STILL ? 0 : Math.round(Math.sin(clock * 6))), 1, 1); px(LIGHTW, m.x0 + (tx - m.x0) * k, m.y0 + (ty - m.y0) * k + 1 - Math.sin(k * 3.1416) * 8, 1, 1); }
     if (me.pending || me.cd > clock) for (let a = 0; a < 8; a++) { const an = a / 8 * 6.283 + t, d = 6; px(GOLD, me.x + Math.cos(an) * d, me.y - 3 + Math.sin(an) * d * .6); }
   }
 
@@ -942,7 +953,7 @@ const COUNCIL = [
   $('feed').innerHTML = ''; world.events.length = 0; renderMorning();
   const saved = load(); if (saved) enter(saved);
   requestAnimationFrame(frame);
-  window.bay = { PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, BODIES, KINDS, HKINDS, drawBayFrame, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
+  window.bay = { PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, BODIES, KINDS, HKINDS, drawBayFrame, motes, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
 })();
 </script>
 </body>
