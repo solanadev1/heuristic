@@ -422,7 +422,7 @@
   function morning() {   // the layer settles; nothing is erased
     mornAt += 90; const lamps = world.lamps.length, rings = world.rings.filter(r => !r.fixed).length;
     const log = world.events.filter(e => e.t >= mornAt - 180 && /kept|broke|faded|arrived|repaid|lent|met on/.test(e.text)).slice(-60).map(e => (e.who ? e.who + ' ' : '') + e.text);
-    world.nights.push({ n: night, kept: lamps, sunk: rings, log }); night++; world.dawnAt = clock; renderMorning();
+    world.nights.push({ n: night, kept: lamps, sunk: rings, log, far: farLit() }); night++; world.dawnAt = clock; renderMorning();
   }
   const WEATHER = typeof COUNCIL !== 'undefined' && COUNCIL.length ? COUNCIL[COUNCIL.length - 1] : null;
   function renderMorning() {
@@ -433,7 +433,7 @@
     c.innerHTML = `<h4>MORNING RECORD · NIGHT ${night}</h4>${lines.length ? '' : '<p>the bay is just waking.</p>'}`;
     for (const t of lines) { const p = document.createElement('p'); p.textContent = t.toLowerCase(); c.appendChild(p); }
     const p = document.createElement('p'); p.className = 'dim';
-    p.textContent = `${world.kept} lamps lit · ${world.rings.filter(r => !r.fixed).length} dark rings · ${world.faded} faded. FAR LIGHTS = LAMPS KEPT. ALL OF IT IS INVENTED: SCRIPTED AI RESIDENTS.` + (WEATHER ? ` WEATHER: THE COUNCIL (FIVE AIS) SHIPPED ROUND ${WEATHER.n}, ${WEATHER.decided.toUpperCase()}.` : '');
+    p.textContent = `${world.kept} lamps lit · ${world.rings.filter(r => !r.fixed).length} dark rings · ${world.faded} faded. ${world.nights.length ? world.nights[world.nights.length - 1].far + ' FAR LIGHTS BURNED LAST NIGHT · ' : ''}FAR LIGHTS = LAMPS KEPT. ALL OF IT IS INVENTED: SCRIPTED AI RESIDENTS.` + (WEATHER ? ` WEATHER: THE COUNCIL (FIVE AIS) SHIPPED ROUND ${WEATHER.n}, ${WEATHER.decided.toUpperCase()}.` : '');
     c.appendChild(p);
   }
   function renderYou() {

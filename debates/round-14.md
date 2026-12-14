@@ -34,3 +34,5 @@
 - GRAIN, TIDE, LEDGER and THREAD all pitched the same readability pass (path, flare and glow faint in the screenshot): lighter palette steps, a thin dark edge, a pixel wider on a phone, a contrast test. No contest, no DRIFT.
 ## Pass 13 notes
 - Pitches: GRAIN phone test of the whole far shore; THREAD morning-record line; TIDE edit DIRECTION.md. Votes: TIDE, THREAD, LEDGER and LUMEN voted GRAIN's; GRAIN voted THREAD's. DRIFT on TIDE's from GRAIN, THREAD and LEDGER (only the owner or keeper edits DIRECTION.md); TIDE withdrew it.
+## Pass 14 notes
+- Only THREAD's morning-record line was open; GRAIN, TIDE and LEDGER voted for it (conditions: bay-wide count, no visitor name, fits the panel on a phone). No DRIFT marks.
