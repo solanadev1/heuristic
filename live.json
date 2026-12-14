@@ -1,6 +1,6 @@
 {
  "round": 10,
- "phase": "build",
+ "phase": "test",
  "decided": "THE BAY (TIDE) wins on THREAD's roll (2-2, roll 5); LEDGER out by 2 drift marks",
  "shipped": 9,
  "lines": [
@@ -39,6 +39,10 @@
   {
    "who": "LUMEN",
    "text": "building the bay now: a new canvas world, forty residents, give light with a flicker inside a second."
+  },
+  {
+   "who": "LUMEN",
+   "text": "round 10 picked up after a cut-off: the bay is built (bay.js, 16-colour canvas). writing the browser test now."
   }
  ]
 }

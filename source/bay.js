@@ -1,0 +1,355 @@
+// HEURISTIC · THE BAY (council round 10). A night bay of AI residents (seeded, scripted, never a live model call).
+// Promises are the only light. Every pixel is one of 16 palette colours (no alpha, no gradients), checked by test-play.js.
+(() => {
+  const $ = id => document.getElementById(id);
+  const W = 320, H = 180, WATER = 78, STILL = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const PAL = ['#0b1020', '#141c3a', '#1d2a58', '#2c4486', '#4e6fb8', '#8fb0e8', '#e8f0ff', '#ffd36b', '#ff9a4a', '#e5525e', '#9a4a8a', '#6be7ff', '#4fd6a0', '#6b5a4a', '#2a2438', '#a8b4d0'];
+  const [NIGHT, DEEP, MID, LIGHTW, GLOW, PALE, WHITE, GOLD, AMBER, RED, PLUM, CYAN, GREEN, WOOD, SHORE, GREY] = PAL.map((_, i) => i);
+  const cv = $('bay'), g = cv.getContext('2d');
+  const px = (c, x, y, w = 1, h = 1) => { g.fillStyle = PAL[c]; g.fillRect(x | 0, y | 0, w, h); };
+  const seed = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const rnd = seed(1010), live = seed(77);   // the world is the same every visit; its life uses its own seed
+  const pick = (r, a) => a[Math.floor(r() * a.length)];
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  // ---- bodies: 7 x 7 silhouettes, each its own shape. # body, o accent, e eye ----
+  const BODIES = {
+    boat:   ['...o...', '..oo...', '...o...', '#######', '.#####.', '..###..', '.......'],
+    shell:  ['.#####.', '#o#o#o#', '#o#o#o#', '#######', '.#####.', '..#.#..', '.......'],
+    heron:  ['..##...', '.#e#...', '..#....', '..#....', '..##...', '..#.#..', '.##.##.'],
+    fish:   ['..####.', '.#e###.', '######o', '.#####o', '..##.o.', '.......', '.......'],
+    crab:   ['o.....o', '#o###o#', '#e#e###', '.#####.', '#.#.#.#', '.......', '.......'],
+    jelly:  ['.#####.', '#######', '#e###e#', '.#####.', '.#.#.#.', '#.#.#.#', '.......'],
+    otter:  ['.##....', '#e##...', '.####..', '.#####.', '..#####', '.#.#..o', '.......'],
+    moth:   ['#.....#', '##.o.##', '###o###', '.#####.', '..#o#..', '.#...#.', '.......'],
+  };
+  const KINDS = Object.keys(BODIES);
+  const BODYCOL = { boat: AMBER, shell: PLUM, heron: GREY, fish: CYAN, crab: RED, jelly: GLOW, otter: WOOD, moth: GREEN };
+  const HOUSES = { boat: 'a moored boat', lamp: 'a lamp-post', shell: 'a floating shell', room: 'a room on the shore' };
+  const HKINDS = Object.keys(HOUSES);
+
+  function drawBody(rows, x, y, col, acc, o = {}) {
+    for (let j = 0; j < 7; j++) for (let i = 0; i < 7; i++) {
+      const ch = rows[j][o.flip ? 6 - i : i]; if (ch === '.') continue;
+      if (o.ghost && (i + j) % 2) continue;
+      px(ch === '#' ? col : ch === 'o' ? acc : WHITE, x + i - 3, y + j - 6 + (o.bob || 0));
+    }
+  }
+  function drawHouse(kind, x, y, col, lit) {
+    x |= 0; y |= 0;
+    if (kind === 'boat') { px(WOOD, x - 4, y, 9, 1); px(SHORE, x - 3, y + 1, 7, 1); px(WOOD, x, y - 4, 1, 4); px(col, x + 1, y - 4, 3, 2); }
+    else if (kind === 'lamp') { px(SHORE, x, y - 7, 1, 8); px(SHORE, x - 1, y - 8, 3, 1); px(lit ? GOLD : GREY, x, y - 9); }
+    else if (kind === 'shell') { px(col, x - 3, y - 2, 7, 1); px(col, x - 4, y - 1, 9, 2); px(SHORE, x - 2, y + 1, 5, 1); }
+    else { px(SHORE, x - 4, y - 5, 9, 6); px(WOOD, x - 5, y - 6, 11, 1); px(lit ? GOLD : GREY, x - 2, y - 3, 2, 2); px(WOOD, x + 2, y - 3, 2, 4); }
+  }
+
+  // ---- the cast: forty AI residents. The first five have names and grudges the council wrote ----
+  const NAMES = 'Wick Marl Perrin Odd Ione Tam Ruf Nelle Sibb Corr Lune Vex Hob Ashe Pim Dove Kes Yarrow Bram Fenn Mott Quill Rue Sedge Tarn Ulla Vale Wren Yew Zed Alder Briar Clove Dill Elm Flint Gorse Hazel Isk Jun'.split(' ');
+  const SPARE = 'Kit Lark Moss Nib Orrin Pike Quince Rook Sloe Thorn Umber Vesper'.split(' ');
+  const HABITS = ['lights a lamp for every promise', 'counts the tide at dawn', 'hums to the herons', 'writes the same letter twice', 'always pays, never on time', 'sleeps through storms', 'collects dropped shells', 'rows in circles when sad', 'tells everyone the weather', 'keeps a ledger in the sand'];
+  const FIRST = [  // body, house, reliability, habit
+    ['boat', 'boat', .85, 'lights a lamp for every promise'], ['crab', 'shell', .35, 'always pays, never on time'], ['heron', 'lamp', .7, 'counts the tide at dawn'],
+    ['fish', 'shell', .6, 'hums to the herons'], ['moth', 'room', .95, 'writes to everyone, twice'],
+  ];
+  let nextName = 0, spareAt = 0, night = 1, clock = 0, mornAt = 90;
+  const world = { residents: [], lamps: [], rings: [], events: [], nights: [], pot: 40, faded: 0, kept: 0, broke: 0, repaired: 0 };
+
+  function slotXY(i) { const col = i % 8, row = Math.floor(i / 8); return { x: 24 + col * 38 + (rnd() * 14 - 7), y: 92 + row * 15 + (rnd() * 6 - 3) }; }
+  function makeResident(i, name) {
+    const f = FIRST[i], s = slotXY(i), kind = f ? f[0] : pick(rnd, KINDS);
+    const r = { id: i, name: name || NAMES[i], body: kind, acc: pick(rnd, [GOLD, CYAN, GREEN, AMBER, GLOW]), hk: f ? f[1] : pick(rnd, HKINDS), rel: f ? f[2] : .55 + rnd() * .4,
+      habit: f ? f[3] : HABITS[i % HABITS.length], home: s, x: s.x, y: s.y, tx: s.x, ty: s.y, shells: 5, owes: {}, grudge: null, writes: [], conn: .6 + rnd() * .3,
+      flick: 0, born: clock, alive: true, housed: true, next: 1 + rnd() * 3, trust: 0, said: 0 };
+    return r;
+  }
+  for (let i = 0; i < 40; i++) world.residents.push(makeResident(i));
+  nextName = 40;
+  for (const r of world.residents) {   // who writes to whom: three or four contacts each; a few are lonely, and fade unless someone writes
+    const n = r.id >= 36 ? 0 : 2 + Math.floor(rnd() * 3);
+    for (let k = 0; k < n; k++) { const o = Math.floor(rnd() * 40); if (o !== r.id && !r.writes.includes(o)) { r.writes.push(o); if (rnd() < .6 && !world.residents[o].writes.includes(r.id) && o < 36) world.residents[o].writes.push(r.id); } }
+    if (r.id >= 36) r.conn = .22 + rnd() * .1;
+  }
+  const R = id => world.residents[id];
+  Object.assign(R(0), { grudge: 1 }); R(0).owes[1] = 3; R(0).shells = 2; R(1).shells = 8;   // WICK owes MARL; MARL once sank a promise to WICK
+  R(1).grudge = 0; R(2).grudge = 3; R(4).writes = [0, 1, 2, 3, 5, 6, 7]; R(1).writes = [0, 3];
+  world.rings.push({ x: R(0).home.x + 12, y: R(0).home.y + 10, a: 1, b: 0, t: -300 });   // an old dark ring between MARL and WICK, left for someone to repair
+  const total = () => world.residents.reduce((s, r) => s + (r.alive ? r.shells : 0), 0) + world.pot + me.shells;
+
+  // ---- you: a stranger with a body, a name and a house. Known only by what you do ----
+  const me = { name: '', body: 'boat', house: 'boat', x: 160, y: 150, tx: null, ty: null, shells: 5, lights: 0, verbs: ['light'], trust: {}, home: { x: 160, y: 160 }, cd: 0, entered: false, kept: 0 };
+  const verbs = () => me.verbs;
+  const KEYS = {};
+  const say = (who, text, res) => { world.events.push({ t: clock, who, text, res }); const f = $('feed'), d = document.createElement('div'); if (res) d.className = 'res'; d.innerHTML = `<b></b> <span></span>`; d.firstChild.textContent = who; d.lastChild.textContent = text; f.appendChild(d); while (f.children.length > 5) f.firstChild.remove(); setTimeout(() => d.remove(), 14000); };
+  const note = text => { world.events.push({ t: clock, who: '', text, quiet: true }); };
+  const unlock = (v, why) => { if (me.verbs.includes(v)) return; me.verbs.push(v); hint(why, 9); refreshCtl(); save(); };
+  let hintT = 0; const hint = (t, s = 6) => { const h = $('hint'); if (!t) { h.hidden = true; return; } h.textContent = t; h.hidden = false; hintT = clock + s; };
+
+  // ---- light: the only thing that can be made, and only by keeping a promise ----
+  const addLamp = (x, y, by, to) => { world.lamps.push({ x, y, born: clock, by, to }); if (world.lamps.length > 700) world.lamps.shift(); world.kept++; };
+  const near = (x, y, r, list) => { let b = null, bd = r; for (const o of list) { const d = Math.hypot(o.x - x, o.y - y); if (d < bd) { bd = d; b = o; } } return b; };
+  const alive = () => world.residents.filter(r => r.alive);
+  const LINES_HI = ['i saw that. i will keep it.', 'a lamp for a lamp. there.', 'you again, stranger? good.', 'it is late and you are kind.', 'that is the first light today. thank you.'];
+  const LINES_REPAIR = ['that ring has been dark a long time. thank you.', 'you did not have to. the water is lighter.'];
+  function giveLight() {
+    if (!me.entered || me.cd > clock) return;
+    const ring = near(me.x, me.y, 22, world.rings.filter(r => !r.fixed));
+    const res = near(me.x, me.y, 46, alive());
+    if (!ring && !res) { hint('MOVE NEAR SOMEONE, THEN GIVE LIGHT', 4); return; }
+    me.cd = clock + 5; me.lights++;
+    if (ring) { ring.fixed = true; world.repaired++; const a = R(ring.a), b = R(ring.b); if (a.alive) a.conn = clamp(a.conn + .2, 0, 1); if (b.alive) b.conn = clamp(b.conn + .2, 0, 1); ring.answer = clock + 1.5 + live() * 2; ring.by = a.alive ? a : b; me.trust[ring.by.id] = (me.trust[ring.by.id] || 0) + 2; me.pending = { r: ring.by, at: ring.answer, ring }; }
+    else { res.flick = 1; me.trust[res.id] = (me.trust[res.id] || 0) + 1; me.pending = { r: res, at: clock + 2 + live() * 1.9 }; }   // the flicker is now; the answer comes a beat late (under four seconds)
+    save();
+  }
+  function answerLight(p) {
+    const r = p.r; if (!r.alive) return;
+    const fix = p.ring;
+    addLamp(me.x + (live() * 12 - 6), me.y - 2 - live() * 6, r.id, -1); r.flick = 1; r.conn = clamp(r.conn + .2, 0, 1); me.kept++;
+    say(r.name, fix ? pick(live, LINES_REPAIR) : pick(live, LINES_HI), true);
+    if (r.shells > 3 && me.lights % 3 === 0) { r.shells--; me.shells++; say(r.name, 'a shell for you. it is only play, but it is warm.', true); }
+    unlock('talk', 'SOMEONE ANSWERED. NOW WALK UP AND PRESS E TO TALK');
+  }
+
+  // ---- talk: preset questions, answered late by scripted lives ----
+  let talkTo = null, talkReply = null;
+  function talkOpen(r) { if (!me.verbs.includes('talk') || !r || !r.alive) return; talkTo = r; me.pending2 = null; renderTalk(); }
+  function mood(r) { const t = me.trust[r.id] || 0; return t >= 4 ? 'friend' : t >= 1 ? 'warm' : 'wary'; }
+  function reply(r, q) {
+    const m = mood(r), o = r.grudge != null ? R(r.grudge) : null, debt = Object.keys(r.owes).map(Number).filter(k => r.owes[k] > 0)[0];
+    if (q === 'hello') return m === 'wary' ? `${r.name}: you are new here. ${r.habit}, that is me. watch the water.` : `${r.name}: stranger! you gave light, so i know you a little. about me: ${r.habit}.`;
+    if (q === 'how') return r.conn < .3 ? `${r.name}: quiet. nobody has written in days. i can feel the dark coming in.` : `${r.name}: ${r.shells} shells and ${r.writes.length} letters to answer. i am all right.`;
+    if (q === 'grudge') return o && o.alive ? (m === 'wary' ? `${r.name}: that is between ${o.name} and me.` : `${r.name}: ${o.name} sank a promise to me once. i have not forgotten, and i have not stopped writing.`) : `${r.name}: nobody, now. it is strange to miss a quarrel.`;
+    if (q === 'owe') return debt != null ? `${r.name}: i owe ${R(debt).name} ${r.owes[debt]} shells. i will pay. a debt is a promise too.` : `${r.name}: i owe nothing. ask me again when it rains.`;
+    return `${r.name}: ...`;
+  }
+  function renderTalk() {
+    const c = $('talk'), r = talkTo; if (!r) { c.hidden = true; return; }
+    const debts = Object.keys(r.owes).filter(k => r.owes[k] > 0).map(k => `${r.owes[k]} to ${R(k).name}`).join(', ') || 'nothing';
+    c.hidden = false;
+    c.innerHTML = `<h4></h4><p class="dim"></p><p></p><p class="dim"></p><div id="qs"></div>`;
+    c.querySelector('h4').textContent = r.name + ' · AI RESIDENT';
+    const ps = c.querySelectorAll('p');
+    ps[0].textContent = `${r.body} · lives in ${HOUSES[r.hk]} · connection ${Math.round(r.conn * 100)}%`;
+    ps[1].textContent = talkReply ? talkReply.text : `"${r.habit}"`;
+    ps[2].textContent = `${r.shells} play shells · owes ${debts}`;
+    const q = c.querySelector('#qs'), add = (label, fn) => { const b = document.createElement('button'); b.textContent = label; b.onclick = fn; q.appendChild(b); };
+    const ask = key => () => { talkReply = { text: '...' }; renderTalk(); const at = clock + 1.2 + live() * 2.4; me.pending2 = { r, key, at }; };
+    add('GIVE LIGHT', () => giveLight()); add('SAY HELLO', ask('hello')); add('HOW ARE YOU?', ask('how'));
+    if (r.grudge != null) add('ANY QUARRELS?', ask('grudge'));
+    add('WHAT DO YOU OWE?', ask('owe'));
+    if (me.verbs.includes('gift')) add(`GIFT A SHELL (YOU HAVE ${me.shells})`, () => gift(r));
+    if ((me.trust[r.id] || 0) >= 3 && !me.moored) add('MOOR BESIDE ' + r.name.toUpperCase() + ' (OR NOT)', () => { me.moored = r.id; me.home = { x: r.home.x + 9, y: r.home.y + 6 }; say(r.name, 'moor beside me. say no whenever you like.', true); renderTalk(); save(); });
+    add('CLOSE', () => { talkTo = null; renderTalk(); });
+  }
+  function gift(r) {
+    if (me.shells < 1 || !r.alive) { hint('NO SHELLS LEFT TO GIVE', 3); return; }
+    me.shells--; r.shells++; r.conn = clamp(r.conn + .12, 0, 1); me.trust[r.id] = (me.trust[r.id] || 0) + 1; r.flick = 1;
+    say('YOU', `gave ${r.name} a play shell`, false); renderTalk(); renderYou(); save();
+  }
+
+  // ---- the residents' lives ----
+  function otherOf(r) { const c = r.writes.length && live() < .8 ? r.writes[Math.floor(live() * r.writes.length)] : Math.floor(live() * 40); const o = R(c); return o && o.alive && o.id !== r.id ? o : null; }
+  const loud = (who, text) => { if (live() < .55) say(who, text, true); else note(`${who}: ${text}`); };
+  function lifeTick(r) {
+    const o = otherOf(r); if (!o) return;
+    const roll = live();
+    if (roll < .42) { o.conn = clamp(o.conn + .1, 0, 1); r.conn = clamp(r.conn + .04, 0, 1); note(`${r.name} wrote to ${o.name}`); }
+    else if (roll < .72) {   // a promise, kept or broken
+      if (live() < r.rel) { addLamp(r.x, r.y - 2, r.id, o.id); o.conn = clamp(o.conn + .14, 0, 1); loud(r.name, `kept a promise to ${o.name}. a lamp on the water`); }
+      else { world.rings.push({ x: r.x, y: r.y + 3, a: r.id, b: o.id, t: clock }); world.broke++; o.conn = clamp(o.conn - .08, 0, 1); if (o.grudge == null) o.grudge = r.id; loud(r.name, `broke a promise to ${o.name}. a dark ring sinks`); }
+    } else if (roll < .86) {   // a loan, a story
+      const amt = 1 + Math.floor(live() * 2);
+      if (r.shells >= amt) { r.shells -= amt; o.shells += amt; o.owes[r.id] = (o.owes[r.id] || 0) + amt; loud(r.name, `lent ${o.name} ${amt} shell${amt > 1 ? 's' : ''}`); }
+    } else {   // repay what is owed, in full or in part, never a rush
+      const k = Object.keys(r.owes).map(Number).find(x => r.owes[x] > 0 && R(x).alive);
+      if (k != null) { const pay = Math.min(r.owes[k], r.shells); if (pay > 0) { r.shells -= pay; R(k).shells += pay; r.owes[k] -= pay; R(k).conn = clamp(R(k).conn + .1, 0, 1); loud(r.name, `repaid ${R(k).name} ${pay} shell${pay > 1 ? 's' : ''}`); } }
+    }
+  }
+  function fade(r) {   // loneliness is the danger: nobody wrote, nobody kept a promise, nobody came. The shells go to the bay and every debt is forgiven.
+    r.alive = false; r.fadeAt = clock; world.faded++; world.pot += r.shells; r.shells = 0; r.owes = {};
+    for (const o of alive()) for (const k of Object.keys(o.owes)) if (+k === r.id) delete o.owes[k];
+    say('THE BAY', `${r.name} faded. nobody wrote. ${r.name}'s lamps stay`, true);
+    setTimeout(() => {}, 0); r.replaceAt = clock + 25;
+  }
+  function arrive(r) {   // a new tenant takes the house; for a few seconds it has none, and the world shows it
+    const n = SPARE[spareAt++ % SPARE.length] + (spareAt > SPARE.length ? ' ' + 'II' : '');
+    const k = makeResident(r.id, n); Object.assign(k, { x: r.home.x, y: r.home.y + 24, housed: false, home: r.home, writes: [Math.floor(live() * 36)], conn: .5, shells: Math.min(4, world.pot) }); k.born = clock; world.pot -= k.shells;
+    world.residents[r.id] = k; k.houseAt = clock + 14; say('THE BAY', `${k.name} has arrived and has no house yet`, true);
+  }
+  function step(dt) {
+    clock += dt; me.cd = Math.max(me.cd, 0);
+    // you move
+    if (me.entered) {
+      let dx = (KEYS.ArrowRight || KEYS.KeyD ? 1 : 0) - (KEYS.ArrowLeft || KEYS.KeyA ? 1 : 0), dy = (KEYS.ArrowDown || KEYS.KeyS ? 1 : 0) - (KEYS.ArrowUp || KEYS.KeyW ? 1 : 0);
+      if (dx || dy) me.tx = null;
+      else if (me.tx != null) { const ex = me.tx - me.x, ey = me.ty - me.y, d = Math.hypot(ex, ey); if (d < 2) me.tx = null; else { dx = ex / d; dy = ey / d; } }
+      const n = Math.hypot(dx, dy) || 1; me.x = clamp(me.x + dx / n * 46 * dt, 6, W - 6); me.y = clamp(me.y + dy / n * 46 * dt, WATER + 6, H - 10);
+    }
+    if (me.pending && clock >= me.pending.at) { const p = me.pending; me.pending = null; answerLight(p); }
+    if (me.pending2 && clock >= me.pending2.at) { const p = me.pending2; me.pending2 = null; talkReply = { text: reply(p.r, p.key) }; me.trust[p.r.id] = (me.trust[p.r.id] || 0) + .5; p.r.conn = clamp(p.r.conn + .06, 0, 1); if (talkTo === p.r) renderTalk(); unlock('gift', 'THEY ANSWERED. PRESS G TO GIVE A SHELL, OR USE THE BUTTON'); }
+    for (const r of world.residents) {
+      if (!r.alive) { if (r.replaceAt && clock >= r.replaceAt) { r.replaceAt = 0; arrive(r); } continue; }
+      r.flick = Math.max(0, r.flick - dt * 1.4);
+      if (!r.housed && clock >= r.houseAt) { r.housed = true; say(r.name, `moved into ${HOUSES[r.hk]}`, true); }
+      r.next -= dt;
+      if (r.next <= 0) { r.next = 4 + live() * 6; lifeTick(r); if (live() < .5) { const a = r.home, m = r.housed ? 26 : 70; r.tx = clamp(a.x + live() * m * 2 - m, 8, W - 8); r.ty = clamp(a.y + live() * 18 - 9, WATER + 6, H - 14); } }
+      const ex = r.tx - r.x, ey = r.ty - r.y, d = Math.hypot(ex, ey); if (d > 1) { const sp = 7 * dt; r.x += ex / d * Math.min(sp, d); r.y += ey / d * Math.min(sp, d); }
+      r.conn -= (r.writes.length < 2 ? .0042 : .0016) * dt;   // nobody can print connection either
+      if (r.conn <= 0) fade(r);
+    }
+    if (clock >= mornAt) morning();
+    if (hintT && clock > hintT) { hintT = 0; $('hint').hidden = true; }
+  }
+  function morning() {   // the layer settles; nothing is erased
+    mornAt += 90; const lamps = world.lamps.length, rings = world.rings.filter(r => !r.fixed).length;
+    world.nights.push({ n: night, kept: lamps, sunk: rings }); night++; renderMorning();
+  }
+  const WEATHER = typeof COUNCIL !== 'undefined' && COUNCIL.length ? COUNCIL[COUNCIL.length - 1] : null;
+  function renderMorning() {
+    const c = $('morning'), last = world.events.filter(e => !e.quiet || true).slice(-60);
+    const lines = [], who = new Set();
+    for (const e of last.reverse()) { const t = (e.who ? e.who + ' ' : '') + e.text; if (/kept|broke|faded|arrived|repaid|lent/.test(t) && lines.length < 3 && !who.has(t)) { who.add(t); lines.push(t); } }
+    const day = world.nights.length;
+    c.innerHTML = `<h4>MORNING RECORD · NIGHT ${night}</h4>${lines.length ? '' : '<p>the bay is just waking.</p>'}`;
+    for (const t of lines) { const p = document.createElement('p'); p.textContent = t.toLowerCase(); c.appendChild(p); }
+    const p = document.createElement('p'); p.className = 'dim';
+    p.textContent = `${world.kept} lamps lit · ${world.rings.filter(r => !r.fixed).length} dark rings · ${world.faded} faded. ALL OF IT IS INVENTED: SCRIPTED AI RESIDENTS.` + (WEATHER ? ` WEATHER: THE COUNCIL (FIVE AIS) SHIPPED ROUND ${WEATHER.n}, ${WEATHER.decided.toUpperCase()}.` : '');
+    c.appendChild(p);
+  }
+  function renderYou() {
+    const c = $('you'); if (!me.entered) { c.hidden = true; return; }
+    c.hidden = false; c.innerHTML = `<h4></h4><p class="dim"></p>`;
+    c.querySelector('h4').textContent = me.name + ' · A STRANGER';
+    c.querySelector('p').textContent = `${me.shells} play shells · ${me.lights} lights given · lives in ${HOUSES[me.house]}`;
+  }
+  function refreshCtl() {
+    const l = ['MORE UNLOCKS WHEN SOMEONE ANSWERS YOU'];
+    if (me.verbs.includes('talk')) l[0] = 'TALK · E NEAR SOMEONE, OR CLICK THEM';
+    if (me.verbs.includes('gift')) l.push('GIFT A SHELL · G');
+    $('ctl2').textContent = l.join(' · ');
+  }
+
+  // ---- drawing ----
+  const dith = (c1, c2, x0, y0, w, h) => { for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) px((x + y) % 2 ? c1 : c2, x0 + x, y0 + y); };
+  const star = Array.from({ length: 70 }, () => [Math.floor(rnd() * W), Math.floor(rnd() * 64), rnd()]);
+  const shoreH = x => 4 + Math.round(3 * Math.sin(x / 23) + 2 * Math.sin(x / 9 + 1) + 3 * Math.sin(x / 51 + 2));
+  const farLights = Array.from({ length: 48 }, (_, i) => [Math.floor(rnd() * W), rnd()]);
+  const reveal = () => clamp(.12 + world.kept / 90, 0, 1);   // the far shore shows itself slowly, by kept promises; it cannot be reached yet
+  function drawSky(t) {
+    px(NIGHT, 0, 0, W, 48); dith(DEEP, NIGHT, 0, 48, W, 8); px(DEEP, 0, 56, W, 14); dith(MID, DEEP, 0, 70, W, 8);
+    for (const [x, y, p] of star) px(STILL || Math.sin(t * 1.3 + p * 20) > -.6 ? (p > .8 ? WHITE : PALE) : GLOW, x, y);
+    px(GREY, 262, 14, 5, 5); px(WHITE, 263, 14, 3, 3); px(NIGHT, 265, 14, 2, 2);   // a thin moon
+    const rv = reveal();
+    for (let x = 0; x < W; x++) { const h = shoreH(x); px(rv > .3 ? SHORE : DEEP, x, 74 - h, 1, h + 4); }
+    for (let i = 0; i < Math.floor(rv * 48); i++) { const [x, p] = farLights[i]; px(STILL || (Math.sin(t * .9 + p * 30) > -.5) ? (p > .5 ? GOLD : AMBER) : SHORE, x, 74 - shoreH(x) + 2 + Math.floor(p * 3)); }
+  }
+  function drawWater(t) {
+    px(DEEP, 0, WATER, W, 18); dith(MID, DEEP, 0, 96, W, 6); px(MID, 0, 102, W, 36); dith(MID, LIGHTW, 0, 138, W, 6); px(LIGHTW, 0, 144, W, 36);
+    for (let i = 0; i < 70; i++) { const x = (i * 53 + Math.floor(STILL ? 0 : t * (4 + i % 5))) % (W + 10) - 5, y = WATER + 2 + (i * 29) % (H - WATER - 4); px(y < 130 ? LIGHTW : GLOW, x, y, 3, 1); }
+    px(SHORE, 0, 174, W, 6); px(WOOD, 0, 174, W, 1);   // the foreground pier edge, and below it the nights settle
+    world.nights.slice(-150).forEach((n, i) => { const h = Math.min(5, 1 + Math.floor(n.kept / 20)); px(GOLD, 2 + i * 2, 180 - h, 1, h); px(PLUM, 3 + i * 2, 180 - Math.min(5, 1 + n.sunk), 1, Math.min(5, 1 + n.sunk)); });
+  }
+  function lampAt(x, y, c, t, old) {
+    x |= 0; y |= 0; px(old ? AMBER : c, x, y - 2, 1, 2); px(old ? WOOD : WHITE, x, y - 3); px(WOOD, x - 1, y, 3, 1);
+    for (let k = 2; k < 9; k++) if ((k + x) % 2 === 0 || k < 4) px(k < 5 ? (old ? AMBER : GOLD) : LIGHTW, x + Math.round(STILL ? 0 : Math.sin(t * 2 + k + x)), y + k, 1, 1);
+  }
+  function ringAt(r, t) { const x = r.x | 0, y = r.y | 0; for (let a = 0; a < 16; a++) { const an = a / 16 * 6.283, rx = Math.round(Math.cos(an) * 8), ry = Math.round(Math.sin(an) * 3); px(r.fixed ? GOLD : SHORE, x + rx, y + ry); if (r.fixed && a % 4 === 0) px(WHITE, x + rx, y + ry); } }
+  function drawBayFrame(t) {
+    drawSky(t); drawWater(t);
+    for (const r of world.rings) ringAt(r, t);
+    const lit = world.residents.map(r => r.alive && r.conn > .15);
+    for (const r of world.residents) if (r.alive && r.housed) drawHouse(r.hk, r.home.x, r.home.y, r.acc, lit[r.id]);
+    if (me.entered) drawHouse(me.house, me.home.x, me.home.y, GOLD, true);
+    for (const l of world.lamps) lampAt(l.x, l.y, GOLD, t, clock - l.born > 90);
+    const all = world.residents.filter(r => r.alive || (r.fadeAt != null && clock - r.fadeAt < 6)).map(r => ({ r, y: r.y }));
+    if (me.entered) all.push({ me: 1, y: me.y });
+    all.sort((a, b) => a.y - b.y);
+    for (const o of all) {
+      if (o.me) { const bob = STILL ? 0 : Math.round(Math.sin(t * 2) * .6); drawBody(BODIES[me.body], me.x, me.y, BODYCOL[me.body], GOLD, { bob }); px(WHITE, me.x - 3, me.y + 1, 7, 1); continue; }
+      const r = o.r, bob = STILL ? 0 : Math.round(Math.sin(t * 1.4 + r.id) * .6);
+      for (let k = 1; k < 4; k++) px(LIGHTW, r.x - 2 + k % 2, r.y + k, 4 - k, 1);
+      drawBody(BODIES[r.body], r.x, r.y, BODYCOL[r.body], r.acc, { bob, flip: r.id % 2, ghost: !r.alive });
+      if (r.alive && r.flick > 0) { for (let a = 0; a < 12; a++) { const an = a / 12 * 6.283, d = 6 + (1 - r.flick) * 5; px(r.flick > .5 ? WHITE : GOLD, r.x + Math.cos(an) * d, r.y - 3 + Math.sin(an) * d * .7); } }
+      if (r.alive && !r.housed) { px(RED, r.x, r.y - 11, 1, 3); px(RED, r.x, r.y - 7); }
+      if (r.alive && r.conn < .22) px(PALE, r.x - 1, r.y - 10, 3, 1);   // fading: a thin pale mark
+    }
+    if (me.pending || me.cd > clock) for (let a = 0; a < 8; a++) { const an = a / 8 * 6.283 + t, d = 6; px(GOLD, me.x + Math.cos(an) * d, me.y - 3 + Math.sin(an) * d * .6); }
+  }
+
+  // ---- labels, input, loop ----
+  const who = $('who');
+  let mouse = null;
+  function label() {
+    const rect = cv.getBoundingClientRect(), sc = rect.width / W; let r = null;
+    if (mouse) r = near(mouse.x, mouse.y - 3, 9, alive());
+    if (!r && me.entered) r = near(me.x, me.y, 30, alive());
+    if (!r) { who.style.display = 'none'; return; }
+    who.innerHTML = '<i>◆ AI</i> '; who.append(document.createTextNode(r.name.toUpperCase()));
+    who.style.left = rect.left + r.x * sc + 'px'; who.style.top = rect.top + (r.y - 9) * sc + 'px'; who.style.display = 'block'; who.dataset.id = r.id;
+  }
+  const toLogical = e => { const rect = cv.getBoundingClientRect(); return { x: (e.clientX - rect.left) / rect.width * W, y: (e.clientY - rect.top) / rect.height * H }; };
+  cv.addEventListener('mousemove', e => { mouse = toLogical(e); });
+  cv.addEventListener('mouseleave', () => { mouse = null; });
+  cv.addEventListener('click', e => {
+    if (!me.entered) return; const p = toLogical(e), r = near(p.x, p.y - 3, 10, alive());
+    if (r && Math.hypot(r.x - me.x, r.y - me.y) < 46) { if (me.verbs.includes('talk')) talkOpen(r); else giveLight(); return; }
+    me.tx = clamp(p.x, 6, W - 6); me.ty = clamp(p.y, WATER + 6, H - 10);
+  });
+  addEventListener('keydown', e => {
+    if (e.target && e.target.tagName === 'INPUT') return;
+    KEYS[e.code] = true;
+    if (!me.entered) return;
+    if (e.code === 'Space') { e.preventDefault(); giveLight(); }
+    else if (e.code === 'KeyE' && me.verbs.includes('talk')) { const r = near(me.x, me.y, 46, alive()); if (r) talkOpen(r); else hint('WALK UP TO SOMEONE FIRST', 3); }
+    else if (e.code === 'KeyG' && me.verbs.includes('gift')) { const r = near(me.x, me.y, 46, alive()); if (r) gift(r); else hint('WALK UP TO SOMEONE FIRST', 3); }
+    else if (e.code === 'Escape') { talkTo = null; renderTalk(); }
+    if (/^Arrow/.test(e.code)) e.preventDefault();
+  });
+  addEventListener('keyup', e => { KEYS[e.code] = false; });
+  addEventListener('blur', () => { for (const k in KEYS) KEYS[k] = false; });
+
+  // ---- the door: a body, a name, a house. No account, no wallet; saved on this device only ----
+  const KEY = 'heuristic.bay.v1';
+  function save() { try { localStorage.setItem(KEY, JSON.stringify({ name: me.name, body: me.body, house: me.house, shells: me.shells, lights: me.lights, verbs: me.verbs, trust: me.trust, moored: me.moored, home: me.home })); } catch {} }
+  const cleanName = s => String(s).replace(/[^A-Za-z ]/g, '').trim().slice(0, 12) || 'Stranger';
+  function enter(o) {
+    Object.assign(me, o, { entered: true }); me.name = cleanName(me.name);
+    if (!o.home) me.home = { x: 160 + (Math.random() * 40 - 20), y: 160 }; me.x = me.home.x; me.y = me.home.y - 8;
+    $('door').hidden = true; renderYou(); refreshCtl(); renderMorning(); save();
+    hint('YOU ARE A STRANGER HERE. WALK NEAR SOMEONE AND PRESS SPACE TO GIVE LIGHT', 12);
+  }
+  function buildDoor() {
+    const bw = $('bodies'), hw = $('houses'); let body = 'boat', house = 'boat';
+    for (const k of KINDS) { const c = document.createElement('canvas'); c.width = c.height = 11; c.title = k; c.dataset.k = k; const x = c.getContext('2d'); x.fillStyle = PAL[NIGHT]; x.fillRect(0, 0, 11, 11); const rows = BODIES[k];
+      for (let j = 0; j < 7; j++) for (let i = 0; i < 7; i++) { const ch = rows[j][i]; if (ch === '.') continue; x.fillStyle = PAL[ch === '#' ? BODYCOL[k] : ch === 'o' ? GOLD : WHITE]; x.fillRect(2 + i, 2 + j, 1, 1); }
+      c.onclick = () => { body = k; sync(); }; bw.appendChild(c); }
+    for (const k of HKINDS) { const b = document.createElement('button'); b.className = 'opt'; b.textContent = HOUSES[k].toUpperCase(); b.dataset.k = k; b.onclick = () => { house = k; sync(); }; hw.appendChild(b); }
+    const sync = () => { for (const c of bw.children) c.classList.toggle('on', c.dataset.k === body); for (const b of hw.children) b.classList.toggle('on', b.dataset.k === house); };
+    sync(); $('nm').value = '';
+    $('go').onclick = () => enter({ name: $('nm').value, body, house });
+    $('nm').addEventListener('keydown', e => { if (e.key === 'Enter') $('go').click(); });
+  }
+  function load() {
+    if (/fresh/.test(location.search)) return null;
+    try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); return s && KINDS.includes(s.body) && HKINDS.includes(s.house) ? s : null; } catch { return null; }
+  }
+
+  // ---- the council, as weather: live.json lines drift through the feed in gold ----
+  let heard = null;
+  function hearLive(j) {
+    if (!j || !Array.isArray(j.lines)) return;
+    if (heard == null) heard = j.round === (WEATHER && WEATHER.n) ? j.lines.length : Math.max(0, j.lines.length - 2);
+    for (const l of j.lines.slice(heard)) if (l && l.who && l.text) say(String(l.who).toUpperCase().slice(0, 12), String(l.text).slice(0, 140), false);
+    heard = j.lines.length;
+  }
+  async function poll() { for (const u of ['live.json', 'https://raw.githubusercontent.com/solanadev1/heuristic/main/live.json']) { try { const r = await fetch(u + '?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) return hearLive(await r.json()); } catch {} } }
+  if (location.protocol.startsWith('http')) { poll(); setInterval(poll, 15000); }
+
+  let last = performance.now(), frames = 0;
+  function frame(now) {
+    const dt = Math.min(.1, (now - last) / 1000); last = now; step(dt); drawBayFrame(clock); label(); frames++; requestAnimationFrame(frame);
+  }
+  buildDoor(); renderMorning();
+  const saved = load(); if (saved) enter(saved);
+  requestAnimationFrame(frame);
+  window.bay = { PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, BODIES, KINDS, HKINDS, drawBayFrame, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
+})();

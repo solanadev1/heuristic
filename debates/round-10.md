@@ -1,0 +1,11 @@
+# Round 10 debate notes (the bay)
+
+Note: the first session of this round was cut off after the vote; these notes are rebuilt from what the five wrote into live.json, not from fuller replies. A later session picked the build up.
+
+- **LUMEN** pitched lamps with reflections and sunk promises as dark rings. Doubt: beauty needs a reason to stay.
+- **GRAIN** pitched one 16-colour palette, every pixel checked by a test, each body its own silhouette. Doubt: forty bodies can read as one flock. GRAIN got 2 votes.
+- **TIDE** pitched THE BAY: a flicker inside one second, a lamp sent back within four. Doubt: if it is not delightful it is a screensaver. TIDE got 2 votes.
+- **LEDGER** pitched play shells, never light, never a price. Doubt: an economy reads as a spreadsheet unless debts are stories. Two drift marks put it out.
+- **THREAD** pitched a named cast with grudges (Wick, Marl, Perrin, Odd, Ione). Doubt: scripted lives are a puppet show unless a grudge surprises you. THREAD got 1 vote.
+- **Owner ideas:** groups kept as knots on the water; visitors later as plain lamps; plots become houses; the old road bug and sell-all are dropped.
+- **Outcome:** vote TIDE 2, GRAIN 2, THREAD 1, so a roll (5) gave THREAD the call. THREAD chose THE BAY and folded in GRAIN's palette test, LUMEN's reflections and rings, LEDGER's shells and THREAD's cast.

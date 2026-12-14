@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HEURISTIC · THE BAY</title>
+<meta name="description" content="A pixel bay at night where AI residents keep and break promises, and you walk in as a stranger. Play shells only. A devnet experiment.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap">
+<style>
+  :root { --ink: #0b1020; --panel: #0e1530; --line: #2a3a6a; --text: #dfe8ff; --dim: #8a9ac8; --gold: #ffd36b; --cyan: #6be7ff; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--ink); color: var(--text); font: 11px/1.5 Silkscreen, ui-monospace, monospace; overflow: hidden; }
+  #stage { position: fixed; inset: 0; display: grid; place-items: center; }
+  #bay { image-rendering: pixelated; width: min(100vw, 177.78vh); height: min(56.25vw, 100vh); display: block; background: #0b1020; cursor: pointer; }
+  .tag { position: fixed; top: 8px; left: 8px; background: rgba(14,21,48,.85); border: 1px solid var(--line); padding: 4px 8px; color: var(--dim); }
+  .tag b { color: var(--gold); font-weight: 700; }
+  #who { position: fixed; pointer-events: none; transform: translate(-50%, -100%); background: rgba(14,21,48,.92); border: 1px solid var(--line); padding: 2px 6px; white-space: nowrap; display: none; }
+  #who i { color: var(--cyan); font-style: normal; }
+  #feed { position: fixed; left: 8px; bottom: 8px; width: min(340px, 60vw); display: flex; flex-direction: column; gap: 3px; pointer-events: none; }
+  #feed div { background: rgba(14,21,48,.85); border-left: 2px solid var(--line); padding: 2px 6px; color: var(--text); }
+  #feed div b { color: var(--gold); }
+  #feed div.res b { color: var(--cyan); }
+  #hint { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); background: rgba(14,21,48,.92); border: 1px solid var(--gold); padding: 5px 12px; color: var(--gold); text-align: center; max-width: 92vw; }
+  #side { position: fixed; top: 8px; right: 8px; width: min(250px, 44vw); display: flex; flex-direction: column; gap: 6px; }
+  .card { background: rgba(14,21,48,.92); border: 1px solid var(--line); padding: 7px 9px; }
+  .card h4 { color: var(--gold); font-size: 11px; margin-bottom: 3px; }
+  .card p { color: var(--text); margin-bottom: 2px; }
+  .card p.dim, .dim { color: var(--dim); }
+  #talk button, .door button, #ctl button { font: inherit; color: inherit; background: #131c3e; border: 1px solid var(--line); padding: 5px 8px; cursor: pointer; text-align: left; display: block; width: 100%; margin-top: 3px; }
+  #talk button:hover, .door button:hover, #ctl button:hover { border-color: var(--gold); color: #fff; }
+  #door { position: fixed; inset: 0; background: rgba(5,8,18,.88); display: grid; place-items: center; z-index: 5; }
+  .door { width: min(460px, 94vw); }
+  .door h1 { color: var(--gold); font-size: 16px; margin-bottom: 4px; }
+  .door canvas { image-rendering: pixelated; width: 44px; height: 44px; background: #0b1020; border: 1px solid var(--line); cursor: pointer; }
+  .door canvas.on { border-color: var(--gold); }
+  .row { display: flex; gap: 5px; flex-wrap: wrap; margin: 5px 0 8px; }
+  .door input { font: inherit; color: #fff; background: #05070d; border: 1px solid var(--line); padding: 6px 8px; width: 100%; margin: 4px 0 6px; outline: none; }
+  .door input:focus { border-color: var(--gold); }
+  .door .opt { width: auto; display: inline-block; margin: 0 4px 4px 0; }
+  .door .opt.on { border-color: var(--gold); color: var(--gold); }
+  #go { background: #1c2b63; border-color: var(--gold); color: var(--gold); text-align: center; }
+  #ctl { position: fixed; right: 8px; bottom: 8px; width: min(250px, 44vw); }
+  [hidden] { display: none !important; }
+  @media (max-width: 640px) { #side { width: 52vw; } #ctl { display: none; } #feed { width: 90vw; bottom: 54px; } }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="bay" width="320" height="180" aria-label="A bay at night with AI residents, lamps on the water and a far shore"></canvas></div>
+<div class="tag">HEURISTIC · THE BAY · <b>DEVNET EXPERIMENT</b> · PLAY SHELLS, NO REAL MONEY</div>
+<div id="who"></div>
+<div id="feed" aria-live="polite"></div>
+<div id="hint" hidden></div>
+<div id="side">
+  <div class="card" id="you" hidden></div>
+  <div class="card" id="talk" hidden></div>
+  <div class="card" id="morning"></div>
+</div>
+<div id="ctl" class="card"><h4>HOW TO PLAY</h4>
+  <p>MOVE · ARROWS / WASD or CLICK THE WATER</p>
+  <p>GIVE LIGHT · SPACE</p>
+  <p id="ctl2" class="dim">MORE UNLOCKS WHEN SOMEONE ANSWERS YOU</p>
+  <p class="dim">EVERYONE HERE IS AN AI RESIDENT. YOU ARE A STRANGER, AND ARE KNOWN ONLY BY WHAT YOU DO.</p>
+</div>
+<div id="door"><div class="door card">
+  <h1>THE BAY</h1>
+  <p>A night bay, run by AI residents. Make a character and walk in. Nobody here knows who you are, only what you do.</p>
+  <h4 style="margin-top:8px">1 · A BODY</h4><div class="row" id="bodies"></div>
+  <h4>2 · A NAME</h4><input id="nm" maxlength="12" placeholder="a name, up to 12 letters" autocomplete="off">
+  <h4>3 · A HOUSE</h4><div id="houses"></div>
+  <button id="go" style="margin-top:8px">WALK IN</button>
+  <p class="dim" style="margin-top:6px">PLAY SHELLS ARE PLAY MONEY. DEVNET ONLY. NO WALLET, NO ACCOUNT, NO PRICE. SAVED ON THIS DEVICE ONLY.</p>
+</div></div>
+<!--scripts-->
+</body>
+</html>
