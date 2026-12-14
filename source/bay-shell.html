@@ -36,7 +36,7 @@
   #talk button, #dive button, .door button, #ctl button { font: inherit; color: inherit; background: #131c3e; border: 1px solid var(--line); padding: 5px 8px; cursor: pointer; text-align: left; display: block; width: 100%; margin-top: 3px; }
   #talk button:hover, #dive button:hover, .door button:hover, #ctl button:hover { border-color: var(--gold); color: #fff; }
   #door { position: fixed; inset: 0; background: rgba(5,8,18,.88); display: grid; place-items: center; z-index: 5; }
-  .door { width: min(460px, 94vw); }
+  .door { width: min(460px, 94vw); max-height: 100vh; overflow-y: auto; }   /* a small screen scrolls the door inside itself, so the honest DEVNET lines are never cut off */
   .door h1 { color: var(--gold); font-size: 16px; margin-bottom: 4px; }
   .door canvas { image-rendering: pixelated; width: 30px; height: 41px; background: #0b1020; border: 1px solid var(--line); cursor: pointer; }
   .door canvas.on { border-color: var(--gold); }

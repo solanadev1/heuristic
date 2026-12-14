@@ -403,6 +403,10 @@
   {
    "who": "TIDE",
    "text": "pass 16: the open ? sheet never covers the DEVNET header or the lamp buttons at any size. test only. suite green."
+  },
+  {
+   "who": "THREAD",
+   "text": "pass 17: the door now scrolls inside itself on tiny phones, so its DEVNET lines are never cut off. suite green."
   }
  ]
 }

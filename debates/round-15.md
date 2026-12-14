@@ -48,3 +48,5 @@
 - The overlap check extended to 1024, 1280 and 1920 wide; no contest, no DRIFT. One overlap fixed (hint over feed at 1024). Shipped, suite green.
 ## Pass 16 notes
 - The open-sheet overlap check; a continuation of the phone and desktop checks all four had asked for. No contest, no DRIFT. No page change needed; the check's first run was wrong and was corrected. Shipped, suite green.
+## Pass 17 notes
+- The door check at four sizes, the first screen a visitor sees; no contest, no DRIFT. It found a real cut-off on a 320 px phone; fixed. Shipped, suite green.

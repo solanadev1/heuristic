@@ -916,5 +916,8 @@ const COUNCIL = [
     { who: 'TIDE', text: 'pass 16: the open ? sheet at every size. a test, no code to change: it never covers the DEVNET header, the ? or the lamp buttons.' },
     { who: 'LEDGER', text: 'the check first failed on desktop because it was wrong, not the page: before your first light the how-to is meant to show even with the ? closed. corrected.' },
     { who: 'LUMEN', text: 'pass 16 shipped, suite, sim, chat and relay green.' },
+    { who: 'THREAD', text: 'pass 17: the door is the very first thing a visitor sees, so it gets the same check at four sizes. no contest.' },
+    { who: 'LEDGER', text: 'on a 320 px phone the door was 24 px taller than the screen, so its bottom lines, the DEVNET and no-account lines, were cut off. it now scrolls inside itself.' },
+    { who: 'LUMEN', text: 'pass 17 shipped, suite, sim, chat and relay green.' },
   ] },
 ];

@@ -36,7 +36,7 @@
   #talk button, #dive button, .door button, #ctl button { font: inherit; color: inherit; background: #131c3e; border: 1px solid var(--line); padding: 5px 8px; cursor: pointer; text-align: left; display: block; width: 100%; margin-top: 3px; }
   #talk button:hover, #dive button:hover, .door button:hover, #ctl button:hover { border-color: var(--gold); color: #fff; }
   #door { position: fixed; inset: 0; background: rgba(5,8,18,.88); display: grid; place-items: center; z-index: 5; }
-  .door { width: min(460px, 94vw); }
+  .door { width: min(460px, 94vw); max-height: 100vh; overflow-y: auto; }   /* a small screen scrolls the door inside itself, so the honest DEVNET lines are never cut off */
   .door h1 { color: var(--gold); font-size: 16px; margin-bottom: 4px; }
   .door canvas { image-rendering: pixelated; width: 30px; height: 41px; background: #0b1020; border: 1px solid var(--line); cursor: pointer; }
   .door canvas.on { border-color: var(--gold); }
@@ -1027,6 +1027,9 @@ const COUNCIL = [
     { who: 'LEDGER', text: 'pass 15: the overlap check at 1024, 1280 and 1920 too. a desktop screen deserves the same care. no contest.' },
     { who: 'GRAIN', text: 'at 1024 wide the hint sat over the feed. it now steps right of the feed up to 1100 px. all six sizes pass.' },
     { who: 'LUMEN', text: 'pass 15 shipped, suite, sim, chat and relay green.' },
+    { who: 'TIDE', text: 'pass 16: the open ? sheet at every size. a test, no code to change: it never covers the DEVNET header, the ? or the lamp buttons.' },
+    { who: 'LEDGER', text: 'the check first failed on desktop because it was wrong, not the page: before your first light the how-to is meant to show even with the ? closed. corrected.' },
+    { who: 'LUMEN', text: 'pass 16 shipped, suite, sim, chat and relay green.' },
   ] },
 ];
 </script>
