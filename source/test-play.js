@@ -35,6 +35,7 @@ module.exports = async page => {
   await check('the postcard time line is the stage clock: what is on, minutes left, what is next', `(() => { const tx = document.querySelector('#postcard .pcw').textContent, m = /^(.+) ON NOW · (\\d+) MIN LEFT · THEN (.+) · WALK IN$/.exec(tx), nx = play.nextEvent(); return !!m && (m[1] === play.eventNow() || m[3] === play.eventNow()) && Math.abs(+m[2] - nx.mins) <= 2 || /CURTAIN CALL/.test(tx); })()`);
   await check('during the finale the card says curtain call, not an event that is ending', `(() => { play.finaleSkew(36e5 - Date.now() % 36e5 - 30000); const t = play.postcardTime(); play.finaleSkew(0); return /CURTAIN CALL/.test(t) && !/ON NOW/.test(t); })()`);
   await check('the postcard shows your passport: a new visitor is told a free stamp waits', `/PASSPORT 0 OF 3 · A STAMP WAITS AT THE STAGE, FREE/.test(document.getElementById('postcard').textContent) && play.postcardPass() === 'PASSPORT 0 OF 3 · A STAMP WAITS AT THE STAGE, FREE'`);
+  await check('the postcard can be read aloud: a polite live region with plain words', `document.getElementById('postcard').getAttribute('aria-live') === 'polite' && document.getElementById('postcard').textContent.length > 80`);
   await check('before the postcard closes there is no extra trail yet', `!play.pcTrailOn()`);
   await page.size(390, 780); await page.sleep(300);
   await check('the postcard fits a 390px phone', `(() => { const r = document.getElementById('postcard').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.height > 60; })()`);
@@ -50,6 +51,8 @@ module.exports = async page => {
   await check('any key (Escape) also closes it', `play.postcardOn()`);
   await tap('Escape'); await page.sleep(100);
   await check('Escape closed the postcard', `!play.postcardOn() && play.qstat.cards === 2`);
+  const frames7 = await page.run(`play.qstat.cardFrames`); await page.sleep(700);
+  await check('once closed the postcard repaints nothing and leaves nothing behind', `play.qstat.cardFrames === ${frames7} && !document.querySelector('#postcard.on')`);
 
   // a neighbour's profile
   await page.run(`(() => { const v = play.vaults[0]; play.me.x = v.house.door[0]; play.me.y = v.house.door[1]; })()`);

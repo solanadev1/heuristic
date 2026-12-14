@@ -551,7 +551,7 @@
     if (sheet && !pc && !pcSeen.has(city.id)) { pcWait = true; return; }
     if (pc || sheet || pcSeen.has(city.id) || !city.quarter || document.getElementById('postcard')) return;
     pcSeen.add(city.id);
-    const el = document.createElement('div'); el.id = 'postcard'; el.setAttribute('role', 'status');
+    const el = document.createElement('div'); el.id = 'postcard'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); el.setAttribute('aria-atomic', 'true');
     const ev = eventNow(), nx = nextEvent(), nres = city.crowd.length;
     el.innerHTML = `<canvas width="128" height="56"></canvas><div class="pck">${esc(city.name)} · ${esc(hourWord())} · TONIGHT ${esc(ev)}</div><div class="pcl">${nres} AI RESIDENTS AT THE STAGE · NO OTHER HUMANS HERE YET</div><div class="pcl">THE CYAN TICK MARKS AN AI · THE DOTTED SPOT IS YOURS</div><div class="pcp">${esc(postcardPass())}</div><div class="pcw">${esc(postcardTime())} · WALK IN</div>`;
     postcardPaint(el.querySelector('canvas'), city);
@@ -561,9 +561,9 @@
   }
   function postcardHide() { if (!pc) return; const el = pc.el; pc = null; pcTrail = clock + 10; el.classList.remove('on'); if (calm) el.remove(); else setTimeout(() => el.remove(), 700); }
   function postcardTick() {
-    if (pc && !calm && clock - pc.last >= 0.25) { pc.last = clock; postcardPaint(pc.el.querySelector('canvas'), city, clock - pc.t0); qstat.cardFrames++; }
+    if (pc && !calm && !document.hidden && clock - pc.last >= 0.25) { pc.last = clock; postcardPaint(pc.el.querySelector('canvas'), city, clock - pc.t0); qstat.cardFrames++; }
     if (!pc && pcWait && !sheet && !busy) { pcWait = false; postcardShow(); }
-    if (pc && (sheet || inside() || me.moving || Math.hypot(me.x - pc.x, me.y - pc.y) > 3 || clock - pc.t0 > 9)) postcardHide(); }
+    if (pc && (sheet || inside() || me.moving || Math.hypot(me.x - pc.x, me.y - pc.y) > 3 || clock - pc.t0 > 14)) postcardHide(); }
   addEventListener('keydown', e => { if (pc && !/^Shift/.test(e.code)) postcardHide(); });
   function quarterTick(dt) {
     const q = city.quarter; if (!q || inside()) return;
