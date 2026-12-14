@@ -24,3 +24,6 @@ A warm rim (GRAIN), tide-following mist (TIDE), ring mist (LEDGER, mild DRIFT x3
 
 ## Pass 2: no mist on the sandbar
 A tide-following mist (GRAIN, TIDE; mild DRIFT from LEDGER, it collides with the clear), B slower drift (TIDE), C sandbar clear (LEDGER), D first-seconds test (THREAD). Votes: GRAIN B, TIDE A, LEDGER D, THREAD C, LUMEN C. C won 2 to 1 to 1 to 1; the others stay open.
+
+## Pass 3: mist follows the tide
+A coverage test (LEDGER), B tide-following density (TIDE), C slower drift (GRAIN, THREAD; mild DRIFT from LEDGER). Votes: LEDGER B, THREAD B, GRAIN B, TIDE A, LUMEN B. B won 4 to 1; the coverage test was built with it as a guard. Slower drift stays open.

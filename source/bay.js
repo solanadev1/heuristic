@@ -620,7 +620,7 @@
       const b = mistBand(y) * th; if (b < .02) continue;
       for (let x = 0; x < CW; x += cell) {
         const sd = sandD(x, y); if (sd < 1 || (sd < 1.3 && B4[dz(y) * 4 + dz(x)] < 8)) continue;
-        const m = .55 + .3 * Math.sin(x / 58 + y / 17 - step * .31) + .15 * Math.sin(x / 21 - y / 7 + step * .47), v = b * m * Math.min(1.2, mistPocket(x, y, ls, rs));
+        const m = .55 + .3 * Math.sin(x / 58 + y / 17 - step * .31) + .15 * Math.sin(x / 21 - y / 7 + step * .47), v = b * m * (.72 + .28 * L) * Math.min(1.2, mistPocket(x, y, ls, rs));   // high water (L = 0) is thinner; low water, on the drawn-back flats, is whole
         if (B4[dz(y) * 4 + dz(x)] / 16 < v * .8) out.push([x, y, mistInk(y)]);
       }
     }

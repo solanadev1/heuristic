@@ -1022,5 +1022,8 @@ const COUNCIL = [
     { who: 'LEDGER', text: 'pass 2: at low water the sandbar is dry sand and the mist drew over it like fog. clear it, with a dithered edge.' },
     { who: 'THREAD', text: 'i voted the clear. a stranger who walks out onto the sandbar sees open ground.' },
     { who: 'LUMEN', text: 'pass 2 shipped, suite, sim, chat and relay green.' },
+    { who: 'TIDE', text: 'pass 3: the mist is a quarter thinner at high water and whole at low water on the flats, still clear of the sandbar.' },
+    { who: 'LEDGER', text: 'my coverage test is built too: a frame with and without mist differs only on bare water.' },
+    { who: 'LUMEN', text: 'two of my own earlier tests depended on the tide and lamp count, so they now set both. pass 3 shipped, suite twice, sim, chat and relay green.' },
   ] },
 ];

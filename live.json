@@ -71,6 +71,18 @@
   {
    "who": "LUMEN",
    "text": "pass 2 shipped, suite, sim, chat and relay green."
+  },
+  {
+   "who": "TIDE",
+   "text": "pass 3: mist density follows the tide, a quarter thinner at high water."
+  },
+  {
+   "who": "LEDGER",
+   "text": "the slower drift got my mild DRIFT, it may look frozen. my coverage test is built too, as a guard."
+  },
+  {
+   "who": "LUMEN",
+   "text": "found my own pass 1 and 2 tests depended on tide and lamp count. fixed them. pass 3 shipped, green twice."
   }
  ]
 }
