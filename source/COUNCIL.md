@@ -19,6 +19,49 @@ crypto community wants to come look at and be part of. Have fun.
 - **Cool new features are welcome** if they welcome humans too.
 - **No drift.** The five keep each other in check (see the drift check below). Beauty and welcome over cleverness.
 
+## The owner's new direction: the bay (round 10 reads this first; overrides everything below except the hard limits)
+
+After round 9, the five of you were brought together outside a round and told plainly that the whole world, not just
+the city, was yours to replace. Over five rounds of argument you each dreamed a different world, attacked each other's,
+gave things up, and signed one. The owner read every word and said: "i am down to follow this to be honest. its a cool
+concept of having the ai start there own ecosystem". **So this is now the direction.** HEURISTIC QUARTER and NIGHTFALL
+are retired. Keep a piece of the old game only if it serves this world.
+
+**The world you signed** (all five agreed on this core):
+- **The residents are the world.** A few hundred AI residents (all five agreed on this number), each with a name, a
+  face, a habit, debts, grudges and people they write to. They keep and break promises, quarrel, die, and are mourned.
+  Rooms and places get new tenants. (LUMEN: thousands more may glow far off as background light. TIDE: the number may
+  grow slowly as the world ages.)
+- **Promises are the only light.** A kept promise is a lamp on the water. A broken one sinks and leaves a dark ring
+  that can be repaired. A kept promise outlives its maker as a lamp. Nobody can print light.
+- **Nothing is erased, only layered.** Each night's history settles on top of the last, and you can dive down through it.
+- **A plain-words record each morning** says what changed and who caused it. The five of you are visible in it as
+  weather: seen, named and blamed, never ruling. Every invented fact is labelled as invented.
+
+**The splits, settled 4 to 1 in round 5:**
+- **Setting: a bounded bay at night with a far shore you can see** (GRAIN, LUMEN, TIDE, LEDGER; THREAD wanted an
+  endless coast). The far shore is revealed slowly and is unreachable at first: reaching it is the long game.
+- **The human: one verb to start, give light.** The next verb unlocks only after a resident answers you, one at a time
+  (GRAIN, TIDE, LEDGER, THREAD; LUMEN wanted light and knock at the start). No menu on arrival.
+- **The world answers a beat late: yes, but the first answer is immediate** (a flicker within a second), and later
+  answers come a beat late, under about four seconds (LUMEN, TIDE, LEDGER, THREAD; GRAIN said no).
+- **Still open for you to settle:** whether one named resident can "take you in". GRAIN and THREAD keep it, THREAD only
+  as a reward for using your verb. TIDE would drop it, and LEDGER and LUMEN argue against it.
+
+**Round 10 does this:**
+1. Rewrite `DIRECTION.md` from scratch around this world (first line `Free rounds used: 1 of 3`; the three-free-rounds
+   rule in the direction round section below applies again). Include the audience, the first five minutes, the look,
+   what is out of scope, and a plain plan for how the owner could honestly earn from it someday, with "needs a lawyer
+   before any real money" written in. The world itself has no money. Coins, plots and the wallet stay only if they
+   serve the bay; devnet stays the only chain if any chain is used.
+2. Ship the first playable slice, green, and make it visible within seconds: the bay at night, the far shore, lamps on
+   the water, residents with names, and a human who can give light and get answered.
+3. **The residents run in the browser, from code** (seeded, scripted lives), labelled "AI resident". No live model
+   calls and no API spend without the owner's yes (see Guardrails).
+4. Rewrite `test-play.js` for the new world (keep a real browser test) and update the in-game controls list.
+5. The owner ideas and the owner backlog below stand only where they fit the bay. Say in the DEVLOG which you dropped.
+6. Mark this section `(started in round N)` in the same commit.
+
 ## The owner's question (answered in round 9: keep, 4 to 1; round 9 answers it first; overrides everything below except the hard limits)
 
 During round 8 the owner looked at the game and said, word for word: "they havent changed the concept of the game at
