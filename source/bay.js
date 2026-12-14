@@ -162,7 +162,7 @@
     if (r.grudge != null) add('ANY QUARRELS?', ask('grudge'));
     add('WHAT DO YOU OWE?', ask('owe'));
     if (me.verbs.includes('gift')) add(`GIFT A SHELL (YOU HAVE ${me.shells})`, () => gift(r));
-    if ((me.trust[r.id] || 0) >= 3 && !me.moored) add('MOOR BESIDE ' + r.name.toUpperCase() + ' (OR NOT)', () => { me.moored = r.id; me.home = { x: r.home.x + 9, y: r.home.y + 6 }; say(r.name, 'moor beside me. say no whenever you like.', true); renderTalk(); save(); });
+    if ((me.trust[r.id] || 0) >= 3 && !me.moored) add('MOOR BESIDE ' + r.name.toUpperCase() + ' (OR NOT)', () => { me.moored = r.id; me.home = { x: r.home.x + 9, y: r.home.y + 6 }; say(r.name, 'you are on my water now. say no whenever you like.', true); renderTalk(); save(); });
     add('CLOSE', () => { talkTo = null; renderTalk(); });
   }
   function takeShell() {   // the bay lends one play shell from the pot; never a charge, never more than the pot can spare
@@ -212,7 +212,8 @@
     // you move
     if (me.entered) {
       let dx = (KEYS.ArrowRight || KEYS.KeyD ? 1 : 0) - (KEYS.ArrowLeft || KEYS.KeyA ? 1 : 0), dy = (KEYS.ArrowDown || KEYS.KeyS ? 1 : 0) - (KEYS.ArrowUp || KEYS.KeyW ? 1 : 0);
-      if (dx || dy) me.tx = null;
+      if (dx || dy) { me.tx = null; me.goal = null; }
+      else if (me.goal) { const g = me.goal.r; if (!g.alive) me.goal = null; else { const ex = g.x - 11 * Math.sign(g.x - me.x || 1) - me.x, ey = g.y - me.y, d = Math.hypot(ex, ey); if (d < 4) { me.goal = null; me.tx = null; if (me.verbs.includes('talk')) talkOpen(g); else giveLight(); } else { dx = ex / d; dy = ey / d; } } }
       else if (me.tx != null) { const ex = me.tx - me.x, ey = me.ty - me.y, d = Math.hypot(ex, ey); if (d < 2) me.tx = null; else { dx = ex / d; dy = ey / d; } }
       const mv = dx || dy ? 1 : 0; me.sp = (me.sp || 0) + (mv * 46 - (me.sp || 0)) * Math.min(1, dt * 9);   // ease in and out
       const n = Math.hypot(dx, dy) || 1; if (mv) { me.hx = dx / n; me.hy = dy / n; }
@@ -243,6 +244,8 @@
       if (w.alive && m.alive) { const pay = Math.min(w.owes[1] || 0, w.shells); if (pay > 0) { w.shells -= pay; m.shells += pay; w.owes[1] -= pay; } w.tx = m.x - 10; w.ty = m.y; w.wt = 18; w.conn = clamp(w.conn + .3, 0, 1); m.conn = clamp(m.conn + .3, 0, 1);
         addLamp((w.x + m.x) / 2, (w.y + m.y) / 2, 0, 1); say(w.name, `marl. ${pay ? 'here are ' + pay + ' shell' + (pay > 1 ? 's' : '') + '. ' : ''}i should have said so out loud.`, true); say(m.name, 'we are speaking again. thank you, stranger.', true); save(); }
     }
+    if (me.moored != null && me.mooredAt == null) me.mooredAt = clock + 5;   // a neighbour who speaks once per visit, never an obligation
+    if (me.mooredAt && clock >= me.mooredAt) { me.mooredAt = 0; const n = R(me.moored); if (n && n.alive) say(n.name, ['your lamp is next to mine. the water looks fuller.', 'i left a lantern on your side.', 'quiet night. i like having you near.', 'the tide brought me a thought of you.', 'nothing to report. only that you are here.'][(night + n.id) % 5], true); }
     for (const w of me.welcome || []) if (!w.done && clock >= w.at) {   // coming back: a few of the quiet ones say what they noticed, from counts on this device
       w.done = true; const r = R(w.id), g = Object.values(me.given).reduce((a, b) => a + b, 0); if (!r.alive) continue;
       const line = w.id === 4 ? (me.mended ? 'the ring is gone from marl\'s door. i noticed.' : 'welcome back. the water kept a light of yours.') : w.id === 2 ? (g ? 'someone gave shells in this bay. i counted them. i think it was you.' : 'i count the tide at dawn. it has not forgotten you.') : `i count your lights: ${me.lights}. it is a good number, i think.`;
@@ -252,6 +255,7 @@
       me.beatAt = 0; me.sawQuarrel = true; const w = R(0), m = R(1);
       if (w.alive && m.alive) { w.tx = m.x - 16; w.ty = m.y; w.wt = 14; w.next += 20; say(w.name, 'marl has my three shells. i am not asking twice.', true); me.quarrelUntil = clock + 25; save(); }
     }
+    if (clock >= (me.circAt || 0)) { me.circAt = clock + 2; circ(); }
     if (clock >= knotAt) { knotAt = clock + 25 + live() * 35; makeKnot(); }
     for (let i = world.knots.length - 1; i >= 0; i--) { const k = world.knots[i]; if (clock >= k.until) { world.knots.splice(i, 1); addLamp(k.x, k.y, k.ids[0], k.ids[1]); world.met++; for (const id of k.ids) { const m = R(id); if (m.alive) m.conn = clamp(m.conn + .06, 0, 1); } note(`${k.ids.map(id => R(id).name).join(', ')} met on the water and left a lamp`); } }
     if (clock >= mornAt) morning();
@@ -289,6 +293,11 @@
     c.hidden = false; c.innerHTML = `<h4></h4><p class="dim"></p>`;
     c.querySelector('h4').textContent = me.name + ' · A STRANGER';
     c.querySelector('p').textContent = `${me.shells} play shells · ${me.lights} lights given · lives in ${HOUSES[me.house]}`;
+    const q = document.createElement('p'); q.className = 'dim'; q.id = 'circ'; c.appendChild(q); circ();
+  }
+  function circ() {   // anyone can check the shells add up: residents + basket + you
+    const q = $('circ'); if (!q) return; const a = alive();
+    q.textContent = `${a.length} residents hold ${a.reduce((n, r) => n + r.shells, 0)} play shells, the basket holds ${world.pot}, you hold ${me.shells}. Play shells, no price. Nothing was bought, nothing can be sold.`;
   }
   function refreshCtl() {
     const l = ['MORE UNLOCKS WHEN SOMEONE ANSWERS YOU'];
@@ -384,7 +393,8 @@
     if (!me.entered) return; const p = toLogical(e); if (p.y >= 174) { dive(Math.max(0, Math.floor((p.x - 2) / 2) + Math.max(0, world.nights.length - 150))); return; }
     const r = near(p.x, p.y - 3, 10, alive());
     if (r && Math.hypot(r.x - me.x, r.y - me.y) < 46) { if (me.verbs.includes('talk')) talkOpen(r); else giveLight(); return; }
-    me.tx = clamp(p.x, 6, W - 6); me.ty = clamp(p.y, WATER + 6, H - 10);
+    if (r) { me.goal = { r }; me.tx = null; return; }   // one tap: walk up, then talk (or give light while talk is still locked)
+    me.goal = null; me.tx = clamp(p.x, 6, W - 6); me.ty = clamp(p.y, WATER + 6, H - 10);
   });
   addEventListener('keydown', e => {
     if (e.target && e.target.tagName === 'INPUT') return;
@@ -420,7 +430,7 @@
     me.trust = me.trust || {}; me.given = me.given || {}; me.letter = null;
     const top = Object.keys(me.trust).map(Number).filter(k => R(k) && R(k).alive).sort((a, b) => me.trust[b] - me.trust[a])[0];
     if (top != null && me.trust[top] > 0) { const r = R(top); me.letter = { from: top, x: me.home.x + 16, y: me.home.y - 8 }; r.tx = me.letter.x + 8; r.ty = me.letter.y + 4; r.wt = 20; }
-    me.enterAt = clock; me.welcome = me.lights > 0 ? [[3, 4], [6, 2], [9, 3]].map(([d, id]) => ({ at: clock + d, id })) : [];
+    me.mooredAt = null; me.enterAt = clock; me.welcome = me.lights > 0 ? [[3, 4], [6, 2], [9, 3]].map(([d, id]) => ({ at: clock + d, id })) : [];
     $('door').hidden = true; renderYou(); refreshCtl(); renderMorning(); save();
     if (!o.sawQuarrel) me.beatAt = clock + 6;
     hint(me.lights ? 'WELCOME BACK. WALK NEAR SOMEONE AND PRESS SPACE TO GIVE LIGHT' : 'WICK LOOKS TROUBLED. WALK TO HIM AND PRESS SPACE TO GIVE LIGHT', 12);

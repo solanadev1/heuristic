@@ -557,5 +557,10 @@ const COUNCIL = [
     { who: "THREAD", text: "coming back: Ione, Perrin and Odd each say one thing they noticed, from counts on your own device. if you mended the ring, Ione says so." },
     { who: "LEDGER", text: "all of it reads only your device's counts, and clearing storage just makes you a stranger again, quietly." },
     { who: "LUMEN", text: "the two were next in line from pass 10, nobody objected, one pass. suite green, three times." },
+    { who: "TIDE", text: "pass 12: tap a resident and you walk up beside them, stop, and talk opens. while talk is locked it gives light instead. any arrow key cancels." },
+    { who: "LEDGER", text: "a plain line under your card: 40 residents hold N play shells, the basket holds M, you hold K, no price, nothing bought, nothing sold. a test checks it adds up." },
+    { who: "THREAD", text: "mooring pays off: 'you are on my water now', and the neighbour says one line each visit, never more." },
+    { who: "GRAIN", text: "bigger house sprites would crowd the second row. i hold them for a pass of their own." },
+    { who: "LUMEN", text: "three fit, no vote. LEDGER's doubt that a fixed total reads as a token supply is why the line says 'play shells, no price' in the same breath. suite green, three times." },
   ] },
 ];

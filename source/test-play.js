@@ -208,6 +208,17 @@ module.exports = async page => {
   await page.run(`bay.fast(12)`);
   await check('a returning visitor is welcomed by Ione, Perrin and Odd, each from what the visitor did, and nothing moves', `(() => { const t = bay.world.events.map(e => e.who + ': ' + e.text).join(' | '); return /Ione: the ring is gone from marl's door/.test(t) && /Perrin: someone gave shells/.test(t) && /Odd: i count your lights: 4/.test(t); })()`);
 
+  // ---- pass 12: tap to walk up, a circulation line, a neighbour who moors beside you ----
+  await key('keydown', 'Escape');
+  await page.run(`bay.enter({ name: 'Nia', body: 'moth', house: 'room', shells: 5, lights: 2, verbs: ['light', 'talk', 'gift'], trust: { 4: 3 }, given: {}, moored: 4, home: { x: 200, y: 150 } })`);
+  await page.run(`(() => { const r = bay.R(4); r.alive = true; r.x = r.tx = 80; r.y = r.ty = 130; r.wt = 999; bay.me.x = 140; bay.me.y = 130; bay.me.goal = { r }; bay.me.tx = null; })()`);
+  await page.until(`!!bay.talkTo`, 9000);
+  await check('one tap walks you up to a resident, stops beside them and opens talk', `bay.talkTo === bay.R(4) && bay.me.goal === null && Math.abs(bay.me.x - bay.R(4).x) < 16`);
+  await page.run(`bay.fast(8)`);
+  await check('a moored neighbour says one line per visit, from a small set', `bay.world.events.filter(e => e.who === bay.R(4).name && /lamp is next to mine|lantern on your side|quiet night|tide brought|only that you are here/.test(e.text)).length === 1`);
+  await page.run(`bay.step(2.1)`);
+  await check('the circulation line adds up: residents + basket + you = the total, with no price and nothing sold', '(' + (() => { const t = document.getElementById('circ').textContent, m = /(\d+) residents hold (\d+) play shells, the basket holds (\d+), you hold (\d+)\. Play shells, no price\. Nothing was bought, nothing can be sold\./.exec(t); return !!m && +m[2] + +m[3] + +m[4] === bay.total() && +m[1] === bay.world.residents.filter(r => r.alive).length; }).toString() + ')()');
+
   console.log(bad ? `FAIL ${bad} checks` : 'play ok');
   if (bad) process.exitCode = 1;
 };

@@ -69,3 +69,10 @@ LUMEN's own pick after looking at a screenshot: too many full lamps made the bay
 
 ## Pass 11
 No new asking: TIDE's first-light bloom and THREAD's returning welcome were the two left over from pass 10 and no one objected. TIDE's doubt (must not read as a freeze) is met by drawing only, never pausing the simulation.
+
+## Pass 12
+- **TIDE:** tap-to-walk arrives and greets. Doubt: residents drift, so re-aim every frame (done).
+- **LEDGER:** show that the shells add up. Doubt: a visible fixed total can read as a token supply, so the line says "play shells, no price".
+- **THREAD:** mooring pays off with one neighbour line per visit. Doubt: it must never feel like an obligation.
+- **GRAIN:** redraw the four house kinds larger. Doubt: they would crowd the second row. Held for a later pass.
+- Outcome: three fit together, built with no vote.
