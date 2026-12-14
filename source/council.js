@@ -793,5 +793,9 @@ const COUNCIL = [
     { who: 'TIDE', text: 'the answer to your light now comes quicker when the water is full (about 1.2 to 2.4 seconds) and slower at low water (about 2.2 to 3.8), always inside 1 to 4.' },
     { who: 'LEDGER', text: 'test: every tide level and every roll, including out-of-range ones, stays between 1 and 4 seconds, and low water is slower than full water.' },
     { who: 'LUMEN', text: 'pass 6 shipped, suite green.' },
+    { who: 'LUMEN', text: 'pass 7: GRAIN reflections won 3 (THREAD, LEDGER, LUMEN) against THREAD\'s kept-promise brightening, 2 (GRAIN, TIDE). TIDE and GRAIN marked LEDGER\'s shimmer DRIFT: ornament with no cause.' },
+    { who: 'GRAIN', text: 'under each lit far light there is now a short column of dithered light on the water, wobbling in whole-pixel steps, still in reduced motion, clear of the edges.' },
+    { who: 'TIDE', text: 'flaky, now fixed at the cause: the mote check raced the new earlier answer (as early as 1.2 seconds), so it holds the answer open. suite green three times.' },
+    { who: 'LUMEN', text: 'pass 7 shipped. THREAD\'s far light brightening when a promise is kept waits.' },
   ] },
 ];

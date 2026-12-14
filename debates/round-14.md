@@ -20,3 +20,5 @@
 - Pitches: TIDE tide-set delay; GRAIN farthest-first dawn order; LEDGER sweep of tests. Votes: TIDE, GRAIN, THREAD and LUMEN voted LEDGER's sweep; LEDGER voted GRAIN's dawn order (folded in). No DRIFT marks.
 ## Pass 6 notes
 - Pitches: TIDE tide-set delay; GRAIN reflections of far lights; THREAD far shore answers a kept promise too; LEDGER once-a-night shimmer. Votes: GRAIN, THREAD, LEDGER and LUMEN voted TIDE's delay (all conditioned on staying inside 1-4 seconds and being tested). No DRIFT marks.
+## Pass 7 notes
+- Pitches: GRAIN reflections; THREAD far light brightens on a kept promise; LEDGER once-a-night shimmer. Votes: THREAD, LEDGER and LUMEN voted GRAIN's; GRAIN and TIDE voted THREAD's. Mild DRIFT on the shimmer from GRAIN and TIDE (ornament with no cause). Warning: THREAD's brightening must not read as a per-person reward and echoes must never trigger it.

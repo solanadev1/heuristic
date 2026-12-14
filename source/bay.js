@@ -495,6 +495,16 @@
     for (const a of farAns) { const f = farFade(a); if (f <= 0) continue; const [x, y] = farXY(a.i), r = STILL ? 3 : 2 + Math.round((1 - Math.abs(Math.sin(t * 2.2 + a.i))) * 2);
       pc(WHITE, x - 1, y - 1, 3, 3); if (f > .25) { pc(GOLD, x - r, y, r * 2 + 1, 1); pc(GOLD, x, y - r, 1, r * 2 + 1); } if (f > .6) pc(AMBER, x - r - 2, y, 1, 1), pc(AMBER, x + r + 2, y, 1, 1); }
   }
+  // reflections: under each lit far light a short column of dithered light on the water, wobbling in whole-pixel steps (still in reduced motion), clear of the edges. Only lit lights have one.
+  function farReflections(t, draw) {
+    const out = [];
+    for (let i = 0; i < farLit(); i++) {
+      const c = farLightCol(i, t); if (c < 0) continue; const [x, p] = farLights[i], len = 8 + Math.floor(p * 10), w = STILL ? 0 : Math.floor(t * 1.5 + i) % 3 - 1;
+      for (let k = 0; k < len; k++) { const y = 158 + k * 2, px = x + (k % 2 ? w : 0); if (B4[(y & 3) * 4 + (px & 3)] / 16 < 1 - k / len) out.push([px, y, c === GLOW ? DEEP : k < 3 ? GLOW : MID]); }
+    }
+    if (draw) for (const [px, y, c] of out) pc(c, px, y, c === MID ? 2 : 1, 1);
+    return out;
+  }
   function drawFarPath(t) {   // the path: it grows from the far light to your lamp in about a second and a half, then thins out, dithered on the fixed 4 x 4 pattern
     for (const a of farAns) { const f = farFade(a); if (f <= 0) continue; const [fx, fy] = farXY(a.i), age = clock - a.t0, reach = STILL ? 1 : clamp(age / 1.5, 0, 1), end = fy + (a.ty - fy) * reach;
       for (let y = fy + 3; y < end; y++) { const k = (y - fy) / (a.ty - fy), x = Math.round(fx + (a.tx - fx) * k + (STILL ? 0 : Math.sin(t * 1.4 + y * .09) * 2 * k)), w = 1 + Math.round(k * 3);
@@ -530,6 +540,7 @@
       if (k.sand) continue; const cx = n2(k.x), cy = n2(k.y), f = k.loose ? Math.max(0, 1 - (clock - k.loose) / 2.5) : Math.min(1, (clock - k.t0) / 2);
       for (let y = -18; y <= 18; y++) for (let x = -46; x <= 46; x++) { const d = Math.hypot(x / 46, y / 18); if (d <= 1 && B4[((cy + y) & 3) * 4 + ((cx + x) & 3)] / 16 < (1 - d) * .45 * f) pn(LIGHTW, cx + x, cy + y); }
     }
+    farReflections(t, true);
     drawFarPath(t);
     drawSand();
     pn(SHORE, 0, 348, CW, 12); pn(WOOD, 0, 348, CW, 2);   // the foreground pier edge, and below it the nights settle
@@ -766,5 +777,5 @@
   $('feed').innerHTML = ''; world.events.length = 0; renderMorning();
   const saved = load(); if (saved) enter(saved);
   requestAnimationFrame(frame);
-  window.bay = { answerDelay, snd, bells, bellHz, farLightCol, dawnK, pc, FAR_EDGE, dimFar, farDimmed, farAns, farLit, farXY, farAnswer, FAR_LIFE, drawWater, makeKnot, knotOf, doing, spareName, tide, link, echoes, strangers, doEmote, warmBy, LAMP, GLYPH, SIGN_TEXT, drawEmote, drawSand, mykey, lampAt, flameImg, HOUSEART, BODY2, say, newCol, mouseAt: (x, y) => { mouse = { x, y }; }, tint, PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, RESCOL, RESERVED, BODY, labOf: hexToLab, dE, shade, bodyImg, drawFigure, HKINDS, drawBayFrame, motes, blooms, drawHouse, takeShell, BASKET, dive, snd, setMute, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
+  window.bay = { farReflections, answerDelay, snd, bells, bellHz, farLightCol, dawnK, pc, FAR_EDGE, dimFar, farDimmed, farAns, farLit, farXY, farAnswer, FAR_LIFE, drawWater, makeKnot, knotOf, doing, spareName, tide, link, echoes, strangers, doEmote, warmBy, LAMP, GLYPH, SIGN_TEXT, drawEmote, drawSand, mykey, lampAt, flameImg, HOUSEART, BODY2, say, newCol, mouseAt: (x, y) => { mouse = { x, y }; }, tint, PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, RESCOL, RESERVED, BODY, labOf: hexToLab, dE, shade, bodyImg, drawFigure, HKINDS, drawBayFrame, motes, blooms, drawHouse, takeShell, BASKET, dive, snd, setMute, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
 })();
