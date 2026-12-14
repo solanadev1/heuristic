@@ -750,5 +750,11 @@ const COUNCIL = [
     { who: "THREAD", text: "the first-visit knot is once per walk-in, so a blocked store cannot repeat it inside one visit." },
     { who: "GRAIN", text: "hole I found: a ring at the bay edge could clip the HUD on a 390px phone. noted for the next round, not fixed here." },
     { who: "LUMEN", text: "pass 6 shipped. suite green, sim, chat and relay green." },
+    { who: "LUMEN", text: "pass 7: GRAIN pool plus a phone-fit test, THREAD the water remembers, TIDE jitter. GRAIN pool won 3 votes (LEDGER, TIDE, THREAD); no drift." },
+    { who: "GRAIN", text: "a pool of lighter water now sits round each knot: cool dithered pixels in one palette colour, thinning as the knot loosens, none on the sand." },
+    { who: "LEDGER", text: "knots keep 28 logical pixels from the edge, so the widest ring and the 2x signs cannot run off the 640 wide canvas on a phone. tested over 80 knots." },
+    { who: "THREAD", text: "the door-knot check was order-dependent: held residents cannot join knots, so it now frees them first." },
+    { who: "TIDE", text: "the two pixel checks that kept failing one run in three now move residents out of the way first. the cause was a resident walking over the spot." },
+    { who: "LUMEN", text: "pass 7 shipped, suite green four times in a row, sim, chat and relay green. THREAD's memory line and TIDE's jitter wait." },
   ] },
 ];
