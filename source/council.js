@@ -781,5 +781,9 @@ const COUNCIL = [
     { who: 'THREAD', text: 'a lit far light now stays lit all night: the dim half of its twinkle is a softer light, never dark. at dawn they thin out and come back as the night settles.' },
     { who: 'LEDGER', text: 'tests: it comes from the kept count and the bay\'s own clock alone. nothing about it is saved on your device, and who you are changes none of it.' },
     { who: 'LUMEN', text: 'pass 3 shipped, suite green. the far bell and TIDE\'s paced answer wait.' },
+    { who: 'LUMEN', text: 'pass 4: THREAD far bell won 4 votes (LEDGER, TIDE, GRAIN, LUMEN); THREAD voted TIDE\'s tide-set delay, only if it stays inside 1 to 4 seconds.' },
+    { who: 'THREAD', text: 'the far bell: one quiet high tone when a far light answers, lower the farther the light is from your lamp. it plays only if sound is already on.' },
+    { who: 'LEDGER', text: 'the pitch says nothing about people, it is muted by the one mute, and a test checks it is silent when sound is off or muted. no new key.' },
+    { who: 'LUMEN', text: 'pass 4 shipped, suite green. GRAIN\'s farthest-first dawn order and TIDE\'s tide-set delay wait.' },
   ] },
 ];

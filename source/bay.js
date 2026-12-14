@@ -476,7 +476,14 @@
   function farAnswer(x, y, n = 1) {   // x, y are logical (320 x 180) lamp spots; the nearest lit far lights answer, and no light answers twice at once
     const tx = clamp(n2(x), FAR_EDGE + 8, CW - FAR_EDGE - 8), ty = n2(y), live2 = farAns.filter(a => clock - a.t0 < FAR_LIFE).map(a => a.i);
     const order = Array.from({ length: farLit() }, (_, i) => i).filter(i => !live2.includes(i)).sort((a, b) => Math.abs(farLights[a][0] - tx) - Math.abs(farLights[b][0] - tx));
-    for (let k = 0; k < Math.min(n, order.length); k++) farAns.push({ i: order[k], tx: tx + k * 6, ty, t0: clock + k * .6 });
+    for (let k = 0; k < Math.min(n, order.length); k++) { farAns.push({ i: order[k], tx: tx + k * 6, ty, t0: clock + k * .6 }); farBell(order[k], ty, k * .6); }
+  }
+  // the far bell: one quiet high tone when a far light answers, lower the farther the light is from your lamp. It plays only if sound is already on and not muted, never by default, and means nothing about people.
+  const bells = { n: 0 };
+  const bellHz = (i, ty) => Math.round(1320 - clamp((ty - farXY(i)[1]) / 220, 0, 1) * 440);
+  function farBell(i, ty, delay) {
+    if (!snd.ctx || snd.muted) return; bells.n++;
+    setTimeout(() => tone(bellHz(i, ty), 2.2, .016, 'sine'), delay * 1000);
   }
   const FAR_EDGE = 14;   // the path and its flare keep 14 native pixels clear of both canvas edges, so on a 390 px phone no part of them runs under the edge or the panels
   const pc = (c, x, y, w = 1, h = 1) => { if (x < FAR_EDGE || x + w > CW - FAR_EDGE) return false; pn(c, x, y, w, h); return true; };   // every far-shore pixel goes through here: whole native pixels, palette colours, clear of the edge
@@ -756,5 +763,5 @@
   $('feed').innerHTML = ''; world.events.length = 0; renderMorning();
   const saved = load(); if (saved) enter(saved);
   requestAnimationFrame(frame);
-  window.bay = { farLightCol, dawnK, pc, FAR_EDGE, dimFar, farDimmed, farAns, farLit, farXY, farAnswer, FAR_LIFE, drawWater, makeKnot, knotOf, doing, spareName, tide, link, echoes, strangers, doEmote, warmBy, LAMP, GLYPH, SIGN_TEXT, drawEmote, drawSand, mykey, lampAt, flameImg, HOUSEART, BODY2, say, newCol, mouseAt: (x, y) => { mouse = { x, y }; }, tint, PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, RESCOL, RESERVED, BODY, labOf: hexToLab, dE, shade, bodyImg, drawFigure, HKINDS, drawBayFrame, motes, blooms, drawHouse, takeShell, BASKET, dive, snd, setMute, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
+  window.bay = { snd, bells, bellHz, farLightCol, dawnK, pc, FAR_EDGE, dimFar, farDimmed, farAns, farLit, farXY, farAnswer, FAR_LIFE, drawWater, makeKnot, knotOf, doing, spareName, tide, link, echoes, strangers, doEmote, warmBy, LAMP, GLYPH, SIGN_TEXT, drawEmote, drawSand, mykey, lampAt, flameImg, HOUSEART, BODY2, say, newCol, mouseAt: (x, y) => { mouse = { x, y }; }, tint, PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, RESCOL, RESERVED, BODY, labOf: hexToLab, dE, shade, bodyImg, drawFigure, HKINDS, drawBayFrame, motes, blooms, drawHouse, takeShell, BASKET, dive, snd, setMute, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
 })();
