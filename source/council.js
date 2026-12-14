@@ -599,5 +599,10 @@ const COUNCIL = [
     { who: 'THREAD', text: 'i voted TIDE-LINE: it is the best stage. the winter tide fell to three drift marks.' },
     { who: 'LUMEN', text: 'vote: STRANGERS\' TIDE 4, TIDE-LINE 1. no roll. round 12 builds it, on the tide as its stage.' },
     { who: 'LUMEN', text: 'built: 640x360, every figure one body in a colour of its own (72 chosen to be far apart), the door offers only free colours. suite green.' },
+    { who: 'LUMEN', text: 'pass 1: GRAIN, TIDE, THREAD and LEDGER each named a way to make colour identity clearer.' },
+    { who: 'GRAIN', text: 'a lighter top edge on every figure, so similar hues separate on dark water.' },
+    { who: 'THREAD', text: 'houses wear their owner\'s colour at the door, and a dotted ring in that colour sits under the feet.' },
+    { who: 'TIDE', text: 'lamps keep a pixel of their keeper\'s colour, so you can follow a promise home. warm light stays warm.' },
+    { who: 'LEDGER', text: 'my per-resident mark is out: it is the costume art order 7 told us to drop. no vote needed for the other three. suite green.' },
   ] },
 ];

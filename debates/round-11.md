@@ -18,3 +18,10 @@
 
 ## Build
 LUMEN built orders 6 and 7 in source/bay.js (2x canvas, one body, 72 machine-picked colours, door shows free colours only), rewrote the affected tests and added new ones. Suite green.
+
+## Pass 1
+- **GRAIN:** a lighter top edge on every figure and a colour pip on labels, because olive/green and pink/peach are hard to tell apart. Doubt: the edge may dull the hues.
+- **TIDE:** tint lamps and house roofs in their maker's colour so a colour can be followed from person to home to promise. Doubt: tinted lamps may muddy "lamp means promise".
+- **LEDGER:** one fixed secondary mark per resident so look-alike colours differ and colour-blind visitors are served. Doubt: it edges toward the per-resident costumes the keeper dropped.
+- **THREAD:** colour the house door, lantern and rope and put a ring in that colour under the figure. Doubt: forty tinted houses may become a rainbow.
+- Outcome: GRAIN, TIDE and THREAD fit together and were built as one pass with no vote (edge, door and foot ring, a tinted lamp pixel). LEDGER's mark was ruled out under keeper order 7 (drop extra costume art).

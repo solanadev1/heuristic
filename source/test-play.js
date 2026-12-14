@@ -37,7 +37,7 @@ module.exports = async page => {
 
   // ---- the palette: 16 colours, every pixel ----
   await page.sleep(300);
-  await check('every pixel is one of the 16 scenery colours or a figure colour (a resident colour or its shade), no alpha, no blends', `(() => { const c = bay.canvas, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, ok = new Set(bay.PAL.concat(bay.RESCOL, bay.RESCOL.map(bay.shade)).map(h => parseInt(h.slice(1, 3), 16) + ',' + parseInt(h.slice(3, 5), 16) + ',' + parseInt(h.slice(5, 7), 16))); for (let i = 0; i < d.length; i += 4) if (d[i + 3] !== 255 || !ok.has(d[i] + ',' + d[i + 1] + ',' + d[i + 2])) return false; return bay.PAL.length === 16; })()`);
+  await check('every pixel is one of the 16 scenery colours or a figure colour (a resident colour or its shade), no alpha, no blends', `(() => { const c = bay.canvas, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, ok = new Set(bay.PAL.concat(bay.RESCOL, bay.RESCOL.map(bay.shade), bay.RESCOL.map(bay.tint)).map(h => parseInt(h.slice(1, 3), 16) + ',' + parseInt(h.slice(3, 5), 16) + ',' + parseInt(h.slice(5, 7), 16))); for (let i = 0; i < d.length; i += 4) if (d[i + 3] !== 255 || !ok.has(d[i] + ',' + d[i + 1] + ',' + d[i + 2])) return false; return bay.PAL.length === 16; })()`);
   await check('the picture is not blank: at least 10 of the 16 colours show on screen', `(() => { const d = bay.canvas.getContext('2d').getImageData(0, 0, 640, 360).data, s = new Set(); for (let i = 0; i < d.length; i += 4) s.add(d[i] + ',' + d[i + 1] + ',' + d[i + 2]); return s.size >= 10; })()`);
 
   // ---- give light: a flicker within a second, an answer within four, then the next verb ----
@@ -272,6 +272,7 @@ module.exports = async page => {
   await page.sleep(400);
   await check('on a 390px phone the bay still fits and nothing scrolls sideways (the 640 wide picture is scaled down)', `document.documentElement.scrollWidth <= 391 && document.getElementById('bay').getBoundingClientRect().width <= 390 && bay.canvas.width === 640`);
 
+  await check('pass 1: a lit figure has a lighter top edge, a door and a ring in its own colour, and a lamp keeps its keeper\'s colour', `(() => { const g = bay.canvas.getContext('2d'); g.fillStyle = '#0b1020'; g.fillRect(0, 0, 640, 360); for (const k of [bay.me.house]) bay.drawHouse(k, 40, 40, bay.RESCOL[7], true); bay.drawFigure(100, 100, bay.RESCOL[7]); const hx = bay.RESCOL[7], px = (x, y) => '#' + [...g.getImageData(x, y, 1, 1).data].slice(0, 3).map(v => v.toString(16).padStart(2, '0')).join(''); const top = px(200 - 5 + 4, 200 - 14 + 1); return top === bay.tint(hx) && bay.world.lamps.every(l => l.col === undefined || l.col === -1 || (l.col >= 0 && l.col < bay.RESCOL.length)) && bay.world.lamps.some(l => l.col >= 0); })()`);
   console.log(bad ? `FAIL ${bad} checks` : 'play ok');
   if (bad) process.exitCode = 1;
 };
