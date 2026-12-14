@@ -373,10 +373,12 @@
     pn(SHORE, 0, 348, CW, 12); pn(WOOD, 0, 348, CW, 2);   // the foreground pier edge, and below it the nights settle
     world.nights.slice(-150).forEach((n, i) => { const h = Math.min(10, 2 + Math.floor(n.kept / 10)), s = Math.min(10, 2 + n.sunk * 2); pn(GOLD, 4 + i * 4, 360 - h, 2, h); pn(PLUM, 6 + i * 4, 360 - s, 2, s); });
   }
+  const FLAME = ['..W..', '.RWR.', '.GWG.', 'GGWGG', 'GGGGG', '.AAA.'];   // a small teardrop: a white core, a gold body, the keeper's colour at the tip
+  const flameImg = hx => { const key = 'f|' + hx; let c = imgs.get(key); if (!c) { c = mkCanvas(5, 6); const k = c.getContext('2d'); FLAME.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '.') return; k.fillStyle = ch === 'W' ? PAL[WHITE] : ch === 'R' ? hx : ch === 'G' ? PAL[GOLD] : PAL[AMBER]; k.fillRect(i, j, 1, 1); })); imgs.set(key, c); } return c; };
   function lampAt(x, y, t, old, slow, col) {
     x = n2(x); y = n2(y);
     if (old) { pn(AMBER, x, y - 1, 2, 1); pn(col || AMBER, x, y - 2, 2, 1); pn(WOOD, x, y, 2, 1); pn(LIGHTW, x, y + 3, 2, 1); pn(GLOW, x, y + 6, 1, 1); return; }   // a settled lamp is a quiet point of light, so the bay stays calm
-    pn(GOLD, x - 1, y - 5, 4, 4); pn(col || GOLD, x - 1, y - 5, 4, 1); pn(WHITE, x, y - 4, 2, 2); pn(AMBER, x - 1, y - 1, 4, 1); pn(WOOD, x - 2, y, 6, 1);
+    g.drawImage(flameImg(col ? hexOf(col) : PAL[GOLD]), x - 2, y - 7); pn(WOOD, x - 2, y, 6, 1);
     for (let k = 3; k < 20; k++) if (k < 8 || k % 2 === 0) pn(k < 9 ? GOLD : LIGHTW, x + Math.round(STILL ? 0 : Math.sin(t * (slow ? 1 : 2) + k * .5 + x) * 1.5), y + k, k % 3 ? 2 : 1, 1);
   }
   function ringAt(r) { const x = n2(r.x), y = n2(r.y); for (let a = 0; a < 32; a++) { if (!r.fixed && a % 2) continue; const an = a / 32 * 6.283, rx = Math.round(Math.cos(an) * 16), ry = Math.round(Math.sin(an) * 6); pn(r.fixed ? GOLD : SHORE, x + rx, y + ry, 1, 1); if (r.fixed && a % 4 === 0) pn(WHITE, x + rx, y + ry, 2, 1); else if (!r.fixed) pn(SHORE, x + rx, y + ry + 1); } }
@@ -544,5 +546,5 @@
   $('feed').innerHTML = ''; world.events.length = 0; renderMorning();
   const saved = load(); if (saved) enter(saved);
   requestAnimationFrame(frame);
-  window.bay = { HOUSEART, BODY2, say, newCol, mouseAt: (x, y) => { mouse = { x, y }; }, tint, PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, RESCOL, RESERVED, BODY, labOf: hexToLab, dE, shade, bodyImg, drawFigure, HKINDS, drawBayFrame, motes, blooms, drawHouse, takeShell, BASKET, dive, snd, setMute, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
+  window.bay = { lampAt, flameImg, HOUSEART, BODY2, say, newCol, mouseAt: (x, y) => { mouse = { x, y }; }, tint, PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, RESCOL, RESERVED, BODY, labOf: hexToLab, dE, shade, bodyImg, drawFigure, HKINDS, drawBayFrame, motes, blooms, drawHouse, takeShell, BASKET, dive, snd, setMute, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
 })();

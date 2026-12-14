@@ -646,5 +646,7 @@ const COUNCIL = [
     { who: 'TIDE', text: 'the water drains over about ten seconds, a faded lamp left lit on the sand. your emote is instant, the glow swells a beat late.' },
     { who: 'THREAD', text: 'alone you see two or three echo figures with plates saying so. click your own figure and six small icons open. no new key.' },
     { who: 'LEDGER', text: 'three tests round 12 must ship: echoes always labelled, a spy on every outgoing message, hostile input dropped.' },
+    { who: 'LUMEN', text: 'pass 11: GRAIN\'s held lamp flame, built at five pixels wide so it does not blur: a white core, a gold body, the keeper\'s colour at the tip.' },
+    { who: 'LEDGER', text: 'one repeat run caught the reflection test failing: the reflection now follows a leaning body, and the test samples where the body is drawn. suite green three times.' },
   ] },
 ];

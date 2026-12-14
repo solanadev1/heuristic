@@ -89,7 +89,7 @@ module.exports = async page => {
   await page.run(`(() => { const r = bay.R(4); r.alive = true; r.x = r.tx = 150; r.y = r.ty = 150; r.wt = 999; bay.me.x = 153; bay.me.y = 151; bay.me.cd = 0; bay.giveLight(); })()`);
   await check('sent light: a mote floats from you toward them while the answer is pending, and is gone when it lands', `bay.motes.length === 1 && bay.motes[0].p === bay.me.pending`);
   await page.until(`bay.motes.length === 0 && !bay.me.pending`, 6000);
-  await check('the reflection shows who is lit: gold under the connected', `(() => { const r = bay.R(4); r.conn = 1; bay.drawBayFrame(bay.clock); const d = bay.canvas.getContext('2d').getImageData(Math.round(r.x * 2) - 5, Math.round(r.y * 2) + 2, 11, 6).data; for (let i = 0; i < d.length; i += 4) if (d[i] === 255 && d[i + 1] === 211 && d[i + 2] === 107) return true; return false; })()`);
+  await check('the reflection shows who is lit: gold under the connected', `(() => { const r = bay.R(4); r.conn = 1; bay.drawBayFrame(bay.clock); const d = bay.canvas.getContext('2d').getImageData(Math.round((r.x + (r.lx || 0)) * 2) - 5, Math.round(r.y * 2) + 2, 11, 6).data; for (let i = 0; i < d.length; i += 4) if (d[i] === 255 && d[i + 1] === 211 && d[i + 2] === 107) return true; return false; })()`);
 
   // ---- pass 2: the basket, the first-night grudge, the dawn, dimming ----
   await check('the first night: Wick says his grudge aloud and walks towards Marl, once', `bay.me.sawQuarrel === true && bay.world.events.some(e => e.who === 'Wick' && /three shells/.test(e.text))`);
@@ -314,6 +314,7 @@ module.exports = async page => {
   await page.run(`bay.fast(1.5)`);
   const v2 = await page.run(`bay.R(21).v`);
   await check('pass 9: residents ease into a walk instead of starting at full speed', `${v1} > 0 && ${v1} < 3 && ${v2} > ${v1} && ${v2} <= 7.01`);
+  await check('pass 10: a fresh lamp is a small teardrop whose tip wears its keeper\'s colour', `(() => { const g = bay.canvas.getContext('2d'); g.fillStyle = '#0b1020'; g.fillRect(0, 0, 640, 360); bay.lampAt(100, 100, 0, false, false, bay.RESCOL[5]); const px = (x, y) => '#' + [...g.getImageData(x, y, 1, 1).data].slice(0, 3).map(v => v.toString(16).padStart(2, '0')).join(''); return px(200 - 2 + 1, 200 - 7 + 1) === bay.RESCOL[5].toLowerCase() && px(198, 200 - 7 + 3) === '#ffd36b' && px(200, 200 - 7) === '#e8f0ff'; })()`);
   console.log(bad ? `FAIL ${bad} checks` : 'play ok');
   if (bad) process.exitCode = 1;
 };
