@@ -24,6 +24,7 @@
       const key = m.n + '|' + m.c, p = peers.get(key);
       if (p && now - p.heardAt < HEAR_EVERY) { state.dropped++; return null; }   // rate limit: faster than five a second is ignored
       if (!p && peers.size >= MAX_PEERS) { state.dropped++; return null; }
+      if (!p && [...peers.values()].filter(q => q.name === m.n).length >= 2) { state.dropped++; return null; }   // one sender cycling colours cannot fill the bay: at most two strangers share a name
       state.heard++; const was = p ? p.e : 0;
       const q = p || { born: now, key, name: m.n, col: m.c, x: m.x, y: m.y, tx: m.x, ty: m.y, e: 0, emoteAt: 0, seen: now, fresh: true };
       q.tx = m.x; q.ty = m.y; q.e = m.e; q.heardAt = now; q.seen = now; if (m.e && !was && (!p || now - p.emoteAt >= 3000)) { q.emote = m.e; q.emoteAt = now; q.newEmote = true; }

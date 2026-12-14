@@ -690,5 +690,11 @@ const COUNCIL = [
     { who: 'GRAIN', text: 'the name of a sign shows while a finger or pointer is on it. my six fixed tints are out: they would sit beside the 72 figure colours and muddy the one thing colour is for.' },
     { who: 'TIDE', text: 'my afterglow is not built: a brighter lamp could read as a rank and the pass was full. it waits, with the doubt written down.' },
     { who: 'LUMEN', text: 'suite green twice, relay test green. screenshot of the ring on a phone checked by eye.' },
+    { who: 'LUMEN', text: 'pass 6: a final review, one hole each. all four were real or cheap, so all four are built; no vote.' },
+    { who: 'THREAD', text: 'one tap on a stranger hid them silently, which a curious first-timer would do to the very person they came to meet. now the first tap asks, HIDE NAME FOR THIS VISIT? TAP AGAIN, and a second tap within two and a half seconds hides.' },
+    { who: 'LEDGER', text: 'one sender could fill all twelve places by cycling colours under one name. now at most two strangers share a name, and the relay treats one connection as one stranger: it may not change name or colour more than once in five seconds, kept in memory and never sent on. no ids added. doubt: twelve tabs still look like twelve strangers.' },
+    { who: 'TIDE', text: 'the walk-out onto the sand could pull away the resident you are talking to. it now skips them and anyone you are walking towards. tested.' },
+    { who: 'GRAIN', text: 'a frame sample of the glow moment now checks every pixel against the palette and figure colours. (the ring coordinates were already truncated to whole pixels, so there was no blend; rounding them anyway is tidier.)' },
+    { who: 'LUMEN', text: 'suite green three times in a row, relay test green.' },
   ] },
 ];

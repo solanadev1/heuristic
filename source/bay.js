@@ -129,7 +129,8 @@
   function ebbStart() {
     if (!tide.told) { tide.told = true; say('THE BAY', 'the water is drawing back. a lamp was left on the sand.', true); }
     if (tide.noGather) return;   // (tests that place residents by hand switch the walk-out off)
-    alive().filter(r => r.housed).sort((a, b) => lampDist(a) - lampDist(b)).slice(0, 4).forEach((r, i) => { r.tx = LAMP.x + (i - 1.5) * 15; r.ty = LAMP.y + 8 + (i % 2) * 5; r.wt = 25; });   // a few residents walk out onto the sand
+    alive().filter(r => r.housed && r !== talkTo && !(me.goal && me.goal.r === r)).sort((a, b) => lampDist(a) - lampDist(b)).slice(0, 4)   // never the one you are talking to or walking towards
+    .forEach((r, i) => { r.tx = LAMP.x + (i - 1.5) * 15; r.ty = LAMP.y + 8 + (i % 2) * 5; r.wt = 25; });   // a few residents walk out onto the sand
   }
   function doEmote(id) {
     if (!me.entered || !(id >= 1 && id <= 6)) return; tide.emote = id; tide.emoteUntil = clock + 3; tide.ring = false; $('emo').hidden = true;
@@ -481,7 +482,7 @@
     if (tide.glowAt && clock - tide.glowAt >= 4 && clock - tide.glowAt < 8) t = tide.glowAt + 4;   // the held breath: the water holds still for four seconds
     drawSky(t); drawWater(t);
     if (tide.lvl > .5) { const w = tide.warm.size; lampAt(LAMP.x, LAMP.y, t, w === 0, true, null); if (w === 0) for (let a = 0; a < 20; a++) { const an = a / 20 * 6.283; pn(AMBER, n2(LAMP.x) + Math.round(Math.cos(an) * 12), n2(LAMP.y) - 4 + Math.round(Math.sin(an) * 4), 1, 1); }   // the one place to gather wears a steady halo until it is warmed
-    if (w >= 2) for (let a = 0; a < 24; a++) { const an = a / 24 * 6.283; pn(GOLD, n2(LAMP.x) + Math.cos(an) * 16, n2(LAMP.y) + Math.sin(an) * 6 - 4, 2, 1); } }
+    if (w >= 2) for (let a = 0; a < 24; a++) { const an = a / 24 * 6.283; pn(GOLD, n2(LAMP.x) + Math.round(Math.cos(an) * 16), n2(LAMP.y) + Math.round(Math.sin(an) * 6) - 4, 2, 1); } }
     for (const r of world.rings) ringAt(r);
     const lit = world.residents.map(r => r.alive && r.conn > .15);
     for (const r of world.residents) if (r.alive && r.housed) drawHouse(r.hk, r.home.x, r.home.y, resHex(r), lit[r.id]);
@@ -581,7 +582,7 @@
     if (Math.hypot(p.x - me.x, p.y - me.y + 4) < 7) { tide.ring = !tide.ring; return; }   // your own figure: six signs open around you
     tide.ring = false;
     const sg = near(p.x, p.y - 3, 9, strangers());
-    if (sg) { if (sg.echo) hint('AN ECHO: A REPLAYED WALK, NOT A PERSON', 4); else { tide.muted.add(sg.key); hint('HIDDEN FOR THIS VISIT', 4); } return; }
+    if (sg) { if (sg.echo) hint('AN ECHO: A REPLAYED WALK, NOT A PERSON', 4); else if (tide.hideAsk && tide.hideAsk.key === sg.key && performance.now() < tide.hideAsk.until) { tide.muted.add(sg.key); tide.hideAsk = null; hint('HIDDEN FOR THIS VISIT', 4); } else { tide.hideAsk = { key: sg.key, until: performance.now() + 2500 }; hint('HIDE ' + sg.name.toUpperCase() + ' FOR THIS VISIT? TAP AGAIN', 2.5); } return; }   // hiding takes two deliberate taps
     const r = near(p.x, p.y - 3, 10, alive());
     if (r && Math.hypot(r.x - me.x, r.y - me.y) < 46) { if (me.verbs.includes('talk')) talkOpen(r); else giveLight(); return; }
     if (r) { me.goal = { r }; me.tx = null; return; }   // one tap: walk up, then talk (or give light while talk is still locked)

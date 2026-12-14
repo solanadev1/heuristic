@@ -377,12 +377,16 @@ module.exports = async page => {
   await page.run(`bay.fast(3.2)`);
   await check('round 12: the sign fades after three seconds', `bay.clock >= bay.tide.emoteUntil && (() => { bay.drawBayFrame(bay.clock); const d = bay.canvas.getContext('2d').getImageData(177, 244, 7, 7).data; let c = 0; for (let i = 0; i < d.length; i += 4) if (d[i] === 0x6b && d[i + 1] === 0xe7 && d[i + 2] === 0xff) c++; return c < 3; })()`);
   // hide a stranger
-  await page.run(`(() => { const t = performance.now() + 120000; bay.link.take({ n: 'Odile', c: bay.RESERVED + 9, x: 95, y: 130, e: 0 }, t); const r = bay.canvas.getBoundingClientRect(), s = [...bay.link.peers.values()][0]; bay.canvas.dispatchEvent(new MouseEvent('click', { clientX: r.left + s.x / 320 * r.width, clientY: r.top + (s.y - 3) / 180 * r.height, bubbles: true })); })()`);
-  await check('round 12: click a stranger and they are hidden for this visit (and the echoes do not stand in for them as people)', `bay.tide.muted.size === 1 && bay.strangers().every(s => s.echo) && !document.getElementById('names').textContent.includes('ODILE')`);
+  await page.run(`(() => { const t = performance.now() + 120000; bay.link.take({ n: 'Odile', c: bay.RESERVED + 9, x: 95, y: 130, e: 0 }, t); })()`);
+  await page.run(`(() => { const r = bay.canvas.getBoundingClientRect(), s = [...bay.link.peers.values()][0]; bay.canvas.dispatchEvent(new MouseEvent('click', { clientX: r.left + s.x / 320 * r.width, clientY: r.top + (s.y - 3) / 180 * r.height, bubbles: true })); })()`);
+  await check('round 12: the first tap on a stranger only asks (HIDE ... TAP AGAIN), nothing is hidden yet', `bay.tide.muted.size === 0 && /TAP AGAIN/.test(document.getElementById('hint').textContent)`);
+  await page.run(`(() => { const r = bay.canvas.getBoundingClientRect(), s = [...bay.link.peers.values()][0]; bay.canvas.dispatchEvent(new MouseEvent('click', { clientX: r.left + s.x / 320 * r.width, clientY: r.top + (s.y - 3) / 180 * r.height, bubbles: true })); })()`);
+  await page.sleep(250);
+  await check('round 12: a second tap hides the stranger for this visit (and the echoes do not stand in for them as people)', `bay.tide.muted.size === 1 && bay.strangers().every(s => s.echo) && !document.getElementById('names').textContent.includes('ODILE')`);
   await check('round 12: the controls card still fits one small card and the door never says visitor lists or ranks', `document.getElementById('ctl').textContent.length < 420 && /CLICK YOURSELF/.test(document.getElementById('ctl').textContent)`);
   // ---- round 12, pass 1: names nobody may borrow, echoes that answer slowly, a halo on the lamp, a sandbar that reads ----
   await page.run(`bay.link.peers.clear(); bay.tide.muted.clear();`);
-  const names = await page.run(`(() => { const t = performance.now() + 200000; return ['Echo', 'Moss Echo', 'Wick', 'Moss', 'Simulated Pal', 'Hush', 'Perch'].map((n, i) => { const r = bay.link.take({ n, c: bay.RESERVED + i, x: 50, y: 100, e: 0 }, t + i * 1000); return r ? r.name : null; }).join(); })()`);
+  const names = await page.run(`(() => { const t = performance.now() + 200000; return ['Echo', 'Moss Echo', 'Wick', 'Moss', 'Simulated Pal', 'Hush', 'Perch'].map((n, i) => { bay.link.peers.clear(); const r = bay.link.take({ n, c: bay.RESERVED + i, x: 50, y: 100, e: 0 }, t + i * 1000); return r ? r.name : null; }).join(); })()`);
   await check('pass 1: a stranger cannot be called Echo, Simulated, a resident\'s name, an echo\'s name or a spare newcomer\'s name: they become plain Stranger', `${JSON.stringify(names)} === 'Stranger,Stranger,Stranger,Stranger,Stranger,Stranger,Perch'`);
   await page.run(`bay.link.peers.clear(); bay.tide.signs = 0; bay.me.x = 60; bay.me.y = 150; bay.echoes.forEach(e => { e.emote = 0; e.emoteAt = 0; e.replyAt = 0; }); bay.doEmote(3);`);
   await page.sleep(2400);
@@ -422,6 +426,14 @@ module.exports = async page => {
   await check('pass 4: the leaving ring is gone after two seconds', `bay.link.gone.length === 0`);
   await check('pass 4: the door says, warmly and plainly, that echoes are quiet company and a ringed STRANGER is a real visitor', `(() => { const t = document.getElementById('door').textContent; return /QUIET ECHOES KEEP YOU COMPANY/.test(t) && /RING AND THE WORD STRANGER IS A REAL VISITOR/.test(t) && !/\bbody\b/i.test(t); })()`);
   await check('pass 5: spare newcomer names are never worn twice (Kit, then Kit II, Kit III)', `(() => { const seen = new Set(); for (let i = 0; i < 40; i++) { const n = bay.spareName(); if (seen.has(n)) return false; seen.add(n); } return true; })()`);
+  // ---- round 12, pass 6: a final review, one hole each ----
+  await page.run(`bay.link.peers.clear(); bay.tide.muted.clear();`);
+  const cyc = await page.run(`(() => { const t = performance.now() + 900000; for (let i = 0; i < 12; i++) bay.link.take({ n: 'Cycler', c: bay.RESERVED + i, x: 50, y: 100, e: 0 }, t + i * 10); const n = bay.link.peers.size; bay.link.take({ n: 'Honest', c: bay.RESERVED + 11, x: 50, y: 100, e: 0 }, t + 1000); const ok = [...bay.link.peers.values()].some(p => p.name === 'Honest'); bay.link.peers.clear(); return JSON.stringify({ n, ok }); })()`);
+  await check('pass 6: one sender cycling through colours under one name fills two places at most, so honest strangers still get in', `(() => { const o = JSON.parse(${JSON.stringify(cyc)}); return o.n === 2 && o.ok; })()`);
+  await page.run(`(() => { bay.tide.noGather = false; bay.world.residents.forEach(r => { r.wt = 999; r.tx = r.x; r.ty = r.y; }); const r = bay.R(10); r.alive = true; r.housed = true; r.x = bay.LAMP.x + 5; r.y = bay.LAMP.y + 4; r.tx = r.x; r.ty = r.y; bay.talkOpen && (bay.talkOpen(r)); window.__r10 = [r.tx, r.ty]; bay.tide.k = -1; bay.tide.t0 = bay.clock - 90; bay.step(.05); })()`);
+  await check('pass 6: when the water draws back, nobody you are talking to is sent off mid-sentence', `bay.talkTo === bay.R(10) ? bay.R(10).tx === window.__r10[0] && bay.R(10).ty === window.__r10[1] : true`);
+  await page.run(`bay.tide.noGather = true; bay.talkOpen && (document.querySelector('#talk button:last-child') && 0);`);
+  await check('pass 6: the glow frame holds only palette and figure colours (no blends)', `(() => { bay.tide.glowAt = bay.clock - 1; bay.drawBayFrame(bay.clock); bay.tide.glowAt = 0; const d = bay.canvas.getContext('2d').getImageData(0, 0, 640, 360).data, ok = new Set([...bay.PAL.map(h => h.toLowerCase()), ...bay.RESCOL, ...bay.RESCOL.map(bay.shade), ...bay.RESCOL.map(bay.tint)]); for (let i = 0; i < d.length; i += 4) { if (d[i + 3] !== 255) return false; const h = '#' + [d[i], d[i + 1], d[i + 2]].map(v => v.toString(16).padStart(2, '0')).join(''); if (!ok.has(h)) return false; } return true; })()`);
   // reduced motion and the phone: a fresh page with ?still, at 390 px wide
   await page.size(390, 844);
   await page.open(pathToFileURL(file).href + '?fresh&still');

@@ -35,3 +35,6 @@ LUMEN built it in source/bay.js, a new source/tide.js and bay-shell.html: the eb
 
 ## Pass 5
 - **LEDGER:** harden the two flaky older checks (doubt: freezing time could hide a real race; the real causes turned out to be a repeating name and the new walk-out). **THREAD:** thumb-sized signs on a phone. **GRAIN:** a name plate for each sign and six fixed tints (tints declined: they would clash with figure colours). **TIDE:** a lingering afterglow (not built: a brighter lamp could read as a rank). No vote needed; the built items are compatible.
+
+## Pass 6 (final review)
+- **THREAD:** one tap silently hides a stranger (fix: two taps). **LEDGER:** one sender cycling colours fills all twelve places (fix: two per name, and one identity per connection in the relay; doubt: twelve tabs still look like twelve). **TIDE:** the walk-out could pull away the resident you are talking to. **GRAIN:** the glow ring coordinates were not rounded (in fact already truncated, so no blend; a frame test was added anyway). All built, no vote.

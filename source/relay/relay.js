@@ -30,6 +30,7 @@ function createRelay() {
         const now = Date.now(); if (now - me.last < EVERY_MS) continue; me.last = now;   // faster than five a second is dropped, not queued
         let o = null; try { o = JSON.parse(body.toString('utf8')); } catch {}
         const m = TIDE.clean(o, visitorColour); if (!m) continue;
+        const who = m.n + '|' + m.c; if (me.who && me.who !== who && now - me.whoAt < 5000) continue; if (me.who !== who) { me.who = who; me.whoAt = now; }   // one connection is one stranger: it cannot change its name or colour more than once in five seconds (kept in memory only, never sent on)
         const out = frame(JSON.stringify(m));   // only the five cleaned fields, nothing the sender added
         for (const c of clients) if (c !== me) try { c.socket.write(out); } catch {}
       }
