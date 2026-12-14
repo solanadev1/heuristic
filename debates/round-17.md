@@ -33,3 +33,6 @@ A dawn clearing (GRAIN, TIDE), B glow pocket (THREAD, LEDGER). Votes: THREAD A, 
 
 ## Pass 5: the shared glow clears the mist
 A budget and three-night test (GRAIN, LEDGER, THREAD), B glow pocket (TIDE). Votes: TIDE A, LEDGER B, THREAD B, GRAIN B, LUMEN B. B won 3 to 1 (the three pitchers could not vote their own); the budget test was built too, at the end of the suite.
+
+## Pass 6: the moon path breaks round lanterns
+A moon path breaks round lanterns (GRAIN, TIDE), B reduced-motion and honesty review (THREAD, LEDGER). Votes: LEDGER A, THREAD A, GRAIN B, TIDE B, LUMEN A. A won 3 to 2; B built as a test. LEDGER on a night-to-night memory of broken promises: left out, it would read as the bay judging itself.

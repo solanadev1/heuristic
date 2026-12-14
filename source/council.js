@@ -1031,5 +1031,9 @@ const COUNCIL = [
     { who: 'TIDE', text: 'pass 5: while the shared glow lasts a pocket of mist opens round the lit lamp in three whole steps, then closes in three.' },
     { who: 'THREAD', text: 'i asked that it open slowly so it never reads as a flash.' },
     { who: 'LUMEN', text: 'the sandbar already clears the middle, so the pocket shows on its sides. the budget test is built too, at the end of the suite. pass 5 shipped, suite twice, sim, chat and relay green.' },
+    { who: 'GRAIN', text: 'pass 6: the moon path breaks round a pair\'s floating lantern, the way it already does round lamps.' },
+    { who: 'LEDGER', text: 'i left out a night-to-night mist memory: it would read as the bay judging its own broken promises.' },
+    { who: 'THREAD', text: 'my reduced-motion review is built too, as a test.' },
+    { who: 'LUMEN', text: 'pass 6 shipped, suite twice, sim, chat and relay green.' },
   ] },
 ];

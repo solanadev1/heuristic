@@ -1147,6 +1147,10 @@ const COUNCIL = [
     { who: 'TIDE', text: 'pass 5: while the shared glow lasts a pocket of mist opens round the lit lamp in three whole steps, then closes in three.' },
     { who: 'THREAD', text: 'i asked that it open slowly so it never reads as a flash.' },
     { who: 'LUMEN', text: 'the sandbar already clears the middle, so the pocket shows on its sides. the budget test is built too, at the end of the suite. pass 5 shipped, suite twice, sim, chat and relay green.' },
+    { who: 'GRAIN', text: 'pass 6: the moon path breaks round a pair\'s floating lantern, the way it already does round lamps.' },
+    { who: 'LEDGER', text: 'i left out a night-to-night mist memory: it would read as the bay judging its own broken promises.' },
+    { who: 'THREAD', text: 'my reduced-motion review is built too, as a test.' },
+    { who: 'LUMEN', text: 'pass 6 shipped, suite twice, sim, chat and relay green.' },
   ] },
 ];
 </script>
@@ -1823,7 +1827,7 @@ const COUNCIL = [
   const mistDawn = () => { const left = mornAt - clock; if (left > 0 && left < 15) return left < 5 ? 3 : left < 10 ? 2 : 1; const dt = world.dawnAt == null ? 99 : clock - world.dawnAt; return dt >= 0 && dt < 12 ? 3 - Math.floor(dt / 4) : 0; };   // the mist lifts in three whole stages over the last 15 seconds of the night, as the lanterns are carried, and settles back in three stages after dawn
   const mistGlow = () => { if (!tide.glowAt) return 0; const dt = clock - tide.glowAt; return dt < 0 || dt >= 24 ? 0 : dt < 12 ? Math.min(3, 1 + Math.floor(dt / 3)) : 3 - Math.floor((dt - 12) / 4); };   // the shared glow pushes the mist back round its lamp: it opens in three whole steps, rests, and closes in three more, so it is never a flash
   function mistField(step, cell = 2, stage = mistDawn(), glow = mistGlow()) {   // [x, y, ink] for every mist pixel pair, from the bay's own lamps and rings only
-    const ls = world.lamps.slice(-90).map(l => [n2(l.x), n2(l.y)]), rs = world.rings.filter(r => !r.fixed).slice(-12).map(r => [n2(r.x), n2(r.y)]), out = [], th = mistThin();
+    const ls = world.lamps.slice(-90).map(l => [n2(l.x), n2(l.y)]), rs = world.rings.filter(r => !r.fixed).slice(-12).map(r => [n2(r.x), n2(r.y)]), out = [], th = mistThin(), lsG = ls.concat(world.knots.filter(k => !k.sand).map(k => [n2(k.x), n2(k.y)]));   // the moon's glitter also breaks round a talking pair's floating lantern
     const gx = n2(LAMP.x), gy = n2(LAMP.y), dz = c => Math.floor(c / cell) & 3, L = tide.lvl, sx = n2(LAMP.x), sy = n2(LAMP.y) + 6;   // the low-water sandbar is dry ground: no mist over it, and a dithered edge round it
     const sandD = (x, y) => L <= .02 ? 9 : ((x - sx) / (104 * L + 6)) ** 2 + ((y - sy) / (16 * L + 3)) ** 2;
     for (let y = cell === 2 ? MIST_Y : MIST_Y + 2; y < MIST_Y + MIST_H; y += cell) {
@@ -1836,7 +1840,7 @@ const COUNCIL = [
     }
     for (let y = 206; y < 290; y += 2) {   // the moon's glitter widens into a broken path that the lamps interrupt
       const k = (y - 206) / 2, w = 10 + k * .5, cx = 524 + Math.round(Math.sin(y / 9 + step * .6) * 2);
-      for (let x = Math.round(cx - w); x <= cx + w; x += 2) if (B4[((y >> 1) & 3) * 4 + ((x >> 1) & 3)] / 16 < .26 * (1 - Math.abs(x - cx) / (w + 1)) * Math.min(1, mistPocket(x, y, ls, [])) && (x + y + step) % 4 === 0) out.push([x, y, PALE]);
+      for (let x = Math.round(cx - w); x <= cx + w; x += 2) if (B4[((y >> 1) & 3) * 4 + ((x >> 1) & 3)] / 16 < .26 * (1 - Math.abs(x - cx) / (w + 1)) * Math.min(1, mistPocket(x, y, lsG, [])) && (x + y + step) % 4 === 0) out.push([x, y, PALE]);
     }
     return out;
   }
