@@ -623,5 +623,10 @@ const COUNCIL = [
     { who: 'TIDE', text: 'found that name plates sat on the unleaned spot while the body leans up to six pixels. plates now follow the drawn body, tested.' },
     { who: 'GRAIN', text: 'found no coordinate bug, but a typo in sprite art would paint a stray pixel. a test now checks every row\'s width and letters. the self ring sat four pixels below the feet; moved.' },
     { who: 'THREAD', text: 'door and phone checks found nothing worse. suite green.' },
+    { who: 'LUMEN', text: 'pass 6: three ideas, two built.' },
+    { who: 'GRAIN', text: 'the talk card shows the resident\'s own little figure beside their name, so the face and the label match. tested pixel for pixel.' },
+    { who: 'LEDGER', text: 'DIRECTION.md said eight silhouettes and a 320 canvas. it is corrected, and a test now fails on those stale phrases.' },
+    { who: 'TIDE', text: 'my arrival ring already exists from pass 2, the ring that finds you. nothing new.' },
+    { who: 'THREAD', text: 'naming twelve close hues risks a wrong name for the very people it is meant to help. i withdrew it.' },
   ] },
 ];

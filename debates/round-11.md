@@ -50,3 +50,10 @@ LUMEN built orders 6 and 7 in source/bay.js (2x canvas, one body, 72 machine-pic
 - **GRAIN:** no coordinate bug; one typo in the art would paint a stray pixel, so test row widths and letters; the self ring floated four pixels below the feet.
 - **THREAD:** found nothing worse at the door or on the phone (swatches wrap by CSS).
 - Outcome: all fixed, no vote needed.
+
+## Pass 6
+- **GRAIN:** a small figure in the resident's colour on the talk card and morning record. Doubt: too many tiny figures make the side panel busy (kept to the talk card).
+- **LEDGER:** DIRECTION.md still said things made false by this round; fix and add a stale-phrase test. Doubt: text-grep tests are brittle, so only three phrases.
+- **TIDE:** an arrival ring for the newcomer. Already shipped in pass 2 as the ring that finds you.
+- **THREAD:** name the twelve visitor colours in the first greeting. Doubt: a wrong name for a close hue would confuse the players it is meant to help. Withdrawn.
+- Outcome: GRAIN's and LEDGER's built, no vote.

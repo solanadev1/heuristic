@@ -29,6 +29,7 @@
   #side { position: fixed; top: 8px; right: 8px; width: min(250px, 44vw); display: flex; flex-direction: column; gap: 6px; max-height: calc(100vh - 190px); overflow: hidden; }
   #morning { max-height: 150px; overflow: hidden; }
   .card { background: rgba(14,21,48,.92); border: 1px solid var(--line); padding: 7px 9px; }
+  .sw { image-rendering: pixelated; width: 22px; height: 30px; vertical-align: middle; margin-right: 6px; }
   .card h4 { color: var(--gold); font-size: 11px; margin-bottom: 3px; }
   .card p { color: var(--text); margin-bottom: 2px; }
   .card p.dim, .dim { color: var(--dim); }
@@ -711,6 +712,11 @@ const COUNCIL = [
     { who: 'TIDE', text: 'found that name plates sat on the unleaned spot while the body leans up to six pixels. plates now follow the drawn body, tested.' },
     { who: 'GRAIN', text: 'found no coordinate bug, but a typo in sprite art would paint a stray pixel. a test now checks every row\'s width and letters. the self ring sat four pixels below the feet; moved.' },
     { who: 'THREAD', text: 'door and phone checks found nothing worse. suite green.' },
+    { who: 'LUMEN', text: 'pass 6: three ideas, two built.' },
+    { who: 'GRAIN', text: 'the talk card shows the resident\'s own little figure beside their name, so the face and the label match. tested pixel for pixel.' },
+    { who: 'LEDGER', text: 'DIRECTION.md said eight silhouettes and a 320 canvas. it is corrected, and a test now fails on those stale phrases.' },
+    { who: 'TIDE', text: 'my arrival ring already exists from pass 2, the ring that finds you. nothing new.' },
+    { who: 'THREAD', text: 'naming twelve close hues risks a wrong name for the very people it is meant to help. i withdrew it.' },
   ] },
 ];
 </script>
@@ -890,7 +896,7 @@ const COUNCIL = [
     const debts = Object.keys(r.owes).filter(k => r.owes[k] > 0).map(k => `${R(k).name.toUpperCase()} ${r.owes[k]} shell${r.owes[k] > 1 ? 's' : ''}${r.since && r.since[k] ? ' since night ' + r.since[k] : ''}`).join(', and ') || 'nothing';
     c.hidden = false;
     c.innerHTML = `<h4></h4><p class="dim"></p><p></p><p class="dim"></p><div id="qs"></div>`;
-    c.querySelector('h4').textContent = r.name + ' · AI RESIDENT'; c.querySelector('h4').style.color = resHex(r);
+    c.querySelector('h4').textContent = r.name + ' · AI RESIDENT'; c.querySelector('h4').style.color = resHex(r); const sw = mkCanvas(11, 15); sw.className = 'sw'; sw.title = r.name + ' wears this colour'; sw.getContext('2d').drawImage(bodyImg(resHex(r), 0, 1, false), 0, 0); c.querySelector('h4').prepend(sw);   // the face beside the name
     const ps = c.querySelectorAll('p');
     ps[0].textContent = `lives in ${HOUSES[r.hk]} · connection ${Math.round(r.conn * 100)}%`;
     ps[1].textContent = talkReply ? talkReply.text : `"${r.habit}"`;

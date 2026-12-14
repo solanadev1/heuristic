@@ -296,6 +296,10 @@ module.exports = async page => {
   await page.sleep(300);
   await check('pass 5: the hover name sits over the drawn body, not the unleaned spot', `(() => { const w = document.getElementById('who'), rc = bay.canvas.getBoundingClientRect(), sc = rc.width / 320; return w.dataset.id === '12' && Math.abs(parseFloat(w.style.left) - (rc.left + (100 + bay.R(12).lx) * sc)) < 1.5; })()`);
   await check('pass 5: every row of the body and house art has the exact width and only known letters (a typo would paint a stray pixel)', `bay.BODY.concat(bay.BODY2).every(r => r.length === 11 && /^[.OBTSWP]+$/.test(r)) && bay.BODY.length === 15 && bay.BODY2.length === 15 && Object.values(bay.HOUSEART).every(a => a.length === 13 && a.every(r => r.length === 17 && /^[.WSCLD]+$/.test(r)))`);
+  await page.run(`(() => { const r = bay.R(12); r.alive = true; if (!bay.me.verbs.includes('talk')) bay.me.verbs.push('talk'); bay.talkOpen(r); })()`);
+  await check('pass 6: the talk card shows the resident\'s own figure beside their name, in their colour', `(() => { const sw = document.querySelector('#talk h4 canvas.sw'), r = bay.R(12); if (!sw) return false; const d = sw.getContext('2d').getImageData(5, 8, 1, 1).data, hx = bay.RESCOL[r.col]; return '#' + [...d].slice(0, 3).map(v => v.toString(16).padStart(2, '0')).join('') === hx.toLowerCase(); })()`);
+  const stale = require('fs').readFileSync(path.join(__dirname, 'DIRECTION.md'), 'utf8');
+  await check('pass 6: DIRECTION.md no longer says eight silhouettes, a 320 x 180 canvas as the picture, or only 16 colours', String(!/eight silhouettes \(boat|^One canvas, 320 x 180|, exactly 16 colours \(checked by a test: no alpha, no blends\)\. Night/m.test(stale) && /640 x 360/.test(stale) && /One body for everyone/.test(stale)));
   console.log(bad ? `FAIL ${bad} checks` : 'play ok');
   if (bad) process.exitCode = 1;
 };

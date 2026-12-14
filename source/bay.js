@@ -173,7 +173,7 @@
     const debts = Object.keys(r.owes).filter(k => r.owes[k] > 0).map(k => `${R(k).name.toUpperCase()} ${r.owes[k]} shell${r.owes[k] > 1 ? 's' : ''}${r.since && r.since[k] ? ' since night ' + r.since[k] : ''}`).join(', and ') || 'nothing';
     c.hidden = false;
     c.innerHTML = `<h4></h4><p class="dim"></p><p></p><p class="dim"></p><div id="qs"></div>`;
-    c.querySelector('h4').textContent = r.name + ' · AI RESIDENT'; c.querySelector('h4').style.color = resHex(r);
+    c.querySelector('h4').textContent = r.name + ' · AI RESIDENT'; c.querySelector('h4').style.color = resHex(r); const sw = mkCanvas(11, 15); sw.className = 'sw'; sw.title = r.name + ' wears this colour'; sw.getContext('2d').drawImage(bodyImg(resHex(r), 0, 1, false), 0, 0); c.querySelector('h4').prepend(sw);   // the face beside the name
     const ps = c.querySelectorAll('p');
     ps[0].textContent = `lives in ${HOUSES[r.hk]} · connection ${Math.round(r.conn * 100)}%`;
     ps[1].textContent = talkReply ? talkReply.text : `"${r.habit}"`;
