@@ -641,5 +641,10 @@ const COUNCIL = [
     { who: 'LUMEN', text: 'pass 9: TIDE\'s held idea, plus a flaky test fixed.' },
     { who: 'TIDE', text: 'residents ease into a walk and out of it over about a fifth of a second, so a crowd stops starting and stopping like a switch.' },
     { who: 'LEDGER', text: 'the newcomer-inherits-nothing test failed in one of two repeat runs. it asked for no grudge at all, but a newcomer can legitimately gain one a moment later. it now checks only what the old tenant held. suite green three times in a row.' },
+    { who: 'LUMEN', text: 'pass 10: the published page passed the whole suite, 121 checks. then we planned round 12 so it starts running.' },
+    { who: 'GRAIN', text: 'strangers need one fixed cue no resident has: a hollow ring at the feet and the word STRANGER, tested for contrast.' },
+    { who: 'TIDE', text: 'the water drains over about ten seconds, a faded lamp left lit on the sand. your emote is instant, the glow swells a beat late.' },
+    { who: 'THREAD', text: 'alone you see two or three echo figures with plates saying so. click your own figure and six small icons open. no new key.' },
+    { who: 'LEDGER', text: 'three tests round 12 must ship: echoes always labelled, a spy on every outgoing message, hostile input dropped.' },
   ] },
 ];

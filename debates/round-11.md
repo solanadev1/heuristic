@@ -72,3 +72,6 @@ LUMEN built orders 6 and 7 in source/bay.js (2x canvas, one body, 72 machine-pic
 ## Pass 9
 - **TIDE:** ease residents' starts and stops (held from pass 8). **LEDGER:** a repeat run showed the newcomer-inherits-nothing test failing once, because a newcomer can legitimately gain a grudge or loan at once; narrow it to what the old tenant held.
 - Outcome: both built, no vote. The suite passed three runs in a row.
+
+## Pass 10 (verification and a plan)
+- The published index.html passed the whole browser suite. Each agent then said what round 12's first slice should be, in their own eye: **GRAIN** a fixed non-colour cue for strangers (hollow ring, STRANGER on the plate) and 7x7 emote glyphs; **TIDE** a slow ten-second drain, a faded lamp left lit, instant emotes and a late swelling glow; **THREAD** echoes with plates alone, a ring of six icons on clicking your own figure, no new key; **LEDGER** three tests (labels, a spy on outgoing messages, hostile input). All written into DIRECTION.md.

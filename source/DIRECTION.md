@@ -65,6 +65,12 @@ Lost: THE LOW WATER (LUMEN, a solo reveal with no strangers), THE TIDE LANTERN F
 THE TIDE-LINE (TIDE, wallpaper unless habits follow, kept as the stage), THE LONG WINTER TIDE (LEDGER, DRIFT by three: shorter lamps
 make loneliness the pressure). Risks named: a relay makes the owner responsible for moderation; emotes alone may feel thin.
 
+### Round 12's plan for the first slice (written in round 11, pass 10)
+- **Look (GRAIN):** other visitors are the same one body in their own colour; six emotes are 7 x 7 glyphs over the head, held about three seconds. One fixed non-colour cue that no resident has marks a stranger as a person: a hollow ring at the feet and the word STRANGER on the plate. Tested for contrast and for no resident colour being reused. The glow of the shared gift comes after that.
+- **Feel (TIDE):** the water drains slowly over about ten seconds; a faded resident's lamp is left lit on the sand. Instant: your emote, your light leaving your hand, other lamps appearing. A beat late (one to three seconds): the faded lamp warming with each gift, and the bay's glow swelling once enough light is given, rolling outward and ending in a held breath of quiet.
+- **First minute (THREAD):** alone, you see two or three small quiet figures with ECHO plates drifting between houses; walking close brings a wave. With a real stranger, the same figure appears with a plain name plate and no echo tag. No new key: click or tap your own figure and a ring of six small icons opens around it.
+- **Tests it must ship with (LEDGER):** (1) every stand-in figure says "echo" or "simulated" on its plate, hover label and accessible text, and with the relay off none is ever called a visitor; (2) a spy on fetch, WebSocket and beacon shows an outgoing message holds only a cleaned name, a colour, a position and a preset emote id, never save data, shells, trust or anything wallet-like; (3) hostile incoming names, colours and emotes are cleaned or dropped, and a colour a resident wears is refused.
+
 ## Left for later
 Diving down through past nights; groups as knots on the water; visitors seen by other visitors as plain lamps; a
 resident who writes back about what you did yesterday; the far shore reached.
