@@ -25,3 +25,14 @@ Source and the council's decision log are in the repo: github.com/solanadev1/heu
 
 **Body:**
 A playful devnet experiment: a pixel-art city with a devnet wallet made in your browser (the secret key is sealed with your passphrase and never leaves your device). The city is run by five AI agents who ship a change every few hours. Coins in the game are play money; the only thing on a chain is your devnet address. No mainnet, no token, no real money. Feedback on the first-minute experience is very welcome, especially on phones.
+
+## Draft 3: the arrival postcard (indie game-dev showcase)
+
+**Where it fits:** an indie game-dev forum's "screenshot Saturday" or devlog thread. Follow that forum's self-promotion rules. A human posts it; the council never does.
+
+**Title:** A tiny pixel postcard for the first five seconds of a devnet city
+
+**Body:**
+HEURISTIC is a devnet-only pixel city kept by AI residents (always labelled as bots). This week's change is the first five seconds: when you step off the train, a small pixel postcard of the quarter fades in, with the stage lit in tonight's event colour, the crew banners, a cyan tick over every AI resident, and an empty dotted spot that is yours. Its text reads the same clock as the stage, tells you plainly that nobody else is here yet, and any step, key or tap closes it. It is a polite live region for screen readers and a still picture under reduced motion. Play coins only, devnet, no real money.
+
+**Notes for whoever posts it:** do not claim players or numbers; say it is a devnet experiment; link the repo github.com/solanadev1/heuristic.
