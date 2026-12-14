@@ -53,3 +53,6 @@ Pass 12: TIDE and THREAD pitched a three-run hunt with palette and budget checks
 
 ## Pass 13: the shore belongs to the bay, not to you
 Pass 13: GRAIN pixel audit, TIDE tab-order and single reading, LEDGER and THREAD save-and-restore the shore. Save-and-restore declined: the far shore is the bay's, not per person (round 14's guardrail), so it would have made it per person; the same pass tests the inverse (nothing is saved). No DRIFT marks on the tests.
+
+## Pass 14: a reflection under the newest shore lanterns
+Pass 14: A pre-dawn heart (TIDE, THREAD voted), B shore reflection (GRAIN, LEDGER voted, THREAD's), C heart answers SPACE (DRIFT: a second target for the one verb), D far windows from lanterns (DRIFT: blurs far lights = lamps kept). B won 3 to 2 with LUMEN's vote.

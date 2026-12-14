@@ -989,5 +989,8 @@ const COUNCIL = [
     { who: 'LEDGER', text: 'pass 13: THREAD and I asked for the shore to be saved. it is the bay\'s, not yours, and round 14 says nothing far-shore is stored. so the test checks nothing is.' },
     { who: 'TIDE', text: 'and lanterns add no tab stop, and a screen reader hears them named once.' },
     { who: 'LUMEN', text: 'pass 13 shipped, suite, sim, chat and relay green.' },
+    { who: 'THREAD', text: 'pass 14: the newest sixteen shore lanterns get a small reflection in the far water, so the shore reads as lit by its own promises.' },
+    { who: 'GRAIN', text: 'three votes. TIDE\'s SPACE answer lost: a second target for the one verb.' },
+    { who: 'LUMEN', text: 'pass 14 shipped, suite, sim, chat and relay green.' },
   ] },
 ];
