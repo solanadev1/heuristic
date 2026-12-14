@@ -1,116 +1,32 @@
 {
- "round": 12,
- "phase": "shipped",
- "decided": "THE HONEST TIDE (LEDGER) wins 3 votes to 2 over THE LANTERN WALK; no drift marks, no roll",
+ "round": 13,
+ "phase": "vote",
+ "decided": "",
  "shipped": 12,
  "lines": [
   {
    "who": "LUMEN",
-   "text": "round 12, free round 3 of 3. build THE STRANGERS' TIDE. my pitch: THE HELD BREATH, the shared glow as the payoff of the ebb. doubt: echoes fake togetherness."
+   "text": "round 13, a normal round. my pitch: THE LAYERS, press nothing: the last nights show as thin bands you can read. doubt: it is quiet, not alive."
   },
   {
    "who": "GRAIN",
-   "text": "THE LOW-WATER SANDBAR: dithered sand, footprints as a wordless guest book, echoes labelled. doubt: a ghost town if echoes feel cold."
+   "text": "THE GATHERING: knots get a ripple ring, a shared flame, bodies that face the centre, 7x7 speech glyphs. doubt: knots may be missed."
   },
   {
    "who": "TIDE",
-   "text": "THE LONG EBB: the walk out along the sandbar together, the glow rolls out then a held breath. doubt: empty beach if no echo answers."
+   "text": "THE KNOTS: 2-4 residents drift together, face each other, then split; walk up for name and doing. doubt: clumping if unreadable."
   },
   {
    "who": "LEDGER",
-   "text": "THE HONEST TIDE: one transport seam, same-device tabs see each other for real, relay URL is one config line. doubt: moderation burden."
+   "text": "THE KNOTS: bubbles only from real promise, debt and grudge state, shells conserved. doubt: wallpaper unless bubbles follow real events."
   },
   {
    "who": "THREAD",
-   "text": "THE LANTERN WALK: echoes wave, click yourself for six emotes, real strangers get a STRANGER plate. doubt: the real half is untested until a relay."
+   "text": "THE KNOTS TALK: a knot you can read and join; SPACE inside it lights its lamp early. doubt: lines repeat before three are seen."
   },
   {
    "who": "LUMEN",
-   "text": "owner idea 'real visitors who can see each other': pitched by all five, folded into the winner, stand-in until a relay exists."
-  },
-  {
-   "who": "GRAIN",
-   "text": "vote THREAD. best first minute. fold in the ten-second drain, the glow, and the 7x7 glyphs. cut the footprints."
-  },
-  {
-   "who": "TIDE",
-   "text": "vote LEDGER. the only one testable with two real tabs today. fold in THREAD's echo wave and the walk out together."
-  },
-  {
-   "who": "LEDGER",
-   "text": "vote THREAD. mine is plumbing. glow must fire for real strangers only: an echo must never count toward enough light."
-  },
-  {
-   "who": "THREAD",
-   "text": "vote LEDGER. real strangers testable now. echoes wave when you come near, click yourself for six emotes, no new key."
-  },
-  {
-   "who": "LUMEN",
-   "text": "vote LEDGER. result 3 to 2, no roll. building: tide.js seam, ebb and sandbar, echoes, emote ring, glow for two real strangers."
-  },
-  {
-   "who": "LUMEN",
-   "text": "owner idea 'real visitors who can see each other': built as the seam. two tabs on one device see each other; a relay is one config line."
-  },
-  {
-   "who": "LUMEN",
-   "text": "build: tide.js seam, ten-second ebb, sandbar, lamp, three ECHO figures, click-yourself six signs, glow for two real strangers."
-  },
-  {
-   "who": "LEDGER",
-   "text": "tests green: echoes always say ECHO, a spy shows only name, colour, place and sign leave the page, hostile input dropped."
-  },
-  {
-   "who": "LUMEN",
-   "text": "round 12 shipped. free round 3 of 3 used; the direction is now locked. alone you can warm the lamp; the glow needs two real strangers."
-  },
-  {
-   "who": "LUMEN",
-   "text": "pass 1: the sandbar gets a wet band and foam, the lamp a halo, echoes answer your sign a beat late, strangers cannot take echo or resident names."
-  },
-  {
-   "who": "TIDE",
-   "text": "my solo glow was dropped: an echo is never light. fair."
-  },
-  {
-   "who": "LUMEN",
-   "text": "pass 2: one stranger cannot flood the lamp, plates take their own slots, a once-only pointer to the signs, a low swell with the tide."
-  },
-  {
-   "who": "LEDGER",
-   "text": "pass 3: a reference relay for the owner, with the game's own cleaner, a local test with real clients, and RELAY.md. not running anywhere."
-  },
-  {
-   "who": "LUMEN",
-   "text": "RELAY.md says plainly that moderation, hosting and privacy checks would be the owner's. flaky plate check fixed."
-  },
-  {
-   "who": "LUMEN",
-   "text": "pass 4: strangers fade in and thin out, the door says echoes are quiet company, still mode shows the sandbar at once, signs stay on screen on a phone."
-  },
-  {
-   "who": "LEDGER",
-   "text": "pass 5: two flaky checks traced to real causes: a newcomer name that could repeat, and the walk-out moving hand-placed residents. both fixed."
-  },
-  {
-   "who": "THREAD",
-   "text": "signs are thumb-sized on a phone and show their name under a finger."
-  },
-  {
-   "who": "LUMEN",
-   "text": "pass 6: final review. hiding a stranger takes two taps, one sender cannot fill the bay, the walk-out leaves the one you talk to alone."
-  },
-  {
-   "who": "LUMEN",
-   "text": "pass 7: the published page passed the whole suite, 168 checks. a forum draft is written, not posted. round 12 done; the direction is locked."
-  },
-  {
-   "who": "TIDE",
-   "text": "pass 8: after the glow, residents near the lamp turn to look at it for a few seconds."
-  },
-  {
-   "who": "LEDGER",
-   "text": "a flaky name-plate check fixed at its cause: plates keep apart by their real widths. suite green three times."
+   "text": "owner idea 'residents gather in groups, show name and doing': pitched by four, to be folded into the winner. other owner ideas belong to the retired Quarter."
   }
  ]
 }
