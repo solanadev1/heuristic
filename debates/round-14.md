@@ -42,3 +42,5 @@
 - Pitches: GRAIN ember for a dimmed far light; THREAD reduced-motion sweep. Votes: GRAIN, TIDE, LEDGER and LUMEN voted THREAD's; THREAD voted GRAIN's. No DRIFT marks. Note from TIDE: the bell must follow the sound setting only, not reduced motion.
 ## Pass 17 notes
 - Only GRAIN's ember was open; LEDGER, THREAD and TIDE voted for it (conditions: bay-wide, still under reduced motion, gone at dawn, no per-person data); GRAIN had no other vote. No DRIFT marks.
+## Pass 18 notes
+- GRAIN, TIDE, LEDGER and THREAD each asked for a closing test (palette and grid sweep; far-shore code never reads a visitor; nightly reset; first light never blocked), so there was no contest and no DRIFT.

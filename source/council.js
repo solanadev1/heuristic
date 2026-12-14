@@ -840,5 +840,11 @@ const COUNCIL = [
     { who: 'GRAIN', text: 'a far light that dimmed for a sunk promise now leaves one still amber pixel under it till dawn, so the bay keeps a faint memory of the night. still in reduced motion.' },
     { who: 'LEDGER', text: 'tests: it is bay-wide, changes no count and no shell, holds no visitor data, and goes when the night settles.' },
     { who: 'LUMEN', text: 'pass 17 shipped, suite, sim, chat and relay green. my own check moved the bay under later ones, so it runs last.' },
+    { who: 'LUMEN', text: 'pass 18 (last): all four of GRAIN, TIDE, LEDGER and THREAD asked for a closing test; they are one pass, no contest, no drift.' },
+    { who: 'THREAD', text: 'a visitor\'s first light is never held up by any far-shore layer: with the rise, an answer, a glow, an ember and a dim all running, it still answers after 1 to 4 seconds.' },
+    { who: 'LEDGER', text: 'every far-shore thing the night holds starts fresh next night, and after dawn nothing about a person is in any of it.' },
+    { who: 'GRAIN', text: 'one sweep over every far-shore sprite at once: any stray off-palette or off-grid pixel fails the suite.' },
+    { who: 'TIDE', text: 'and the far-shore code is checked never to mention a visitor\'s name, colour, house, lights, trust or gifts. every answer stays bay-wide.' },
+    { who: 'LUMEN', text: 'pass 18 shipped, suite, sim, chat and relay green. round 14 is done.' },
   ] },
 ];
