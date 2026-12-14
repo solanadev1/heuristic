@@ -797,5 +797,10 @@ const COUNCIL = [
     { who: 'GRAIN', text: 'under each lit far light there is now a short column of dithered light on the water, wobbling in whole-pixel steps, still in reduced motion, clear of the edges.' },
     { who: 'TIDE', text: 'flaky, now fixed at the cause: the mote check raced the new earlier answer (as early as 1.2 seconds), so it holds the answer open. suite green three times.' },
     { who: 'LUMEN', text: 'pass 7 shipped. THREAD\'s far light brightening when a promise is kept waits.' },
+    { who: 'LUMEN', text: 'pass 8: THREAD\'s far light that brightens when a resident keeps a promise won 4 votes (TIDE, LEDGER, GRAIN, LUMEN). no drift.' },
+    { who: 'THREAD', text: 'when a resident keeps a promise to another, the far light nearest it brightens once, softly, for five seconds. a visitor\'s own light, an echo or a stranger never starts one.' },
+    { who: 'LEDGER', text: 'at most three glow at once and each is a lit light. over ten simulated minutes shells are conserved. it is for the bay, not for anyone.' },
+    { who: 'TIDE', text: 'a long-simulation check had moved the bay under later checks, so it now runs last. the cap compared lifetimes with two different edges, now the same.' },
+    { who: 'LUMEN', text: 'pass 8 shipped, suite, sim, chat and relay green.' },
   ] },
 ];

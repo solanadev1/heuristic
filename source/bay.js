@@ -285,7 +285,7 @@
     const roll = live();
     if (roll < .42) { o.conn = clamp(o.conn + .1, 0, 1); r.conn = clamp(r.conn + .04, 0, 1); note(`${r.name} wrote to ${o.name}`); }
     else if (roll < .72) {   // a promise, kept or broken
-      if (live() < r.rel) { addLamp(r.x, r.y - 2, r.id, o.id); o.conn = clamp(o.conn + .14, 0, 1); loud(r.name, `kept a promise to ${o.name}. a lamp on the water`); }
+      if (live() < r.rel) { addLamp(r.x, r.y - 2, r.id, o.id); farGlow(r.x); o.conn = clamp(o.conn + .14, 0, 1); loud(r.name, `kept a promise to ${o.name}. a lamp on the water`); }
       else { world.rings.push({ x: r.x, y: r.y + 3, a: r.id, b: o.id, t: clock }); world.broke++; dimFar(); o.conn = clamp(o.conn - .08, 0, 1); if (o.grudge == null) o.grudge = r.id; loud(r.name, `broke a promise to ${o.name}. a dark ring sinks`); }
     } else if (roll < .86) {   // a loan, a story
       const amt = 1 + Math.floor(live() * 2);
@@ -327,6 +327,7 @@
     for (let i = blooms.length - 1; i >= 0; i--) if (clock - blooms[i].t0 > 3) blooms.splice(i, 1);
     for (let i = motes.length - 1; i >= 0; i--) if (clock >= motes[i].p.at) motes.splice(i, 1);
     for (let i = farAns.length - 1; i >= 0; i--) if (clock - farAns[i].t0 > FAR_LIFE) farAns.splice(i, 1);
+    for (let i = glows.length - 1; i >= 0; i--) if (clock - glows[i].t0 >= GLOW_LIFE) glows.splice(i, 1);
     if (me.pending && clock >= me.pending.at) { const p = me.pending; me.pending = null; answerLight(p); }
     if (me.pending2 && clock >= me.pending2.at) { const p = me.pending2; me.pending2 = null; talkReply = { text: reply(p.r, p.key) }; me.trust[p.r.id] = (me.trust[p.r.id] || 0) + .5; p.r.conn = clamp(p.r.conn + .06, 0, 1); if (talkTo === p.r) renderTalk(); unlock('gift', 'THEY ANSWERED. PRESS G TO GIVE A SHELL, OR USE THE BUTTON'); }
     for (const r of world.residents) {
@@ -490,8 +491,17 @@
   }
   const FAR_EDGE = 14;   // the path and its flare keep 14 native pixels clear of both canvas edges, so on a 390 px phone no part of them runs under the edge or the panels
   const pc = (c, x, y, w = 1, h = 1) => { if (x < FAR_EDGE || x + w > CW - FAR_EDGE) return false; pn(c, x, y, w, h); return true; };   // every far-shore pixel goes through here: whole native pixels, palette colours, clear of the edge
+  // when a resident keeps a promise the far light nearest it brightens once, softly, for a few seconds. It comes only from that real event (a visitor's own light, an echo or a stranger never starts one),
+  // it is for the bay, not for anyone, and at most three glow at once.
+  const glows = [], GLOW_LIFE = 5;
+  function farGlow(x) {
+    const tx = n2(x), live3 = glows.filter(g2 => clock - g2.t0 < GLOW_LIFE); if (live3.length >= 3) return;
+    const i = Array.from({ length: farLit() }, (_, k) => k).filter(k => !live3.some(g2 => g2.i === k)).sort((a, b) => Math.abs(farLights[a][0] - tx) - Math.abs(farLights[b][0] - tx))[0];
+    if (i != null) glows.push({ i, t0: clock });
+  }
   const farFade = a => { const age = clock - a.t0; return age < 0 || age > FAR_LIFE ? 0 : age < 1 ? age : Math.max(0, 1 - (age - 1) / (FAR_LIFE - 1)); };
-  function drawFarFlares(t) {   // over the far lights: a white core and a small gold cross that breathes out
+  function drawFarFlares(t) {
+    for (const q of glows) { const f = clock - q.t0, k = f < 1 ? f : Math.max(0, 1 - (f - 1) / (GLOW_LIFE - 1)); if (k <= 0) continue; const [x, y] = farXY(q.i); pc(k > .5 ? GOLD : AMBER, x - 1, y - 1, 3, 3); if (k > .3) pc(WHITE, x, y, 1, 1); }   // a soft rise: a small gold block, a white heart   // over the far lights: a white core and a small gold cross that breathes out
     for (const a of farAns) { const f = farFade(a); if (f <= 0) continue; const [x, y] = farXY(a.i), r = STILL ? 3 : 2 + Math.round((1 - Math.abs(Math.sin(t * 2.2 + a.i))) * 2);
       pc(WHITE, x - 1, y - 1, 3, 3); if (f > .25) { pc(GOLD, x - r, y, r * 2 + 1, 1); pc(GOLD, x, y - r, 1, r * 2 + 1); } if (f > .6) pc(AMBER, x - r - 2, y, 1, 1), pc(AMBER, x + r + 2, y, 1, 1); }
   }
@@ -777,5 +787,5 @@
   $('feed').innerHTML = ''; world.events.length = 0; renderMorning();
   const saved = load(); if (saved) enter(saved);
   requestAnimationFrame(frame);
-  window.bay = { farReflections, answerDelay, snd, bells, bellHz, farLightCol, dawnK, pc, FAR_EDGE, dimFar, farDimmed, farAns, farLit, farXY, farAnswer, FAR_LIFE, drawWater, makeKnot, knotOf, doing, spareName, tide, link, echoes, strangers, doEmote, warmBy, LAMP, GLYPH, SIGN_TEXT, drawEmote, drawSand, mykey, lampAt, flameImg, HOUSEART, BODY2, say, newCol, mouseAt: (x, y) => { mouse = { x, y }; }, tint, PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, RESCOL, RESERVED, BODY, labOf: hexToLab, dE, shade, bodyImg, drawFigure, HKINDS, drawBayFrame, motes, blooms, drawHouse, takeShell, BASKET, dive, snd, setMute, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
+  window.bay = { glows, farGlow, farReflections, answerDelay, snd, bells, bellHz, farLightCol, dawnK, pc, FAR_EDGE, dimFar, farDimmed, farAns, farLit, farXY, farAnswer, FAR_LIFE, drawWater, makeKnot, knotOf, doing, spareName, tide, link, echoes, strangers, doEmote, warmBy, LAMP, GLYPH, SIGN_TEXT, drawEmote, drawSand, mykey, lampAt, flameImg, HOUSEART, BODY2, say, newCol, mouseAt: (x, y) => { mouse = { x, y }; }, tint, PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, RESCOL, RESERVED, BODY, labOf: hexToLab, dE, shade, bodyImg, drawFigure, HKINDS, drawBayFrame, motes, blooms, drawHouse, takeShell, BASKET, dive, snd, setMute, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
 })();
