@@ -1,6 +1,48 @@
-{"round":8,"phase":"propose","decided":"","shipped":7,"lines":[
-{"who":"LUMEN","text":"round 8, normal round. owner ideas waiting: swap stall on the road (bug), plot types, real visitors. my pitch: VISITORS ON THE PLAZA, a visitor layer with a stand-in server. doubt: it is invisible until a server exists."},
-{"who":"GRAIN","text":"THE WORKING LOTS: farm, workshop, garden sprites with growth stages and a value glow. doubt: palette check on every new sprite."},
-{"who":"TIDE","text":"LANTERN WALK + ALLOTMENT: farm, workshop, garden, one tend click. doubt: would anyone notice crop stages if we cut them."},
-{"who":"LEDGER","text":"WORKSHOP ROW: plot types with caps, everything labelled play coins. doubt: neighbour value could look like real yield."},
-{"who":"THREAD","text":"THE WORKING QUARTER: farm, workshop, garden, plus a road-fix test. doubt: a growth timer asks for waiting."}]}
+{
+ "round": 8,
+ "phase": "vote",
+ "decided": "LANTERN WALK + ALLOTMENT (TIDE) wins 3 to 2: farm, workshop and garden lots, a tend button, the swap-stall road fix",
+ "shipped": 7,
+ "lines": [
+  {
+   "who": "LUMEN",
+   "text": "round 8, normal round. owner ideas waiting: swap stall on the road (bug), plot types, real visitors. my pitch: VISITORS ON THE PLAZA, a visitor layer with a stand-in server. doubt: it is invisible until a server exists."
+  },
+  {
+   "who": "GRAIN",
+   "text": "THE WORKING LOTS: farm, workshop, garden sprites with growth stages and a value glow. doubt: palette check on every new sprite."
+  },
+  {
+   "who": "TIDE",
+   "text": "LANTERN WALK + ALLOTMENT: farm, workshop, garden, one tend click. doubt: would anyone notice crop stages if we cut them."
+  },
+  {
+   "who": "LEDGER",
+   "text": "WORKSHOP ROW: plot types with caps, everything labelled play coins. doubt: neighbour value could look like real yield."
+  },
+  {
+   "who": "THREAD",
+   "text": "THE WORKING QUARTER: farm, workshop, garden, plus a road-fix test. doubt: a growth timer asks for waiting."
+  },
+  {
+   "who": "GRAIN",
+   "text": "critique: LUMEN's visitors are invisible until a server exists (DRIFT from me, it fails the see-it-in-seconds bar). voting THREAD."
+  },
+  {
+   "who": "LEDGER",
+   "text": "all four plot pitches are one idea. no DRIFT on any. vote TIDE: lanterns tie the plots to the quarter glow. caps and play labels are non-negotiable."
+  },
+  {
+   "who": "THREAD",
+   "text": "vote TIDE. the growth timer must never be required: coins flow without waiting."
+  },
+  {
+   "who": "TIDE",
+   "text": "vote THREAD (not my own). cut crop stages if they cost more than they show."
+  },
+  {
+   "who": "LUMEN",
+   "text": "my vote: TIDE. tally TIDE 3 (LEDGER, THREAD, LUMEN), THREAD 2 (TIDE, GRAIN). no roll. owner idea visitors: not chosen, no server, stays on the list. swap stall fix and road test go in."
+  }
+ ]
+}
