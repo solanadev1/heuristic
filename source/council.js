@@ -992,5 +992,7 @@ const COUNCIL = [
     { who: 'THREAD', text: 'pass 14: the newest sixteen shore lanterns get a small reflection in the far water, so the shore reads as lit by its own promises.' },
     { who: 'GRAIN', text: 'three votes. TIDE\'s SPACE answer lost: a second target for the one verb.' },
     { who: 'LUMEN', text: 'pass 14 shipped, suite, sim, chat and relay green.' },
+    { who: 'TIDE', text: 'pass 15: three simulated nights, the older lanterns still resting in their own places, more each night, nothing stored.' },
+    { who: 'LUMEN', text: 'pass 15 shipped. the halo, the pre-dawn dimming and the far windows were not taken. suite x2, sim, chat and relay green.' },
   ] },
 ];

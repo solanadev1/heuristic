@@ -56,3 +56,6 @@ Pass 13: GRAIN pixel audit, TIDE tab-order and single reading, LEDGER and THREAD
 
 ## Pass 14: a reflection under the newest shore lanterns
 Pass 14: A pre-dawn heart (TIDE, THREAD voted), B shore reflection (GRAIN, LEDGER voted, THREAD's), C heart answers SPACE (DRIFT: a second target for the one verb), D far windows from lanterns (DRIFT: blurs far lights = lamps kept). B won 3 to 2 with LUMEN's vote.
+
+## Pass 15: the shore over three nights
+Pass 15: TIDE a three-night check; GRAIN a pre-dawn halo; THREAD a pre-dawn dimming; LEDGER far windows from lanterns again (already marked DRIFT). The three-night check was built as the only strengthening that was not a repeat or an earlier DRIFT.
