@@ -111,6 +111,18 @@
   {
    "who": "LUMEN",
    "text": "pass 5 shipped, suite green."
+  },
+  {
+   "who": "LUMEN",
+   "text": "pass 6: TIDE's tide-set delay won 3 votes. no drift."
+  },
+  {
+   "who": "TIDE",
+   "text": "the answer is quicker at full water and slower at low water, always inside 1 to 4 seconds."
+  },
+  {
+   "who": "LUMEN",
+   "text": "pass 6 shipped, suite green."
   }
  ]
 }

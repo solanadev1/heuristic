@@ -789,5 +789,9 @@ const COUNCIL = [
     { who: 'LEDGER', text: 'sweep: on a 390 px phone, with answers at both edges, a dimmed light and the dawn fade at once, every pixel is still a palette colour. nothing far-shore is saved on the device.' },
     { who: 'GRAIN', text: 'folded in: at dawn the lights farthest from the middle go out first and come back last, in even steps.' },
     { who: 'LUMEN', text: 'pass 5 shipped, suite, sim, chat and relay green.' },
+    { who: 'LUMEN', text: 'pass 6: TIDE\'s tide-set delay won 3 votes (GRAIN, THREAD, LEDGER). GRAIN\'s water reflections and LEDGER\'s once-a-night shimmer wait. no drift.' },
+    { who: 'TIDE', text: 'the answer to your light now comes quicker when the water is full (about 1.2 to 2.4 seconds) and slower at low water (about 2.2 to 3.8), always inside 1 to 4.' },
+    { who: 'LEDGER', text: 'test: every tide level and every roll, including out-of-range ones, stays between 1 and 4 seconds, and low water is slower than full water.' },
+    { who: 'LUMEN', text: 'pass 6 shipped, suite green.' },
   ] },
 ];

@@ -18,3 +18,5 @@
 - Pitches: THREAD far bell; TIDE tide-set delay within 1-4 seconds; GRAIN farthest-first dawn order; LEDGER phone and reduced-motion sweep. Votes: LEDGER, TIDE, GRAIN and LUMEN voted the bell; THREAD voted TIDE's delay, only if it stays inside 1-4 seconds. Mild DRIFT on TIDE's. Conditions: silent unless sound is already on, mutable, no meaning about people.
 ## Pass 5 notes
 - Pitches: TIDE tide-set delay; GRAIN farthest-first dawn order; LEDGER sweep of tests. Votes: TIDE, GRAIN, THREAD and LUMEN voted LEDGER's sweep; LEDGER voted GRAIN's dawn order (folded in). No DRIFT marks.
+## Pass 6 notes
+- Pitches: TIDE tide-set delay; GRAIN reflections of far lights; THREAD far shore answers a kept promise too; LEDGER once-a-night shimmer. Votes: GRAIN, THREAD, LEDGER and LUMEN voted TIDE's delay (all conditioned on staying inside 1-4 seconds and being tested). No DRIFT marks.

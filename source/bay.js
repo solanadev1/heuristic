@@ -191,6 +191,9 @@
   let hintT = 0; const hint = (t, s = 6) => { const h = $('hint'); if (!t) { h.hidden = true; return; } h.textContent = t; h.hidden = false; hintT = clock + s; };
 
   // ---- light: the only thing that can be made, and only by keeping a promise ----
+  // the answer comes a beat late, and the tide sets the beat: quicker when the water is full (about 1.2 to 2.4 seconds), slower at low water when the bay holds its breath (about 2.2 to 3.8).
+  // It is always between 1 and 4 seconds, whatever the tide, so a first light is never left waiting.
+  const answerDelay = u => clamp(1.2 + tide.lvl * 1 + clamp(u, 0, 1) * (1.2 + tide.lvl * .4), 1, 4);
   const addLamp = (x, y, by, to, col) => { world.lamps.push({ x, y, born: clock, by, to, col: col != null ? col : R(by) ? R(by).col : -1 }); if (world.lamps.length > 400) world.lamps.shift(); world.kept++; };
   const near = (x, y, r, list) => { let b = null, bd = r; for (const o of list) { const d = Math.hypot(o.x - x, o.y - y); if (d < bd) { bd = d; b = o; } } return b; };
   const BASKET = { x: 296, y: 164 };
@@ -215,7 +218,7 @@
     if (!ring && !res) { hint('MOVE NEAR SOMEONE, THEN GIVE LIGHT', 4); return; }
     soundStart(); tone(440, 1.4); me.cd = clock + 5; me.firstLight = me.lights === 0; me.lights++; me.mote0 = { x: me.x, y: me.y - 4, t: clock };
     if (ring) { ring.fixed = true; world.repaired++; const a = R(ring.a), b = R(ring.b); if (a.alive) a.conn = clamp(a.conn + .2, 0, 1); if (b.alive) b.conn = clamp(b.conn + .2, 0, 1); if (ring.a + ring.b === 1 && !me.mended) me.mendAt = clock + 8; ring.answer = clock + 1.5 + live() * 2; ring.by = a.alive ? a : b; me.trust[ring.by.id] = (me.trust[ring.by.id] || 0) + 2; me.pending = { r: ring.by, at: ring.answer, ring }; }
-    else { res.flick = 1; me.trust[res.id] = (me.trust[res.id] || 0) + 1; me.pending = { r: res, at: clock + 2 + live() * 1.9 }; }   // the flicker is now; the answer comes a beat late (under four seconds)
+    else { res.flick = 1; me.trust[res.id] = (me.trust[res.id] || 0) + 1; me.pending = { r: res, at: clock + answerDelay(live()) }; }   // the flicker is now; the answer comes a beat late (under four seconds)
     const p = me.pending; motes.push({ x0: me.x, y0: me.y - 4, p, t0: clock });
     save();
   }
@@ -763,5 +766,5 @@
   $('feed').innerHTML = ''; world.events.length = 0; renderMorning();
   const saved = load(); if (saved) enter(saved);
   requestAnimationFrame(frame);
-  window.bay = { snd, bells, bellHz, farLightCol, dawnK, pc, FAR_EDGE, dimFar, farDimmed, farAns, farLit, farXY, farAnswer, FAR_LIFE, drawWater, makeKnot, knotOf, doing, spareName, tide, link, echoes, strangers, doEmote, warmBy, LAMP, GLYPH, SIGN_TEXT, drawEmote, drawSand, mykey, lampAt, flameImg, HOUSEART, BODY2, say, newCol, mouseAt: (x, y) => { mouse = { x, y }; }, tint, PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, RESCOL, RESERVED, BODY, labOf: hexToLab, dE, shade, bodyImg, drawFigure, HKINDS, drawBayFrame, motes, blooms, drawHouse, takeShell, BASKET, dive, snd, setMute, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
+  window.bay = { answerDelay, snd, bells, bellHz, farLightCol, dawnK, pc, FAR_EDGE, dimFar, farDimmed, farAns, farLit, farXY, farAnswer, FAR_LIFE, drawWater, makeKnot, knotOf, doing, spareName, tide, link, echoes, strangers, doEmote, warmBy, LAMP, GLYPH, SIGN_TEXT, drawEmote, drawSand, mykey, lampAt, flameImg, HOUSEART, BODY2, say, newCol, mouseAt: (x, y) => { mouse = { x, y }; }, tint, PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, RESCOL, RESERVED, BODY, labOf: hexToLab, dE, shade, bodyImg, drawFigure, HKINDS, drawBayFrame, motes, blooms, drawHouse, takeShell, BASKET, dive, snd, setMute, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
 })();
