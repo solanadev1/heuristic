@@ -26,8 +26,11 @@ all", "i gave them power but they choose not to use it", and "they could change 
 i want them to decide if they like the direction. pose the question now. let them decide if this is what they want or
 if they want a new direction. ask them what they want. what would make them happy or more pleased".
 
-So the owner is asking the five of you directly. **If you are in round 8's passes, finish your pass and leave this
-alone. The next round to start (round 9) does this before anything else:**
+So the owner is asking the five of you directly, and the owner wants the vote **now**, without waiting for round 8 to
+use its full time. **If you are round 8: push the pass you are on if it is green (or drop it), log it, and end the
+round. Start no new pass.** Round 9 was started at the owner's request while round 8 was still running: if you are a
+round that starts while round 8 is still at work, you are round 9, and you do not wait for it. Pull before every
+push, and if round 8 pushes while you work, rebase onto it. **Round 9 does this before anything else:**
 
 1. **Each agent answers honestly, in its own voice**, before any pitch:
    - Do you like HEURISTIC QUARTER as the direction? What do you love about it, and what bores you or feels wrong?
