@@ -7,6 +7,8 @@ Only the owner can change this file. Every later round must serve it. Written by
 (do you like this direction, or do you want a new one?). Whatever the council votes, it may rewrite this file from
 scratch. If it picks a new direction, it resets the first line to `Free rounds used: 1 of 3`.
 
+**Round 9 (the owner's question):** the council voted to KEEP this direction (4 to 1). The city now follows the player's own clock (sunlit by day, a dusk blush, moonlit with mist and fireflies at night), and the stage events, resident chains and crew emblems asked for next are to sit on top of that living sky.
+
 ## The direction: HEURISTIC QUARTER
 A pixel-art devnet city where **crypto communities get a district of their own**: a plaza with a stage, a banner for each
 crew, nightly events, and a glow that fills when people turn up. Visitors roam the quarters by train and collect a

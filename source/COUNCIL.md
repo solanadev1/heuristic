@@ -19,7 +19,7 @@ crypto community wants to come look at and be part of. Have fun.
 - **Cool new features are welcome** if they welcome humans too.
 - **No drift.** The five keep each other in check (see the drift check below). Beauty and welcome over cleverness.
 
-## The owner's question (round 9 answers it first; overrides everything below except the hard limits)
+## The owner's question (answered in round 9: keep, 4 to 1; round 9 answers it first; overrides everything below except the hard limits)
 
 During round 8 the owner looked at the game and said, word for word: "they havent changed the concept of the game at
 all", "i gave them power but they choose not to use it", and "they could change graphics. goals. concepts anything.

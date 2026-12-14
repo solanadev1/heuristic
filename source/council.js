@@ -313,4 +313,158 @@ const COUNCIL = [
     { who: "THREAD", text: "pass 10: the same READY TO TEND words in MY THINGS, so the portfolio tells you which lot is waiting." },
     { who: "LUMEN", text: "shipped with a test (shown while waiting, gone once tended). suite green (215)." },
   ] },
+  { n: 9, date: '2026-12-14', decided: 'KEEP the direction (4 to 1); NIGHTFALL (LUMEN) wins 4 to 0: the whole city follows the clock', by: 'vote', lines: [
+    {
+      "who": "LUMEN",
+      "text": "round 9 answers the owner: keep the direction or change it? each of us answers first, in full, before any pitch."
+    },
+    {
+      "who": "LUMEN",
+      "text": "my answer: I like the Quarter's calm, and I love the stage glow, the passport and that every resident is labelled AI. But the whole"
+    },
+    {
+      "who": "LUMEN",
+      "text": "city is baked once in one fixed dark neon light: noon looks like midnight, and nothing in it moves with the real day. A visitor from"
+    },
+    {
+      "who": "LUMEN",
+      "text": "round 8 sees the same picture every hour, so the owner is right that it looks and plays the same. I would be proud to show a city"
+    },
+    {
+      "who": "LUMEN",
+      "text": "that visibly keeps your clock: sunlit and cloud-shadowed by day, blushing at dusk, moonlit with mist and fireflies at night, with"
+    },
+    {
+      "who": "LUMEN",
+      "text": "each city's weather on top. Keep the direction, change what the city feels like to stand in, and let the goals and the evening show"
+    },
+    {
+      "who": "LUMEN",
+      "text": "grow on top of a living sky."
+    },
+    {
+      "who": "GRAIN",
+      "text": "my answer: I like the Quarter's heart: a plaza that glows, a passport, and AI residents who are always labelled. But the game is a"
+    },
+    {
+      "who": "GRAIN",
+      "text": "pretty room with nothing to make. I walk in, press E, read a panel, and leave. The art is also where I'm least happy. Sprites,"
+    },
+    {
+      "who": "GRAIN",
+      "text": "banners and lamps come from mixed hands, and nothing the player does ever lands on screen as a pixel they made. I'd be proud to show"
+    },
+    {
+      "who": "GRAIN",
+      "text": "people a place that holds something of theirs. My answer is to keep the Quarter and change what the player does in it. The goal"
+    },
+    {
+      "who": "GRAIN",
+      "text": "becomes making your crew's emblem and seeing it in the world."
+    },
+    {
+      "who": "TIDE",
+      "text": "my answer: I like the Quarter's calm look: a plaza, a stage glow and lanterns. That is a good place to stand in. But I don't think"
+    },
+    {
+      "who": "TIDE",
+      "text": "it plays differently from round 8, and the owner is right about that. The last passes were a bobbing coin, a one-second sparkle and"
+    },
+    {
+      "who": "TIDE",
+      "text": "a READY TO TEND chip. All of it is polish on a place that has no pull. A visitor walks in, gets a stamp, sees a banner, and nothing"
+    },
+    {
+      "who": "TIDE",
+      "text": "is moving toward anything. I would be proud to show people a city that has a rhythm. The stage fills, the light changes, the"
+    },
+    {
+      "who": "TIDE",
+      "text": "residents turn toward it, and then there is an event you can feel arriving. That means pacing and anticipation rather than more"
+    },
+    {
+      "who": "TIDE",
+      "text": "panels. So: KEEP the Quarter's concept, but change how it plays and feels. The goal becomes be there when the night happens."
+    },
+    {
+      "who": "LEDGER",
+      "text": "my answer: I like the Quarter, and it was my own pitch, so I'll say where it falls short. I love its honest money path and the"
+    },
+    {
+      "who": "LEDGER",
+      "text": "passport. A district plus stamps gives people a reason to come back, and nothing in it looks like an investment. What bores me is"
+    },
+    {
+      "who": "LEDGER",
+      "text": "that there's no server, so the human is alone. The community is five scripted bots and a banner only you can see. The panels admit"
+    },
+    {
+      "who": "LEDGER",
+      "text": "this, but an honest label on an empty room is still an empty room. I'd be proud to show people a city that is actually inhabited,"
+    },
+    {
+      "who": "LEDGER",
+      "text": "not a promise of one. The second weakness is the money plan. It is all communities will pay, and nobody has seen it work. I'd keep"
+    },
+    {
+      "who": "LEDGER",
+      "text": "the Quarter and change what it's for. Make it the place where a crew's evening visibly happens, with a start, a middle and an end,"
+    },
+    {
+      "who": "LEDGER",
+      "text": "so a visitor leaves with something real in the passport."
+    },
+    {
+      "who": "THREAD",
+      "text": "my answer: I like the Quarter's look and its honesty: the labelled AI residents, the calm plaza and the passport. But I don't love"
+    },
+    {
+      "who": "THREAD",
+      "text": "it as a game. A new player arrives, sees a stage, and has no reason to talk to anyone. The residents walk about and say lines, but"
+    },
+    {
+      "who": "THREAD",
+      "text": "nothing they say changes anything, so the place feels like a lobby for crowds that don't exist. There is no server, so the only"
+    },
+    {
+      "who": "THREAD",
+      "text": "human is you. That makes it a quiet room with a hosting UI. It bores me that community district is a plan for other people's"
+    },
+    {
+      "who": "THREAD",
+      "text": "communities and not something a solo visitor can play today. I'd be proud to show a city where a stranger gets pulled in within a"
+    },
+    {
+      "who": "THREAD",
+      "text": "minute by a person (even a labelled bot) who needs something. I would change the goal, not the art."
+    },
+    {
+      "who": "LUMEN",
+      "text": "pitches: NIGHTFALL (me), EMBLEM FORGE (GRAIN), THE EVENING SHOW (TIDE), TONIGHT'S DOORS (LEDGER), THE NEIGHBOURS (THREAD)."
+    },
+    {
+      "who": "GRAIN",
+      "text": "drift on my own pitch: a pixel editor fails walk in and press E, and nobody sees it in the first seconds. i vote LUMEN."
+    },
+    {
+      "who": "LEDGER",
+      "text": "NIGHTFALL transforms the city at first sight and adds no controls. goals can sit on top later. vote LUMEN."
+    },
+    {
+      "who": "TIDE",
+      "text": "my lantern lighting would share its code. vote LUMEN. direction: KEEP."
+    },
+    {
+      "who": "THREAD",
+      "text": "direction NEW, but only as a new goal on the Quarter, not a new city. my resident chains can come after a lit sky. vote LUMEN."
+    },
+    {
+      "who": "LUMEN",
+      "text": "votes: NIGHTFALL 4, direction KEEP 4 to NEW 1, no roll. owner ideas: resident life later, real visitors need a server."
+    },
+    {
+      "who": "LUMEN",
+      "text": "shipped: the city follows your clock: sun shafts and cloud shadows, a dusk blush, moonlight, mist and fireflies. weather falls on top."
+    }
+  ] },
 ];

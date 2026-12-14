@@ -453,8 +453,9 @@
     'MARKET NIGHT': ['the lanterns make the market', 'play coins only, nothing real here', 'trade a hello for a hello', 'best stalls are on the left'],
   };
   // the hour of day, kept calm: 0 in daylight, 1 deep at night, easing through dusk (17 to 19) and dawn (5 to 7)
-  const nightness = (h = new Date().getHours() + new Date().getMinutes() / 60) => h >= 19 || h < 5 ? 1 : h >= 17 ? (h - 17) / 2 : h < 7 ? 1 - (h - 5) / 2 : 0;
-  const hourWord = () => { const n = nightness(), h = new Date().getHours(); return n >= 1 ? 'NIGHT' : n <= 0 ? 'DAY' : h >= 12 ? 'DUSK' : 'DAWN'; };
+  let hourSet = null; const hourNow = () => hourSet != null ? hourSet : new Date().getHours() + new Date().getMinutes() / 60;
+  const nightness = (h = hourNow()) => h >= 19 || h < 5 ? 1 : h >= 17 ? (h - 17) / 2 : h < 7 ? 1 - (h - 5) / 2 : 0;
+  const hourWord = () => { const n = nightness(), h = Math.floor(hourNow()); return n >= 1 ? 'NIGHT' : n <= 0 ? 'DAY' : h >= 12 ? 'DUSK' : 'DAWN'; };
   const eventNow = () => EVENTS[Math.floor(Date.now() / 36e5) % 3];
   // ---------- the curtain call (round 6): every hour the event ends, and the plaza says so ----------
   // in the last minute of each hour the stage light eases from the event colour to warm white, the banner lamps dim in a ripple
@@ -2477,6 +2478,47 @@
     if (clock % 0.8 < 0.55) dot(you.x, you.y, '#ffffff', 2);
   }
 
+  // ---------- NIGHTFALL (round 9): the sky follows your clock, over the whole city ----------
+  // dawn and dusk blush warm, the day lifts the dark city with sunlight, cloud shadows slide over the streets and long light shafts
+  // lean through them; at night the city turns moonlit, mist drifts low and fireflies (warm motes) wake. rain, embers and snow still fall on top.
+  const DAYC = { neon: '#9fd0ff', sun: '#ffd9a0', frost: '#eaf6ff' }, WARMC = { neon: '#ff7ac8', sun: '#ff8a3a', frost: '#ffb59a' };
+  function skyGrade(n = nightness(), id = 'neon') {
+    const warm = 4 * n * (1 - n), day = 1 - n;
+    return { n, warm, day, dayA: 0.46 * day * day, warmA: 0.34 * warm, moonA: 0.16 * n * n, shade: 0.4 * n, clouds: 0.22 * day, shafts: 0.12 * Math.max(day * day, warm), motes: Math.round(34 * n * n), mist: 0.11 * n, dayC: DAYC[id] || DAYC.neon, warmC: WARMC[id] || WARMC.neon };
+  }
+  let lastGrade = null;
+  function skyPaint(t, w, h) {
+    const g = lastGrade = skyGrade(nightness(), city.id), K = calm ? 0 : t;
+    const wash = (col, a, op) => { if (a < 0.004) return; sky.globalCompositeOperation = op; sky.globalAlpha = a; sky.fillStyle = col; sky.fillRect(0, 0, w, h); };
+    wash(g.dayC, g.dayA, 'screen'); wash(g.warmC, g.warmA, 'screen'); wash('#27439a', g.moonA, 'screen');
+    if (g.shade > 0.004) {   // the corners fall into dark at night
+      const v = sky.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.3, w / 2, h / 2, Math.hypot(w, h) * 0.58);
+      v.addColorStop(0, 'rgba(4,6,20,0)'); v.addColorStop(1, 'rgba(4,6,20,' + g.shade + ')');
+      sky.globalCompositeOperation = 'source-over'; sky.globalAlpha = 1; sky.fillStyle = v; sky.fillRect(0, 0, w, h);
+    }
+    if (g.clouds > 0.01) for (let i = 0; i < 6; i++) {   // soft cloud shadows drifting on the wind
+      const r = 120 + hash(i, 81) * 140, x = mod(hash(i, 82) * (w + 2 * r) + K * (9 + hash(i, 83) * 9), w + 2 * r) - r, y = hash(i, 84) * h + Math.sin(K * 0.05 + i) * 20;
+      const c = sky.createRadialGradient(x, y, 0, x, y, r); c.addColorStop(0, 'rgba(8,14,50,' + g.clouds + ')'); c.addColorStop(1, 'rgba(8,14,50,0)');
+      sky.globalCompositeOperation = 'source-over'; sky.globalAlpha = 1; sky.fillStyle = c; sky.save(); sky.translate(x, y); sky.scale(1.7, 1); sky.translate(-x, -y); sky.fillRect(x - r, y - r, 2 * r, 2 * r); sky.restore();
+    }
+    if (g.shafts > 0.01) for (let i = 0; i < 4; i++) {   // long light shafts leaning across the screen
+      const x = mod(hash(i, 85) * (w + 400) + K * 5, w + 400) - 200, bw = 50 + hash(i, 86) * 70, a = g.shafts * (0.6 + 0.4 * Math.sin(K * 0.4 + i * 2));
+      const L = sky.createLinearGradient(x, 0, x + bw, 0); L.addColorStop(0, 'rgba(255,240,200,0)'); L.addColorStop(0.5, 'rgba(255,240,200,' + a + ')'); L.addColorStop(1, 'rgba(255,240,200,0)');
+      sky.globalCompositeOperation = 'screen'; sky.globalAlpha = 1; sky.fillStyle = L; sky.beginPath(); sky.moveTo(x + h * 0.5, 0); sky.lineTo(x + h * 0.5 + bw, 0); sky.lineTo(x + bw, h); sky.lineTo(x, h); sky.fill();
+    }
+    if (g.mist > 0.01) for (let i = 0; i < 4; i++) {   // low mist at night
+      const y = h * (0.25 + i * 0.2) + Math.sin(K * 0.15 + i * 1.7) * 18, x = mod(hash(i, 87) * w + K * 6, w + 600) - 300;
+      const m = sky.createRadialGradient(x, y, 0, x, y, 260); m.addColorStop(0, 'rgba(120,150,230,' + g.mist + ')'); m.addColorStop(1, 'rgba(120,150,230,0)');
+      sky.globalCompositeOperation = 'screen'; sky.globalAlpha = 1; sky.fillStyle = m; sky.save(); sky.translate(x, y); sky.scale(2.6, 0.5); sky.translate(-x, -y); sky.fillRect(x - 260, y - 260, 520, 520); sky.restore();
+    }
+    sky.globalCompositeOperation = 'lighter';   // fireflies: warm motes that wake with the dark
+    for (let i = 0; i < g.motes; i++) {
+      const x = mod(hash(i, 88) * w + Math.sin(K * 0.5 + i) * 26, w), y = mod(hash(i, 89) * h + Math.cos(K * 0.4 + i * 1.3) * 22, h), a = 0.35 + 0.35 * Math.sin(K * 1.7 + i * 5);
+      sky.globalAlpha = calm ? 0.5 : Math.max(0.05, a); sky.fillStyle = '#ffd97a'; sky.fillRect(x, y, 3, 3); sky.globalAlpha *= 0.3; sky.fillRect(x - 1, y - 1, 5, 5);
+    }
+    sky.globalCompositeOperation = 'source-over'; sky.globalAlpha = 1;
+  }
+
   // ---------- weather over the glass: rain, embers or snow ----------
   const wet = $('rain'), sky = wet.getContext('2d');
   const fit = () => { wet.width = stage.clientWidth; wet.height = stage.clientHeight; };
@@ -2485,6 +2527,7 @@
     const w = wet.width, h = wet.height;
     sky.clearRect(0, 0, w, h);
     if (inside()) return;
+    skyPaint(t, w, h);
     if (city.sky === 'rain') {
       sky.strokeStyle = 'rgba(150,180,255,0.13)'; sky.lineWidth = 1; sky.beginPath();
       for (let i = 0; i < 260; i++) {
@@ -2554,7 +2597,7 @@
   if (me.migrated) log(`update: homes are bought now · your old land, home and vault came back as ${sol(me.migrated)}`, 'gold');
   if (!acct && !fresh) loaded ? log('no wallet yet · PROFILE (P) makes you a devnet one', 'dim') : open({ kind: 'signup', tab: true });
   $('loading').hidden = true;
-  window.play = { sparkling, chipLabel, tendHint, tendHintReset: () => { tendHinted = false; }, cleanLot, BONUS_CAP, ready, TRADES, nameOf, rentOf, bonusOf, lotValue, tended, plotAt, postcardPass, postcardTime, pcTrailOn: () => clock < pcTrail, postcardOn: () => !!pc, postcardHide, postcardShow, pcReset: () => { pcSeen.clear(); }, me, KIT, SKINS, GEAR, TIERS, DECO, CITIES, STORES, people, market, rentOf, near, open, close, keys, travel, ping, pingHome, openChest, lvl, worth, save, homeOf,
+  window.play = { skyGrade, setHour: h => { hourSet = h; }, get grade() { return lastGrade; }, hourNow, sparkling, chipLabel, tendHint, tendHintReset: () => { tendHinted = false; }, cleanLot, BONUS_CAP, ready, TRADES, nameOf, rentOf, bonusOf, lotValue, tended, plotAt, postcardPass, postcardTime, pcTrailOn: () => clock < pcTrail, postcardOn: () => !!pc, postcardHide, postcardShow, pcReset: () => { pcSeen.clear(); }, me, KIT, SKINS, GEAR, TIERS, DECO, CITIES, STORES, people, market, rentOf, near, open, close, keys, travel, ping, pingHome, openChest, lvl, worth, save, homeOf,
     get acct() { return acct; }, get inside() { return inside(); }, get room() { return room; }, council: ROUNDS, get councilLeft() { return councilQ.length; }, hearLive, chat, aiName, greet, liveNow, spoke, get hello() { return hello; }, enterHome, leaveHome, roomAct, sellLot, ask,
     get city() { return city; }, eventNow, choreoNow, stampFxAt: () => stampFx.t0, quarterCaption, get walkTo() { return walkTo; }, get guide() { return guide; }, guideReset: () => { guide = null; guideForce = false; }, guideAgain, guideOn, guideSkip, guideStops, callIn, LANTERN_RAMP, nightShelf, cleanNights, FAREWELL, evLabel, applause, calmSet: v => { calm = v; }, finaleSkew: v => { skew = v === 0 ? baseSkew() : v; }, hereReset: () => { here = ''; lateSaid = ''; }, finaleF, curtainC, lampNow, hourKey, qreset: () => { nextCheer = 0; nextQ = 0; lastShow = null; }, showNow, markerPixel: () => { const [x, y] = P(...city.quarter, 0), k = MAPW / W; return [...mini.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data]; }, folioItems, folioTotals, folioSell, folioSale, folioSellAll, folioUndo, EVENTS, crewInfo, invite, inviteLink, cleanCrew, nextEvent, nightness, hourWord, claimCrew, quarterPath, qstat, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
   requestAnimationFrame(loop);

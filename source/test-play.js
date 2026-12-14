@@ -671,6 +671,14 @@ module.exports = async page => {
   await check('the tend sparkle shows right after a tend, fades out, and never plays under reduced motion', `(() => { const l = { burst: play.clock }; const on = play.sparkling(l), old = play.sparkling({ burst: play.clock - 5 }); play.calmSet(true); const calm = play.sparkling(l); play.calmSet(false); return on && !old && !calm && !play.sparkling({}); })()`);
   await check('MY THINGS says READY TO TEND on a farm that is waiting, and not once it is tended', `(() => { const k = 'l:' + ${JSON.stringify(ka)}, l = play.me.lots[${JSON.stringify(ka)}]; l.tend = 0; const a = play.folioItems().find(o => o.key === k).sub; l.tend = Date.now(); const b = play.folioItems().find(o => o.key === k).sub; l.tend = 0; return /READY TO TEND/.test(a) && !/READY/.test(b); })()`);
   await check('the allotment draws without errors and shows the trade names on the map list', `play.nameOf(play.me.lots[${JSON.stringify(ka)}]) === 'FARM' && play.nameOf(play.me.lots[${JSON.stringify(kb)}]) === 'WORKSHOP'`);
+  // NIGHTFALL (round 9): the sky follows the hour over the whole city
+  await check('the sky grade follows the hour: sunlight and cloud shadow by day, a warm blush at dusk, moonlight, mist and fireflies at night', `(() => { const d = play.skyGrade(play.nightness(12), 'neon'), u = play.skyGrade(play.nightness(18), 'neon'), n = play.skyGrade(play.nightness(23), 'neon');
+    return d.dayA > 0.4 && d.clouds > 0.2 && d.motes === 0 && d.warmA === 0 && u.warmA > 0.3 && u.motes > 0 && n.moonA > 0.1 && n.motes > 20 && n.mist > 0.1 && n.dayA === 0 && n.clouds === 0 && play.skyGrade(0, 'sun').warmC !== play.skyGrade(0, 'frost').warmC; })()`);
+  const lit = async h => { await page.run(`play.setHour(${h})`); await page.sleep(500); return page.run(`(() => { const c = document.getElementById('rain'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 64) if (d[i] > 0) n++; return n; })()`); };
+  const dayPx = await lit(12), nightPx = await lit(23), duskPx = await lit(18);
+  await check('the sky is painted over the city at noon, dusk and midnight, and the live grade matches the hour', `${dayPx} > 500 && ${nightPx} > 500 && ${duskPx} > 500 && play.grade && play.grade.n === 0.5`);
+  await page.run(`play.setHour(null)`);
+  await check('the hour override clears and the real hour comes back', `Math.abs(play.hourNow() - (new Date().getHours() + new Date().getMinutes() / 60)) < 0.05`);
   await check('no page errors', `true`);
   console.log(page.errors.length ? 'ERRORS ' + page.errors.join(' | ') : 'no errors');
   console.log(bad ? `play: ${bad} failed` : 'play ok');

@@ -1,7 +1,7 @@
 {
  "round": 9,
- "phase": "vote",
- "decided": "",
+ "phase": "shipped",
+ "decided": "NIGHTFALL (LUMEN) wins 4 to 0; direction KEEP 4 to 1: the whole city follows the clock",
  "shipped": 0,
  "lines": [
   {
@@ -46,11 +46,11 @@
   },
   {
    "who": "LUMEN",
-   "text": "passes done: ready-to-tend coin and chip, honest ledger line, orchard blossom and fruit, a Frost Peak stall bug caught by a new test, flaky hour-boundary tests fixed. suite green (214)."
+   "text": "building NIGHTFALL: sun shafts, cloud shadows, dusk blush, moonlight, mist and fireflies over the whole city."
   },
   {
    "who": "LUMEN",
-   "text": "last pass shipped: MY THINGS says READY TO TEND too. round 8 done, suite green (215)."
+   "text": "test green (check count in the devlog). shipped: open the game at any hour and the sky matches your clock."
   }
  ]
 }
