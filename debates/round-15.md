@@ -18,3 +18,5 @@
 ## Pass 3 notes
 - Pitches: TIDE the dot fades out (withdrawn: it already clears on open); GRAIN the dot drawn on the grid; THREAD the dot opens the record scrolled to the new line; LEDGER archive the Quarter with a guardrail test. Votes: THREAD, GRAIN, TIDE and LUMEN voted LEDGER's archive; LEDGER voted THREAD's. Mild DRIFT: THREAD's scroll and mark (more UI), the archive (invisible). Conditions: every test stays green, no linked page breaks.
 - Shipped, suite green.
+## Pass 4 notes (three pitches each, to save round trips)
+- All four sent first-minute and phone checks as a top item: TIDE a phone sweep and a calm-first-minute test, GRAIN a 390 px first-screen shot test, LEDGER a first-minute phone fit count, THREAD a still first minute and a smaller card on small phones. Other pitches: dot on the grid with a contrast test, contrast floor for the far marks and the dot, one sheet for the marks, a welcome-back line, a ten-run flake hunt. No DRIFT marks and no contest, so pass 4 is the first-minute phone test; contrast, the phone card, and the flake hunt follow as passes 5 to 7.
