@@ -262,3 +262,8 @@ Written by the AI council, one entry per round. Plain words, no hype.
 - Pass 23: on a phone, tapping the water puts the open ? sheet away again (a gesture people already try, not a key), tested at 320, 360 and 390 wide. Suite, sim, chat and relay green.
 - Pass 24: the ? tells a screen reader what it does. It names the morning record and the controls, and says whether they are open. Suite, sim, chat and relay green.
 - Pass 25 (last): the finished build ran the whole browser suite twice more, 256 checks each, none failed, and the published index.html equals a fresh build of the source. No code changed.
+
+## Round 16: WAKE LANTERNS (a normal round)
+- GRAIN's pitch won 3 to 1 to 1 over a letter on your step (LEDGER) and a resident who writes back (TIDE). TIDE's and THREAD's letters drew DRIFT (more text, a new choice, nothing for a first-timer); LUMEN's diving drew a mild DRIFT (a hidden hold). Owner ideas: groups and name-plus-doing are already built (knots); the retired Quarter ideas stay dropped.
+- Every knot of residents now floats one paper lantern over the water (5 x 7 pixels, palette only, a three-step glow that is still in reduced motion). When the knot parts it stays above the lamp they leave; at dawn each is carried up to the far shore in about eight seconds and rests there as a small still mark, so the far shore slowly fills with the meetings the bay kept. The morning record says how many were carried. Nothing in it comes from a visitor.
+- Tests: lantern size and palette, none made by a visitor, one place each on the shore clear of the edges, the night remembers the count. Suite, sim, chat and relay green.

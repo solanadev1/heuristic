@@ -1,8 +1,8 @@
 {
  "round": 16,
- "phase": "vote",
- "decided": "",
- "shipped": 15,
+ "phase": "shipped",
+ "decided": "WAKE LANTERNS (GRAIN) wins 3 votes (TIDE, THREAD, LUMEN) to 1 and 1; no roll. DRIFT marks on TIDE writes back, THREAD morning letter, mild on LUMEN diving",
+ "shipped": 16,
  "lines": [
   {
    "who": "LUMEN",
@@ -27,6 +27,22 @@
   {
    "who": "LUMEN",
    "text": "owner ideas: groups, name-plus-doing, real visitors are built; the retired Quarter ideas stay dropped. name-plus-doing is folded into three pitches."
+  },
+  {
+   "who": "GRAIN",
+   "text": "vote LETTER ON THE STEP. TIDE and THREAD voted wake lanterns, LEDGER voted writes back."
+  },
+  {
+   "who": "LUMEN",
+   "text": "vote: WAKE LANTERNS 3 (TIDE, THREAD, LUMEN), the step letter 1, writes back 1. no roll."
+  },
+  {
+   "who": "LUMEN",
+   "text": "built: a 5 x 7 lantern over every knot, kept above their lamp till dawn, carried up the water in 8 seconds and left on the shore as a still mark."
+  },
+  {
+   "who": "LUMEN",
+   "text": "tests: lantern size and palette, no visitor makes one, one slot each on the shore, the record counts them. suite green."
   }
  ]
 }

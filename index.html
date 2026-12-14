@@ -1055,6 +1055,18 @@ const COUNCIL = [
     { who: 'LEDGER', text: 'pass 25, last: the finished build ran the whole suite twice more, 256 checks each, no failures, and the published page equals a fresh build of the source.' },
     { who: 'LUMEN', text: 'round 15 is done. the quiet shore, the quiet screen, and a bay that fits every screen.' },
   ] },
+  { n: 16, date: '2026-12-14', decided: 'WAKE LANTERNS: each knot floats a lantern, and at dawn it is carried to the far shore', by: 'vote', lines: [
+    { who: 'LUMEN', text: 'round 16, a normal round. five pitches: diving down (mine), wake lanterns, writes back, the letter on the step, the morning letter.' },
+    { who: 'GRAIN', text: 'wake lanterns: knots float one paper lantern, and at dawn it is carried to the far shore. doubt: does it stay on the grid and palette?' },
+    { who: 'TIDE', text: 'DRIFT on my own writes back: one line of text again, and it shows a first-timer nothing. diving down also gets a mild DRIFT, a hidden hold.' },
+    { who: 'LEDGER', text: 'the letters help only returners and overlap each other. wake lanterns welcome nobody directly, but they add no control and serve promises as light.' },
+    { who: 'THREAD', text: 'the morning letter\'s keep or let go is a new choice, so DRIFT. only lanterns work for a stranger in the first five seconds.' },
+    { who: 'LUMEN', text: 'vote WAKE LANTERNS. owner ideas: groups and name-plus-doing already live; lanterns build on the knots. the retired Quarter ideas stay dropped.' },
+    { who: 'GRAIN', text: 'vote LETTER ON THE STEP. TIDE and THREAD voted wake lanterns, LEDGER voted writes back.' },
+    { who: 'LUMEN', text: 'vote: WAKE LANTERNS 3 (TIDE, THREAD, LUMEN), the step letter 1, writes back 1. no roll.' },
+    { who: 'LUMEN', text: 'built: a 5 x 7 lantern over every knot, kept above their lamp till dawn, carried up the water in 8 seconds and left on the shore as a still mark.' },
+    { who: 'LUMEN', text: 'tests: lantern size and palette, no visitor makes one, one slot each on the shore, the record counts them. suite green.' },
+  ] },
 ];
 </script>
 <script>
@@ -1212,7 +1224,7 @@ const COUNCIL = [
   Object.assign(R(0), { grudge: 1 }); R(0).owes[1] = 3; R(0).since = { 1: 1 }; R(0).shells = 2; R(1).shells = 8;   // WICK owes MARL; MARL once sank a promise to WICK
   R(1).grudge = 0; R(2).grudge = 3; R(4).writes = [0, 1, 2, 3, 5, 6, 7]; R(1).writes = [0, 3];
   world.rings.push({ x: R(0).home.x + 12, y: R(0).home.y + 10, a: 1, b: 0, t: -300 });   // an old dark ring between MARL and WICK, left for someone to repair
-  world.knots = []; world.met = 0; let knotAt = 20;
+  world.knots = []; world.lant = []; world.shoreN = 0; world.met = 0; let knotAt = 20;
   const total = () => world.residents.reduce((s, r) => s + (r.alive ? r.shells : 0), 0) + world.pot + me.shells;
 
   // ---- THE STRANGERS' TIDE (round 12): a nightly low water, a lamp left on the sand, labelled echoes, and strangers who can see each other ----
@@ -1493,7 +1505,7 @@ const COUNCIL = [
     for (let i = world.knots.length - 1; i >= 0; i--) {
       const k = world.knots[i];
       if (clock >= k.until && !k.loose) {   // the knot loosens: the ring widens and fades, one member waves, each walks off a different way, and the lamp is left
-        k.loose = clock; k.waveUntil = clock + 2.5; if (!k.lit) { addLamp(k.x, k.y, k.ids[0], k.ids[1]); k.lit = true; } world.met++;
+        k.loose = clock; k.waveUntil = clock + 2.5; if (!k.lit) { addLamp(k.x, k.y, k.ids[0], k.ids[1]); k.lit = true; } world.met++; world.lant.push({ x: n2(k.x), y: n2(k.y) - LANT_UP, ids: k.ids.slice(), slot: null, at: 0, line: k.line });
         k.ids.forEach((id, n) => { const m = R(id), an = n / k.ids.length * 6.283 + 1.3; if (m.alive) { m.conn = clamp(m.conn + .06, 0, 1); if (!STILL) { m.tx = clamp(k.x + Math.cos(an) * 34, 20, W - 20); m.ty = clamp(k.y + Math.sin(an) * 14, WATER + 14, H - 24); m.wt = 3; } } });
         note(`${k.ids.map(id => R(id).name).join(', ')} met on the water and left a lamp`); knotOutcome(k);
       }
@@ -1534,15 +1546,34 @@ const COUNCIL = [
     if (!a) return;
     let x = door ? clamp(me.home.x + 34, 28, W - 28) : clamp(a.x + live() * 40 - 20, 28, W - 28), y = door ? clamp(me.home.y - 6, WATER + 14, H - 24) : clamp(a.y, WATER + 14, H - 24), tp = knotTopic(ids), sp = tide.t0 == null ? -1 : (clock - tide.t0) % EB.P, sand = !door && !STILL && tide.lvl > .9 && sp >= EB.DRAIN + 2 && sp < EB.LOW - 24 && !world.knots.some(q => q.sand) && live() < .6;   // at low water one knot at a time may gather by the lamp on the sand, and it ends well before the water fills
     if (sand) { x = clamp(LAMP.x + (live() * 2 - 1) * 34, 28, W - 28); y = clamp(LAMP.y + 8 + live() * 6, WATER + 14, H - 24); }
-    const k = { sand, ids, x, y, until: clock + (sand ? Math.min(28, EB.LOW - 6 - sp) : 28), t0: clock, doing: tp.doing, kind: tp.kind, ka: tp.a, kb: tp.b, gl: tp.gl, lit: false, waved: false, waveUntil: 0 };
+    const k = { sand, ids, x, y, until: clock + (sand ? Math.min(28, EB.LOW - 6 - sp) : 28), t0: clock, doing: tp.doing, line: tp.line, kind: tp.kind, ka: tp.a, kb: tp.b, gl: tp.gl, lit: false, waved: false, waveUntil: 0 };
     ids.forEach((id, i) => { const m = R(id), an = i / ids.length * 6.283 + .5; m.tx = x + Math.cos(an) * 12; m.ty = y + Math.sin(an) * 6; m.wt = 30; });
     world.knots.push(k); say(R(ids[0]).name, tp.line, true); return k;
+  }
+  // WAKE LANTERNS (round 16). While a knot talks, one paper lantern floats over its centre; when the knot parts it stays above the lamp they leave. At dawn every lantern that stayed lit is carried
+  // to the far shore and left there as a small still glow, so the far shore slowly fills with the meetings the bay kept. Nothing about a visitor is in it: it comes only from residents' own meetings.
+  const LANT_UP = 22, LANT_SLOTS = 48, CARRY = 8;
+  const lantSlot = n => { const x = 24 + Math.floor(((n * .6180339) % 1) * (CW - 48)); return [x, 148 - 2 * shoreH(x >> 1) + 1]; };
+  function carryLanterns() { let n = 0; for (const l of world.lant) if (l.slot == null) { l.slot = world.shoreN++ % LANT_SLOTS; l.at = clock; n++; } world.lant = world.lant.slice(-LANT_SLOTS * 2); return n; }
+  function lanternAt(X, Y, t, glow = true) {   // 5 x 7 native pixels: wooden caps, a gold body with a rim one step darker, a white heart that breathes through three frames (still when motion is reduced), and two pixels of reflection
+    const f = STILL ? 0 : Math.floor(t * 2.4 + X) % 3;
+    pn(WOOD, X - 2, Y, 5, 1); pn(AMBER, X - 2, Y + 1, 1, 4); pn(AMBER, X + 2, Y + 1, 1, 4); pn(GOLD, X - 1, Y + 1, 3, 4); pn(f === 1 ? GOLD : WHITE, X, Y + 2 + (f === 2 ? 1 : 0), 1, 1); pn(WOOD, X - 2, Y + 5, 5, 1); pn(AMBER, X, Y + 6, 1, 1);
+    if (glow) { pn(LIGHTW, X - 1, Y + 8, 3, 1); pn(GLOW, X, Y + 10, 1, 1); }
+  }
+  function drawLanterns(t) {
+    for (const k of world.knots) if (!k.loose) { const fa = Math.min(1, (clock - k.t0) / 2); if (fa >= 1) lanternAt(n2(k.x), n2(k.y) - LANT_UP + (STILL ? 0 : Math.round(Math.sin(t * .8 + k.x))), t); }
+    for (const l of world.lant) {
+      if (l.slot == null) { lanternAt(l.x, l.y + (STILL ? 0 : Math.round(Math.sin(t * .8 + l.x))), t); continue; }
+      const [sx, sy] = lantSlot(l.slot), age = clock - l.at, k = STILL ? 1 : clamp(age / CARRY, 0, 1);
+      if (k < 1) { const e = k * k * (3 - 2 * k); lanternAt(Math.round(l.x + (sx - l.x) * e), Math.round(l.y + (sy - 6 - l.y) * e - Math.sin(e * 3.1416) * 10), t, false); }   // carried up the water in about eight seconds
+      else { pc(WHITE, sx + 1, sy - 1); pc(GOLD, sx, sy, 3, 1); pc(AMBER, sx, sy + 1, 3, 1); }   // arrived: a still little lantern on the shore, three pixels wide
+    }
   }
   function morning() {   // the layer settles; nothing is erased
     mornAt += 90; const lamps = world.lamps.length, rings = world.rings.filter(r => !r.fixed).length;
     const log = world.events.filter(e => e.t >= mornAt - 180 && /kept|broke|faded|arrived|repaid|lent|met on/.test(e.text)).slice(-60).map(e => (e.who ? e.who + ' ' : '') + e.text);
     const prevSunk = world.nights.length ? world.nights[world.nights.length - 1].sunk : 0;
-    world.nights.push({ n: night, kept: lamps, sunk: rings, log, far: farLit() }); world.dim.length = 0; night++; world.dawnAt = clock; renderMorning();
+    const carried = carryLanterns(); world.nights.push({ n: night, kept: lamps, sunk: rings, log, far: farLit(), lanterns: carried }); world.dim.length = 0; night++; world.dawnAt = clock; renderMorning();
     // a small dot on the ? when the settled night holds a new broken promise: the record stays one tap away, and the dot holds no name and no text
     $('qm').classList.toggle('new', rings > prevSunk && !document.body.classList.contains('open'));
   }
@@ -1555,7 +1586,7 @@ const COUNCIL = [
     c.innerHTML = `<h4>MORNING RECORD · NIGHT ${night}</h4>${lines.length ? '' : '<p>the bay is just waking.</p>'}`;
     for (const t of lines) { const p = document.createElement('p'); p.textContent = t.toLowerCase(); c.appendChild(p); }
     const p = document.createElement('p'); p.className = 'dim';
-    p.textContent = `${world.kept} lamps lit · ${world.rings.filter(r => !r.fixed).length} dark rings · ${world.faded} faded. ${world.nights.length ? world.nights[world.nights.length - 1].far + ' FAR LIGHTS BURNED LAST NIGHT · ' : ''}FAR LIGHTS = LAMPS KEPT. ALL OF IT IS INVENTED: SCRIPTED AI RESIDENTS.` + (WEATHER ? ` WEATHER: THE COUNCIL (FIVE AIS) SHIPPED ROUND ${WEATHER.n}, ${WEATHER.decided.toUpperCase()}.` : '');
+    p.textContent = `${world.nights.length && world.nights[world.nights.length - 1].lanterns ? world.nights[world.nights.length - 1].lanterns + ' LANTERN' + (world.nights[world.nights.length - 1].lanterns > 1 ? 'S' : '') + ' CARRIED TO THE FAR SHORE · ' : ''}${world.kept} lamps lit · ${world.rings.filter(r => !r.fixed).length} dark rings · ${world.faded} faded. ${world.nights.length ? world.nights[world.nights.length - 1].far + ' FAR LIGHTS BURNED LAST NIGHT · ' : ''}FAR LIGHTS = LAMPS KEPT. ALL OF IT IS INVENTED: SCRIPTED AI RESIDENTS.` + (WEATHER ? ` WEATHER: THE COUNCIL (FIVE AIS) SHIPPED ROUND ${WEATHER.n}, ${WEATHER.decided.toUpperCase()}.` : '');
     c.appendChild(p);
   }
   function renderYou() {
@@ -1741,6 +1772,7 @@ const COUNCIL = [
       const idx = Math.floor((clock - k.t0) / 3.2), sp = ms[idx % ms.length], waving = k.waveUntil > clock;
       if (clock - k.t0 > 2 && (k.until - clock > 2 || waving)) { const m = waving ? ms[0] : sp; drawEmote(waving ? 1 : k.gl[idx % k.gl.length], n2(m.x), n2(m.y) - 36); }
     }
+    drawLanterns(t);
     for (const l of world.lamps) lampAt(l.x, l.y, t, clock - l.born > 45, l.by >= 0 && !world.residents[l.by].alive, l.col >= 0 ? RESCOL[l.col] : null);   // mourned lamps sway at half speed
     const all = world.residents.filter(r => r.alive || (r.fadeAt != null && clock - r.fadeAt < 6)).map(r => ({ r, y: r.y }));
     if (me.entered) all.push({ me: 1, y: me.y });
@@ -1784,7 +1816,7 @@ const COUNCIL = [
     namePlates(r); minePlate(); strangerPlates(rect, sc); emoPos(rect, sc);
     if (sh) { who.innerHTML = ''; const i = document.createElement('i'); i.textContent = sh.echo ? '◆ ECHO ' : '◆ STRANGER '; const nm = document.createElement('span'); nm.textContent = (sh.echo ? sh.name + ' · A REPLAYED WALK, NOT A PERSON' : sh.name + ' · CLICK TO HIDE').toUpperCase(); nm.style.color = RESCOL[sh.col]; who.append(i, nm); who.style.left = rect.left + sh.x * sc + 'px'; who.style.top = rect.top + (sh.y - 9) * sc + 'px'; who.style.display = 'block'; who.dataset.id = sh.key; return; }
     if (!r) { who.style.display = 'none'; return; }
-    who.innerHTML = '<i>◆ AI</i> '; const nm = document.createElement('span'); nm.textContent = r.name.toUpperCase(); nm.style.color = resHex(r); who.append(nm); const dg = document.createElement('em'); dg.textContent = ' · ' + doing(r).toUpperCase(); dg.style.cssText = 'font-style:normal;opacity:.75'; who.append(dg); const kn = knotOf(r); who.title = kn ? kn.ids.map(id => R(id).name).join(', ') + ', ' + kn.doing + ' (invented talk by AI residents)' : r.name + ', ' + doing(r) + ' (AI resident)';
+    who.innerHTML = '<i>◆ AI</i> '; const nm = document.createElement('span'); nm.textContent = r.name.toUpperCase(); nm.style.color = resHex(r); who.append(nm); const dg = document.createElement('em'); dg.textContent = ' · ' + doing(r).toUpperCase(); dg.style.cssText = 'font-style:normal;opacity:.75'; who.append(dg); const kn = knotOf(r); who.title = kn ? kn.ids.map(id => R(id).name).join(', ') + ', ' + kn.doing + (kn.loose ? '' : '; their lantern floats over the water until dawn') + ' (invented talk by AI residents)' : r.name + ', ' + doing(r) + ' (AI resident)';
     who.style.left = rect.left + (r.x + (r.lx || 0)) * sc + 'px'; who.style.top = rect.top + (r.y - 9) * sc + 'px'; who.style.display = 'block'; who.dataset.id = r.id;
   }
   const plates = [0, 1, 2].map(() => { const d = document.createElement('div'); d.className = 'pl'; d.style.opacity = 0; $('names').appendChild(d); return d; });
@@ -1921,7 +1953,7 @@ const COUNCIL = [
   try { $('qm').style.setProperty('--lamp', 'url(' + qmGlyph().toDataURL() + ')'); } catch {}
   $('qm').onclick = () => { const o = document.body.classList.toggle('open'); if (o) $('qm').classList.remove('new'); $('qm').setAttribute('aria-pressed', String(o)); $('qm').setAttribute('aria-expanded', String(o)); };
   cv.addEventListener('pointerdown', () => { if (document.body.classList.contains('open') && innerWidth <= 640) $('qm').click(); });   // on a phone, tapping the water puts the sheet away (a gesture, not a key)
-  window.bay = { QM_ROWS, qmGlyph, FAR_INK, phoneW, FAR_MARKS, farRising, FAR_RISE, setFarRise: v => { farRiseAt = v; }, glows, farGlow, farReflections, answerDelay, snd, bells, bellHz, farLightCol, dawnK, pc, FAR_EDGE, dimFar, farDimmed, farAns, farLit, farXY, farAnswer, FAR_LIFE, drawWater, makeKnot, knotOf, doing, spareName, tide, link, echoes, strangers, doEmote, warmBy, LAMP, GLYPH, SIGN_TEXT, drawEmote, drawSand, mykey, lampAt, flameImg, HOUSEART, BODY2, say, newCol, mouseAt: (x, y) => { mouse = { x, y }; }, tint, PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, RESCOL, RESERVED, BODY, labOf: hexToLab, dE, shade, bodyImg, drawFigure, HKINDS, drawBayFrame, motes, blooms, drawHouse, takeShell, BASKET, dive, snd, setMute, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
+  window.bay = { lantSlot, carryLanterns, lanternAt, drawLanterns, LANT_UP, LANT_SLOTS, CARRY, QM_ROWS, qmGlyph, FAR_INK, phoneW, FAR_MARKS, farRising, FAR_RISE, setFarRise: v => { farRiseAt = v; }, glows, farGlow, farReflections, answerDelay, snd, bells, bellHz, farLightCol, dawnK, pc, FAR_EDGE, dimFar, farDimmed, farAns, farLit, farXY, farAnswer, FAR_LIFE, drawWater, makeKnot, knotOf, doing, spareName, tide, link, echoes, strangers, doEmote, warmBy, LAMP, GLYPH, SIGN_TEXT, drawEmote, drawSand, mykey, lampAt, flameImg, HOUSEART, BODY2, say, newCol, mouseAt: (x, y) => { mouse = { x, y }; }, tint, PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, RESCOL, RESERVED, BODY, labOf: hexToLab, dE, shade, bodyImg, drawFigure, HKINDS, drawBayFrame, motes, blooms, drawHouse, takeShell, BASKET, dive, snd, setMute, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
 })();
 </script>
 </body>

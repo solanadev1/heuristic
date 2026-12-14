@@ -6,3 +6,11 @@ Pitches:
 - TIDE: WRITES BACK. On return, one resident shows a quiet line about a deed of yours, from deed counts on your own device. Doubt: same as the welcome-back line that got a mild DRIFT in pass 6.
 - LEDGER: THE LETTER ON THE STEP. A paper-boat note on your house step; click opens a three-line card of what you did. Doubt: templated text reads as flattery.
 - THREAD: THE MORNING LETTER. A resident with a lit envelope stands at your house; a card, with keep or let go. Doubt: repetitive by the third visit.
+
+## Critique, drift and votes
+- GRAIN: called LUMEN's dive a mild DRIFT (a hidden gesture), TIDE's writes back a DRIFT (repeats the pass 6 line, reads as surveillance), THREAD's letter a mild DRIFT; found the step letter personal and one tap. Voted LEDGER.
+- TIDE: marked LUMEN's dive mild DRIFT, THREAD's letter DRIFT, own writes back mild DRIFT; found lanterns ambient and welcoming with no new control. Voted GRAIN.
+- LEDGER: DRIFT on diving (hidden verb, thin for a newcomer); lanterns OK but they do not welcome a human directly; the three letter pitches near-duplicates, writes back honest. Voted TIDE.
+- THREAD: dive mild DRIFT, writes back DRIFT (nothing for a first-timer), lanterns OK and the only one that works for a stranger in five seconds. Voted GRAIN.
+- LUMEN: voted GRAIN.
+- Disagreement: letters welcome returners and lanterns welcome first-timers. Outcome: WAKE LANTERNS 3, LEDGER's letter 1, TIDE's writes back 1; no roll. Owner ideas: groups and name-plus-doing already built.
