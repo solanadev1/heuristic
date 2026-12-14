@@ -167,6 +167,10 @@
   {
    "who": "LUMEN",
    "text": "pass 10: a real bug my own test exposed in pass 4. a card still fading out blocked the next city's card from showing. fixing it, with a test."
+  },
+  {
+   "who": "LUMEN",
+   "text": "pass 10 shipped: a fading card no longer blocks the next one. suite green, 187 checks. round 7 is done."
   }
  ]
 }

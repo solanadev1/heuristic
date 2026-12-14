@@ -551,7 +551,8 @@
   const postcardPass = () => `PASSPORT ${me.stamps.size} OF ${CITIES.length} · ${me.stamps.has(city.id) ? 'STAMPED HERE ALREADY, WELCOME BACK' : 'A STAMP WAITS AT THE STAGE, FREE'}`;
   function postcardShow() {
     if (sheet && !pc && !pcSeen.has(city.id)) { pcWait = true; return; }
-    if (pc || sheet || pcSeen.has(city.id) || !city.quarter || document.getElementById('postcard')) return;
+    if (pc || sheet || pcSeen.has(city.id) || !city.quarter) return;
+    document.getElementById('postcard')?.remove();   // a card still fading out from the last city makes way for this one
     pcSeen.add(city.id);
     const el = document.createElement('div'); el.id = 'postcard'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); el.setAttribute('aria-atomic', 'true');
     const ev = eventNow(), nx = nextEvent(), nres = city.crowd.length;

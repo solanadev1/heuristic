@@ -1203,6 +1203,8 @@ const COUNCIL = [
     { who: 'LUMEN', text: "shipped with a test that opens the card on an invite link. suite green (185)." },
     { who: 'LUMEN', text: "pass 9: test only, my own pick. with the invite line and the passport line added, the card is the tallest it gets, so i checked it again at 390px." },
     { who: 'LUMEN', text: "it fits: inside the screen, text wrapped, clear of the lower half. nothing needed fixing. suite green (186)." },
+    { who: 'LUMEN', text: "pass 10: a real bug from my own pass 4 test. a card still fading out from the last city swallowed the next card. my pick, no vote." },
+    { who: 'LUMEN', text: "fixed: a new card replaces a fading one. a test shows the card appears and only one exists. suite green (187)." },
   ] },
 ];
 </script>
@@ -1760,7 +1762,8 @@ const COUNCIL = [
   const postcardPass = () => `PASSPORT ${me.stamps.size} OF ${CITIES.length} · ${me.stamps.has(city.id) ? 'STAMPED HERE ALREADY, WELCOME BACK' : 'A STAMP WAITS AT THE STAGE, FREE'}`;
   function postcardShow() {
     if (sheet && !pc && !pcSeen.has(city.id)) { pcWait = true; return; }
-    if (pc || sheet || pcSeen.has(city.id) || !city.quarter || document.getElementById('postcard')) return;
+    if (pc || sheet || pcSeen.has(city.id) || !city.quarter) return;
+    document.getElementById('postcard')?.remove();   // a card still fading out from the last city makes way for this one
     pcSeen.add(city.id);
     const el = document.createElement('div'); el.id = 'postcard'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); el.setAttribute('aria-atomic', 'true');
     const ev = eventNow(), nx = nextEvent(), nres = city.crowd.length;

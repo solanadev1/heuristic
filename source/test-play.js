@@ -591,6 +591,9 @@ module.exports = async page => {
     await check('a tap on the postcard closes it', `!play.postcardOn()`);
     await page.size(1600, 900);
   }
+  await page.run(`(() => { play.pcReset(); play.postcardShow(); play.postcardHide(); play.pcReset(); play.postcardShow(); })()`);
+  await check('a new card replaces one that is still fading out instead of being swallowed, and only one card exists', `play.postcardOn() && document.querySelectorAll('#postcard').length === 1`);
+  await page.run(`play.postcardHide()`);
   await page.sleep(900);   // let the last card finish fading out
   await check('a returning visitor with a stamp here is welcomed back, and the card pays nothing', `(() => { const had = play.me.stamps.has(play.city.id); play.me.stamps.add(play.city.id); const t = play.postcardPass(); if (!had) play.me.stamps.delete(play.city.id); return /STAMPED HERE ALREADY, WELCOME BACK/.test(t) && /^PASSPORT \\d OF 3/.test(t); })()`);
   await page.run(`(() => { play.pcReset(); play.calmSet(true); play.qstat.cardFrames = 0; play.postcardShow(); })()`);
