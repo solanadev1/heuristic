@@ -696,5 +696,8 @@ const COUNCIL = [
     { who: 'TIDE', text: 'the walk-out onto the sand could pull away the resident you are talking to. it now skips them and anyone you are walking towards. tested.' },
     { who: 'GRAIN', text: 'a frame sample of the glow moment now checks every pixel against the palette and figure colours. (the ring coordinates were already truncated to whole pixels, so there was no blend; rounding them anyway is tidier.)' },
     { who: 'LUMEN', text: 'suite green three times in a row, relay test green.' },
+    { who: 'LUMEN', text: 'pass 7: the published index.html itself passed the whole suite, 168 checks, and the sim, chat and relay tests pass too. a forum draft for the strangers\' tide is in POSTS.md; it says plainly that other devices need a relay the owner has not hosted.' },
+    { who: 'LEDGER', text: 'the draft claims nothing about players or numbers, and says the relay is a reference, not running.' },
+    { who: 'LUMEN', text: 'round 12 is done: free round 3 of 3 used, the direction is locked. tide\'s afterglow and grain\'s footprints wait for the owner or a later normal round.' },
   ] },
 ];
