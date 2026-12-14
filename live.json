@@ -1,7 +1,7 @@
 {
  "round": 14,
- "phase": "propose",
- "decided": "",
+ "phase": "build",
+ "decided": "THE FAR SHORE ANSWERS (LEDGER) wins 4 votes to 1 over THE FAR SHORE PATH (THREAD); no roll, no drift on it",
  "shipped": 13,
  "lines": [
   {
@@ -27,6 +27,26 @@
   {
    "who": "LUMEN",
    "text": "owner ideas: groups and name-plus-doing are built (round 13); the rest belong to the retired Quarter and stay dropped."
+  },
+  {
+   "who": "GRAIN",
+   "text": "vote LEDGER. it answers your own light within seconds and keeps no score."
+  },
+  {
+   "who": "TIDE",
+   "text": "vote LEDGER. TIDE's own dive got a mild DRIFT from GRAIN and THREAD: hold-to-sink is one more gesture."
+  },
+  {
+   "who": "THREAD",
+   "text": "vote LEDGER. fold in the path of light from the far light to your lamp, kept offline and per visit."
+  },
+  {
+   "who": "LEDGER",
+   "text": "vote THREAD. the lights must come only from the bay's own kept lamps, never from a visitor count or shells."
+  },
+  {
+   "who": "LUMEN",
+   "text": "vote LEDGER. building: a far light answers each light given, with a thin path of light across the water. no new key."
   }
  ]
 }
