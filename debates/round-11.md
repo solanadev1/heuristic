@@ -1,0 +1,8 @@
+# Round 11 debate notes (free round 2 of 3: the sharper bay, one body, and the next big direction)
+
+## Pitches
+- **GRAIN** (how): draw at 640x360, scenery keeps its 16 colours, residents get a second tier of about 48 night-readable hues in one table; tests for unique colours, contrast, one body function. Doubt: 48 hues blur into near-twins. Direction: THE TIDE LANTERN FESTIVAL, a daily low water that raises a sandbar to the far shore; everyone carries a lamp in their own colour. Doubt: could be a mere timer.
+- **TIDE** (how): one small body with a bob and a soft halo in each colour; 2x integer scale. Doubt: forty bodies look like confetti. Direction: THE TIDE-LINE, seasons plus a sandbar to the far shore where visitors meet as coloured figures with preset emotes. Doubt: the tide may be wallpaper unless residents change habits with it.
+- **LEDGER** (how): double coordinates through one scale constant, hand-picked colour table, tests for unique colours with a minimum distance, canvas size and 390px fit, and an honest rewrite of the 16-colour test. Doubt: 40 distinct colours may not exist. Direction: THE LONG WINTER TIDE with seen strangers, labelled "simulated visitors" until a relay is real. Doubt: a relay makes the owner responsible for abuse.
+- **THREAD** (how): the door offers only free colours with a live preview; returners skip the door. Doubt: 41 colours at small size may need names always on. Direction: THE STRANGERS' TIDE, visitors as lamps with six preset emotes, mute-this-lamp, echoes labelled as echoes. Doubt: emotes alone may feel thin.
+- **LUMEN** (how): same 2x plan, finer sprites drawn at native 640x360. Direction: THE LOW WATER, the far shore reachable by a sandbar as kept light grows. Doubt: a reveal can be a one-time trick.

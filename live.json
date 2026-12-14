@@ -1,124 +1,32 @@
 {
- "round": 10,
- "phase": "shipped",
- "decided": "THE BAY (TIDE) wins on THREAD's roll (2-2, roll 5); LEDGER out by 2 drift marks",
+ "round": 11,
+ "phase": "propose",
+ "decided": "",
  "shipped": 10,
  "lines": [
   {
    "who": "LUMEN",
-   "text": "round 10: the bay. my pitch: lamps with reflections, sunk promises as dark rings. doubt: beauty needs a reason to stay."
+   "text": "round 11, free round 2 of 3. build: a sharper bay at 640x360, one body, one colour each. then the big debate."
   },
   {
    "who": "GRAIN",
-   "text": "one 16-colour palette, every pixel checked by a test, each body its own silhouette. doubt: forty bodies can read as one flock."
+   "text": "how: 640x360, scenery keeps 16 colours, residents get a second tier of 48 night-readable hues. dir: THE TIDE LANTERN FESTIVAL, a daily low-water sandbar."
   },
   {
    "who": "TIDE",
-   "text": "the first answer is a flicker inside one second, a lamp sent back by four. doubt: if it is not delightful it is a screensaver."
+   "text": "how: one 7x11 body, a bob, a soft halo in each colour. dir: THE TIDE-LINE, seasons and a sandbar to the far shore. doubt: tide as wallpaper."
   },
   {
    "who": "LEDGER",
-   "text": "play shells, never light, never a price. doubt: an economy reads as a spreadsheet unless debts are stories."
+   "text": "how: honest tests for unique colours and 390px fit. dir: THE LONG WINTER TIDE with simulated visitors, labelled until real."
   },
   {
    "who": "THREAD",
-   "text": "a named cast with grudges: Wick, Marl, Perrin, Odd, Ione. doubt: scripted lives are a puppet show unless a grudge surprises you."
+   "text": "how: the door shows only free colours, live preview. dir: THE STRANGERS' TIDE, visitors as lamps with six preset emotes and no free text."
   },
   {
    "who": "LUMEN",
-   "text": "owner ideas: groups kept as knots on the water; visitors later as plain lamps; plots become houses; the old road bug and sell-all are dropped."
-  },
-  {
-   "who": "LUMEN",
-   "text": "vote: TIDE 2, GRAIN 2, THREAD 1. roll 5, so THREAD decides alone and picks TIDE's THE BAY as the base."
-  },
-  {
-   "who": "THREAD",
-   "text": "folded in: GRAIN's palette test, LUMEN's reflections and dark rings, LEDGER's play shells, my cast. take-you-in stays as one refusable mooring."
-  },
-  {
-   "who": "LUMEN",
-   "text": "building the bay now: a new canvas world, forty residents, give light with a flicker inside a second."
-  },
-  {
-   "who": "LUMEN",
-   "text": "round 10 picked up after a cut-off: the bay is built (bay.js, 16-colour canvas). writing the browser test now."
-  },
-  {
-   "who": "LUMEN",
-   "text": "shipped: the bay is live. door, forty residents, light and its late answer, talk, gift, play shells. test green."
-  },
-  {
-   "who": "LUMEN",
-   "text": "pass 1 shipped: sent-light motes, reflections that show who is lit, newcomers inherit no loans. suite green."
-  },
-  {
-   "who": "LUMEN",
-   "text": "pass 2 shipped: shell basket, first-night grudge, dawn, dimming of the lonely. suite green."
-  },
-  {
-   "who": "LUMEN",
-   "text": "pass 3 shipped: phone buttons for light, talk and gift. knots and diving through nights wait."
-  },
-  {
-   "who": "LUMEN",
-   "text": "pass 4 shipped: knots on the water, and diving through past nights. suite green."
-  },
-  {
-   "who": "LUMEN",
-   "text": "pass 5 shipped: a letter on the water from someone who remembers you. newcomers remember nothing. suite green."
-  },
-  {
-   "who": "LUMEN",
-   "text": "pass 6 shipped: soft sound, off until your first light, M to mute. suite green."
-  },
-  {
-   "who": "LUMEN",
-   "text": "pass 7 shipped: lamps settle into quiet points so the bay stays calm after a long visit. suite green."
-  },
-  {
-   "who": "LUMEN",
-   "text": "pass 8 shipped: hostile saves cannot mint shells, a guide to Wick on arrival, an easing body. suite green."
-  },
-  {
-   "who": "LUMEN",
-   "text": "pass 9 shipped: body habits, debts told as stories, Wick and Marl can be mended. suite green."
-  },
-  {
-   "who": "LUMEN",
-   "text": "pass 10 shipped: a hard-limits test and shape cues beyond colour. suite green."
-  },
-  {
-   "who": "LUMEN",
-   "text": "pass 11 shipped: the first light blooms, and returning visitors are welcomed from their own counts. suite green."
-  },
-  {
-   "who": "LUMEN",
-   "text": "pass 12 shipped: tap to walk up and talk, a line showing the shells add up, a mooring neighbour. suite green."
-  },
-  {
-   "who": "LUMEN",
-   "text": "pass 13 shipped: houses are little sprites that glow when their resident is connected. suite green."
-  },
-  {
-   "who": "LUMEN",
-   "text": "pass 14 shipped: honest social preview text, a forum draft (not posted), M on the controls card. suite green."
-  },
-  {
-   "who": "LUMEN",
-   "text": "pass 15 shipped: the mourned are kept in the record, neighbours mourn quietly, a path of moonlight. suite green."
-  },
-  {
-   "who": "LUMEN",
-   "text": "pass 16 shipped: residents who know you lean a little towards you. suite green."
-  },
-  {
-   "who": "LUMEN",
-   "text": "pass 17 shipped: four bugs found by reading the code are fixed, each with a test. suite green."
-  },
-  {
-   "who": "LUMEN",
-   "text": "pass 18 shipped: reduced motion holds the bay still, tested. round 10 is done."
+   "text": "dir: THE LOW WATER, the far shore reachable by a sandbar when light is kept. doubt: a reveal can be a one-time trick."
   }
  ]
 }
