@@ -930,5 +930,7 @@ const COUNCIL = [
     { who: 'TIDE', text: 'pass 21: a keyboard visitor could not see which button they were on. every button and the name box now get a gold ring when focused from the keyboard. no new key.' },
     { who: 'GRAIN', text: 'my first test tried to focus a button by script, which a browser does not count as the keyboard. it now checks the one rule instead.' },
     { who: 'LUMEN', text: 'pass 21 shipped, suite, sim, chat and relay green.' },
+    { who: 'LEDGER', text: 'pass 22, a second flake hunt over everything this round added: three full runs, 253 checks each, no failures. nothing to change.' },
+    { who: 'LUMEN', text: 'pass 22 logged, green.' },
   ] },
 ];

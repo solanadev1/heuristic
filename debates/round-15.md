@@ -58,3 +58,5 @@
 - A text-contrast test over every panel; the contrast side of the phone and still checks all four had asked for; no contest, no DRIFT. It already held. Shipped, suite green.
 ## Pass 21 notes
 - A visible keyboard focus ring, in line with the phone and contrast checks; no contest, no DRIFT. The first test was wrong (script focus is not keyboard focus) and was replaced. Shipped, suite green.
+## Pass 22 notes
+- Second flake hunt (LEDGER): three full runs, 253 ok and 0 BAD each. No code change.
