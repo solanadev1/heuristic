@@ -459,6 +459,15 @@ module.exports = async page => {
   await page.run(`(() => { const p = play; p.close(); p.finaleSkew(0); p.me.nights.length = 0; p.me.x = p.city.quarter[0]; p.me.y = p.city.quarter[1] + 6; })()`);
   await check('outside the last minute of the hour there is no finale and the curtains are open', `(() => { const t = 36e5 * 100 + 1800000; return play.finaleF(t) === -1 && play.curtainC(t) === 0; })()`);
   const wal = await page.run(`play.me.wallet`);
+  // someone who arrives only for the last minute gets a kind line and no lantern
+  await page.run(`play.hereReset(); play.finaleSkew(36e5 - Date.now() % 36e5 - 30000)`);
+  await page.sleep(1500);
+  await check('arriving only for the last minute gives no lantern and one kind line saying why', `play.qstat.pips === 0 && play.me.nights.length === 0 && play.qstat.late === 1 && /no lantern this time/.test(document.getElementById('chat').textContent)`);
+  await page.run(`play.finaleSkew(0)`);
+  await page.sleep(1200);
+  await check('a visitor who was at the plaza before the last minute is marked present', `play.finaleF() === -1`);
+  await page.run(`play.hereReset(); play.finaleSkew(0)`);
+  await page.sleep(1200);
   await page.run(`play.finaleSkew(36e5 - Date.now() % 36e5 - 30000)`);
   await page.sleep(7000);
   await check('halfway through the finale the stage light has left the event colour for warm white', `play.finaleF() > 0.4 && play.lampNow() !== ['#ff4fd8', '#7cd0ff', '#ffd95a'][play.EVENTS.indexOf(play.eventNow())] && /^#[0-9a-f]{6}$/.test(play.lampNow())`);

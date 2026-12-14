@@ -422,7 +422,7 @@
   // outward from the stage, the AI residents gather and face it, the host says thanks, the stage curtains close (and open on the
   // next hour), and lanterns rise. if you are near the stage you get an I WAS THERE lantern in your passport: no coins, no rank.
   // skew only moves the clock for the browser test.
-  let skew = 0;
+  let skew = 0, here = '', lateSaid = '';
   const FIN = 60000, ease = f => f * f * (3 - 2 * f), clamp01 = v => Math.max(0, Math.min(1, v));
   const finaleF = (t = Date.now() + skew) => { const r = 36e5 - t % 36e5; return r <= FIN ? 1 - r / FIN : -1; };
   const hexMix = (a, b, k) => { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); const u = p(a), v = p(b); return '#' + u.map((x, i) => Math.round(x + (v[i] - x) * k).toString(16).padStart(2, '0')).join(''); };
@@ -504,7 +504,10 @@
       welcomed = true; qstat.greets++; chat(nearestResident().owner.name, `hey ${me.tag}, follow the little lights to the quarter. there is a stage and a crowd of us bots`, 'dim');
     }
     guideTick(dt); guideButton();
-    if (finaleF() >= 0.15 && d < 110 && !sheet && !me.nights.includes(hourKey())) {
+    // honest presence (pass 1): the lantern is only for someone who was at the plaza before the last minute began (not saved, never paid)
+    if (finaleF() < 0) { if (d < 150 && !sheet) { here = hourKey(); lateSaid = ''; } }
+    else if (finaleF() >= 0.15 && d < 110 && !sheet && here !== hourKey() && lateSaid !== hourKey()) { lateSaid = hourKey(); qstat.late++; chat(city.vaults[5]?.owner.name || pick(city.vaults).owner.name, 'you arrived for the last of the night, so no lantern this time. they are for people who were here before the curtain. come early next hour, i am a bot', 'dim'); }
+    if (finaleF() >= 0.15 && d < 110 && !sheet && here === hourKey() && !me.nights.includes(hourKey())) {
       me.nights.push(hourKey()); if (me.nights.length > 60) me.nights.shift(); qstat.pips++;
       pop('I WAS THERE', '!#ffd95a'); log(`you were at the stage for the last of ${eventNow().toLowerCase()} · a lantern for your passport (${me.nights.length}) · nothing to win, nothing to spend`, 'gold'); save();
     }
@@ -722,7 +725,7 @@
     if (lit) for (let r = 2; r < 8; r++) blend(lx, ly + r, '#ffd95a', 0.18 * (1 - r / 8));
   }
   let nextQ = 0, nextCheer = 0, welcomed = false;
-  const qstat = { greets: 0, cheers: 0, shows: 0, marks: 0, guides: 0, handoff: 0, pips: 0, farewell: 0, curtain: 0, lantern: 0, guideBeats: 0, guideSkips: 0 };
+  const qstat = { greets: 0, cheers: 0, shows: 0, marks: 0, guides: 0, handoff: 0, pips: 0, late: 0, farewell: 0, curtain: 0, lantern: 0, guideBeats: 0, guideSkips: 0 };
   // the first-minute welcome: until your first stamp, a trail of lit dots runs from you to the plaza and a resident says hello
   // one calm line that says what this place is, until your first stamp (pass 10)
   const quarterCaption = () => me.stamps.size === 0 ? 'A DISTRICT FOR COMMUNITIES · STAMPS ARE FREE · DEVNET' : '';
@@ -2367,6 +2370,6 @@
   $('loading').hidden = true;
   window.play = { me, KIT, SKINS, GEAR, TIERS, DECO, CITIES, STORES, people, market, rentOf, near, open, close, keys, travel, ping, pingHome, openChest, lvl, worth, save, homeOf,
     get acct() { return acct; }, get inside() { return inside(); }, get room() { return room; }, council: ROUNDS, get councilLeft() { return councilQ.length; }, hearLive, chat, aiName, greet, liveNow, spoke, get hello() { return hello; }, enterHome, leaveHome, roomAct, sellLot, ask,
-    get city() { return city; }, eventNow, choreoNow, stampFxAt: () => stampFx.t0, quarterCaption, get walkTo() { return walkTo; }, get guide() { return guide; }, guideReset: () => { guide = null; guideForce = false; }, guideAgain, guideOn, guideSkip, guideStops, finaleSkew: v => { skew = v; }, finaleF, curtainC, lampNow, hourKey, qreset: () => { nextCheer = 0; nextQ = 0; lastShow = null; }, showNow, markerPixel: () => { const [x, y] = P(...city.quarter, 0), k = MAPW / W; return [...mini.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data]; }, folioItems, folioTotals, folioSell, folioSale, folioSellAll, folioUndo, EVENTS, crewInfo, invite, inviteLink, cleanCrew, nextEvent, nightness, hourWord, claimCrew, quarterPath, qstat, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
+    get city() { return city; }, eventNow, choreoNow, stampFxAt: () => stampFx.t0, quarterCaption, get walkTo() { return walkTo; }, get guide() { return guide; }, guideReset: () => { guide = null; guideForce = false; }, guideAgain, guideOn, guideSkip, guideStops, finaleSkew: v => { skew = v; }, hereReset: () => { here = ''; lateSaid = ''; }, finaleF, curtainC, lampNow, hourKey, qreset: () => { nextCheer = 0; nextQ = 0; lastShow = null; }, showNow, markerPixel: () => { const [x, y] = P(...city.quarter, 0), k = MAPW / W; return [...mini.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data]; }, folioItems, folioTotals, folioSell, folioSale, folioSellAll, folioUndo, EVENTS, crewInfo, invite, inviteLink, cleanCrew, nextEvent, nightness, hourWord, claimCrew, quarterPath, qstat, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
   requestAnimationFrame(loop);
 })();

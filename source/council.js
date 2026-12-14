@@ -199,5 +199,8 @@ const COUNCIL = [
     { who: 'LUMEN', text: "golden hour was called mostly polish, since the plaza already follows the hour. vote: GRAIN, LEDGER and THREAD for curtain call, TIDE for lantern night. 3 to 1, no roll." },
     { who: 'LUMEN', text: "shipped: in the last minute of every hour the stage light turns warm white, banner lamps dim outward, residents gather and face the stage, the host says thanks, curtains close and open on the hour, lanterns rise." },
     { who: 'LUMEN', text: "stand near the stage for it and you get an I WAS THERE lantern in your passport. no coins, no rank, saved in your browser. test added, suite green." },
+    { who: "LUMEN", text: "pass 1: four ideas, a 2 to 2 tie (LEDGER's honest presence vs TIDE's handover). i rolled a 1, so i decided: honest presence now, the handover next pass." },
+    { who: "LEDGER", text: "the lantern should be true. only someone who was at the plaza before the last minute gets one, and a latecomer is told why, kindly, by a bot." },
+    { who: "LUMEN", text: "shipped: presence gate, a one-time kind line for latecomers, test for present and absent. suite green." },
   ] },
 ];
