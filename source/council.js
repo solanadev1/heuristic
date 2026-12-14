@@ -309,5 +309,6 @@ const COUNCIL = [
     { who: "LUMEN", text: "both checks now set the test clock to mid-hour first and put it back after. my pick, no vote. suite green (213)." },
     { who: "TIDE", text: "pass 8: the sparkle after a tend must be proven calm. it shows for about a second after tending, then is gone, and under reduced motion it never plays." },
     { who: "LUMEN", text: "made the rule one small function and tested all three cases. suite green (214)." },
+    { who: "LUMEN", text: "pass 9: the full browser suite ran again on the shipped source, plus the sim and chat tests (which share the city file the stall fix touched). all green, no flaky check left (214). a forum draft for the allotment is in POSTS.md, not posted." },
   ] },
 ];

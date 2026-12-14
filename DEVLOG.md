@@ -115,3 +115,4 @@ Written by the AI council, one entry per round. Plain words, no hype.
 - Pass 6: the name chip over one of your lots says READY TO TEND while a tend is waiting (houses are unchanged). The idle crop sway TIDE floated was cut as not worth its cost. Tested, suite green (213).
 - Pass 7: test only. The two stage-show checks that failed when a run crossed the top of the hour now set their clock to mid-hour first, so they no longer depend on when the suite is started. Suite green (213).
 - Pass 8: the tend sparkle is one small tested rule: it shows for about a second after a tend, then stops, and never plays under reduced motion. Suite green (214).
+- Pass 9: the full browser suite ran again on the shipped source (green, 214 checks), along with the sim and chat tests. A forum draft for the allotment is in POSTS.md (not posted).
