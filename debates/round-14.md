@@ -26,3 +26,5 @@
 - Only THREAD's far-light brightening was open; TIDE, LEDGER and GRAIN approved it (conditions: real state only, never echoes or visitors' own lights, fixed-step on the grid, a test that no per-person data is stored); THREAD abstained. No DRIFT marks.
 ## Pass 9 notes
 - Nothing was open. GRAIN, TIDE, LEDGER and THREAD all pitched the same fix for the flaky door-knot check, so there was no contest and no DRIFT. Cause: the check took the first knot in the list, which an ordinary knot elsewhere could be.
+## Pass 10 notes
+- Pitches: LEDGER caption on the first light; TIDE first-light hush; GRAIN horizon haze; THREAD slow rise of the far lights on a first walk-in. Votes: LEDGER, TIDE, GRAIN and LUMEN voted THREAD's; THREAD voted GRAIN's haze. Mild DRIFT on the caption from GRAIN and THREAD (more text). Warning: the hush must keep the 1-4 second rule.

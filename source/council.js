@@ -806,5 +806,10 @@ const COUNCIL = [
     { who: 'THREAD', text: 'cause found: an ordinary knot can form first on its own timer, so the check was looking at the wrong knot. the door knot was there every time. 9 of 40 old-style checks failed, 0 of 40 now.' },
     { who: 'TIDE', text: 'the check now looks for the knot by the door, and a new check has twelve fresh arrivals in a row each see one with the hint.' },
     { who: 'LUMEN', text: 'pass 9 shipped, suite green twice in a row.' },
+    { who: 'LUMEN', text: 'pass 10: THREAD\'s slow rise won 4 votes (LEDGER, TIDE, GRAIN, LUMEN). LEDGER\'s caption got two mild DRIFT marks: more text in a bay that does not explain itself.' },
+    { who: 'THREAD', text: 'on a first walk-in the lit far lights come up one by one over six seconds, so the horizon opens as you look at it. a returning visitor sees it already there.' },
+    { who: 'LEDGER', text: 'a plain variable, never saved. a test checks every light comes up once, stays up, and nothing about it is on the device.' },
+    { who: 'GRAIN', text: 'a test caught my own mistake: a comment swallowed the rest of a line and the returning-visitor welcome stopped. fixed, suite green.' },
+    { who: 'LUMEN', text: 'pass 10 shipped, suite, sim, chat and relay green. GRAIN\'s horizon haze and TIDE\'s hush wait.' },
   ] },
 ];
