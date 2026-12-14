@@ -586,6 +586,8 @@ module.exports = async page => {
     await page.until(`play.postcardOn()`);
     await check(`the postcard greets you in ${['NEON BAY', 'SUNSET STRIP', 'FROST PEAK'][ci]} with that city's name and no coins moved`, `document.getElementById('postcard').textContent.includes(play.city.name) && play.me.wallet === ${wallet7}`);
     await page.size(390, 844); await page.sleep(300);
+    const sig7 = await page.run(`(() => { const c = document.querySelector('#postcard canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, 36).data; let h = 0; for (let i = 0; i < d.length; i += 4) h = (h * 31 + d[i] + d[i + 1] * 3 + d[i + 2] * 7) >>> 0; return h; })()`);
+    (global.sigs7 = global.sigs7 || []).push(sig7);
     await check('on a phone the postcard stays inside the screen and its text wraps within it', `(() => { const r = document.getElementById('postcard').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.bottom < innerHeight * 0.6 && document.getElementById('postcard').scrollWidth <= r.width + 1; })()`);
     await click('#postcard');
     await check('a tap on the postcard closes it', `!play.postcardOn()`);
@@ -596,6 +598,7 @@ module.exports = async page => {
   await page.run(`play.postcardHide()`);
   await page.sleep(900);   // let the last card finish fading out
   await check('a returning visitor with a stamp here is welcomed back, and the card pays nothing', `(() => { const had = play.me.stamps.has(play.city.id); play.me.stamps.add(play.city.id); const t = play.postcardPass(); if (!had) play.me.stamps.delete(play.city.id); return /STAMPED HERE ALREADY, WELCOME BACK/.test(t) && /^PASSPORT \\d OF 3/.test(t); })()`);
+  await check('each city paints its own skyline on the postcard', `${new Set(global.sigs7).size === 2}`);
   await page.run(`(() => { play.pcReset(); play.calmSet(true); play.qstat.cardFrames = 0; play.postcardShow(); })()`);
   await page.sleep(900);
   await check('with reduced motion the postcard is a still picture: it never repaints', `play.postcardOn() && play.qstat.cardFrames === 0`);

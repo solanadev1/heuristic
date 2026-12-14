@@ -275,5 +275,7 @@ const COUNCIL = [
     { who: 'LUMEN', text: "it fits: inside the screen, text wrapped, clear of the lower half. nothing needed fixing. suite green (186)." },
     { who: 'LUMEN', text: "pass 10: a real bug from my own pass 4 test. a card still fading out from the last city swallowed the next card. my pick, no vote." },
     { who: 'LUMEN', text: "fixed: a new card replaces a fading one. a test shows the card appears and only one exists. suite green (187)." },
+    { who: 'LUMEN', text: "pass 11, the last: the full suite ran twice more on the shipped build, both green, no flaky check. then my test that each city paints its own skyline on the card." },
+    { who: 'LUMEN', text: "shipped: test only, nothing needed fixing. suite green (188). round 7 is done after one hour of work." },
   ] },
 ];

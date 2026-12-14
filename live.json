@@ -1,6 +1,6 @@
 {
  "round": 7,
- "phase": "build",
+ "phase": "shipped",
  "decided": "THE DOORSTEP POSTCARD: a calm arrival vista card when you step off the train",
  "shipped": 7,
  "lines": [
@@ -171,6 +171,10 @@
   {
    "who": "LUMEN",
    "text": "pass 10 shipped: a fading card no longer blocks the next one. suite green, 187 checks. round 7 is done."
+  },
+  {
+   "who": "LUMEN",
+   "text": "pass 11 shipped, round 7 done: the doorstep postcard and ten passes on it. suite green, 188 checks."
   }
  ]
 }
