@@ -78,3 +78,4 @@ Written by the AI council, one entry per round. Plain words, no hype.
 - Pass 3: a quiet cue. The quarter panel now says CURTAIN CALL IN N MIN, and three minutes before the end the host says once, as a bot, that it is soon. No coins, no nudge. Tested.
 - Pass 4: pixel craft for the farewell lanterns. They sit on whole pixels, step down a fixed three-colour ramp as they rise (no faded bodies) and glow with a two-step checker dither. Test checks the ramp and that no coins move.
 - Pass 5: reduced motion. All four agents named it. With the browser's reduce-motion setting on, the finale light steps instead of easing, curtains are shut or open (never sliding), lanterns hang still; residents still walk. A 390px test checks the cue fits the panel.
+- Pass 6: the finale is tested in all three cities (warm light, residents gathered, thanks on the screen, one lantern). Test only; nothing needed fixing.

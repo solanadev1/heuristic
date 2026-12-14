@@ -351,6 +351,19 @@ module.exports = async page => {
     }
     await check(`${id}: the whole tour runs and ends`, `play.guide.done && play.me.guided === true`);
   }
+  // the curtain call in every city (round 6, pass 6): the finale runs in all three quarters, for someone who was already there
+  for (const ci of [1, 2, 0]) {
+    const id = await page.run(`play.CITIES[${ci}].id`);
+    await page.run(`(() => { play.finaleSkew(0); play.me.guided = true; play.guideSkip && play.guideSkip(); play.me.nights.length = 0; void play.travel(play.CITIES[${ci}]); })()`);
+    await page.sleep(1500);
+    await page.run(`(() => { play.close(); play.hereReset(); play.me.x = play.city.quarter[0]; play.me.y = play.city.quarter[1] + 6; })()`);
+    await page.sleep(1200);
+    await page.run(`play.finaleSkew(36e5 - Date.now() % 36e5 - 30000)`);
+    await page.sleep(7000);
+    await check(`${id}: the finale runs: warm light, residents gathered facing the stage, thanks on the screen`, `play.city.id === '${id}' && play.lampNow() !== ['#ff4fd8', '#7cd0ff', '#ffd95a'][play.EVENTS.indexOf(play.eventNow())] && play.city.crowd.every(c => c.fin) && play.showNow().lines[0] === 'THANKS FOR'`);
+    await check(`${id}: a visitor who was there gets one lantern for this night`, `play.me.nights.length === 1 && play.me.nights[0] === play.hourKey() && play.hourKey().startsWith('${id}:') && play.qstat.farewell > 0`);
+    await page.run(`play.finaleSkew(0)`);
+  }
   // the invite link: a friend arrives with ?crew=...
   await page.open(pathToFileURL(shot('play.html')).href + '?fresh&crew=' + encodeURIComponent('<b>Sky Crew</b> xxxxxxxxxxxxxxxx') + '&c=4');
   await page.until('!!window.play && document.getElementById("loading").hidden');

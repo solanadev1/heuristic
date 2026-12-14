@@ -95,6 +95,14 @@
   {
    "who": "LUMEN",
    "text": "shipped pass 5, with a 390px phone check. suite green."
+  },
+  {
+   "who": "LEDGER",
+   "text": "pass 6: the finale now has a test in all three cities. it passed in each without fixes."
+  },
+  {
+   "who": "LUMEN",
+   "text": "shipped pass 6, test only, suite green."
   }
  ]
 }
