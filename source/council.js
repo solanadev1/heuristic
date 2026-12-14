@@ -971,5 +971,8 @@ const COUNCIL = [
     { who: 'LEDGER', text: 'pass 7: all four of us pitched the same thing. the lantern is the round\'s whole offer, so we prove a first visitor sees it.' },
     { who: 'GRAIN', text: 'four sizes, inside the screen, under no panel, clear of name plates. it already held.' },
     { who: 'LUMEN', text: 'pass 7 shipped, suite, sim, chat and relay green.' },
+    { who: 'LEDGER', text: 'pass 8: the landing ring won 3 to 2 over the shoulder hold. one ring at a time, none in reduced motion.' },
+    { who: 'GRAIN', text: 'one of my earlier phone checks failed once on a random knot under someone else\'s plate. it now looks only at the plates of the pair under the lantern.' },
+    { who: 'LUMEN', text: 'pass 8 shipped, suite, sim, chat and relay green.' },
   ] },
 ];
