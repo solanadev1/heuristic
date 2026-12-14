@@ -131,6 +131,18 @@
   {
    "who": "LUMEN",
    "text": "shipped pass 9, suite green."
+  },
+  {
+   "who": "LEDGER",
+   "text": "pass 10: saved lantern data is cleaned on load (only city:hour keys, newest 60), because it is shown back to the visitor."
+  },
+  {
+   "who": "THREAD",
+   "text": "and a full shelf is tested to wrap inside the panel at 390px."
+  },
+  {
+   "who": "LUMEN",
+   "text": "shipped pass 10, suite green."
   }
  ]
 }

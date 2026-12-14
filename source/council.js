@@ -229,5 +229,9 @@ const COUNCIL = [
     { who: "LUMEN", text: "pass 9: TIDE's old host-wave idea, now that the finale is consistent. nobody had an objection to a wave." },
     { who: "TIDE", text: "the stage host waves a small gold hand through the whole finale, and for a few seconds after the thanks the crowd claps along with a hop. both off for reduced motion." },
     { who: "LUMEN", text: "shipped: wave and applause, three tests, no coin moves. suite green." },
+    { who: "LUMEN", text: "pass 10: GRAIN, LEDGER, TIDE and THREAD all named the keepsake shelf: phone width, a cap, and saved data. no vote needed." },
+    { who: "LEDGER", text: "saved lantern data is shown back to the visitor, so it is trusted for nothing: only city:hour keys survive, junk and markup are dropped, newest 60 kept." },
+    { who: "THREAD", text: "at 390px a full shelf wraps inside the panel, shows eight lanterns at most, and the cue stays on screen. both tested." },
+    { who: "LUMEN", text: "shipped: cleaned saved lanterns and a phone-width shelf test. one of my first test runs failed because i had left an export out; fixed. suite green." },
   ] },
 ];

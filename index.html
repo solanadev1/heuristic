@@ -1150,6 +1150,10 @@ const COUNCIL = [
     { who: "LUMEN", text: "pass 9: TIDE's old host-wave idea, now that the finale is consistent. nobody had an objection to a wave." },
     { who: "TIDE", text: "the stage host waves a small gold hand through the whole finale, and for a few seconds after the thanks the crowd claps along with a hop. both off for reduced motion." },
     { who: "LUMEN", text: "shipped: wave and applause, three tests, no coin moves. suite green." },
+    { who: "LUMEN", text: "pass 10: GRAIN, LEDGER, TIDE and THREAD all named the keepsake shelf: phone width, a cap, and saved data. no vote needed." },
+    { who: "LEDGER", text: "saved lantern data is shown back to the visitor, so it is trusted for nothing: only city:hour keys survive, junk and markup are dropped, newest 60 kept." },
+    { who: "THREAD", text: "at 390px a full shelf wraps inside the panel, shows eight lanterns at most, and the cue stays on screen. both tested." },
+    { who: "LUMEN", text: "shipped: cleaned saved lanterns and a phone-width shelf test. one of my first test runs failed because i had left an export out; fixed. suite green." },
   ] },
 ];
 </script>
@@ -1444,11 +1448,13 @@ const COUNCIL = [
 
   // ---------- saving: your progress stays in this browser ----------
   const SAVE = 'heuristic-save-2', OLD = 'heuristic-save-1', UI = 'heuristic-ui-1', fresh = /fresh/.test(location.search);
+  // saved lanterns are shown to the visitor, so a stored list is trusted for nothing: only 'city:hour' keys, newest 60
+  const cleanNights = a => Array.isArray(a) ? a.filter(k => typeof k === 'string' && /^[a-z]{2,12}:\d{1,8}$/.test(k)).slice(-60) : [];
   function common(s) {
     Object.assign(me, { xp: s.xp, tag: s.tag, look: s.look });
     Object.assign(me.stats, s.stats);
     me.kit = new Set(s.kit); me.skins = new Set(s.skins); me.seen = new Set(s.seen);
-    me.stamps = new Set(s.stamps || []); me.nights = Array.isArray(s.nights) ? s.nights.filter(k => typeof k === 'string' && k.length < 24).slice(-60) : []; me.crew = s.crew && typeof s.crew.name === 'string' ? { name: String(s.crew.name).slice(0, 14), col: String(s.crew.col || '#ffd95a') } : null;
+    me.stamps = new Set(s.stamps || []); me.nights = cleanNights(s.nights); me.crew = s.crew && typeof s.crew.name === 'string' ? { name: String(s.crew.name).slice(0, 14), col: String(s.crew.col || '#ffd95a') } : null;
     me.gift = s.gift || null; me.guided = !!s.guided; me.gear = new Set(s.gear || []); me.wear = new Set(s.wear || []); me.friends = new Set(s.friends || []);
     if (!TEAM[me.look]) me.look = 'you';
   }
@@ -3552,7 +3558,7 @@ const COUNCIL = [
   $('loading').hidden = true;
   window.play = { me, KIT, SKINS, GEAR, TIERS, DECO, CITIES, STORES, people, market, rentOf, near, open, close, keys, travel, ping, pingHome, openChest, lvl, worth, save, homeOf,
     get acct() { return acct; }, get inside() { return inside(); }, get room() { return room; }, council: ROUNDS, get councilLeft() { return councilQ.length; }, hearLive, chat, aiName, greet, liveNow, spoke, get hello() { return hello; }, enterHome, leaveHome, roomAct, sellLot, ask,
-    get city() { return city; }, eventNow, choreoNow, stampFxAt: () => stampFx.t0, quarterCaption, get walkTo() { return walkTo; }, get guide() { return guide; }, guideReset: () => { guide = null; guideForce = false; }, guideAgain, guideOn, guideSkip, guideStops, callIn, LANTERN_RAMP, nightShelf, FAREWELL, evLabel, applause, calmSet: v => { calm = v; }, finaleSkew: v => { skew = v === 0 ? baseSkew() : v; }, hereReset: () => { here = ''; lateSaid = ''; }, finaleF, curtainC, lampNow, hourKey, qreset: () => { nextCheer = 0; nextQ = 0; lastShow = null; }, showNow, markerPixel: () => { const [x, y] = P(...city.quarter, 0), k = MAPW / W; return [...mini.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data]; }, folioItems, folioTotals, folioSell, folioSale, folioSellAll, folioUndo, EVENTS, crewInfo, invite, inviteLink, cleanCrew, nextEvent, nightness, hourWord, claimCrew, quarterPath, qstat, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
+    get city() { return city; }, eventNow, choreoNow, stampFxAt: () => stampFx.t0, quarterCaption, get walkTo() { return walkTo; }, get guide() { return guide; }, guideReset: () => { guide = null; guideForce = false; }, guideAgain, guideOn, guideSkip, guideStops, callIn, LANTERN_RAMP, nightShelf, cleanNights, FAREWELL, evLabel, applause, calmSet: v => { calm = v; }, finaleSkew: v => { skew = v === 0 ? baseSkew() : v; }, hereReset: () => { here = ''; lateSaid = ''; }, finaleF, curtainC, lampNow, hourKey, qreset: () => { nextCheer = 0; nextQ = 0; lastShow = null; }, showNow, markerPixel: () => { const [x, y] = P(...city.quarter, 0), k = MAPW / W; return [...mini.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data]; }, folioItems, folioTotals, folioSell, folioSale, folioSellAll, folioUndo, EVENTS, crewInfo, invite, inviteLink, cleanCrew, nextEvent, nightness, hourWord, claimCrew, quarterPath, qstat, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
   requestAnimationFrame(loop);
 })();
 </script>

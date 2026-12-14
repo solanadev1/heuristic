@@ -538,6 +538,14 @@ module.exports = async page => {
   await check('the shelf shows the newest eight at most, newest first, and still fits the panel', `document.querySelectorAll('#nshelf .nlan').length === 8 && document.querySelector('#nshelf .nlan').dataset.night === 'neon:511' && document.getElementById('sheet').scrollWidth <= document.getElementById('sheet').clientWidth + 1`);
   await page.run(`play.me.nights.length = 1`);
   await page.run(`play.close()`);
+  await check('saved lantern data is cleaned: junk, markup, numbers, oversized strings and non-lists are dropped, the list is capped at 60', `(() => { const c = play.cleanNights; const big = Array.from({ length: 100 }, (_, i) => 'neon:' + i); return c(['neon:12', '<img onerror=x>', 5, null, 'x:' + '9'.repeat(30), 'sun:7', 'NEON:1']).join() === 'neon:12,sun:7' && c('neon:1').length === 0 && c(null).length === 0 && c(big).length === 60 && c(big)[59] === 'neon:99'; })()`);
+  // pass 10: the keepsake shelf and the cue fit a 390px phone with a full shelf
+  await page.size(390, 844);
+  await page.run(`(() => { play.close(); for (let i = 0; i < 12; i++) play.me.nights.push('sun:' + (700 + i)); play.finaleSkew(36e5 - Date.now() % 36e5 - 150000); play.open({ kind: 'quarter' }); })()`);
+  await page.sleep(400);
+  await check('on a 390px phone a full shelf wraps inside the panel, shows eight at most, and the cue and every lantern stay on screen', `(() => { const sh = document.getElementById('sheet'), r = sh.getBoundingClientRect(), items = [...document.querySelectorAll('#nshelf .nlan')]; return items.length === 8 && items.every(e => { const b = e.getBoundingClientRect(); return b.left >= r.left - 1 && b.right <= r.right + 1 && b.right <= innerWidth + 1; }) && sh.scrollWidth <= sh.clientWidth + 1 && /CURTAIN CALL IN/.test(sh.textContent); })()`);
+  await page.run(`play.close(); play.me.nights.length = 1; play.finaleSkew(0)`);
+  await page.size(1600, 900);
   await check('no page errors', `true`);
   console.log(page.errors.length ? 'ERRORS ' + page.errors.join(' | ') : 'no errors');
   console.log(bad ? `play: ${bad} failed` : 'play ok');
