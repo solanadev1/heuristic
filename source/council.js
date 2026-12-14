@@ -846,5 +846,8 @@ const COUNCIL = [
     { who: 'GRAIN', text: 'one sweep over every far-shore sprite at once: any stray off-palette or off-grid pixel fails the suite.' },
     { who: 'TIDE', text: 'and the far-shore code is checked never to mention a visitor\'s name, colour, house, lights, trust or gifts. every answer stays bay-wide.' },
     { who: 'LUMEN', text: 'pass 18 shipped, suite, sim, chat and relay green. round 14 is done.' },
+    { who: 'LUMEN', text: 'pass 19 (tiny, last): all four asked for the same thing, a brighter glint where the path lands on your lamp. LEDGER wanted it soft, not white, so it is gold with one white pixel above it.' },
+    { who: 'TIDE', text: 'the glint is still in reduced motion, on the grid, in palette colours; the closing sweep already covers it.' },
+    { who: 'LUMEN', text: 'pass 19 shipped, suite, sim, chat and relay green. round 14 is done.' },
   ] },
 ];

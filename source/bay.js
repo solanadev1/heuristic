@@ -525,7 +525,7 @@
       for (let y = fy + 3; y < end; y++) { const k = (y - fy) / (a.ty - fy), x = Math.round(fx + (a.tx - fx) * k + (STILL ? 0 : Math.sin(t * 1.4 + y * .09) * 2 * k)), w = 1 + Math.round(k * 3) + (phoneW() ? 1 : 0);
         for (let dx = -w; dx <= w; dx++) { const px = x + dx; if (B4[(y & 3) * 4 + (px & 3)] / 16 < f * (.85 - Math.abs(dx) / (w + 1) * .45)) pc(FAR_INK[k < .35 ? 0 : k < .8 ? 1 : 2], px, y); }
         if (y % 2) { pc(NIGHT, x - w - 1, y); pc(NIGHT, x + w + 1, y); } }   // a thin dark edge, so the path never melts into the water
-      if (reach >= 1 && f > .3) pc(GOLD, a.tx - 1, a.ty - 1, 3, 1); }   // where it lands: a small gold glint on your lamp
+      if (reach >= 1 && f > .3) { pc(GOLD, a.tx - 1, a.ty - 1, 3, 1); pc(WHITE, a.tx, a.ty - 2, 1, 1); } }   // where it lands: a small gold glint on your lamp
   }
   // a far light that was lit stays lit all night (the dim half of its twinkle is a softer light, never dark); at dawn, while the night settles into its layer,
   // they thin out and come back, dithered on the fixed pattern. Derived only from the kept count and the bay's own clock, so there is nothing per person.
