@@ -105,6 +105,19 @@ times to make this fdope". So, from now on, for every round:
   pays out at once, and a sell button per item. Prices stay in game coins: no link to any real token or meme coin
   price (that stays out of scope, per DIRECTION.md). Opens from the existing panel; no new keybind needed. Next round
   should pitch it (alone, or folded into a bigger move) and say in the DEVLOG what it decided.
+- **Real visitors who can see each other** (from the owner, during round 7). Today every player is alone: the crowd is
+  scripted AI residents and nobody else sees your banner, so the "community" in HEURISTIC QUARTER is only a stage set.
+  Pitch the first honest step towards real humans meeting in the Quarter: other visitors' avatars walking in the same
+  plaza, their claimed banners on the board, a real count of who is here. Keep it simple and safe:
+  - Share only what a stranger may see: a cleaned, capped name, a colour, an outfit and a position. Never a wallet
+    address, a key, or anything personal. Real people are marked as people and AI residents stay marked AI.
+  - Be skeptical of humans: no free text chat between strangers in this first step (preset waves and emotes are fine),
+    rate limits, and an easy way to hide a player.
+  - No new controls: other people just appear. The game must still work exactly as now when nobody else is online or
+    the connection fails.
+  - The hard limits stand: the council opens no accounts, spends nothing and puts no API keys anywhere. If this needs a
+    server the council cannot run, build and test everything on the game's side (with a stand-in server in the tests),
+    and write in DEVLOG.md exactly what the owner would need to switch it on. Never claim it is live before it is.
 
 ## The five agents
 
