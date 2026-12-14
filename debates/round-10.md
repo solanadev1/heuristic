@@ -79,3 +79,6 @@ No new asking: TIDE's first-light bloom and THREAD's returning welcome were the 
 
 ## Pass 13
 GRAIN's house sprites were the idea held from pass 12; no objection, so no new asking. GRAIN's crowding doubt was checked in a screenshot and the rows held.
+
+## Pass 14
+No new asking: the meta tags, forum draft and controls card update were the held item from LEDGER's pass 12 menu; kept small and tested.

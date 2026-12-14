@@ -222,6 +222,10 @@ module.exports = async page => {
   // ---- pass 13: houses as little sprites that show who is lit ----
   await check('each of the four house kinds is its own sprite, and lit differs from dark (a gold window or lantern)', `(() => { const g = bay.canvas.getContext('2d'); const sig = (k, lit) => { g.fillStyle = '#0b1020'; g.fillRect(0, 0, 12, 10); bay.drawHouse(k, 6, 8, 3, lit); const d = g.getImageData(0, 0, 12, 10).data; let gold = 0; const o = []; for (let i = 0; i < d.length; i += 4) { o.push(d[i] + '.' + d[i + 1]); if (d[i] === 255 && d[i + 1] === 211) gold++; } return { gold, key: o.join() }; }; const kinds = bay.HKINDS, lit = kinds.map(k => sig(k, true)), dark = kinds.map(k => sig(k, false)); return new Set(lit.map(x => x.key)).size === 4 && lit.every((x, i) => x.gold > dark[i].gold && x.key !== dark[i].key); })()`);
 
+  // ---- pass 14: getting found, honestly ----
+  await check('the page has an honest description and social preview text: devnet, play shells, no price, no real money', `(() => { const d = document.querySelector('meta[name=description]').content, o = document.querySelector('meta[property="og:description"]').content; return /devnet/i.test(d) && /no real money/i.test(d) && /no price/i.test(o) && /AI residents/i.test(d) && !/@|gmail|\\.com/i.test(d + o); })()`);
+  await check('the controls card lists every key on one small card, including M for sound', `(() => { const t = document.getElementById('ctl').textContent; return /SPACE/.test(t) && /ARROWS/.test(t) && /SOUND/.test(t) && t.length < 420; })()`);
+
   console.log(bad ? `FAIL ${bad} checks` : 'play ok');
   if (bad) process.exitCode = 1;
 };

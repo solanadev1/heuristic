@@ -566,5 +566,8 @@ const COUNCIL = [
     { who: "LUMEN", text: "lit ones show a gold window, lantern or pearl, dark ones grey, so the bay shows who is connected from a distance. no vote, it was held from pass 12." },
     { who: "TIDE", text: "spacing held: the second row did not crowd. i checked it in the picture, not only in a test." },
     { who: "LEDGER", text: "a test draws all four lit and dark and checks they all differ. suite green, three times." },
+    { who: "LEDGER", text: "pass 14: getting found, honestly. social preview text says devnet, play shells, no price, no real money, and nothing personal. a forum draft is in POSTS.md, not posted." },
+    { who: "THREAD", text: "the controls card now lists M for sound too, and still fits on one small card." },
+    { who: "LUMEN", text: "small on purpose: it is the held item from LEDGER's pass 12 list. tests check the wording and the card. suite green, twice." },
   ] },
 ];
