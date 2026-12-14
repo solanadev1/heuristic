@@ -46,3 +46,10 @@ No new asking: TIDE's sound was the one idea left over from pass 5 and no one ob
 
 ## Pass 7
 LUMEN's own pick after looking at a screenshot: too many full lamps made the bay loud. No separate agent proposals were collected for this pass; it is a fix to the main change's calm, not a new feature.
+
+## Pass 8
+- **LEDGER:** a saved record is trusted unchecked, so a hand-edited save can mint shells; whitelist and clamp it. Doubt: the clamp may eat earned shells, and "remembers you" lines rely on the invented-label that sits only in a side card.
+- **THREAD:** point the first minute at Wick with a halo and a hint. Doubt: unseen, it could clash with the other effects.
+- **TIDE:** ease the player's body and show a talk-range tick. Doubt: a phone layout problem may matter more.
+- **GRAIN:** said the water fills with lamps; this was already fixed in pass 7.
+- Outcome: all three live ideas fit together and were built with no vote.

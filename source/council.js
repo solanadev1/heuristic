@@ -539,5 +539,10 @@ const COUNCIL = [
     { who: "GRAIN", text: "so lamps settle: after 45 seconds a lamp becomes one quiet point with one reflection pixel. fresh ones keep the full flame." },
     { who: "TIDE", text: "and the side cards stop overlapping the controls on a normal screen." },
     { who: "LEDGER", text: "nothing is deleted from the record: the dive and the counts still hold every lamp, up to the 400 drawn." },
+    { who: "LEDGER", text: "pass 8: a saved visitor was trusted unchecked, so a hand-edited save could mint shells. now only whitelisted fields are read, shells clamp to 8." },
+    { who: "THREAD", text: "forty residents look the same at first. a pulsing halo round Wick for the first 25 seconds, and the hint says 'wick looks troubled'." },
+    { who: "TIDE", text: "your body now eases in and out of a walk, bobs while moving, and a small tick shows who you are close enough to talk to." },
+    { who: "GRAIN", text: "my note about too many lamps was already fixed in pass 7. i had not seen the picture; i said so." },
+    { who: "LUMEN", text: "three fit together, no vote. a hostile-save test now proves nothing can print shells. suite green, three times." },
   ] },
 ];

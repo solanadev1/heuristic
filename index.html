@@ -620,6 +620,11 @@ const COUNCIL = [
     { who: "GRAIN", text: "so lamps settle: after 45 seconds a lamp becomes one quiet point with one reflection pixel. fresh ones keep the full flame." },
     { who: "TIDE", text: "and the side cards stop overlapping the controls on a normal screen." },
     { who: "LEDGER", text: "nothing is deleted from the record: the dive and the counts still hold every lamp, up to the 400 drawn." },
+    { who: "LEDGER", text: "pass 8: a saved visitor was trusted unchecked, so a hand-edited save could mint shells. now only whitelisted fields are read, shells clamp to 8." },
+    { who: "THREAD", text: "forty residents look the same at first. a pulsing halo round Wick for the first 25 seconds, and the hint says 'wick looks troubled'." },
+    { who: "TIDE", text: "your body now eases in and out of a walk, bobs while moving, and a small tick shows who you are close enough to talk to." },
+    { who: "GRAIN", text: "my note about too many lamps was already fixed in pass 7. i had not seen the picture; i said so." },
+    { who: "LUMEN", text: "three fit together, no vote. a hostile-save test now proves nothing can print shells. suite green, three times." },
   ] },
 ];
 </script>
@@ -738,6 +743,7 @@ const COUNCIL = [
     if (!me.entered || me.cd > clock) return;
     const ring = near(me.x, me.y, 22, world.rings.filter(r => !r.fixed));
     const res = near(me.x, me.y, 46, alive());
+    if (me.lights === 0 && res) me.sawHalo = true;
     if (!ring && !res) { hint('MOVE NEAR SOMEONE, THEN GIVE LIGHT', 4); return; }
     soundStart(); tone(440, 1.4); me.cd = clock + 5; me.lights++; me.mote0 = { x: me.x, y: me.y - 4, t: clock };
     if (ring) { ring.fixed = true; world.repaired++; const a = R(ring.a), b = R(ring.b); if (a.alive) a.conn = clamp(a.conn + .2, 0, 1); if (b.alive) b.conn = clamp(b.conn + .2, 0, 1); ring.answer = clock + 1.5 + live() * 2; ring.by = a.alive ? a : b; me.trust[ring.by.id] = (me.trust[ring.by.id] || 0) + 2; me.pending = { r: ring.by, at: ring.answer, ring }; }
@@ -835,7 +841,9 @@ const COUNCIL = [
       let dx = (KEYS.ArrowRight || KEYS.KeyD ? 1 : 0) - (KEYS.ArrowLeft || KEYS.KeyA ? 1 : 0), dy = (KEYS.ArrowDown || KEYS.KeyS ? 1 : 0) - (KEYS.ArrowUp || KEYS.KeyW ? 1 : 0);
       if (dx || dy) me.tx = null;
       else if (me.tx != null) { const ex = me.tx - me.x, ey = me.ty - me.y, d = Math.hypot(ex, ey); if (d < 2) me.tx = null; else { dx = ex / d; dy = ey / d; } }
-      const n = Math.hypot(dx, dy) || 1; me.x = clamp(me.x + dx / n * 46 * dt, 6, W - 6); me.y = clamp(me.y + dy / n * 46 * dt, WATER + 6, H - 10);
+      const mv = dx || dy ? 1 : 0; me.sp = (me.sp || 0) + (mv * 46 - (me.sp || 0)) * Math.min(1, dt * 9);   // ease in and out
+      const n = Math.hypot(dx, dy) || 1; if (mv) { me.hx = dx / n; me.hy = dy / n; }
+      me.x = clamp(me.x + (me.hx || 0) * me.sp * dt, 6, W - 6); me.y = clamp(me.y + (me.hy || 0) * me.sp * dt, WATER + 6, H - 10); me.moving = me.sp > 6;
     }
     for (let i = motes.length - 1; i >= 0; i--) if (clock >= motes[i].p.at) motes.splice(i, 1);
     if (me.pending && clock >= me.pending.at) { const p = me.pending; me.pending = null; answerLight(p); }
@@ -947,7 +955,7 @@ const COUNCIL = [
     if (me.entered) all.push({ me: 1, y: me.y });
     all.sort((a, b) => a.y - b.y);
     for (const o of all) {
-      if (o.me) { const bob = STILL ? 0 : Math.round(Math.sin(t * 2) * .6); drawBody(BODIES[me.body], me.x, me.y, BODYCOL[me.body], GOLD, { bob, flip: me.tx != null && me.tx < me.x }); px(WHITE, me.x - 3, me.y + 1, 7, 1); continue; }
+      if (o.me) { const bob = STILL ? 0 : Math.round(Math.sin(t * (me.moving ? 9 : 2)) * (me.moving ? .9 : .6)); drawBody(BODIES[me.body], me.x, me.y, BODYCOL[me.body], GOLD, { bob, flip: me.tx != null && me.tx < me.x }); px(WHITE, me.x - 3, me.y + 1, 7, 1); continue; }
       const r = o.r, bob = (STILL ? 0 : Math.round(Math.sin(t * 1.4 + r.id) * .6)) + (r.alive && r.conn < .3 ? 1 : 0);
       const rc = r.conn > .6 ? GOLD : r.conn < .22 ? SHORE : LIGHTW;   // the water shows who is lit
       for (let k = 1; k < 4; k++) px(rc, r.x - 2 + k % 2, r.y + k, 4 - k, 1);
@@ -960,6 +968,8 @@ const COUNCIL = [
     for (const m of motes) { const k = clamp((clock - m.t0) / Math.max(.2, m.p.at - m.t0), 0, 1), tx = m.p.ring ? m.p.ring.x : m.p.r.x, ty = (m.p.ring ? m.p.ring.y : m.p.r.y) - 4; px(WHITE, m.x0 + (tx - m.x0) * k, m.y0 + (ty - m.y0) * k - Math.sin(k * 3.1416) * 8 + (STILL ? 0 : Math.round(Math.sin(clock * 6))), 1, 1); px(LIGHTW, m.x0 + (tx - m.x0) * k, m.y0 + (ty - m.y0) * k + 1 - Math.sin(k * 3.1416) * 8, 1, 1); }
     if (me.letter) { const L = me.letter; px(WHITE, L.x - 2, L.y - 1 + (STILL ? 0 : Math.round(Math.sin(t * 2))), 5, 3); px(GOLD, L.x, L.y + (STILL ? 0 : Math.round(Math.sin(t * 2))), 1, 1); px(LIGHTW, L.x - 2, L.y + 3, 5, 1); }
     if (me.quarrelUntil > clock && R(1).alive) { const m = R(1); px(PALE, m.x - 1, m.y - 12, 3, 1); px(PALE, m.x, m.y - 11); }   // a pale mark over Marl, for a little while
+    if (me.entered) { const n = near(me.x, me.y, 46, alive()); if (n && me.verbs.includes('talk')) { px(LIGHTW, n.x - 1, n.y - 10, 3, 1); px(PALE, n.x, n.y - 11); } }   // a small tick: you are close enough to talk
+    if (me.entered && !me.lights && !me.sawHalo && clock - me.enterAt < 25 && R(0).alive) { const w = R(0), k = Math.round(Math.sin(clock * 3) + 1); for (let a = 0; a < 14; a++) { const an = a / 14 * 6.283; px(k ? PALE : GLOW, w.x + Math.cos(an) * (9 + k), w.y - 3 + Math.sin(an) * (6 + k * .6)); } }   // someone troubled, to find first
     if (me.pending || me.cd > clock) for (let a = 0; a < 8; a++) { const an = a / 8 * 6.283 + t, d = 6; px(GOLD, me.x + Math.cos(an) * d, me.y - 3 + Math.sin(an) * d * .6); }
   }
 
@@ -1014,14 +1024,20 @@ const COUNCIL = [
   function save() { try { localStorage.setItem(KEY, JSON.stringify({ name: me.name, body: me.body, house: me.house, shells: me.shells, lights: me.lights, verbs: me.verbs, trust: me.trust, given: me.given, moored: me.moored, home: me.home, sawQuarrel: me.sawQuarrel })); } catch {} }
   const cleanName = s => String(s).replace(/[^A-Za-z ]/g, '').trim().slice(0, 12) || 'Stranger';
   function enter(o) {
-    Object.assign(me, o, { entered: true }); me.name = cleanName(me.name);
+    // a saved record is only ever read through a whitelist: nothing in it can mint shells or invent memories
+    const num = (v, lo, hi) => Math.min(hi, Math.max(lo, Math.floor(+v) || 0)), table = m => { const out = {}; if (m && typeof m === 'object') for (const k of Object.keys(m)) if (/^\d+$/.test(k) && +k < 40 && Number.isFinite(+m[k])) out[k] = Math.min(99, Math.max(0, +m[k])); return out; };
+    me.name = cleanName(o.name); me.body = KINDS.includes(o.body) ? o.body : 'boat'; me.house = HKINDS.includes(o.house) ? o.house : 'boat';
+    me.shells = o.shells == null ? 5 : num(o.shells, 0, 8); me.lights = num(o.lights, 0, 9999); me.trust = table(o.trust); me.given = table(o.given); me.sawQuarrel = !!o.sawQuarrel;
+    me.verbs = ['light', 'talk', 'gift'].slice(0, Array.isArray(o.verbs) ? Math.max(1, Math.min(3, o.verbs.length)) : 1); me.moored = Number.isInteger(o.moored) && o.moored >= 0 && o.moored < 40 ? o.moored : undefined; me.entered = true;
+    if (!(o.home && o.home.x >= 6 && o.home.x <= W - 6 && o.home.y >= WATER + 6 && o.home.y <= H - 10)) delete o.home;
+    if (o.home) me.home = { x: o.home.x, y: o.home.y };
     if (!o.home) me.home = { x: 160 + (Math.random() * 40 - 20), y: 160 }; me.x = me.home.x; me.y = me.home.y - 8;
     me.trust = me.trust || {}; me.given = me.given || {}; me.letter = null;
     const top = Object.keys(me.trust).map(Number).filter(k => R(k) && R(k).alive).sort((a, b) => me.trust[b] - me.trust[a])[0];
     if (top != null && me.trust[top] > 0) { const r = R(top); me.letter = { from: top, x: me.home.x + 16, y: me.home.y - 8 }; r.tx = me.letter.x + 8; r.ty = me.letter.y + 4; r.wt = 20; }
-    $('door').hidden = true; renderYou(); refreshCtl(); renderMorning(); save();
+    me.enterAt = clock; $('door').hidden = true; renderYou(); refreshCtl(); renderMorning(); save();
     if (!o.sawQuarrel) me.beatAt = clock + 6;
-    hint('YOU ARE A STRANGER HERE. WALK NEAR SOMEONE AND PRESS SPACE TO GIVE LIGHT', 12);
+    hint(me.lights ? 'WELCOME BACK. WALK NEAR SOMEONE AND PRESS SPACE TO GIVE LIGHT' : 'WICK LOOKS TROUBLED. WALK TO HIM AND PRESS SPACE TO GIVE LIGHT', 12);
   }
   function buildDoor() {
     const bw = $('bodies'), hw = $('houses'); let body = 'boat', house = 'boat';

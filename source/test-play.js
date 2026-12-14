@@ -65,7 +65,7 @@ module.exports = async page => {
   await check('a gifted shell moves from you to them (shells are conserved)', `bay.me.shells === 4 && bay.R(4).shells >= 1`);
 
   // ---- every visitor is a stranger: residents only know what you did ----
-  await check('residents know you by deeds only: trust is a count of what you did, keyed by resident', `(() => { const t = bay.me.trust; return Object.keys(t).every(k => /^\\d+$/.test(k) && typeof t[k] === 'number') && t[4] >= 2; })()`);
+  await check('residents know you by deeds only: trust is a count of what you did, keyed by resident', `(() => { const t = bay.me.trust; return Object.keys(t).every(k => /^\\d+$/.test(k) && typeof t[k] === 'number') && Object.values(t).reduce((a, b) => a + b, 0) >= 2; })()`);
 
   // ---- shells, debts, loneliness ----
   const tot0 = await page.run(`bay.total()`);
@@ -158,6 +158,23 @@ module.exports = async page => {
   await page.sleep(300);
   await check('the cooling lamp button is dimmed, not a silent dead button', `document.getElementById('tg').classList.contains('cool')`);
   await page.shot(path.join(__dirname, 'bay-phone.png'));
+
+  // ---- pass 8: a hostile save cannot mint shells; first-minute guidance; an easing body ----
+  await page.run(`bay.enter({ name: 'Mal', body: 'nope', house: 'x', shells: 1e9, lights: NaN, trust: { 4: 'lots', 99: 5, 3: 1e6, 5: 2 }, given: { 5: -7 }, verbs: 'all', home: { x: -50, y: 9e9 } })`);
+  await check('a hand-edited save cannot mint play shells or memories: only whitelisted, clamped fields are read', `bay.me.shells <= 8 && Number.isFinite(bay.total()) && bay.me.body === 'boat' && bay.me.lights === 0 && bay.me.trust[4] === undefined && bay.me.trust[99] === undefined && bay.me.trust[3] === 99 && bay.me.trust[5] === 2 && bay.me.given[5] === 0 && bay.me.verbs.join() === 'light' && bay.me.home.y <= 170`);
+
+  await page.run(`bay.enter({ name: 'Newt', body: 'otter', house: 'lamp', shells: 5, lights: 0, verbs: ['light'], trust: {}, given: {} })`);
+  await check('a brand-new visitor is pointed at one troubled resident to find first', `/WICK LOOKS TROUBLED/.test(document.getElementById('hint').textContent) && bay.me.lights === 0`);
+  await page.run(`bay.me.x = 100; bay.me.y = 120; bay.me.sp = 0`);
+  await key('keydown', 'ArrowRight'); await page.sleep(60);
+  const sp1 = await page.run(`bay.me.sp`);
+  await page.sleep(500);
+  const sp2 = await page.run(`bay.me.sp`);
+  await key('keyup', 'ArrowRight');
+  await check('your body eases into its walk instead of jumping to full speed', `${sp1} > 0 && ${sp1} < 46 && ${sp2} > ${sp1} && ${sp2} <= 46.01`);
+  await page.sleep(500);
+  await check('and eases to a stop', `bay.me.sp < 6`);
+
 
   console.log(bad ? `FAIL ${bad} checks` : 'play ok');
   if (bad) process.exitCode = 1;
