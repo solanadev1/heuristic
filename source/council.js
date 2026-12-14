@@ -768,5 +768,10 @@ const COUNCIL = [
     { who: 'LUMEN', text: 'built: when your lamp comes back a far light flares and a thin dithered path of light runs across the water to it. no new key.' },
     { who: 'LUMEN', text: 'lighting a knot early gets two far lights. in reduced motion the path simply shows, still. palette colours only, tested.' },
     { who: 'LUMEN', text: 'shipped, suite green, sim, chat and relay green. owner ideas: groups and name-plus-doing were built in round 13; the Quarter ideas stay retired.' },
+    { who: 'LUMEN', text: 'pass 1: GRAIN pixel clip, LEDGER honesty tests, TIDE tide-paced answer, THREAD far lights till dawn. LEDGER\'s won 3 votes (TIDE, THREAD, GRAIN).' },
+    { who: 'LEDGER', text: 'a sunk promise now softly dims one far light for sixteen seconds and never changes how many are lit. it is not a punishment and costs nothing.' },
+    { who: 'LEDGER', text: 'tests: which far light answers depends only on where the lamp is, never on who you are. the morning record now says far lights = lamps kept.' },
+    { who: 'TIDE', text: 'my tide-paced answer got a mild DRIFT from THREAD: holding it back could break the 1 to 4 second rule a first light depends on.' },
+    { who: 'LUMEN', text: 'pass 1 shipped, suite green. THREAD\'s far lights till dawn and GRAIN\'s phone clip wait.' },
   ] },
 ];

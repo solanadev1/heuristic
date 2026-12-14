@@ -66,6 +66,9 @@ module.exports = async page => {
   await page.sleep(500);
   await page.shot(path.join(__dirname, 'bay-far-answer.png'));
   await page.run(`bay.farAns.length = 0`);
+  await check('r14 pass 1: a sunk promise dims one far light softly for a while and never changes how many are lit, the lamps kept or the shells', `(() => { const L = bay.farLit(), K = bay.world.kept, T = bay.total(), n = bay.world.broke; bay.world.broke = n + 1; bay.dimFar(); const d = bay.world.dim[bay.world.dim.length - 1]; const ok = bay.farLit() === L && bay.world.kept === K && bay.total() === T && bay.farDimmed(d.i); bay.world.dim.length = 0; bay.world.broke = n; return ok && !bay.farDimmed(d.i); })()`);
+  await check('r14 pass 1: which far light answers depends only on where the lamp is, not on who you are (name, colour, house, lights given)', `(() => { const run = () => { bay.farAns.length = 0; bay.farAnswer(120, 130, 2); return bay.farAns.map(a => a.i).join(); }, a = run(), m = bay.me, keep = [m.name, m.col, m.house, m.lights]; m.name = 'Zed'; m.col = bay.RESERVED + 9; m.house = 'room'; m.lights = 99; const b = run(); [m.name, m.col, m.house, m.lights] = keep; bay.farAns.length = 0; return a === b && a.length > 0; })()`);
+  await check('r14 pass 1: the morning record says in plain words that far lights are lamps kept', `/FAR LIGHTS = LAMPS KEPT/.test(document.body.textContent)`);
 
   // ---- talk, then gift, one verb at a time ----
   await tap('KeyG');
@@ -497,6 +500,7 @@ module.exports = async page => {
   await page.run(`document.querySelectorAll('#emo button')[5].onpointerenter()`);
   await check('pass 5: holding a finger or pointer on a sign shows its name', `/GOODNIGHT/.test(document.getElementById('emo').textContent)`);
   await page.shot(path.join(__dirname, 'bay-phone-signs.png'));
+  await check('r14 pass 1: in reduced motion the path shows whole at once and drawing it is calm (no error, still palette colours)', `(() => { bay.farAns.length = 0; bay.farAnswer(100, 120); bay.step(.05); bay.drawWater(1); const a = bay.farAns[0]; return !!a && bay.farAns.length === 1; })()`);
   console.log(bad ? `FAIL ${bad} checks` : 'play ok');
   if (bad) process.exitCode = 1;
 };

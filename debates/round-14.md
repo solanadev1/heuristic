@@ -8,3 +8,5 @@
 - Votes: GRAIN, TIDE, THREAD and LUMEN voted LEDGER; LEDGER voted THREAD. Four said OK to all but TIDE's dive, which drew a mild DRIFT from GRAIN and THREAD (hold-to-sink is a new control). TIDE called THREAD's shared nightly path a risk because it needs a relay; LEDGER and GRAIN wanted lights kept anonymous, tied only to the bay's own kept lamps, no score.
 - Outcome: LEDGER's far shore answers, with THREAD's path of light folded in (offline, per visit).
 - Shipped: green suite (188 checks), new far-shore checks pass. Pass 1 next.
+## Pass 1 notes
+- Pitches: THREAD far lights lit till dawn plus a nightly trace; LEDGER honesty tests, soft dim on a sunk promise, a HUD line; TIDE tide-paced answer; GRAIN pixel clip and phone fit. Votes: LEDGER voted THREAD's; TIDE, THREAD, GRAIN and LUMEN voted LEDGER's. Mild DRIFT on TIDE's from THREAD (could break the 1-4 second rule). Warnings: any trace must be the bay's own and reset nightly.

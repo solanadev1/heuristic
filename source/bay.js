@@ -74,7 +74,7 @@
     ['fish', 'shell', .6, 'hums to the herons'], ['moth', 'room', .95, 'writes to everyone, twice'],
   ];
   let nextName = 0, spareAt = 0, night = 1, clock = 0, mornAt = 90;
-  const world = { residents: [], lamps: [], rings: [], events: [], nights: [], mourned: [], queue: [], pot: 40, faded: 0, kept: 0, broke: 0, repaired: 0 };
+  const world = { residents: [], lamps: [], rings: [], events: [], nights: [], mourned: [], queue: [], pot: 40, faded: 0, kept: 0, broke: 0, repaired: 0, dim: [] };
 
   function slotXY(i) { const col = i % 8, row = Math.floor(i / 8); return { x: 24 + col * 38 + (rnd() * 14 - 7), y: 92 + row * 15 + (rnd() * 6 - 3) }; }
   function makeResident(i, name) {
@@ -283,7 +283,7 @@
     if (roll < .42) { o.conn = clamp(o.conn + .1, 0, 1); r.conn = clamp(r.conn + .04, 0, 1); note(`${r.name} wrote to ${o.name}`); }
     else if (roll < .72) {   // a promise, kept or broken
       if (live() < r.rel) { addLamp(r.x, r.y - 2, r.id, o.id); o.conn = clamp(o.conn + .14, 0, 1); loud(r.name, `kept a promise to ${o.name}. a lamp on the water`); }
-      else { world.rings.push({ x: r.x, y: r.y + 3, a: r.id, b: o.id, t: clock }); world.broke++; o.conn = clamp(o.conn - .08, 0, 1); if (o.grudge == null) o.grudge = r.id; loud(r.name, `broke a promise to ${o.name}. a dark ring sinks`); }
+      else { world.rings.push({ x: r.x, y: r.y + 3, a: r.id, b: o.id, t: clock }); world.broke++; dimFar(); o.conn = clamp(o.conn - .08, 0, 1); if (o.grudge == null) o.grudge = r.id; loud(r.name, `broke a promise to ${o.name}. a dark ring sinks`); }
     } else if (roll < .86) {   // a loan, a story
       const amt = 1 + Math.floor(live() * 2);
       if (r.shells >= amt) { r.shells -= amt; o.shells += amt; o.owes[r.id] = (o.owes[r.id] || 0) + amt; (o.since = o.since || {})[r.id] = o.since[r.id] || night; loud(r.name, `lent ${o.name} ${amt} shell${amt > 1 ? 's' : ''}`); }
@@ -429,7 +429,7 @@
     c.innerHTML = `<h4>MORNING RECORD · NIGHT ${night}</h4>${lines.length ? '' : '<p>the bay is just waking.</p>'}`;
     for (const t of lines) { const p = document.createElement('p'); p.textContent = t.toLowerCase(); c.appendChild(p); }
     const p = document.createElement('p'); p.className = 'dim';
-    p.textContent = `${world.kept} lamps lit · ${world.rings.filter(r => !r.fixed).length} dark rings · ${world.faded} faded. ALL OF IT IS INVENTED: SCRIPTED AI RESIDENTS.` + (WEATHER ? ` WEATHER: THE COUNCIL (FIVE AIS) SHIPPED ROUND ${WEATHER.n}, ${WEATHER.decided.toUpperCase()}.` : '');
+    p.textContent = `${world.kept} lamps lit · ${world.rings.filter(r => !r.fixed).length} dark rings · ${world.faded} faded. FAR LIGHTS = LAMPS KEPT. ALL OF IT IS INVENTED: SCRIPTED AI RESIDENTS.` + (WEATHER ? ` WEATHER: THE COUNCIL (FIVE AIS) SHIPPED ROUND ${WEATHER.n}, ${WEATHER.decided.toUpperCase()}.` : '');
     c.appendChild(p);
   }
   function renderYou() {
@@ -468,7 +468,9 @@
   const reveal = () => clamp(.12 + world.kept / 90, 0, 1);   // the far shore shows itself slowly, by kept promises; it cannot be reached yet
   // ---- THE FAR SHORE ANSWERS (round 14): every light you give is answered by one far light, and a thin path of light runs from it across the water to your
   // lamp. The far lights themselves are lit only by the bay's own kept lamps (reveal), never by who is here, shells or a count of visitors: no score, no names. ----
-  const farAns = [], FAR_LIFE = 7;
+  const farAns = [], FAR_LIFE = 7, DIM_LIFE = 16;
+  const dimFar = () => { world.dim.push({ i: (world.broke * 7) % 64, t0: clock }); if (world.dim.length > 6) world.dim.shift(); };   // a sunk promise softly dims one far light for a while; it never changes how many are lit
+  const farDimmed = i => world.dim.some(d => d.i === i && clock - d.t0 < DIM_LIFE);
   const farLit = () => Math.floor(reveal() * 64);
   const farXY = i => { const [x, p] = farLights[i]; return [x, 148 - 2 * shoreH(x >> 1) + 4 + Math.floor(p * 6)]; };
   function farAnswer(x, y, n = 1) {   // x, y are logical (320 x 180) lamp spots; the nearest lit far lights answer, and no light answers twice at once
@@ -495,7 +497,7 @@
     for (let j = -6; j <= 6; j++) for (let i = -6; i <= 6; i++) { const d = i * i + j * j; if (d <= 37) pn(d <= 30 && (i + 3) * (i + 3) + (j - 1) * (j - 1) > 30 ? WHITE : GREY, 532 + i, 30 + j); }   // a thin moon
     const rv = reveal();
     for (let x = 0; x < CW; x++) { const h = 2 * shoreH(x >> 1); pn(rv > .3 ? SHORE : DEEP, x, 148 - h, 1, h + 8); if (rv > .3) pn(LIGHTW, x, 148 - h, 1, 1); }   // one clean ridge line over a flat fill
-    for (let i = 0; i < Math.floor(rv * 64); i++) { const [x, p] = farLights[i]; pn(STILL || (Math.sin(t * .9 + p * 30) > -.5) ? (p > .5 ? GOLD : AMBER) : SHORE, x, 148 - 2 * shoreH(x >> 1) + 4 + Math.floor(p * 6), p > .6 ? 2 : 1, 1); }
+    for (let i = 0; i < Math.floor(rv * 64); i++) { const [x, p] = farLights[i]; pn(farDimmed(i) ? (clock - world.dim.find(d => d.i === i && clock - d.t0 < DIM_LIFE).t0 < 11 ? GLOW : AMBER) : STILL || (Math.sin(t * .9 + p * 30) > -.5) ? (p > .5 ? GOLD : AMBER) : SHORE, x, 148 - 2 * shoreH(x >> 1) + 4 + Math.floor(p * 6), p > .6 ? 2 : 1, 1); }
     drawFarFlares(t);
   }
   function drawWater(t) {
@@ -742,5 +744,5 @@
   $('feed').innerHTML = ''; world.events.length = 0; renderMorning();
   const saved = load(); if (saved) enter(saved);
   requestAnimationFrame(frame);
-  window.bay = { farAns, farLit, farXY, farAnswer, FAR_LIFE, drawWater, makeKnot, knotOf, doing, spareName, tide, link, echoes, strangers, doEmote, warmBy, LAMP, GLYPH, SIGN_TEXT, drawEmote, drawSand, mykey, lampAt, flameImg, HOUSEART, BODY2, say, newCol, mouseAt: (x, y) => { mouse = { x, y }; }, tint, PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, RESCOL, RESERVED, BODY, labOf: hexToLab, dE, shade, bodyImg, drawFigure, HKINDS, drawBayFrame, motes, blooms, drawHouse, takeShell, BASKET, dive, snd, setMute, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
+  window.bay = { dimFar, farDimmed, farAns, farLit, farXY, farAnswer, FAR_LIFE, drawWater, makeKnot, knotOf, doing, spareName, tide, link, echoes, strangers, doEmote, warmBy, LAMP, GLYPH, SIGN_TEXT, drawEmote, drawSand, mykey, lampAt, flameImg, HOUSEART, BODY2, say, newCol, mouseAt: (x, y) => { mouse = { x, y }; }, tint, PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, RESCOL, RESERVED, BODY, labOf: hexToLab, dE, shade, bodyImg, drawFigure, HKINDS, drawBayFrame, motes, blooms, drawHouse, takeShell, BASKET, dive, snd, setMute, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
 })();
