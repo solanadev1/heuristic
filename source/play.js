@@ -299,6 +299,7 @@
     orchard: { name: 'ORCHARD', price: 3, rent: 0.1, flex: 'lanterns in the trees. every lot near it earns +10% (up to +30%)' },
   };
   const NEAR = 230, CARE_MS = 6e5, TEND_MS = 18e4, BONUS_CAP = 60;
+  const chipLabel = st => `YOUR ${nameOf(st)}${ready(st) ? ' · READY TO TEND' : ''}`;
   const ready = l => !!l.trade && Date.now() - (l.tend || 0) >= TEND_MS;
   const nameOf = l => l.trade && TRADES[l.trade] ? TRADES[l.trade].name : l.tier < 0 ? 'EMPTY' : TIERS[l.tier].name;
   // lots of yours in the same city and close by (world units)
@@ -2368,7 +2369,7 @@
         if (spot && spot.p === g) { const [sx, sy] = P(...g.door, 0); ring(sx, sy - 4, 12 + Math.sin(clock * 6) * 2, '!#14f195'); }
         if (Math.hypot(me.x - g.door[0], me.y - g.door[1]) > 110) return;
         if (home) chip(tx, ty, `${me.tag}'S ${homeTier()} · ${me.stake.toFixed(1)}`, '#14f195');
-        else chip(tx, ty, st ? `YOUR ${nameOf(st)}` : `${g.tag} LOT · ${g.price.toFixed(1)}`, st ? '#14f195' : '#b9823e', st ? '#ffffff' : '#ffe0a0');
+        else chip(tx, ty, st ? chipLabel(st) : `${g.tag} LOT · ${g.price.toFixed(1)}`, st ? '#14f195' : '#b9823e', st ? '#ffffff' : '#ffe0a0');
       });
     }
     if (spot && spot.s) chips.push(() => { const [sx, sy] = P(...door(spot.s), 0); ring(sx, sy - 4, 14 + Math.sin(clock * 6) * 2, spot.s.col); });
@@ -2552,7 +2553,7 @@
   if (me.migrated) log(`update: homes are bought now · your old land, home and vault came back as ${sol(me.migrated)}`, 'gold');
   if (!acct && !fresh) loaded ? log('no wallet yet · PROFILE (P) makes you a devnet one', 'dim') : open({ kind: 'signup', tab: true });
   $('loading').hidden = true;
-  window.play = { tendHint, tendHintReset: () => { tendHinted = false; }, cleanLot, BONUS_CAP, ready, TRADES, nameOf, rentOf, bonusOf, lotValue, tended, plotAt, postcardPass, postcardTime, pcTrailOn: () => clock < pcTrail, postcardOn: () => !!pc, postcardHide, postcardShow, pcReset: () => { pcSeen.clear(); }, me, KIT, SKINS, GEAR, TIERS, DECO, CITIES, STORES, people, market, rentOf, near, open, close, keys, travel, ping, pingHome, openChest, lvl, worth, save, homeOf,
+  window.play = { chipLabel, tendHint, tendHintReset: () => { tendHinted = false; }, cleanLot, BONUS_CAP, ready, TRADES, nameOf, rentOf, bonusOf, lotValue, tended, plotAt, postcardPass, postcardTime, pcTrailOn: () => clock < pcTrail, postcardOn: () => !!pc, postcardHide, postcardShow, pcReset: () => { pcSeen.clear(); }, me, KIT, SKINS, GEAR, TIERS, DECO, CITIES, STORES, people, market, rentOf, near, open, close, keys, travel, ping, pingHome, openChest, lvl, worth, save, homeOf,
     get acct() { return acct; }, get inside() { return inside(); }, get room() { return room; }, council: ROUNDS, get councilLeft() { return councilQ.length; }, hearLive, chat, aiName, greet, liveNow, spoke, get hello() { return hello; }, enterHome, leaveHome, roomAct, sellLot, ask,
     get city() { return city; }, eventNow, choreoNow, stampFxAt: () => stampFx.t0, quarterCaption, get walkTo() { return walkTo; }, get guide() { return guide; }, guideReset: () => { guide = null; guideForce = false; }, guideAgain, guideOn, guideSkip, guideStops, callIn, LANTERN_RAMP, nightShelf, cleanNights, FAREWELL, evLabel, applause, calmSet: v => { calm = v; }, finaleSkew: v => { skew = v === 0 ? baseSkew() : v; }, hereReset: () => { here = ''; lateSaid = ''; }, finaleF, curtainC, lampNow, hourKey, qreset: () => { nextCheer = 0; nextQ = 0; lastShow = null; }, showNow, markerPixel: () => { const [x, y] = P(...city.quarter, 0), k = MAPW / W; return [...mini.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data]; }, folioItems, folioTotals, folioSell, folioSale, folioSellAll, folioUndo, EVENTS, crewInfo, invite, inviteLink, cleanCrew, nextEvent, nightness, hourWord, claimCrew, quarterPath, qstat, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
   requestAnimationFrame(loop);

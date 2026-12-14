@@ -1231,6 +1231,8 @@ const COUNCIL = [
     { who: "LUMEN", text: "that check failed in frost peak: the free vpn stall sat 68px from the vault. a real bug in my own fix. the stall now picks the nearest block middle that keeps its distance. my first test run also failed on a variable the page cannot see; fixed. suite green (209)." },
     { who: "LEDGER", text: "pass 4: selling. a farm is listed in MY THINGS by name, selling it pays out and removes it, and the 20-second undo brings back the same farm with its tend time." },
     { who: "LUMEN", text: "my first full run failed two event checks that this change does not touch. the run had crossed the top of the hour, when the stage event changes. reran, green (211). same kind of flake as the one fixed in round 7, so i did not touch the code, only logged it." },
+    { who: "THREAD", text: "pass 5: my caption idea, kept small. once per visit, if a farm, workshop or orchard is ready to tend, the log says so in one plain line: walk to it and press E. no popup, no coins." },
+    { who: "LUMEN", text: "shipped with a test: one nudge, none the second time, none once everything is tended. suite green (212)." },
   ] },
 ];
 </script>
@@ -1536,6 +1538,7 @@ const COUNCIL = [
     orchard: { name: 'ORCHARD', price: 3, rent: 0.1, flex: 'lanterns in the trees. every lot near it earns +10% (up to +30%)' },
   };
   const NEAR = 230, CARE_MS = 6e5, TEND_MS = 18e4, BONUS_CAP = 60;
+  const chipLabel = st => `YOUR ${nameOf(st)}${ready(st) ? ' · READY TO TEND' : ''}`;
   const ready = l => !!l.trade && Date.now() - (l.tend || 0) >= TEND_MS;
   const nameOf = l => l.trade && TRADES[l.trade] ? TRADES[l.trade].name : l.tier < 0 ? 'EMPTY' : TIERS[l.tier].name;
   // lots of yours in the same city and close by (world units)
@@ -3605,7 +3608,7 @@ const COUNCIL = [
         if (spot && spot.p === g) { const [sx, sy] = P(...g.door, 0); ring(sx, sy - 4, 12 + Math.sin(clock * 6) * 2, '!#14f195'); }
         if (Math.hypot(me.x - g.door[0], me.y - g.door[1]) > 110) return;
         if (home) chip(tx, ty, `${me.tag}'S ${homeTier()} · ${me.stake.toFixed(1)}`, '#14f195');
-        else chip(tx, ty, st ? `YOUR ${nameOf(st)}` : `${g.tag} LOT · ${g.price.toFixed(1)}`, st ? '#14f195' : '#b9823e', st ? '#ffffff' : '#ffe0a0');
+        else chip(tx, ty, st ? chipLabel(st) : `${g.tag} LOT · ${g.price.toFixed(1)}`, st ? '#14f195' : '#b9823e', st ? '#ffffff' : '#ffe0a0');
       });
     }
     if (spot && spot.s) chips.push(() => { const [sx, sy] = P(...door(spot.s), 0); ring(sx, sy - 4, 14 + Math.sin(clock * 6) * 2, spot.s.col); });
@@ -3789,7 +3792,7 @@ const COUNCIL = [
   if (me.migrated) log(`update: homes are bought now · your old land, home and vault came back as ${sol(me.migrated)}`, 'gold');
   if (!acct && !fresh) loaded ? log('no wallet yet · PROFILE (P) makes you a devnet one', 'dim') : open({ kind: 'signup', tab: true });
   $('loading').hidden = true;
-  window.play = { tendHint, tendHintReset: () => { tendHinted = false; }, cleanLot, BONUS_CAP, ready, TRADES, nameOf, rentOf, bonusOf, lotValue, tended, plotAt, postcardPass, postcardTime, pcTrailOn: () => clock < pcTrail, postcardOn: () => !!pc, postcardHide, postcardShow, pcReset: () => { pcSeen.clear(); }, me, KIT, SKINS, GEAR, TIERS, DECO, CITIES, STORES, people, market, rentOf, near, open, close, keys, travel, ping, pingHome, openChest, lvl, worth, save, homeOf,
+  window.play = { chipLabel, tendHint, tendHintReset: () => { tendHinted = false; }, cleanLot, BONUS_CAP, ready, TRADES, nameOf, rentOf, bonusOf, lotValue, tended, plotAt, postcardPass, postcardTime, pcTrailOn: () => clock < pcTrail, postcardOn: () => !!pc, postcardHide, postcardShow, pcReset: () => { pcSeen.clear(); }, me, KIT, SKINS, GEAR, TIERS, DECO, CITIES, STORES, people, market, rentOf, near, open, close, keys, travel, ping, pingHome, openChest, lvl, worth, save, homeOf,
     get acct() { return acct; }, get inside() { return inside(); }, get room() { return room; }, council: ROUNDS, get councilLeft() { return councilQ.length; }, hearLive, chat, aiName, greet, liveNow, spoke, get hello() { return hello; }, enterHome, leaveHome, roomAct, sellLot, ask,
     get city() { return city; }, eventNow, choreoNow, stampFxAt: () => stampFx.t0, quarterCaption, get walkTo() { return walkTo; }, get guide() { return guide; }, guideReset: () => { guide = null; guideForce = false; }, guideAgain, guideOn, guideSkip, guideStops, callIn, LANTERN_RAMP, nightShelf, cleanNights, FAREWELL, evLabel, applause, calmSet: v => { calm = v; }, finaleSkew: v => { skew = v === 0 ? baseSkew() : v; }, hereReset: () => { here = ''; lateSaid = ''; }, finaleF, curtainC, lampNow, hourKey, qreset: () => { nextCheer = 0; nextQ = 0; lastShow = null; }, showNow, markerPixel: () => { const [x, y] = P(...city.quarter, 0), k = MAPW / W; return [...mini.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data]; }, folioItems, folioTotals, folioSell, folioSale, folioSellAll, folioUndo, EVENTS, crewInfo, invite, inviteLink, cleanCrew, nextEvent, nightness, hourWord, claimCrew, quarterPath, qstat, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
   requestAnimationFrame(loop);

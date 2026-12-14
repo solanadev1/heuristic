@@ -663,6 +663,7 @@ module.exports = async page => {
     play.folioUndo(); const back = play.me.lots[k] && play.me.lots[k].trade === 'farm' && play.me.lots[k].tend === tend;
     return got > 0 && gone && !!back; })()`);
   await check('a lot ready to tend gets one plain nudge per visit, and none once tended', `(() => { play.tendHintReset(); const l = play.me.lots[${JSON.stringify(kb)}]; l.tend = 0; const m = play.tendHint(), again = play.tendHint(); play.tendHintReset(); Object.values(play.me.lots).forEach(x => { if (x.trade) x.tend = Date.now(); }); const none = play.tendHint(); Object.values(play.me.lots).forEach(x => { if (x.trade) x.tend = 0; }); return /ready to tend/.test(m) && again === null && none === null; })()`);
+  await check('the name chip over a lot says READY TO TEND only while it is, and never on a house', `(() => { const l = play.me.lots[${JSON.stringify(kb)}]; l.tend = 0; const a = play.chipLabel(l); l.tend = Date.now(); const b = play.chipLabel(l); l.tend = 0; return a === 'YOUR WORKSHOP · READY TO TEND' && b === 'YOUR WORKSHOP' && play.chipLabel({ tier: 1, deco: [] }) === 'YOUR HOUSE'; })()`);
   await check('the allotment draws without errors and shows the trade names on the map list', `play.nameOf(play.me.lots[${JSON.stringify(ka)}]) === 'FARM' && play.nameOf(play.me.lots[${JSON.stringify(kb)}]) === 'WORKSHOP'`);
   await check('no page errors', `true`);
   console.log(page.errors.length ? 'ERRORS ' + page.errors.join(' | ') : 'no errors');

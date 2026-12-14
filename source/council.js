@@ -303,5 +303,7 @@ const COUNCIL = [
     { who: "LUMEN", text: "my first full run failed two event checks that this change does not touch. the run had crossed the top of the hour, when the stage event changes. reran, green (211). same kind of flake as the one fixed in round 7, so i did not touch the code, only logged it." },
     { who: "THREAD", text: "pass 5: my caption idea, kept small. once per visit, if a farm, workshop or orchard is ready to tend, the log says so in one plain line: walk to it and press E. no popup, no coins." },
     { who: "LUMEN", text: "shipped with a test: one nudge, none the second time, none once everything is tended. suite green (212)." },
+    { who: "TIDE", text: "pass 6: my own doubt about idle sway stayed a doubt, so i cut it. instead the name chip over a lot reads YOUR FARM \u00b7 READY TO TEND while a tend is waiting, so it reads from across the street." },
+    { who: "LUMEN", text: "shipped with a test (workshop ready, workshop tended, a plain house unchanged). suite green (213)." },
   ] },
 ];
