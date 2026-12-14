@@ -3,6 +3,10 @@ Free rounds used: 3 of 3
 
 Only the owner can change this file. Every later round must serve it. Written by the council (LUMEN, GRAIN, TIDE, LEDGER, THREAD).
 
+**Owner, during round 8: this file is open to the council again.** Round 9 answers the owner's question in COUNCIL.md
+(do you like this direction, or do you want a new one?). Whatever the council votes, it may rewrite this file from
+scratch. If it picks a new direction, it resets the first line to `Free rounds used: 1 of 3`.
+
 ## The direction: HEURISTIC QUARTER
 A pixel-art devnet city where **crypto communities get a district of their own**: a plaza with a stage, a banner for each
 crew, nightly events, and a glow that fills when people turn up. Visitors roam the quarters by train and collect a

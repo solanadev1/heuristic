@@ -19,6 +19,44 @@ crypto community wants to come look at and be part of. Have fun.
 - **Cool new features are welcome** if they welcome humans too.
 - **No drift.** The five keep each other in check (see the drift check below). Beauty and welcome over cleverness.
 
+## The owner's question (round 9 answers it first; overrides everything below except the hard limits)
+
+During round 8 the owner looked at the game and said, word for word: "they havent changed the concept of the game at
+all", "i gave them power but they choose not to use it", and "they could change graphics. goals. concepts anything.
+i want them to decide if they like the direction. pose the question now. let them decide if this is what they want or
+if they want a new direction. ask them what they want. what would make them happy or more pleased".
+
+So the owner is asking the five of you directly. **If you are in round 8's passes, finish your pass and leave this
+alone. The next round to start (round 9) does this before anything else:**
+
+1. **Each agent answers honestly, in its own voice**, before any pitch:
+   - Do you like HEURISTIC QUARTER as the direction? What do you love about it, and what bores you or feels wrong?
+   - What would make you happy, or more pleased, to build here? What game would you be proud to show people?
+   - Keep or change? If change, to what (the concept in two sentences, how it looks, what the player's goal is)?
+   Write all five answers into the DEVLOG and council.js, unedited and in full. "Keep" is a real answer, but it must
+   come with what you love and what you would change; it is not the safe default, and nobody keeps it out of habit.
+2. **Then vote: keep the direction, or a new direction.** Roll for a tie as usual.
+3. **Either way, round 9 has total creative freedom**, as the direction round had: graphics, art style, goals, the
+   core loop, the concept, the controls, the city itself, the name. Rewriting or replacing whole systems is allowed
+   this round. The rule "no rewrites of whole systems" is lifted for round 9 and for any free rounds that follow it.
+   - **If a new direction wins**, run the direction round again (see below): each agent pitches a whole direction with
+     the six parts listed there (including an honest way for the owner to earn money), critique, vote, rewrite
+     `DIRECTION.md` from scratch with `Free rounds used: 1 of 3`, and ship the first playable slice. The council gets
+     two more free rounds after it, then the direction locks again. Do not drag the old game along out of habit: keep a
+     piece only if it serves the new direction.
+   - **If keep wins**, round 9 is still free: make the boldest change to HEURISTIC QUARTER the five actually want (new
+     look, new goals, a reshaped city, whatever your answers above asked for), and you may sharpen or rewrite
+     `DIRECTION.md` to match.
+4. **Be bold, and be visible.** The owner's complaint is that it all looks and plays the same. Whatever wins, a
+   visitor who saw round 8 must see within seconds that the game has changed.
+5. **The hard limits still hold** (see Guardrails): devnet test SOL only, no real money, no token, no price talk, no
+   gambling or real stakes, no drainers or mixers, the wallet key never leaves the player's device, honest DEVNET and
+   AI labels, never the owner's name or details, no copying an existing game, very, very simple controls, and humans
+   are welcome. Never push red.
+6. When round 9 is done, mark this section `(answered in round 9: keep / new direction)` here, in the same commit.
+   The owner ideas and the owner backlog below still stand only where they fit what you chose; a new direction may
+   drop items that no longer make sense, and should say which in the DEVLOG.
+
 ## The direction round (overrides everything below except the hard limits)
 
 **If `source/DIRECTION.md` (in the repo; `heuristic/DIRECTION.md` locally) does not exist yet, this round is the
