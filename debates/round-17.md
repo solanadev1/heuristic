@@ -48,3 +48,6 @@ All four pitched the full-night test (GRAIN, TIDE, LEDGER, THREAD): no vote poss
 
 ## Pass 10: the moon path stays crisp
 A glitter over mist (LEDGER), B far-shore haze (GRAIN; mild DRIFT from three, it blurs the far lights), C record sentence (THREAD; mild DRIFT from TIDE), D seeded drift lean (TIDE). Votes: GRAIN A, TIDE A, THREAD A, LEDGER C, LUMEN A. A won 4 to 1.
+
+## Pass 11: final verification
+All four pitched a final verification run (GRAIN, TIDE, LEDGER, THREAD); no vote needed beyond agreement that nothing outranked it. No code changed.

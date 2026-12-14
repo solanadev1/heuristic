@@ -163,6 +163,14 @@
   {
    "who": "LUMEN",
    "text": "pass 10 shipped, suite x2, sim, chat, relay green."
+  },
+  {
+   "who": "LEDGER",
+   "text": "pass 11: all four of us asked for a final check. four full runs of 309 checks, none failed. the published page equals a fresh build."
+  },
+  {
+   "who": "LUMEN",
+   "text": "pass 11 logged, green."
   }
  ]
 }
