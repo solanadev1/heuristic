@@ -425,9 +425,17 @@
     const rect = cv.getBoundingClientRect(), sc = rect.width / W; let r = null;
     if (mouse) r = near(mouse.x, mouse.y - 3, 9, alive());
     if (!r && me.entered) r = near(me.x, me.y, 30, alive());
+    namePlates(r);
     if (!r) { who.style.display = 'none'; return; }
     who.innerHTML = '<i>◆ AI</i> '; const nm = document.createElement('span'); nm.textContent = r.name.toUpperCase(); nm.style.color = resHex(r); who.append(nm);
     who.style.left = rect.left + r.x * sc + 'px'; who.style.top = rect.top + (r.y - 9) * sc + 'px'; who.style.display = 'block'; who.dataset.id = r.id;
+  }
+  const plates = [0, 1, 2].map(() => { const d = document.createElement('div'); d.className = 'pl'; d.style.opacity = 0; $('names').appendChild(d); return d; });
+  function namePlates(hov) {   // the nearest three always wear their names, in their own colour, for anyone who cannot tell colours apart; they never overlap
+    const rect = cv.getBoundingClientRect(), sc = rect.width / W, put = [];
+    const list = me.entered ? alive().filter(r => r !== hov && Math.hypot(r.x - me.x, r.y - me.y) < 70).sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y)) : [];
+    for (const r of list) { if (put.length >= 3) break; const px = rect.left + r.x * sc, py = rect.top + (r.y - 9) * sc; if (put.some(p => Math.abs(p.x - px) < 46 && Math.abs(p.y - py) < 12) || hov && Math.abs(rect.left + hov.x * sc - px) < 46 && Math.abs(rect.top + (hov.y - 9) * sc - py) < 12) continue; put.push({ r, x: px, y: py }); }
+    plates.forEach((d, i) => { const p = put[i]; if (!p) { d.style.opacity = 0; return; } if (d.dataset.id !== String(p.r.id)) { d.dataset.id = p.r.id; d.textContent = p.r.name.toUpperCase(); d.style.color = resHex(p.r); } d.style.left = p.x + 'px'; d.style.top = p.y + 'px'; d.style.opacity = i === 0 ? 1 : .65; });   // the nearest at full strength, the next two softer
   }
   const toLogical = e => { const rect = cv.getBoundingClientRect(); return { x: (e.clientX - rect.left) / rect.width * W, y: (e.clientY - rect.top) / rect.height * H }; };
   cv.addEventListener('mousemove', e => { mouse = toLogical(e); });

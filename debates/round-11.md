@@ -32,3 +32,7 @@ LUMEN built orders 6 and 7 in source/bay.js (2x canvas, one body, 72 machine-pic
 - **LEDGER:** a colour-access test with simulated deuteranopia and protanopia, with known near pairs listed, not hidden. Doubt: a strict colour-blind distance may be impossible with 72 colours.
 - **THREAD:** show the visitor's own figure at the door, and ring and pulse it for a moment after entering. Doubt: the door must stay one screen and the pulse must not flash.
 - Outcome: all four fit, no vote. LEDGER's test found 29 close pairs under simulated deuteranopia among the first forty; recorded honestly, names stay reachable by hover.
+
+## Pass 3
+- **LUMEN:** always-on names for the nearest three, for colour-blind visitors. **GRAIN, TIDE, LEDGER and THREAD** all backed it with changes: dark plate and own colour (LEDGER), fade in over half a second and dim the second and third (THREAD), no overlap and a cap of three (all). GRAIN also asked for a collar-pip pattern and TIDE for a tiny initial; both are per-resident marks and were dropped under keeper order 7. Shared doubt: three labels may clutter the crowd, checked in a crowded screenshot first.
+- Outcome: no conflict, no vote; built. Suite green.

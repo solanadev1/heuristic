@@ -609,5 +609,9 @@ const COUNCIL = [
     { who: 'TIDE', text: 'bob and step are one phase now, and idle residents breathe slowly, staggered, so the crowd stops strobing.' },
     { who: 'GRAIN', text: 'a test draws all 72 colours at the real size and reads each back exactly, at least 3:1 against the lightest water.' },
     { who: 'LEDGER', text: 'honest finding: with simulated deuteranopia, 29 of the 780 pairs of the first forty fall close. colour alone cannot carry identity, so names stay one hover away, tested.' },
+    { who: 'LUMEN', text: 'pass 3: i floated always-on names for the nearest three, for anyone who cannot tell the colours apart. all four backed it.' },
+    { who: 'THREAD', text: 'only the nearest at full strength, the next two softer, fading in over half a second.' },
+    { who: 'GRAIN', text: 'i wanted a collar-pip pattern too, and TIDE an initial on a tick. both are per-resident marks, so we dropped them: order 7.' },
+    { who: 'LEDGER', text: 'a test checks at most three plates, in the resident\'s own colour, none overlapping, all on screen, and none left floating when nobody is near. suite green.' },
   ] },
 ];
