@@ -7,3 +7,5 @@
 - Votes: GRAIN, TIDE and THREAD voted LEDGER; LEDGER and LUMEN voted THREAD. LUMEN's LAYERS got none (quiet, nothing for a newcomer). No DRIFT marks except mild ones on LAYERS.
 - Disagreement: GRAIN's shared flame could look like printed light (LEDGER); early lamp must cost the visitor's one light.
 - Outcome: LEDGER's honest knots, with THREAD's ring and early-lamp, GRAIN's signs and plates, TIDE's wave. Owner idea (groups, name and doing) built.
+## Pass 1 notes
+- Votes: GRAIN, LEDGER, THREAD voted TIDE; TIDE and LUMEN voted THREAD. GRAIN's warmer-lamp idea got DRIFT from TIDE, LEDGER and THREAD (rank among visitors, keeper order 2). THREAD's outcomes: mild DRIFT from GRAIN (debt as pressure). LEDGER's honesty tests folded into the winner.

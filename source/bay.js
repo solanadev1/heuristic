@@ -202,7 +202,7 @@
     const ring = near(me.x, me.y, 22, world.rings.filter(r => !r.fixed));
     const res = near(me.x, me.y, 46, alive());
     if (me.lights === 0 && res) me.sawHalo = true;
-    const kn = !ring && me.lights > 0 && world.knots.find(k => !k.lit && Math.hypot(me.x - k.x, me.y - k.y) < 22);
+    const kn = !ring && me.lights > 0 && world.knots.find(k => !k.lit && !k.loose && Math.hypot(me.x - k.x, me.y - k.y) < 22);
     if (kn) {   // light given inside a knot lights its lamp early: it costs your one light, it makes no new light
       soundStart(); tone(494, 1.2); me.cd = clock + 5; me.lights++; kn.lit = true; kn.until = Math.min(kn.until, clock + 6); addLamp(kn.x, kn.y, kn.ids[0], kn.ids[1], me.col);
       for (const id of kn.ids) { const m = R(id); m.flick = 1; m.conn = clamp(m.conn + .08, 0, 1); me.trust[id] = (me.trust[id] || 0) + 1; }
@@ -361,12 +361,20 @@
     for (let i = world.queue.length - 1; i >= 0; i--) if (clock >= world.queue[i].at) { const q = world.queue.splice(i, 1)[0]; say(q.who, q.text, true); }
     if (me.entered) {   // the one nearest resident who knows you leans a few pixels towards you, then eases back
       const k = near(me.x, me.y, 60, alive().filter(r => (me.trust[r.id] || 0) > 0));
-      for (const r of world.residents) { const kn = knotOf(r), want = kn ? clamp((kn.x - r.x) * .5, -4, 4) : r === k ? clamp((me.x - r.x) * .25, -6, 6) : 0; r.lx = (r.lx || 0) + (want - (r.lx || 0)) * Math.min(1, dt * 1.6); }
+      for (const r of world.residents) { const kn = knotOf(r), want = kn && !kn.loose ? clamp((kn.x - r.x) * .5, -4, 4) : r === k ? clamp((me.x - r.x) * .25, -6, 6) : 0; r.lx = (r.lx || 0) + (want - (r.lx || 0)) * Math.min(1, dt * 1.6); }
     }
     if (clock >= (me.circAt || 0)) { me.circAt = clock + 2; circ(); }
     if (clock >= knotAt) { knotAt = clock + 14 + live() * 22; makeKnot(); }
     if (me.entered) for (const k of world.knots) if (!k.waved && Math.hypot(me.x - k.x, me.y - k.y) < 44) { k.waved = true; k.waveUntil = clock + 3; say(R(k.ids[0]).name, 'there is room in the ring, stranger.', true); }   // a visitor walking near is made room for
-    for (let i = world.knots.length - 1; i >= 0; i--) { const k = world.knots[i]; if (clock >= k.until) { world.knots.splice(i, 1); if (!k.lit) addLamp(k.x, k.y, k.ids[0], k.ids[1]); world.met++; for (const id of k.ids) { const m = R(id); if (m.alive) m.conn = clamp(m.conn + .06, 0, 1); } note(`${k.ids.map(id => R(id).name).join(', ')} met on the water and left a lamp`); } }
+    for (let i = world.knots.length - 1; i >= 0; i--) {
+      const k = world.knots[i];
+      if (clock >= k.until && !k.loose) {   // the knot loosens: the ring widens and fades, one member waves, each walks off a different way, and the lamp is left
+        k.loose = clock; k.waveUntil = clock + 2.5; if (!k.lit) { addLamp(k.x, k.y, k.ids[0], k.ids[1]); k.lit = true; } world.met++;
+        k.ids.forEach((id, n) => { const m = R(id), an = n / k.ids.length * 6.283 + 1.3; if (m.alive) { m.conn = clamp(m.conn + .06, 0, 1); m.tx = clamp(k.x + Math.cos(an) * 34, 20, W - 20); m.ty = clamp(k.y + Math.sin(an) * 14, WATER + 14, H - 24); m.wt = 3; } });
+        note(`${k.ids.map(id => R(id).name).join(', ')} met on the water and left a lamp`);
+      }
+      if (k.loose && clock >= k.loose + 2.5) world.knots.splice(i, 1);
+    }
     tideStep(dt);
     if (clock >= mornAt) morning();
     if (hintT && clock > hintT) { hintT = 0; $('hint').hidden = true; }
@@ -509,11 +517,11 @@
     pn(WOOD, bx - 10, by, 22, 2); pn(WOOD, bx - 8, by + 2, 18, 2); pn(SHORE, bx - 10, by - 6, 2, 6); pn(SHORE, bx + 10, by - 6, 2, 6);
     for (let i = 0; i < Math.min(6, Math.floor(world.pot / 7)); i++) pn(i % 2 ? PALE : GOLD, bx - 8 + i * 3 - (i > 4 ? 2 : 0), by - 2, 3, 2);
     for (const k of world.knots) {   // a ring on the water in each member's own colour; it opens a gap towards a visitor who comes near; members take turns with a 7 x 7 sign
-      const ms = k.ids.map(R), cx = n2(k.x), cy = n2(k.y), toMe = me.entered ? Math.atan2((me.y - k.y) * 2, me.x - k.x) : 9, close = me.entered && Math.hypot(me.x - k.x, me.y - k.y) < 44, fade = Math.min(1, (clock - k.t0) / 2, (k.until - clock) / 2);
-      for (let a = 0; a < 72; a++) { if (fade < 1 && a % 3 > fade * 3) continue; const an = a / 72 * 6.283, d = Math.abs(((an - toMe + 9.42) % 6.283) - 3.14); if (close && d < .55) continue; if ((a + (STILL ? 0 : Math.floor(t * 2))) % 2) continue; pn(resHex(ms[Math.floor(a / 72 * ms.length)]), cx + Math.round(Math.cos(an) * 30), cy + Math.round(Math.sin(an) * 12)); }
-      lampAt(k.x, k.y - 2, t, k.lit);
+      const ms = k.ids.map(R), cx = n2(k.x), cy = n2(k.y), toMe = me.entered ? Math.atan2((me.y - k.y) * 2, me.x - k.x) : 9, close = me.entered && Math.hypot(me.x - k.x, me.y - k.y) < 44, fade = k.loose ? 1 - (clock - k.loose) / 2.5 : Math.min(1, (clock - k.t0) / 2, (k.until - clock) / 2), grow = k.loose ? 1 + (clock - k.loose) / 2.5 * .7 : 1;
+      for (let a = 0; a < 72; a++) { if (fade < 1 && a % 3 > fade * 3) continue; const an = a / 72 * 6.283, d = Math.abs(((an - toMe + 9.42) % 6.283) - 3.14); if (close && d < .55) continue; if ((a + (STILL ? 0 : Math.floor(t * 2))) % 2) continue; pn(resHex(ms[Math.floor(a / 72 * ms.length)]), cx + Math.round(Math.cos(an) * 30 * grow), cy + Math.round(Math.sin(an) * 12 * grow)); }
+      lampAt(k.x, k.y - 2, t, k.lit && !k.loose);
       const idx = Math.floor((clock - k.t0) / 3.2), sp = ms[idx % ms.length], waving = k.waveUntil > clock;
-      if (clock - k.t0 > 2 && k.until - clock > 2) { const m = waving ? ms[0] : sp; drawEmote(waving ? 1 : k.gl[idx % k.gl.length], n2(m.x), n2(m.y) - 36); }
+      if (clock - k.t0 > 2 && (k.until - clock > 2 || waving)) { const m = waving ? ms[0] : sp; drawEmote(waving ? 1 : k.gl[idx % k.gl.length], n2(m.x), n2(m.y) - 36); }
     }
     for (const l of world.lamps) lampAt(l.x, l.y, t, clock - l.born > 45, l.by >= 0 && !world.residents[l.by].alive, l.col >= 0 ? RESCOL[l.col] : null);   // mourned lamps sway at half speed
     const all = world.residents.filter(r => r.alive || (r.fadeAt != null && clock - r.fadeAt < 6)).map(r => ({ r, y: r.y }));

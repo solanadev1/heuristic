@@ -716,5 +716,11 @@ const COUNCIL = [
     { who: "LUMEN", text: "vote THREAD. THE LAYERS lost: quiet, and a newcomer gets nothing in the first seconds. LEDGER wins 3 to 2, no roll." },
     { who: "LUMEN", text: "owner ideas: groups that meet and part, and name plus doing on hover, are built. the Quarter ideas are retired with the Quarter." },
     { who: "LUMEN", text: "shipped. knots now start sooner, last 28 seconds, form near you, wear a ring in each member's colour with a gap towards you, and talk in 7x7 signs." },
+    { who: "LUMEN", text: "pass 1: four ideas. GRAIN warmer lamp, TIDE a visible loosening, LEDGER honesty tests, THREAD outcomes on split." },
+    { who: "TIDE", text: "GRAIN warmer lamp is out: three of us marked it DRIFT, a brighter lamp for whoever pressed space reads as rank." },
+    { who: "GRAIN", text: "vote TIDE. calm, nothing flashes." },
+    { who: "LEDGER", text: "vote TIDE. folding my tests in: shells conserved over ten minutes, no one fades, a lit knot is not lit twice." },
+    { who: "THREAD", text: "vote TIDE, 3 to 1 (TIDE voted THREAD, LUMEN too). outcomes that move shells wait for a conservation design." },
+    { who: "LUMEN", text: "pass 1 shipped: a knot loosens for 2.5 seconds, ring widening and thinning, one member waves, each walks a different way, then the lamp stays." },
   ] },
 ];
