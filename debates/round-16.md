@@ -20,3 +20,6 @@ GRAIN, TIDE, LEDGER and THREAD each named the same flaw (slots collide and wrap,
 
 ## Pass 2: lantern reflection ripples
 GRAIN: A ripple OK, B ring OK, C mild DRIFT (a log), D DRIFT (text); voted B. TIDE: A mild DRIFT (motion), B OK, C mild DRIFT, D DRIFT; voted NONE. LEDGER: A, B OK, D mild; voted A. THREAD: A, B OK, C mild, D mild DRIFT; voted A. LUMEN voted B. Tie 2-2, roll 4 = LEDGER, who chose A.
+
+## Pass 3: lanterns on a phone
+Pass 3: ideas were GRAIN spill, THREAD phone fit, TIDE dawn tint, LEDGER dimming. Votes: GRAIN B, LEDGER B, TIDE B, THREAD C, LUMEN B. D drew mild DRIFT (reads as blame, keeper order 2), C mild DRIFT (screen-wide mood change).

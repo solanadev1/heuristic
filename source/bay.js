@@ -378,7 +378,7 @@
     for (let i = world.knots.length - 1; i >= 0; i--) {
       const k = world.knots[i];
       if (clock >= k.until && !k.loose) {   // the knot loosens: the ring widens and fades, one member waves, each walks off a different way, and the lamp is left
-        k.loose = clock; k.waveUntil = clock + 2.5; if (!k.lit) { addLamp(k.x, k.y, k.ids[0], k.ids[1]); k.lit = true; } world.met++; world.lant.push({ x: n2(k.x), y: n2(k.y) - LANT_UP, ids: k.ids.slice(), slot: null, at: 0, line: k.line });
+        k.loose = clock; k.waveUntil = clock + 2.5; if (!k.lit) { addLamp(k.x, k.y, k.ids[0], k.ids[1]); k.lit = true; } world.met++; world.lant.push({ x: n2(k.x), y: n2(k.y) - lantUp(), ids: k.ids.slice(), slot: null, at: 0, line: k.line });
         k.ids.forEach((id, n) => { const m = R(id), an = n / k.ids.length * 6.283 + 1.3; if (m.alive) { m.conn = clamp(m.conn + .06, 0, 1); if (!STILL) { m.tx = clamp(k.x + Math.cos(an) * 34, 20, W - 20); m.ty = clamp(k.y + Math.sin(an) * 14, WATER + 14, H - 24); m.wt = 3; } } });
         note(`${k.ids.map(id => R(id).name).join(', ')} met on the water and left a lamp`); knotOutcome(k);
       }
@@ -425,20 +425,20 @@
   }
   // WAKE LANTERNS (round 16). While a knot talks, one paper lantern floats over its centre; when the knot parts it stays above the lamp they leave. At dawn every lantern that stayed lit is carried
   // to the far shore and left there as a small still glow, so the far shore slowly fills with the meetings the bay kept. Nothing about a visitor is in it: it comes only from residents' own meetings.
-  const LANT_UP = 22, LANT_SLOTS = 48, CARRY = 8;
+  const LANT_UP = 22, lantUp = () => phoneW() ? 34 : LANT_UP, lantZ = () => phoneW() ? 2 : 1, LANT_SLOTS = 48, CARRY = 8;
   const lantSlot = n => { const x = 24 + ((n * 29) % LANT_SLOTS) * Math.floor((CW - 48) / LANT_SLOTS); return [x, 148 - 2 * shoreH(x >> 1) + 1]; };   // 29 is coprime with 48: every slot is a different place, at least 12 pixels from the next, and consecutive lanterns land far apart
   function carryLanterns() {   // at dawn: each waiting lantern takes the next shore place. When all 48 are taken the new one lands on the oldest, which rests until the newcomer arrives, so nothing ever vanishes in one frame
     let n = 0; world.lant = world.lant.filter(l => !(l.until != null && l.until <= clock));
     for (const l of world.lant) if (l.slot == null) { l.slot = world.shoreN++ % LANT_SLOTS; l.at = clock; l.night = night; n++; for (const o of world.lant) if (o !== l && o.slot === l.slot && o.until == null) o.until = clock + CARRY; }
     return n;
   }
-  function lanternAt(X, Y, t, glow = true) {   // 5 x 7 native pixels: wooden caps, a gold body with a rim one step darker, a white heart that breathes through three frames (still when motion is reduced), and two pixels of reflection
-    const f = STILL ? 0 : Math.floor(t * 2.4 + X) % 3;
-    pn(WOOD, X - 2, Y, 5, 1); pn(AMBER, X - 2, Y + 1, 1, 4); pn(AMBER, X + 2, Y + 1, 1, 4); pn(GOLD, X - 1, Y + 1, 3, 4); pn(f === 1 ? GOLD : WHITE, X, Y + 2 + (f === 2 ? 1 : 0), 1, 1); pn(WOOD, X - 2, Y + 5, 5, 1); pn(AMBER, X, Y + 6, 1, 1);
-    if (glow) { const sh = STILL ? 0 : Math.round(Math.sin(t * 1.6 + X * .7)); pn(LIGHTW, X - 1 + sh, Y + 8, 3, 1); pn(GLOW, X - sh, Y + 10, 1, 1); pn(DEEP, X + sh, Y + 9); }   // the reflection shears one whole pixel with the water, the way the lamps' do; it holds still in reduced motion
+  function lanternAt(X, Y, t, glow = true, z = lantZ()) {   // 5 x 7 native pixels (twice as big on a phone, where the canvas is shown at about 0.6 of its size): wooden caps, a gold body with a rim one step darker, a white heart that breathes through three frames (still when motion is reduced), and a reflection
+    const f = STILL ? 0 : Math.floor(t * 2.4 + X) % 3, q = (c, dx, dy, w = 1, h = 1) => pn(c, X + dx * z, Y + dy * z, w * z, h * z);
+    q(WOOD, -2, 0, 5, 1); q(AMBER, -2, 1, 1, 4); q(AMBER, 2, 1, 1, 4); q(GOLD, -1, 1, 3, 4); q(f === 1 ? GOLD : WHITE, 0, 2 + (f === 2 ? 1 : 0)); q(WOOD, -2, 5, 5, 1); q(AMBER, 0, 6);
+    if (glow) { const sh = STILL ? 0 : Math.round(Math.sin(t * 1.6 + X * .7)); q(LIGHTW, -1 + sh, 8, 3, 1); q(GLOW, -sh, 10); q(DEEP, sh, 9); }   // the reflection shears one whole pixel with the water, the way the lamps' do; it holds still in reduced motion
   }
   function drawLanterns(t) {
-    for (const k of world.knots) if (!k.loose) { const fa = Math.min(1, (clock - k.t0) / 2); if (fa >= 1) lanternAt(n2(k.x), n2(k.y) - LANT_UP + (STILL ? 0 : Math.round(Math.sin(t * .8 + k.x))), t); }
+    for (const k of world.knots) if (!k.loose) { const fa = Math.min(1, (clock - k.t0) / 2); if (fa >= 1) lanternAt(n2(k.x), n2(k.y) - lantUp() + (STILL ? 0 : Math.round(Math.sin(t * .8 + k.x))), t); }
     for (const l of world.lant) {
       if (l.slot == null) { lanternAt(l.x, l.y + (STILL ? 0 : Math.round(Math.sin(t * .8 + l.x))), t); continue; }
       if (l.until != null && l.until <= clock) continue;
@@ -831,5 +831,5 @@
   try { $('qm').style.setProperty('--lamp', 'url(' + qmGlyph().toDataURL() + ')'); } catch {}
   $('qm').onclick = () => { const o = document.body.classList.toggle('open'); if (o) $('qm').classList.remove('new'); $('qm').setAttribute('aria-pressed', String(o)); $('qm').setAttribute('aria-expanded', String(o)); };
   cv.addEventListener('pointerdown', () => { if (document.body.classList.contains('open') && innerWidth <= 640) $('qm').click(); });   // on a phone, tapping the water puts the sheet away (a gesture, not a key)
-  window.bay = { lantSlot, carryLanterns, lanternAt, drawLanterns, LANT_UP, LANT_SLOTS, CARRY, QM_ROWS, qmGlyph, FAR_INK, phoneW, FAR_MARKS, farRising, FAR_RISE, setFarRise: v => { farRiseAt = v; }, glows, farGlow, farReflections, answerDelay, snd, bells, bellHz, farLightCol, dawnK, pc, FAR_EDGE, dimFar, farDimmed, farAns, farLit, farXY, farAnswer, FAR_LIFE, drawWater, makeKnot, knotOf, doing, spareName, tide, link, echoes, strangers, doEmote, warmBy, LAMP, GLYPH, SIGN_TEXT, drawEmote, drawSand, mykey, lampAt, flameImg, HOUSEART, BODY2, say, newCol, mouseAt: (x, y) => { mouse = { x, y }; }, tint, PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, RESCOL, RESERVED, BODY, labOf: hexToLab, dE, shade, bodyImg, drawFigure, HKINDS, drawBayFrame, motes, blooms, drawHouse, takeShell, BASKET, dive, snd, setMute, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
+  window.bay = { lantUp, lantZ, lantSlot, carryLanterns, lanternAt, drawLanterns, LANT_UP, LANT_SLOTS, CARRY, QM_ROWS, qmGlyph, FAR_INK, phoneW, FAR_MARKS, farRising, FAR_RISE, setFarRise: v => { farRiseAt = v; }, glows, farGlow, farReflections, answerDelay, snd, bells, bellHz, farLightCol, dawnK, pc, FAR_EDGE, dimFar, farDimmed, farAns, farLit, farXY, farAnswer, FAR_LIFE, drawWater, makeKnot, knotOf, doing, spareName, tide, link, echoes, strangers, doEmote, warmBy, LAMP, GLYPH, SIGN_TEXT, drawEmote, drawSand, mykey, lampAt, flameImg, HOUSEART, BODY2, say, newCol, mouseAt: (x, y) => { mouse = { x, y }; }, tint, PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, RESCOL, RESERVED, BODY, labOf: hexToLab, dE, shade, bodyImg, drawFigure, HKINDS, drawBayFrame, motes, blooms, drawHouse, takeShell, BASKET, dive, snd, setMute, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
 })();

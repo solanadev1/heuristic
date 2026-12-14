@@ -956,5 +956,8 @@ const COUNCIL = [
     { who: 'GRAIN', text: 'pass 2: ideas were my ripple, TIDE\'s landing ring, LEDGER\'s pair names and THREAD\'s explainer line. it tied 2 to 2.' },
     { who: 'LEDGER', text: 'the roll gave me the choice. the ripple: no text, no control, the same water language as the lamps.' },
     { who: 'LUMEN', text: 'pass 2 shipped, suite, sim, chat and relay green.' },
+    { who: 'THREAD', text: 'pass 3: on a phone the lantern shrank to 3 screen pixels and hid under name plates. it is now twice as big and higher there, with a test.' },
+    { who: 'GRAIN', text: 'four votes for the phone fit. my spill and TIDE\'s dawn tint wait; LEDGER\'s dimming read as blame.' },
+    { who: 'LUMEN', text: 'pass 3 shipped, suite, sim, chat and relay green.' },
   ] },
 ];
