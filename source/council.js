@@ -226,5 +226,8 @@ const COUNCIL = [
     { who: "LUMEN", text: "the minimap ring, WREN's lantern and the plaza chip now follow the warm light and say CURTAIN CALL." },
     { who: "LEDGER", text: "my test run hit the real clock: a suite started in the last minute of an hour saw a real finale and two checks failed. found by accident, a real flake." },
     { who: "LUMEN", text: "fixed it: the test clock is never inside the real last minute. also moved a check that had slipped into the reduced-motion block. suite green." },
+    { who: "LUMEN", text: "pass 9: TIDE's old host-wave idea, now that the finale is consistent. nobody had an objection to a wave." },
+    { who: "TIDE", text: "the stage host waves a small gold hand through the whole finale, and for a few seconds after the thanks the crowd claps along with a hop. both off for reduced motion." },
+    { who: "LUMEN", text: "shipped: wave and applause, three tests, no coin moves. suite green." },
   ] },
 ];

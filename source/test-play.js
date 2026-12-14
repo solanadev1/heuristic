@@ -513,6 +513,14 @@ module.exports = async page => {
   await page.run(`play.finaleSkew(0); play.open({ kind: 'quarter' })`);
   await page.sleep(300);
   await check('during the finale the residents say farewell lines, the plaza chip and the minimap follow the warm light, and WREN keeps to the same colour', `(() => { play.finaleSkew(36e5 - Date.now() % 36e5 - 30000); const ok = play.evLabel() === 'CURTAIN CALL' && play.FAREWELL.every(l => l.length < 30 && !/coin|buy|win/i.test(l)) && play.quarterCaption !== undefined; play.finaleSkew(0); return ok && play.evLabel() !== 'CURTAIN CALL'; })()`);
+  await page.run(`play.finaleSkew(36e5 - Date.now() % 36e5 - 6000)`);
+  await page.sleep(800);
+  await check('the host waves a small gold hand through the finale', `play.qstat.wave > 0`);
+  await page.run(`play.finaleSkew(36e5 - Date.now() % 36e5 - 50000)`);
+  await check('the crowd claps along for a few seconds after the thanks, then stops, and applause moves no coins', `play.applause() === true && play.me.wallet === ${wal}`);
+  await page.run(`play.finaleSkew(36e5 - Date.now() % 36e5 - 30000)`);
+  await check('applause is over by the middle of the finale', `play.applause() === false`);
+  await page.run(`play.finaleSkew(0)`);
   // reduced motion: steps, not eases, and lanterns hang still; a 390px phone keeps the cue and the host line inside the screen
   await page.run(`play.calmSet(true); play.finaleSkew(36e5 - Date.now() % 36e5 - 30000)`);
   await page.sleep(600);
