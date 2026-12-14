@@ -126,7 +126,7 @@
   let hintT = 0; const hint = (t, s = 6) => { const h = $('hint'); if (!t) { h.hidden = true; return; } h.textContent = t; h.hidden = false; hintT = clock + s; };
 
   // ---- light: the only thing that can be made, and only by keeping a promise ----
-  const addLamp = (x, y, by, to) => { world.lamps.push({ x, y, born: clock, by, to, col: R(by) ? R(by).col : -1 }); if (world.lamps.length > 400) world.lamps.shift(); world.kept++; };
+  const addLamp = (x, y, by, to, col) => { world.lamps.push({ x, y, born: clock, by, to, col: col != null ? col : R(by) ? R(by).col : -1 }); if (world.lamps.length > 400) world.lamps.shift(); world.kept++; };
   const near = (x, y, r, list) => { let b = null, bd = r; for (const o of list) { const d = Math.hypot(o.x - x, o.y - y); if (d < bd) { bd = d; b = o; } } return b; };
   const BASKET = { x: 296, y: 164 };
   const alive = () => world.residents.filter(r => r.alive);
@@ -148,7 +148,8 @@
     const r = p.r; if (!r.alive) return;
     const fix = p.ring;
     if (me.firstLight) { me.firstLight = false; blooms.push({ x: me.x, y: me.y - 2, t0: clock }); }   // the very first answer: three rings of light spread over the water
-    tone(voice(r.id) * 1.5, 1.8, .04); addLamp(me.x + (live() * 12 - 6), me.y - 2 - live() * 6, r.id, -1); r.flick = 1; r.conn = clamp(r.conn + .2, 0, 1); me.kept++;
+    // the light you gave wears your colour
+    tone(voice(r.id) * 1.5, 1.8, .04); addLamp(me.x + (live() * 12 - 6), me.y - 2 - live() * 6, r.id, -1, me.col); r.flick = 1; r.conn = clamp(r.conn + .2, 0, 1); me.kept++;
     say(r.name, fix ? pick(live, LINES_REPAIR) : pick(live, LINES_HI), true);
     if (r.shells > 3 && me.lights % 3 === 0) { r.shells--; me.shells++; say(r.name, 'a shell for you. it is only play, but it is warm.', true); }
     unlock('talk', 'SOMEONE ANSWERED. NOW WALK UP AND PRESS E TO TALK');
@@ -402,7 +403,7 @@
       if (mv) { const dr = r.tx > r.x ? -1 : 1; pn(LIGHTW, X + dr * 10, Y, 4, 1); pn(rh, X + dr * 7, Y + 1, 2, 1); }   // a wake in their own colour, only while walking
       for (let i = -5; i <= 5; i += 2) pn(rh, X + i, Y, 1, 1);   // a dotted ring under their feet, in their own colour
       if (r.alive && r.flick > 0) { for (let a = 0; a < 20; a++) { const an = a / 20 * 6.283, d = 12 + (1 - r.flick) * 10; pn(r.flick > .5 ? rh : GOLD, r.x * 2 + Math.cos(an) * d, Y - 7 + Math.sin(an) * d * .7, 2, 1); } }   // a ring in their own colour
-      const face = (Math.abs(r.tx - r.x) > 1.5 && (r.face = r.tx < r.x), r.face);
+      const face = (Math.abs(r.tx - r.x) > 1.5 ? (r.face = r.tx < r.x) : me.entered && Math.hypot(me.x - r.x, me.y - r.y) < 40 ? (r.face = me.x < r.x) : r.face);   // someone near turns their eyes towards you
       drawFigure(r.x + (r.lx || 0), r.y, rh, { bob, fr, ex: face ? -1 : 1, ghost: !r.alive || (r.alive && r.conn < .3 && !STILL && Math.floor(t * 1.5 + r.id) % 7 === 0) });
       if (r.alive && !r.housed) { pn(RED, X, Y - 24, 2, 6); pn(RED, X, Y - 16, 2, 2); pn(PALE, X - 6, Y - 28, 11, 1); pn(PALE, X - 6, Y - 27, 1, 2); pn(PALE, X + 4, Y - 27, 1, 2); }   // no house: a hollow shape as well as red
       if (r.alive && r.conn < .22) pn(PALE, X - 3, Y - 20, 6, 1);   // fading: a thin pale mark
@@ -425,12 +426,18 @@
     const rect = cv.getBoundingClientRect(), sc = rect.width / W; let r = null;
     if (mouse) r = near(mouse.x, mouse.y - 3, 9, alive());
     if (!r && me.entered) r = near(me.x, me.y, 30, alive());
-    namePlates(r);
+    namePlates(r); minePlate();
     if (!r) { who.style.display = 'none'; return; }
     who.innerHTML = '<i>◆ AI</i> '; const nm = document.createElement('span'); nm.textContent = r.name.toUpperCase(); nm.style.color = resHex(r); who.append(nm);
     who.style.left = rect.left + (r.x + (r.lx || 0)) * sc + 'px'; who.style.top = rect.top + (r.y - 9) * sc + 'px'; who.style.display = 'block'; who.dataset.id = r.id;
   }
   const plates = [0, 1, 2].map(() => { const d = document.createElement('div'); d.className = 'pl'; d.style.opacity = 0; $('names').appendChild(d); return d; });
+  const mine = (() => { const d = document.createElement('div'); d.className = 'pl'; d.id = 'mine'; d.style.opacity = 0; $('names').appendChild(d); return d; })();
+  function minePlate() {   // your own name, over your own figure, in the colour you chose
+    if (!me.entered) { mine.style.opacity = 0; return; }
+    const rect = cv.getBoundingClientRect(), sc = rect.width / W;
+    mine.textContent = me.name.toUpperCase(); mine.style.color = RESCOL[me.col]; mine.style.left = rect.left + me.x * sc + 'px'; mine.style.top = rect.top + (me.y - 9) * sc + 'px'; mine.style.opacity = 1;
+  }
   function namePlates(hov) {   // the nearest three always wear their names, in their own colour, for anyone who cannot tell colours apart; they never overlap
     const rect = cv.getBoundingClientRect(), sc = rect.width / W, put = [];
     const list = me.entered ? alive().filter(r => r !== hov && Math.hypot(r.x - me.x, r.y - me.y) < 70).sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y)) : [];

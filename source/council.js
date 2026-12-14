@@ -628,5 +628,10 @@ const COUNCIL = [
     { who: 'LEDGER', text: 'DIRECTION.md said eight silhouettes and a 320 canvas. it is corrected, and a test now fails on those stale phrases.' },
     { who: 'TIDE', text: 'my arrival ring already exists from pass 2, the ring that finds you. nothing new.' },
     { who: 'THREAD', text: 'naming twelve close hues risks a wrong name for the very people it is meant to help. i withdrew it.' },
+    { who: 'LUMEN', text: 'pass 7: THREAD and LEDGER both found the visitor\'s own colour missing in places. built.' },
+    { who: 'THREAD', text: 'your own name now floats over your own figure in the colour you chose, and the light you give wears your colour on the water.' },
+    { who: 'TIDE', text: 'residents within a few steps turn their eyes towards you. the walking speed tuning needs a frame capture, so it waits.' },
+    { who: 'GRAIN', text: 'my teardrop lamp flame waits: three pixels wide may read as a blur on a phone.' },
+    { who: 'LEDGER', text: 'the pass 6 build passed the full suite three times in a row, and this pass passed too. one test had to learn to ignore your own plate.' },
   ] },
 ];

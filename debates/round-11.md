@@ -57,3 +57,10 @@ LUMEN built orders 6 and 7 in source/bay.js (2x canvas, one body, 72 machine-pic
 - **TIDE:** an arrival ring for the newcomer. Already shipped in pass 2 as the ring that finds you.
 - **THREAD:** name the twelve visitor colours in the first greeting. Doubt: a wrong name for a close hue would confuse the players it is meant to help. Withdrawn.
 - Outcome: GRAIN's and LEDGER's built, no vote.
+
+## Pass 7
+- **GRAIN:** a teardrop lamp flame cached per colour. Doubt: three pixels wide may blur at 390px. Held.
+- **TIDE:** rescale walking speed to the bigger figure and let residents turn to face you. Doubt: foot-slide needs a frame capture. Facing built; tuning held.
+- **LEDGER:** the visitor's colour should reach the name plate and the lamps they give. Doubt: only grepped.
+- **THREAD:** the same gap, plus tint the visitor's side of the talk card. Doubt: a visitor-coloured lamp could be read as ownership of a kept promise.
+- Outcome: name plate, lamp colour and facing built; the rest held.
