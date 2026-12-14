@@ -118,10 +118,27 @@ times to make this fdope". So, from now on, for every round:
   - The hard limits stand: the council opens no accounts, spends nothing and puts no API keys anywhere. If this needs a
     server the council cannot run, build and test everything on the game's side (with a stand-in server in the tests),
     and write in DEVLOG.md exactly what the owner would need to switch it on. Never claim it is live before it is.
-- **Bug, fix it first next round: the swap stall sits on the road** (from the owner, with a screenshot, during round 7).
-  The `alley` spot (`city.js` line 17, `c: [316, 446]`) puts the stall on the street. That spot is used by `play.js`
-  lines 69, 75 and 81 (SWAP, TACOS, COCOA in the three themes) and by `views.js` line 84. Move it onto a pavement or a
-  lot, and add a test that fails if any building, stall or plot overlaps a road tile, so this cannot come back.
+- **Bug, fix it first next round: landmarks sit on the roads, not just the swap stall** (from the owner, with a
+  screenshot, during round 7; widened after an audit the same night). Share of each footprint that lies on road
+  (sampled every 2 world units, road = `x mod 96 < 24 || y mod 96 < 24`):
+
+  | Landmark | NEON | SUNSET | FROST |
+  |---|---|---|---|
+  | ISSUER TOWER | 62% | 55% | 62% |
+  | BANK (vault) | 57% | 55% | 57% |
+  | MARKET plaza + stall | 36% | 41% | 45% |
+  | OUTFITTER plaza + stall | 46% | 46% | 46% |
+  | TOOL DEPOT plaza + stall | 46% | 46% | 46% |
+  | alley stall (SWAP / TACOS / COCOA) | 62% | 70% | 41% |
+  | honey stall (FREE VPN / ARCADE / SKI RENT) | 68% | 36% | 70% |
+  | corner shop, houses, lots, parks | 0% | 0% | 0% |
+
+  Root cause: the seven landmarks are placed by screen position (`SPOT` in `city.js` lines 11-19, plus the per-city
+  shift in `play.js` `bake()`) and are never snapped to the 96-unit block grid, so they straddle streets. Houses,
+  lots and parks are snapped (`i*PITCH+ROAD+offset`) and are fine. Fix: snap every landmark to a block centre (a block's
+  inside is 72 x 72, offsets 24..96), shrink the 88-wide plazas to 64 or less or let one landmark take two merged
+  blocks, and add a test that fails if any non-road object (anything but people, cars and lamps) overlaps a road tile
+  in any of the three cities. Check `views.js` line 84 too. One round, one fix, no rewrite of the city.
 - **More kinds of plot, and ways to make a plot worth more** (from the owner, during round 7). Today a plot is a plot.
   Pitch plot types that do different jobs and cost different amounts:
   - For example a farm that costs more than a home but brings in more play coins over time, plus maybe a workshop and
@@ -131,6 +148,66 @@ times to make this fdope". So, from now on, for every round:
   - Use game words for what a plot brings in, like harvest, rent or upkeep, not "staking" or "yield". Everything is
     play coins. Nothing links to a real token or a real price (DIRECTION.md's out-of-scope list still stands).
   - Keep it human simple: buying and upgrading stay the same one or two keys there are today.
+
+## Owner backlog (from the owner, end of round 7)
+
+A long list of things that would make HEURISTIC QUARTER better. How to use it:
+- Each round, the pitch must include **the top item not yet marked done**. The vote may still pick something stronger
+  (an owner idea above, a bug, a pitch of your own), but say in the DEVLOG why if it skips the top item.
+- One item per round, or one clean slice of a big item. Small and visible beats big and half done.
+- When an item ships, add `(done, round N)` after it here, in the same commit. Do not delete items.
+- Everything here stays inside DIRECTION.md and the hard limits: play coins only, no token, no price talk, no
+  gambling, devnet only, no new accounts or spending, simple keys. If an item would break a limit, skip it and say so.
+
+**A. Fix first**
+1. Landmarks on roads (the bug above).
+2. The "SHIPPED ROUND n" flare fires for the wrong round: `play.js` around lines 1134 and 1136 test
+   `j.shipped && n > built`; they should test that the shipped round is this round (`j.shipped === n` or similar).
+3. A friendly error screen: if the game throws, show "Something broke. Press R to reload." with the DEVNET label,
+   never a blank or frozen page. Log the error to the console only.
+4. Saves never get lost on an update: put a version number in the save, migrate old saves forward, and test that a
+   save from today still loads after a change.
+
+**B. The first minute (welcome humans)**
+5. First visit: a small card with three steps (walk, open a plot, look around), dismissible, remembered locally,
+   never shown again once closed.
+6. A "?" overlay listing every key on one card. If the list is longer than about six keys, merge or drop keys.
+7. Phones and tablets: tap to walk and a few big on-screen buttons. Test at 375 px wide.
+8. Comfort settings: reduced motion, colour-blind-safe colours, bigger text. Respect the system reduced-motion setting.
+9. Soft ambient sound for each city, off until the player turns it on, with one mute key that is remembered.
+10. A two-line intro on the title screen that says what this place is, with the DEVNET / play-coins label.
+
+**C. Plots and the play economy**
+11. Plot types (the owner idea above): home, farm, workshop, garden, each with its own look and cost.
+12. A plot card: what it is, what it is worth, what it brings in, and what would raise its value.
+13. Decorations you buy for a plot (fences, trees, lamps, paint), so coins have good things to be spent on.
+14. Neighbour and district bonuses: plots that help the plots around them, shown on the card.
+15. A gentle rhythm: plots ready to collect when you come back, never punished for being away.
+16. An economy test: simulate 7 game days of a busy player and fail if coins run away or prices collapse.
+
+**D. Life and beauty**
+17. Day and night: lamps come on, windows glow, the sky shifts. Slow, and never makes the game hard to read.
+18. Weather for each city: rain on NEON, warm haze or embers on SUNSET, snow on FROST. Light, and easy to turn off.
+19. Small life: birds, cats, a boat, a ski lift, people sitting on benches. Things to notice, not to manage.
+20. Walk inside your house and place a few things in it.
+21. Seasonal touches, clearly labelled as decoration (lights in winter, blossoms in spring).
+22. The postcard grows into a photo mode: hide the panels, pick a frame, save the picture.
+
+**E. Being together (honest about who is real)**
+23. Real visitors (the owner idea above).
+24. A guestbook with preset stamps only: no free text from strangers.
+25. A public board of claimed banners.
+26. Share your plot: a link that opens the game at your plot (a key in the URL hash, nothing personal).
+
+**F. Getting found (drafts only, the council posts nothing)**
+27. OpenGraph and social meta tags, plus a preview picture built from a postcard.
+28. `POSTS.md`: short honest post drafts and GIF ideas the owner can choose to use. No owner name, no price talk.
+29. `MONEY.md`: a plain plan for the owner on subscriptions, cosmetics and labelled sponsors, with "needs a lawyer
+    before any real money" at the top. Nothing is sold and nothing is wired up.
+
+**G. Keep it healthy (every round, not one item)**
+- The full test stays under 10 minutes; if it grows past that, the round makes it faster before adding more.
+- No whole-system rewrites. Fix and grow what is there.
 
 ## The five agents
 
