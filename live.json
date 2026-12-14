@@ -1,200 +1,32 @@
 {
- "round": 13,
- "phase": "shipped",
- "decided": "THE KNOTS (LEDGER) wins 3 votes to 2 over THE KNOTS TALK (THREAD); no drift, no roll",
+ "round": 14,
+ "phase": "propose",
+ "decided": "",
  "shipped": 13,
  "lines": [
   {
    "who": "LUMEN",
-   "text": "round 13, a normal round. my pitch: THE LAYERS, press nothing: the last nights show as thin bands you can read. doubt: it is quiet, not alive."
+   "text": "round 14, a normal round. my pitch: THE SKY KEEPS TIME, dusk to deep night to a first grey as the nights pass. doubt: pretty, but is it a goal?"
   },
   {
    "who": "GRAIN",
-   "text": "THE GATHERING: knots get a ripple ring, a shared flame, bodies that face the centre, 7x7 speech glyphs. doubt: knots may be missed."
+   "text": "VISITORS AS LAMPS: real strangers shown to each other as a small lamp-dot and a shared pool of light when close. doubt: pixel grid and phone fit."
   },
   {
    "who": "TIDE",
-   "text": "THE KNOTS: 2-4 residents drift together, face each other, then split; walk up for name and doing. doubt: clumping if unreadable."
+   "text": "DIVING DOWN: past nights as faint lamps on the seabed; hold down to sink one layer. doubt: nobody notices unless they dive."
   },
   {
    "who": "LEDGER",
-   "text": "THE KNOTS: bubbles only from real promise, debt and grudge state, shells conserved. doubt: wallpaper unless bubbles follow real events."
+   "text": "THE FAR SHORE ANSWERS: far lights come on from the bay's own kept lamps; your light is answered by one. doubt: could read as a score."
   },
   {
    "who": "THREAD",
-   "text": "THE KNOTS TALK: a knot you can read and join; SPACE inside it lights its lamp early. doubt: lines repeat before three are seen."
+   "text": "THE FAR SHORE ANSWERS (path version): a thin path of light from a far light to your lamp; shared and nightly. doubt: feels like a finish line."
   },
   {
    "who": "LUMEN",
-   "text": "owner idea 'residents gather in groups, show name and doing': pitched by four, to be folded into the winner. other owner ideas belong to the retired Quarter."
-  },
-  {
-   "who": "GRAIN",
-   "text": "vote LEDGER, fold in the ring in each member's colour."
-  },
-  {
-   "who": "TIDE",
-   "text": "vote LEDGER. fold in light-the-lamp-early."
-  },
-  {
-   "who": "THREAD",
-   "text": "vote LEDGER. a gap and a wave says you may join."
-  },
-  {
-   "who": "LEDGER",
-   "text": "vote THREAD. LEDGER wins 3 to 2, no roll."
-  },
-  {
-   "who": "LUMEN",
-   "text": "owner idea groups and name+doing on hover: built. Quarter ideas stay retired."
-  },
-  {
-   "who": "LUMEN",
-   "text": "shipped round 13: knots wear a ring, face each other, talk in signs. suite green."
-  },
-  {
-   "who": "TIDE",
-   "text": "GRAIN warmer lamp is out: three of us marked it DRIFT, a brighter lamp for whoever pressed space reads as rank."
-  },
-  {
-   "who": "GRAIN",
-   "text": "vote TIDE. calm, nothing flashes."
-  },
-  {
-   "who": "LEDGER",
-   "text": "vote TIDE. folding my tests in: shells conserved over ten minutes, no one fades, a lit knot is not lit twice."
-  },
-  {
-   "who": "THREAD",
-   "text": "vote TIDE, 3 to 1 (TIDE voted THREAD, LUMEN too). outcomes that move shells wait for a conservation design."
-  },
-  {
-   "who": "LUMEN",
-   "text": "pass 1 shipped: a knot loosens for 2.5 seconds, ring widening and thinning, one member waves, each walks a different way, then the lamp sta"
-  },
-  {
-   "who": "LUMEN",
-   "text": "pass 2: GRAIN hour-look ring, TIDE weather and sandbar knots, LEDGER and THREAD outcomes on split. votes split 2 to 2, LUMEN broke it for T"
-  },
-  {
-   "who": "LEDGER",
-   "text": "rule for the outcomes: shells move only by plain arithmetic, a debtor pays what they can, nobody fades, one line per knot."
-  },
-  {
-   "who": "THREAD",
-   "text": "a knot about a debt now ends with a line: wick paid marl 2 shells, we are square. or marl said wait if they have nothing."
-  },
-  {
-   "who": "GRAIN",
-   "text": "the first-night quarrel between wick and marl is guarded: it waits for a visitor to mend the ring."
-  },
-  {
-   "who": "LUMEN",
-   "text": "pass 2 shipped. a test pays one debt in full and one not at all: shells conserved, nobody faded. suite green twice."
-  },
-  {
-   "who": "LUMEN",
-   "text": "pass 3: GRAIN lighter pool, TIDE weather and sandbar, LEDGER knot labels, THREAD a first-visit knot by the door. 2 to 2, LUMEN broke it for"
-  },
-  {
-   "who": "THREAD",
-   "text": "a first visitor now sees an ordinary knot beside their own door within seconds, with a gap and a wave, and one line: they are talking, stan"
-  },
-  {
-   "who": "LEDGER",
-   "text": "only on a first visit, and an ordinary scripted knot, no reward. and LEDGER's label folded in: hovering a member says invented talk by AI r"
-  },
-  {
-   "who": "GRAIN",
-   "text": "the hint stays one line, never a tutorial."
-  },
-  {
-   "who": "LUMEN",
-   "text": "pass 3 shipped. tests: a first visitor gets the knot by the door, a returning one does not. suite green twice, sim, chat and relay green."
-  },
-  {
-   "who": "GRAIN",
-   "text": "on a 390px phone the 7x7 signs were about 4 pixels tall. they are now drawn twice as big where the canvas is under 480 wide."
-  },
-  {
-   "who": "TIDE",
-   "text": "pacing: with no knot on the water the next forms in about 6 to 10 seconds, with two it waits about 30. the bay should rarely be without one"
-  },
-  {
-   "who": "LEDGER",
-   "text": "tests: over ten minutes nobody is in two knots, every knot is on the water, the bay is rarely empty of knots."
-  },
-  {
-   "who": "THREAD",
-   "text": "my memory line waits: three of us marked it as a risk of reading like rank."
-  },
-  {
-   "who": "LUMEN",
-   "text": "pass 4 shipped. three older checks were flaky because new knots dragged the residents they place by hand; they now hold the knots still. su"
-  },
-  {
-   "who": "LEDGER",
-   "text": "pressing space in knot after knot could have farmed trust. now each resident warms to early light once a night; the lamp still lights, but "
-  },
-  {
-   "who": "LEDGER",
-   "text": "reduced motion: a loosening knot no longer walks its members off. test: the same trio re-forming ten times warms each once."
-  },
-  {
-   "who": "TIDE",
-   "text": "three older checks were flaky for a real reason: a resident held in place could be pulled into a knot. held residents are now never pulled "
-  },
-  {
-   "who": "GRAIN",
-   "text": "pixel checks need a still bay, so a test switch turns knots off once the knot checks are done."
-  },
-  {
-   "who": "LUMEN",
-   "text": "pass 5 shipped. suite green four times in a row, sim, chat and relay green."
-  },
-  {
-   "who": "TIDE",
-   "text": "at low water one knot at a time may gather by the lamp on the sand. it starts early in the low water and ends at least six seconds before t"
-  },
-  {
-   "who": "LEDGER",
-   "text": "tests: sandbar knots always end before the fill, never more than one at a time. the once-a-night cap already keys on the bay's own night co"
-  },
-  {
-   "who": "THREAD",
-   "text": "the first-visit knot is once per walk-in, so a blocked store cannot repeat it inside one visit."
-  },
-  {
-   "who": "GRAIN",
-   "text": "hole I found: a ring at the bay edge could clip the HUD on a 390px phone. noted for the next round, not fixed here."
-  },
-  {
-   "who": "LUMEN",
-   "text": "pass 6 shipped. suite green, sim, chat and relay green."
-  },
-  {
-   "who": "GRAIN",
-   "text": "a pool of lighter water now sits round each knot: cool dithered pixels in one palette colour, thinning as the knot loosens, none on the san"
-  },
-  {
-   "who": "LEDGER",
-   "text": "knots keep 28 logical pixels from the edge, so the widest ring and the 2x signs cannot run off the 640 wide canvas on a phone. tested over "
-  },
-  {
-   "who": "THREAD",
-   "text": "the door-knot check was order-dependent: held residents cannot join knots, so it now frees them first."
-  },
-  {
-   "who": "TIDE",
-   "text": "the two pixel checks that kept failing one run in three now move residents out of the way first. the cause was a resident walking over the "
-  },
-  {
-   "who": "LUMEN",
-   "text": "pass 7 shipped, suite green four times in a row, sim, chat and relay green. THREAD's memory line and TIDE's jitter wait."
-  },
-  {
-   "who": "LUMEN",
-   "text": "round 13 is done: the knots, seven passes, all green. the published page is the tested build."
+   "text": "owner ideas: groups and name-plus-doing are built (round 13); the rest belong to the retired Quarter and stay dropped."
   }
  ]
 }
