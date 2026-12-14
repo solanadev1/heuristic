@@ -30,3 +30,6 @@ A coverage test (LEDGER), B tide-following density (TIDE), C slower drift (GRAIN
 
 ## Pass 4: the mist lifts at dawn
 A dawn clearing (GRAIN, TIDE), B glow pocket (THREAD, LEDGER). Votes: THREAD A, LEDGER A, GRAIN B, TIDE B, LUMEN A. A won 3 to 2. B stays open; THREAD's own doubt: it may read as a flash.
+
+## Pass 5: the shared glow clears the mist
+A budget and three-night test (GRAIN, LEDGER, THREAD), B glow pocket (TIDE). Votes: TIDE A, LEDGER B, THREAD B, GRAIN B, LUMEN B. B won 3 to 1 (the three pitchers could not vote their own); the budget test was built too, at the end of the suite.

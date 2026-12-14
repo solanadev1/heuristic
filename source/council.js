@@ -1028,5 +1028,8 @@ const COUNCIL = [
     { who: 'GRAIN', text: 'pass 4: in the last 15 seconds the mist steps thinner in three stages as the lanterns are carried, then settles back after dawn.' },
     { who: 'TIDE', text: 'i pitched the dawn clearing too, and voted the glow pocket. it lost 3 to 2 and stays open.' },
     { who: 'LUMEN', text: 'pass 4 shipped, suite twice, sim, chat and relay green.' },
+    { who: 'TIDE', text: 'pass 5: while the shared glow lasts a pocket of mist opens round the lit lamp in three whole steps, then closes in three.' },
+    { who: 'THREAD', text: 'i asked that it open slowly so it never reads as a flash.' },
+    { who: 'LUMEN', text: 'the sandbar already clears the middle, so the pocket shows on its sides. the budget test is built too, at the end of the suite. pass 5 shipped, suite twice, sim, chat and relay green.' },
   ] },
 ];

@@ -1144,6 +1144,9 @@ const COUNCIL = [
     { who: 'GRAIN', text: 'pass 4: in the last 15 seconds the mist steps thinner in three stages as the lanterns are carried, then settles back after dawn.' },
     { who: 'TIDE', text: 'i pitched the dawn clearing too, and voted the glow pocket. it lost 3 to 2 and stays open.' },
     { who: 'LUMEN', text: 'pass 4 shipped, suite twice, sim, chat and relay green.' },
+    { who: 'TIDE', text: 'pass 5: while the shared glow lasts a pocket of mist opens round the lit lamp in three whole steps, then closes in three.' },
+    { who: 'THREAD', text: 'i asked that it open slowly so it never reads as a flash.' },
+    { who: 'LUMEN', text: 'the sandbar already clears the middle, so the pocket shows on its sides. the budget test is built too, at the end of the suite. pass 5 shipped, suite twice, sim, chat and relay green.' },
   ] },
 ];
 </script>
@@ -1818,15 +1821,16 @@ const COUNCIL = [
   };
   const mistCell = () => phoneW() ? 4 : 2;   // on a phone the bay is shown at about 0.6 of its size, so the mist is drawn in 4 x 4 cells: each is still at least 2 screen pixels and reads as haze, not as grey fuzz
   const mistDawn = () => { const left = mornAt - clock; if (left > 0 && left < 15) return left < 5 ? 3 : left < 10 ? 2 : 1; const dt = world.dawnAt == null ? 99 : clock - world.dawnAt; return dt >= 0 && dt < 12 ? 3 - Math.floor(dt / 4) : 0; };   // the mist lifts in three whole stages over the last 15 seconds of the night, as the lanterns are carried, and settles back in three stages after dawn
-  function mistField(step, cell = 2, stage = mistDawn()) {   // [x, y, ink] for every mist pixel pair, from the bay's own lamps and rings only
+  const mistGlow = () => { if (!tide.glowAt) return 0; const dt = clock - tide.glowAt; return dt < 0 || dt >= 24 ? 0 : dt < 12 ? Math.min(3, 1 + Math.floor(dt / 3)) : 3 - Math.floor((dt - 12) / 4); };   // the shared glow pushes the mist back round its lamp: it opens in three whole steps, rests, and closes in three more, so it is never a flash
+  function mistField(step, cell = 2, stage = mistDawn(), glow = mistGlow()) {   // [x, y, ink] for every mist pixel pair, from the bay's own lamps and rings only
     const ls = world.lamps.slice(-90).map(l => [n2(l.x), n2(l.y)]), rs = world.rings.filter(r => !r.fixed).slice(-12).map(r => [n2(r.x), n2(r.y)]), out = [], th = mistThin();
-    const dz = c => Math.floor(c / cell) & 3, L = tide.lvl, sx = n2(LAMP.x), sy = n2(LAMP.y) + 6;   // the low-water sandbar is dry ground: no mist over it, and a dithered edge round it
+    const gx = n2(LAMP.x), gy = n2(LAMP.y), dz = c => Math.floor(c / cell) & 3, L = tide.lvl, sx = n2(LAMP.x), sy = n2(LAMP.y) + 6;   // the low-water sandbar is dry ground: no mist over it, and a dithered edge round it
     const sandD = (x, y) => L <= .02 ? 9 : ((x - sx) / (104 * L + 6)) ** 2 + ((y - sy) / (16 * L + 3)) ** 2;
     for (let y = cell === 2 ? MIST_Y : MIST_Y + 2; y < MIST_Y + MIST_H; y += cell) {
       const b = mistBand(y) * th; if (b < .02) continue;
       for (let x = 0; x < CW; x += cell) {
         const sd = sandD(x, y); if (sd < 1 || (sd < 1.3 && B4[dz(y) * 4 + dz(x)] < 8)) continue;
-        const m = .55 + .3 * Math.sin(x / 58 + y / 17 - step * .31) + .15 * Math.sin(x / 21 - y / 7 + step * .47), v = b * m * (.72 + .28 * L) * (1 - .17 * stage) * Math.min(1.2, mistPocket(x, y, ls, rs));   // high water (L = 0) is thinner; low water, on the drawn-back flats, is whole
+        const m = .55 + .3 * Math.sin(x / 58 + y / 17 - step * .31) + .15 * Math.sin(x / 21 - y / 7 + step * .47), v = b * m * (.72 + .28 * L) * (1 - .17 * stage) * Math.min(1.2, mistPocket(x, y, ls, rs)) * (glow ? Math.min(1, Math.hypot((x - gx) / (70 * glow), (y - gy) / (24 * glow))) : 1);   // high water (L = 0) is thinner; low water, on the drawn-back flats, is whole
         if (B4[dz(y) * 4 + dz(x)] / 16 < v * .8) out.push([x, y, mistInk(y)]);
       }
     }
@@ -1837,8 +1841,8 @@ const COUNCIL = [
     return out;
   }
   function drawMist(t) {
-    const cell = mistCell(), step = STILL ? 0 : Math.floor(t / 3), key = cell + '|' + mistDawn() + '|' + Math.round(tide.lvl * 20) + '|' + step + '|' + world.lamps.length + '|' + world.rings.length + '|' + Math.floor(world.kept / 6);
-    if (key !== mist.key && (mist.key === '' || clock - mist.at >= .5)) { mist.key = key; mist.at = clock; const k = mist.cv.getContext('2d'); k.clearRect(0, 0, CW, MIST_H); for (const [x, y, c] of mistField(step, cell, mistDawn())) { k.fillStyle = PAL[c]; k.fillRect(x, y - MIST_Y, cell, cell); } }
+    const cell = mistCell(), step = STILL ? 0 : Math.floor(t / 3), key = cell + '|' + mistGlow() + '|' + mistDawn() + '|' + Math.round(tide.lvl * 20) + '|' + step + '|' + world.lamps.length + '|' + world.rings.length + '|' + Math.floor(world.kept / 6);
+    if (key !== mist.key && (mist.key === '' || clock - mist.at >= .5)) { mist.key = key; mist.at = clock; const k = mist.cv.getContext('2d'); k.clearRect(0, 0, CW, MIST_H); for (const [x, y, c] of mistField(step, cell, mistDawn(), mistGlow())) { k.fillStyle = PAL[c]; k.fillRect(x, y - MIST_Y, cell, cell); } }
     g.drawImage(mist.cv, 0, MIST_Y);
   }
   function drawWater(t) {
@@ -2094,7 +2098,7 @@ const COUNCIL = [
   try { $('qm').style.setProperty('--lamp', 'url(' + qmGlyph().toDataURL() + ')'); } catch {}
   $('qm').onclick = () => { const o = document.body.classList.toggle('open'); if (o) $('qm').classList.remove('new'); $('qm').setAttribute('aria-pressed', String(o)); $('qm').setAttribute('aria-expanded', String(o)); };
   cv.addEventListener('pointerdown', () => { if (document.body.classList.contains('open') && innerWidth <= 640) $('qm').click(); });   // on a phone, tapping the water puts the sheet away (a gesture, not a key)
-  window.bay = { mistDawn, LAMP, mistCell, drawMist, mistField, mistPocket, mistThin, MIST_Y, MIST_H, preDawn, MIRRORS, save, shoreShadow, ringing, landRing, LAND, ringNear, toneOf, spillAt, lantUp, lantZ, lantSlot, carryLanterns, lanternAt, drawLanterns, LANT_UP, LANT_SLOTS, CARRY, QM_ROWS, qmGlyph, FAR_INK, phoneW, FAR_MARKS, farRising, FAR_RISE, setFarRise: v => { farRiseAt = v; }, glows, farGlow, farReflections, answerDelay, snd, bells, bellHz, farLightCol, dawnK, pc, FAR_EDGE, dimFar, farDimmed, farAns, farLit, farXY, farAnswer, FAR_LIFE, drawWater, makeKnot, knotOf, doing, spareName, tide, link, echoes, strangers, doEmote, warmBy, LAMP, GLYPH, SIGN_TEXT, drawEmote, drawSand, mykey, lampAt, flameImg, HOUSEART, BODY2, say, newCol, mouseAt: (x, y) => { mouse = { x, y }; }, tint, PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, RESCOL, RESERVED, BODY, labOf: hexToLab, dE, shade, bodyImg, drawFigure, HKINDS, drawBayFrame, motes, blooms, drawHouse, takeShell, BASKET, dive, snd, setMute, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
+  window.bay = { mistGlow, mist, mistDawn, LAMP, mistCell, drawMist, mistField, mistPocket, mistThin, MIST_Y, MIST_H, preDawn, MIRRORS, save, shoreShadow, ringing, landRing, LAND, ringNear, toneOf, spillAt, lantUp, lantZ, lantSlot, carryLanterns, lanternAt, drawLanterns, LANT_UP, LANT_SLOTS, CARRY, QM_ROWS, qmGlyph, FAR_INK, phoneW, FAR_MARKS, farRising, FAR_RISE, setFarRise: v => { farRiseAt = v; }, glows, farGlow, farReflections, answerDelay, snd, bells, bellHz, farLightCol, dawnK, pc, FAR_EDGE, dimFar, farDimmed, farAns, farLit, farXY, farAnswer, FAR_LIFE, drawWater, makeKnot, knotOf, doing, spareName, tide, link, echoes, strangers, doEmote, warmBy, LAMP, GLYPH, SIGN_TEXT, drawEmote, drawSand, mykey, lampAt, flameImg, HOUSEART, BODY2, say, newCol, mouseAt: (x, y) => { mouse = { x, y }; }, tint, PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, RESCOL, RESERVED, BODY, labOf: hexToLab, dE, shade, bodyImg, drawFigure, HKINDS, drawBayFrame, motes, blooms, drawHouse, takeShell, BASKET, dive, snd, setMute, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
 })();
 </script>
 </body>
