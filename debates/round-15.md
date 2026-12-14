@@ -5,3 +5,6 @@
 - LEDGER pitched THE CLEARING-OUT: move the retired Quarter code (play.js, city.js, wallet and market code) out of the build and test paths, and merge the far-shore layers. Doubt: emptier is not necessarily more beautiful.
 - THREAD pitched THE QUIET SHORE: nine far-shore layers become three marks readable without text, and hints gather in one table. Doubt: it may feel like undoing the earlier votes.
 - Owner ideas: all built or retired; nobody pitched them again.
+- Votes: GRAIN, TIDE and LEDGER voted THREAD (conditions: draw the three marks on the grid in palette; keep TIDE's hush inside; keep the 1-4 second rule, bay-wide only, no visitor data, 3-mark phone test). LUMEN voted THREAD too. THREAD's own vote came after the result and was not needed.
+- DRIFT: mild marks on LUMEN's panels (a hidden "?" is a control; the record's honesty must not rest) and on LEDGER's archive (nothing a visitor sees). No proposal had two. GRAIN's sheet was called weak on visibility.
+- Outcome: THE QUIET SHORE wins, no roll.
