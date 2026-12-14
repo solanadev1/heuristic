@@ -365,7 +365,8 @@
     }
     if (clock >= (me.circAt || 0)) { me.circAt = clock + 2; circ(); }
     if (me.entered && !me.doorKnot && me.lights === 0 && clock - me.enterAt > 4) { me.doorKnot = true; if (makeKnot(true)) hint('THEY ARE TALKING. STAND CLOSE AND GIVE LIGHT', 9); }   // the first minute: a first visitor sees a knot by the door, an ordinary one
-    if (clock >= knotAt) { knotAt = clock + 14 + live() * 22; makeKnot(); }
+    if (clock >= knotAt) { knotAt = clock + (world.knots.length === 0 ? 6 + live() * 4 : world.knots.length === 1 ? 14 + live() * 10 : 28 + live() * 8); makeKnot();   // the bay always shows one or two knots, never none and never a crowd
+    }
     if (me.entered) for (const k of world.knots) if (!k.waved && Math.hypot(me.x - k.x, me.y - k.y) < 44) { k.waved = true; k.waveUntil = clock + 3; say(R(k.ids[0]).name, 'there is room in the ring, stranger.', true); }   // a visitor walking near is made room for
     for (let i = world.knots.length - 1; i >= 0; i--) {
       const k = world.knots[i];
@@ -502,9 +503,10 @@
       if ((y * 7) % 11 === 0) pn(SHORE, cx - Math.round(half * .4) + (y * 5) % 17, y, 2, 1);
     }
   }
-  function drawEmote(id, X, Y) {   // a 7 x 7 sign over a head, on a small night plate
-    const rows = GLYPH[SIGN_TEXT[id - 1]], col = { W: WHITE, G: GOLD, C: CYAN, A: AMBER, P: PALE }; pn(NIGHT, X - 4, Y - 1, 9, 9);
-    for (let j = 0; j < 7; j++) for (let i = 0; i < 7; i++) { const ch = rows[j][i]; if (ch !== '.') pn(col[ch], X - 3 + i, Y + j); }
+  function drawEmote(id, X, Y, sc) {   // a 7 x 7 sign over a head, on a small night plate; twice as big on a phone, where the canvas is shown at about 0.6 of its size
+    sc = sc || (cv.clientWidth && cv.clientWidth < 480 ? 2 : 1); Y -= 7 * (sc - 1);
+    const rows = GLYPH[SIGN_TEXT[id - 1]], col = { W: WHITE, G: GOLD, C: CYAN, A: AMBER, P: PALE }; pn(NIGHT, X - 3 * sc - 1, Y - 1, 7 * sc + 2, 7 * sc + 2);
+    for (let j = 0; j < 7; j++) for (let i = 0; i < 7; i++) { const ch = rows[j][i]; if (ch !== '.') pn(col[ch], X - 3 * sc + i * sc, Y + j * sc, sc, sc); }
   }
   function drawStranger(s, t) {   // the same one body, in its own colour, with a hollow ring at the feet that no resident has
     const X = n2(s.x), Y = n2(s.y), hx = RESCOL[s.col], fr = s.mv && !STILL ? Math.floor(t * 3 + s.col) % 2 : 0, bob = STILL ? 0 : s.mv ? fr : Math.sin(t * .7 + s.col * 1.7) > .35 ? 1 : 0;

@@ -13,3 +13,5 @@
 - Votes: GRAIN and THREAD voted TIDE; TIDE and LEDGER voted THREAD; LUMEN broke the tie for THREAD (outcomes on split, under LEDGER's rule). No DRIFT marks (GRAIN: mild, shells moving is serious).
 ## Pass 3 notes
 - Votes: LEDGER and TIDE voted THREAD; THREAD and GRAIN voted LEDGER; LUMEN broke the tie for THREAD. Mild DRIFT on THREAD from GRAIN and TIDE (a scripted moment; keep the hint one line).
+## Pass 4 notes
+- Votes: LEDGER, THREAD and LUMEN voted GRAIN; GRAIN voted TIDE; TIDE voted LEDGER. THREAD's remembering line drew mild DRIFT from LEDGER, TIDE and GRAIN (could read as rank). TIDE's pacing and LEDGER's tests folded into the pass.
