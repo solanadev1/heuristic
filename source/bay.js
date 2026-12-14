@@ -503,7 +503,7 @@
   const dawnK = () => world.dawnAt == null ? 0 : STILL ? (clock - world.dawnAt < 8 ? 1 : 0) : Math.max(0, Math.sin(clamp((clock - world.dawnAt) / 8, 0, 1) * 3.1416));
   const farLightCol = (i, t) => {
     const p = farLights[i][1], dk = dawnK();
-    if (dk > 0 && B4[(i * 5) & 15] / 16 < dk * .85) return -1;
+    if (dk > 0 && Math.abs(farLights[i][0] - CW / 2) / (CW / 2) > 1 - dk * .85) return -1;   // farthest from the middle goes first, and comes back last
     const d = world.dim.find(q => q.i === i && clock - q.t0 < DIM_LIFE);
     if (d) return clock - d.t0 < 11 ? GLOW : AMBER;
     return STILL || Math.sin(t * .9 + p * 30) > -.5 ? (p > .5 ? GOLD : AMBER) : GLOW;
