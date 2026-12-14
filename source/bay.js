@@ -387,6 +387,7 @@
     tideStep(dt);
     if (clock >= mornAt) morning();
     if (hintT && clock > hintT) { hintT = 0; $('hint').hidden = true; }
+    document.body.classList.toggle('told', me.lights > 0 || !!me.letter);   // once you have given light the how-to card rests; the ? button (a tap, no key) shows it and the morning record again
   }
   const knotOf = r => world.knots.find(k => k.ids.includes(r.id));
   const doing = r => { const k = knotOf(r); return k ? k.doing : r.conn < .3 ? 'fading, hoping for a letter' : r.habit; };
@@ -796,5 +797,6 @@
   $('feed').innerHTML = ''; world.events.length = 0; renderMorning();
   const saved = load(); if (saved) enter(saved);
   requestAnimationFrame(frame);
+  $('qm').onclick = () => { const o = document.body.classList.toggle('open'); $('qm').setAttribute('aria-pressed', String(o)); };
   window.bay = { FAR_INK, phoneW, FAR_MARKS, farRising, FAR_RISE, setFarRise: v => { farRiseAt = v; }, glows, farGlow, farReflections, answerDelay, snd, bells, bellHz, farLightCol, dawnK, pc, FAR_EDGE, dimFar, farDimmed, farAns, farLit, farXY, farAnswer, FAR_LIFE, drawWater, makeKnot, knotOf, doing, spareName, tide, link, echoes, strangers, doEmote, warmBy, LAMP, GLYPH, SIGN_TEXT, drawEmote, drawSand, mykey, lampAt, flameImg, HOUSEART, BODY2, say, newCol, mouseAt: (x, y) => { mouse = { x, y }; }, tint, PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, RESCOL, RESERVED, BODY, labOf: hexToLab, dE, shade, bodyImg, drawFigure, HKINDS, drawBayFrame, motes, blooms, drawHouse, takeShell, BASKET, dive, snd, setMute, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
 })();

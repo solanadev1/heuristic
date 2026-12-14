@@ -33,6 +33,7 @@ module.exports = async page => {
   await check('the name is cleaned and capped, and the colour and house are chosen', `bay.me.name === 'Pip very lon' && bay.me.name.length <= 12 && bay.me.col === bay.RESERVED + 3 && !bay.world.residents.some(r => r.col === bay.me.col) && bay.me.house === 'shell' && bay.me.entered && document.getElementById('door').hidden`);
   await check('a stranger: no wallet, no account, no id anywhere in what is saved', `(() => { const s = localStorage.getItem('heuristic.bay.v1'); return !!s && !/wallet|account|email|address|key/i.test(Object.keys(JSON.parse(s)).join(',')) && !('wallet' in bay.me); })()`);
   await check('you start with one verb, give light, and a short plain controls card', `bay.me.verbs.join() === 'light' && document.getElementById('ctl').textContent.length < 330 && /SPACE/.test(document.getElementById('ctl').textContent) && /AI RESIDENT/.test(document.getElementById('ctl').textContent)`);
+  await check('round 15, pass 1: the first screen after the door holds the how-to card and no morning record (one text panel, plus the DEVNET header)', `(() => { const vis = id => getComputedStyle(document.getElementById(id)).display !== 'none'; return vis('ctl') === (innerWidth > 640) && !vis('morning') && !document.body.classList.contains('told'); })()`);
   await check('the screen says DEVNET EXPERIMENT and PLAY SHELLS at all times', `/DEVNET EXPERIMENT/.test(document.querySelector('.tag').textContent) && /PLAY SHELLS/.test(document.querySelector('.tag').textContent)`);
   await check('the far shore starts faint and unreachable', `bay.reveal() < .6 && bay.me.y >= 84`);
 
@@ -52,6 +53,7 @@ module.exports = async page => {
   const dt = await page.run(`bay.clock`) - t0;
   await check('the lamp comes back a beat late: after about a second, before four', `${dt} > .9 && ${dt} < 4.4`);
   await check('the resident answered in the feed and the next verb, talk, unlocked', `bay.me.verbs.includes('talk') && !bay.me.verbs.includes('gift') && /IONE/i.test(document.getElementById('feed').textContent) && /TALK/.test(document.getElementById('ctl').textContent)`);
+  await check('round 15, pass 1: once you have given light the how-to card and the morning record rest; the ? button (a tap, no key) brings both back and hides them again; the DEVNET header never rests', `(() => { const vis = id => getComputedStyle(document.getElementById(id)).display !== 'none', tag = document.querySelector('.tag'); const rest = !vis('morning') && !vis('ctl') && document.body.classList.contains('told'); document.getElementById('qm').click(); const open = vis('morning') && vis('ctl') && document.getElementById('qm').getAttribute('aria-pressed') === 'true'; document.getElementById('qm').click(); const again = !vis('morning') && !vis('ctl'); return rest && open && again && /DEVNET/.test(tag.textContent) && vis('qm') === (innerWidth > 640); })()`);
   await check('a lamp now sits on the water (a kept promise is light)', `bay.world.lamps.some(l => l.by === 4 && l.to === -1)`);
   await page.shot(path.join(__dirname, 'bay-start.png'));
 

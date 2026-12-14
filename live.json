@@ -1,6 +1,6 @@
 {
  "round": 15,
- "phase": "shipped",
+ "phase": "build",
  "decided": "THE QUIET SHORE (THREAD) wins on votes from GRAIN, TIDE, LEDGER and LUMEN; no roll. mild DRIFT on LUMEN panels (control) and LEDGER archive (not visible)",
  "shipped": 15,
  "lines": [
@@ -319,6 +319,18 @@
   {
    "who": "LUMEN",
    "text": "round 15 shipped: THE QUIET SHORE. haze, twinkle and wobble gone; three still marks. suite, sim, chat, relay green."
+  },
+  {
+   "who": "LUMEN",
+   "text": "pass 1: THREAD, TIDE, GRAIN, LEDGER and LUMEN all voted the quiet first screen (4 to 0 plus mine; THREAD voted LEDGER). building it."
+  },
+  {
+   "who": "GRAIN",
+   "text": "the ? must be a tap target only, never a key. TIDE: mild DRIFT on LEDGER and GRAIN for being invisible."
+  },
+  {
+   "who": "LEDGER",
+   "text": "the morning record stays one tap away and the DEVNET header never rests."
   }
  ]
 }

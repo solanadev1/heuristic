@@ -54,9 +54,14 @@
   #emo { position: fixed; width: 0; height: 0; z-index: 4; }
   #emo button { position: absolute; width: 30px; height: 30px; padding: 0; margin: -15px 0 0 -15px; background: rgba(14,21,48,.95); border: 1px solid var(--gold); display: grid; place-items: center; cursor: pointer; }
   #emo canvas { width: 60%; height: 60%; image-rendering: pixelated; }
+  /* round 15, pass 1: the first screen holds the header and one how-to card; the morning record and the how-to rest once you have given light, and the small ? button (a tap, never a key) brings both back */
+  #qm { position: fixed; bottom: 8px; left: calc(min(340px, 60vw) + 140px); font: inherit; color: var(--gold); background: rgba(14,21,48,.85); border: 1px solid var(--line); padding: 4px 8px; cursor: pointer; }
+  #qm:hover { border-color: var(--gold); color: #fff; }
+  body:not(.open) #morning { display: none; }
+  body.told:not(.open) #ctl { display: none; }
   [hidden] { display: none !important; }
   @media (max-width: 700px) { #bay { image-rendering: auto; } }
-  @media (max-width: 640px) { #side { width: 52vw; } #morning { display: none; } #ctl { display: none; } #feed { width: 90vw; bottom: 54px; } }
+  @media (max-width: 640px) { #side { width: 52vw; } #morning { display: none; } #ctl { display: none; } #qm { display: none; } #feed { width: 90vw; bottom: 54px; } }
 </style>
 </head>
 <body>
@@ -64,6 +69,7 @@
 <div class="tag">HEURISTIC · THE BAY · <b>DEVNET EXPERIMENT</b> · PLAY SHELLS, NO REAL MONEY</div>
 <div id="who"></div><div id="names"></div>
 <button id="mute" class="tag" style="left:auto;right:auto;top:auto;bottom:8px;left:calc(min(340px,60vw) + 20px);cursor:pointer;font:inherit" onclick="bay.setMute(!bay.snd.muted)" title="M">SOUND ON · M</button>
+<button id="qm" title="show or hide the notes" aria-label="show or hide the morning record and the controls" aria-pressed="false">?</button>
 <div id="emo" hidden></div>
 <div id="feed" aria-live="polite"></div>
 <div id="hint" hidden></div>
