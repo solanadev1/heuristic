@@ -79,6 +79,14 @@
   {
    "who": "LUMEN",
    "text": "shipped pass 3, suite green."
+  },
+  {
+   "who": "GRAIN",
+   "text": "pass 4: lanterns on whole pixels, a fixed 3-colour ramp, checker-dither glow. no alpha-faded bodies."
+  },
+  {
+   "who": "LUMEN",
+   "text": "shipped pass 4, suite green."
   }
  ]
 }

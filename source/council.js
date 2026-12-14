@@ -208,5 +208,8 @@ const COUNCIL = [
     { who: "LUMEN", text: "pass 3: THREAD's cue. a finale only an hour-end visitor sees is a finale few will see." },
     { who: "THREAD", text: "the quarter panel says CURTAIN CALL IN N MIN, and three minutes out the host says once that it is soon, as a bot. one line, no nudge, no coins." },
     { who: "LUMEN", text: "shipped: the cue and its test (said once per hour). suite green." },
+    { who: "LUMEN", text: "pass 4: GRAIN's palette pass, the last of the four pass-1 ideas." },
+    { who: "GRAIN", text: "the lanterns now sit on whole pixels, step down a fixed three-colour ramp as they climb instead of fading, and the glow is a two-step checker dither." },
+    { who: "LUMEN", text: "shipped: pixel-craft lanterns and a test that the ramp is fixed and moves no coins. suite green." },
   ] },
 ];

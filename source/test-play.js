@@ -477,6 +477,7 @@ module.exports = async page => {
   await page.sleep(1500);
   await check('the lantern is given once per night, not every frame', `play.qstat.pips === 1 && play.me.nights.length === 1`);
   await check('farewell lanterns are drawn rising over the plaza', `play.qstat.farewell > 0`);
+  await check('the farewell lanterns use a fixed three-colour ramp, all valid hex, and drawing them moves no coins', `play.LANTERN_RAMP.length === 3 && play.LANTERN_RAMP.every(c => /^#[0-9a-f]{6}$/.test(c)) && play.me.wallet === ${wal}`);
   await page.shot(shot('play-curtain.png'));
   await page.run(`play.finaleSkew(36e5 - Date.now() % 36e5 - 3000)`);
   await page.sleep(500);

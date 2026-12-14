@@ -438,14 +438,19 @@
   const GATHER = [[-30, -14], [-15, -12], [0, -14], [15, -12], [30, -14]];
   const nightPips = n => `<span style="display:inline-flex;gap:5px;vertical-align:middle">${Array.from({ length: Math.min(n, 12) }, () => '<i style="display:inline-block;width:8px;height:11px;background:#ffd95a;box-shadow:0 0 6px #ffd95a88"></i>').join('') || '<i style="display:inline-block;width:8px;height:11px;border:1px solid #3a4260"></i>'}</span>`;
   // the farewell lanterns: one per resident, plus yours if you were there. they start rising at staggered moments and fade as they climb.
+  // pass 4 (GRAIN): the lanterns are pixel craft. whole pixels on the grid, a fixed 3-shade ramp that steps down as they climb
+  // (no alpha fade on the body), and a 2-step checker dither for the glow pool instead of a smooth blend.
+  const LANTERN_RAMP = ['#fff0b8', '#ffc470', '#b98a2a'];
   function drawFarewell(x, y) {
     const f = finaleF(); if (f < 0.3) return;
     const mine = me.nights.includes(hourKey()), n = 5 + (mine ? 1 : 0);
     for (let i = 0; i < n; i++) {
       const age = clamp01((f - 0.3 - i * 0.07) / 0.55); if (age <= 0 || age >= 1) continue;
-      const ox = (i < 5 ? GATHER[i][0] : me.x - x) + Math.sin(clock * 0.8 + i * 2) * 4, [px, py] = P(x + ox, y - 14, 12 + age * 90), a = (1 - age) * 0.9;
-      for (let j = -3; j <= 3; j++) for (let k = -3; k <= 3; k++) blend(px + k, py + j, '#ffd9a0', a * 0.18 * (1 - Math.hypot(j, k) / 4.3));
-      for (let j = -1; j <= 1; j++) for (let k = -1; k <= 0; k++) blend(px + k, py + j, i === 5 ? '#fff0b8' : '#ffc470', a);
+      const ox = (i < 5 ? GATHER[i][0] : me.x - x) + Math.round(Math.sin(clock * 0.8 + i * 2) * 4 / 2) * 2, [qx, qy] = P(x + ox, y - 14, 12 + age * 90), px = Math.round(qx), py = Math.round(qy);
+      const body = i === 5 && age < 0.6 ? LANTERN_RAMP[0] : LANTERN_RAMP[age < 0.45 ? 1 : 2];
+      for (let j = -4; j <= 4; j++) for (let k = -4; k <= 4; k++) { const d = Math.abs(j) + Math.abs(k); if (d > 1 && d <= 4 && (j + k & 1) === 0 && age < 0.8) blend(px + k, py + j, '#ffd9a0', d <= 2 ? 0.22 : 0.12); }
+      for (let j = -1; j <= 1; j++) for (let k = -1; k <= 0; k++) put(px + k, py + j, body);
+      put(px - 1, py - 2, LANTERN_RAMP[2]); put(px, py - 2, LANTERN_RAMP[2]);
       qstat.farewell++;
     }
   }
@@ -2378,6 +2383,6 @@
   $('loading').hidden = true;
   window.play = { me, KIT, SKINS, GEAR, TIERS, DECO, CITIES, STORES, people, market, rentOf, near, open, close, keys, travel, ping, pingHome, openChest, lvl, worth, save, homeOf,
     get acct() { return acct; }, get inside() { return inside(); }, get room() { return room; }, council: ROUNDS, get councilLeft() { return councilQ.length; }, hearLive, chat, aiName, greet, liveNow, spoke, get hello() { return hello; }, enterHome, leaveHome, roomAct, sellLot, ask,
-    get city() { return city; }, eventNow, choreoNow, stampFxAt: () => stampFx.t0, quarterCaption, get walkTo() { return walkTo; }, get guide() { return guide; }, guideReset: () => { guide = null; guideForce = false; }, guideAgain, guideOn, guideSkip, guideStops, callIn, finaleSkew: v => { skew = v; }, hereReset: () => { here = ''; lateSaid = ''; }, finaleF, curtainC, lampNow, hourKey, qreset: () => { nextCheer = 0; nextQ = 0; lastShow = null; }, showNow, markerPixel: () => { const [x, y] = P(...city.quarter, 0), k = MAPW / W; return [...mini.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data]; }, folioItems, folioTotals, folioSell, folioSale, folioSellAll, folioUndo, EVENTS, crewInfo, invite, inviteLink, cleanCrew, nextEvent, nightness, hourWord, claimCrew, quarterPath, qstat, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
+    get city() { return city; }, eventNow, choreoNow, stampFxAt: () => stampFx.t0, quarterCaption, get walkTo() { return walkTo; }, get guide() { return guide; }, guideReset: () => { guide = null; guideForce = false; }, guideAgain, guideOn, guideSkip, guideStops, callIn, LANTERN_RAMP, finaleSkew: v => { skew = v; }, hereReset: () => { here = ''; lateSaid = ''; }, finaleF, curtainC, lampNow, hourKey, qreset: () => { nextCheer = 0; nextQ = 0; lastShow = null; }, showNow, markerPixel: () => { const [x, y] = P(...city.quarter, 0), k = MAPW / W; return [...mini.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data]; }, folioItems, folioTotals, folioSell, folioSale, folioSellAll, folioUndo, EVENTS, crewInfo, invite, inviteLink, cleanCrew, nextEvent, nightness, hourWord, claimCrew, quarterPath, qstat, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
   requestAnimationFrame(loop);
 })();
