@@ -40,3 +40,5 @@
 - Pitches: GRAIN ember for a dimmed far light; LEDGER soak test of three nights; TIDE far-light twinkle (withdrawn, it exists); THREAD reduced-motion sweep. Votes: THREAD, TIDE, GRAIN and LUMEN voted LEDGER's; LEDGER voted GRAIN's. Mild DRIFT on the twinkle (duplicate). Side finding: the door knot could fail when the nearest resident had no free partner; fixed.
 ## Pass 16 notes
 - Pitches: GRAIN ember for a dimmed far light; THREAD reduced-motion sweep. Votes: GRAIN, TIDE, LEDGER and LUMEN voted THREAD's; THREAD voted GRAIN's. No DRIFT marks. Note from TIDE: the bell must follow the sound setting only, not reduced motion.
+## Pass 17 notes
+- Only GRAIN's ember was open; LEDGER, THREAD and TIDE voted for it (conditions: bay-wide, still under reduced motion, gone at dawn, no per-person data); GRAIN had no other vote. No DRIFT marks.

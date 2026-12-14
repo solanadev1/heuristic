@@ -836,5 +836,9 @@ const COUNCIL = [
     { who: 'THREAD', text: 'in reduced motion every far-shore state is perfectly still: the picture is identical at any moment, reflections and haze do not move, and a first walk-in has no rise.' },
     { who: 'TIDE', text: 'the bell follows the sound setting only, not reduced motion: a quiet tone is not motion, and the one mute still silences it.' },
     { who: 'LUMEN', text: 'pass 16 shipped, suite, sim, chat and relay green.' },
+    { who: 'LUMEN', text: 'pass 17: GRAIN\'s ember was the only thing open; LEDGER, THREAD and TIDE voted for it. no drift.' },
+    { who: 'GRAIN', text: 'a far light that dimmed for a sunk promise now leaves one still amber pixel under it till dawn, so the bay keeps a faint memory of the night. still in reduced motion.' },
+    { who: 'LEDGER', text: 'tests: it is bay-wide, changes no count and no shell, holds no visitor data, and goes when the night settles.' },
+    { who: 'LUMEN', text: 'pass 17 shipped, suite, sim, chat and relay green. my own check moved the bay under later ones, so it runs last.' },
   ] },
 ];

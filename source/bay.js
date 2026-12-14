@@ -74,7 +74,7 @@
     ['fish', 'shell', .6, 'hums to the herons'], ['moth', 'room', .95, 'writes to everyone, twice'],
   ];
   let nextName = 0, spareAt = 0, night = 1, clock = 0, mornAt = 90;
-  const world = { residents: [], lamps: [], rings: [], events: [], nights: [], mourned: [], queue: [], pot: 40, faded: 0, kept: 0, broke: 0, repaired: 0, dim: [] };
+  const world = { residents: [], lamps: [], rings: [], events: [], nights: [], mourned: [], queue: [], pot: 40, faded: 0, kept: 0, broke: 0, repaired: 0, dim: [], embers: [] };
 
   function slotXY(i) { const col = i % 8, row = Math.floor(i / 8); return { x: 24 + col * 38 + (rnd() * 14 - 7), y: 92 + row * 15 + (rnd() * 6 - 3) }; }
   function makeResident(i, name) {
@@ -425,7 +425,7 @@
   function morning() {   // the layer settles; nothing is erased
     mornAt += 90; const lamps = world.lamps.length, rings = world.rings.filter(r => !r.fixed).length;
     const log = world.events.filter(e => e.t >= mornAt - 180 && /kept|broke|faded|arrived|repaid|lent|met on/.test(e.text)).slice(-60).map(e => (e.who ? e.who + ' ' : '') + e.text);
-    world.nights.push({ n: night, kept: lamps, sunk: rings, log, far: farLit() }); night++; world.dawnAt = clock; renderMorning();
+    world.nights.push({ n: night, kept: lamps, sunk: rings, log, far: farLit() }); world.embers.length = 0; night++; world.dawnAt = clock; renderMorning();
   }
   const WEATHER = typeof COUNCIL !== 'undefined' && COUNCIL.length ? COUNCIL[COUNCIL.length - 1] : null;
   function renderMorning() {
@@ -476,7 +476,7 @@
   // ---- THE FAR SHORE ANSWERS (round 14): every light you give is answered by one far light, and a thin path of light runs from it across the water to your
   // lamp. The far lights themselves are lit only by the bay's own kept lamps (reveal), never by who is here, shells or a count of visitors: no score, no names. ----
   const farAns = [], FAR_LIFE = 7, DIM_LIFE = 16;
-  const dimFar = () => { world.dim.push({ i: (world.broke * 7) % 64, t0: clock }); if (world.dim.length > 6) world.dim.shift(); };   // a sunk promise softly dims one far light for a while; it never changes how many are lit
+  const dimFar = () => { const i = (world.broke * 7) % 64; world.dim.push({ i, t0: clock }); if (world.dim.length > 6) world.dim.shift(); if (!world.embers.includes(i)) world.embers.push(i); };   // and it leaves a faint ember, bay-wide, till dawn   // a sunk promise softly dims one far light for a while; it never changes how many are lit
   const farDimmed = i => world.dim.some(d => d.i === i && clock - d.t0 < DIM_LIFE);
   const farLit = () => Math.floor(reveal() * 64);
   const farXY = i => { const [x, p] = farLights[i]; return [x, 148 - 2 * shoreH(x >> 1) + 4 + Math.floor(p * 6)]; };
@@ -558,6 +558,7 @@
     const rv = reveal();
     for (let x = 0; x < CW; x++) { const h = 2 * shoreH(x >> 1); pn(rv > .3 ? SHORE : DEEP, x, 148 - h, 1, h + 8); if (rv > .3) pn(LIGHTW, x, 148 - h, 1, 1); }   // one clean ridge line over a flat fill
     for (let i = 0; i < farLit(); i++) { const c = farLightCol(i, t); if (c < 0) continue; const [x, p] = farLights[i]; pn(c, x, 148 - 2 * shoreH(x >> 1) + 4 + Math.floor(p * 6), p > .6 ? 2 : 1, 1); }
+    for (const i of world.embers) { if (i >= farLit() || farDimmed(i)) continue; const [x, y] = farXY(i); pn(AMBER, x, y + 2, 1, 1); }   // an ember: one still amber pixel under a light that dimmed, till the night settles
     farHaze(true);
     drawFarFlares(t);
   }
