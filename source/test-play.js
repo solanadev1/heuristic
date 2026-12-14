@@ -251,7 +251,7 @@ module.exports = async page => {
   await page.run(`(() => { const [x, y] = play.city.quarter; play.me.x = x; play.me.y = y + 12; })()`);
   await page.sleep(300);
   await check('the quarter keeps the hour: calm in daylight, lit at dusk and night', `play.nightness(12) === 0 && play.nightness(23) === 1 && play.nightness(3) === 1 && Math.abs(play.nightness(18) - 0.5) < 1e-9 && Math.abs(play.nightness(6) - 0.5) < 1e-9 && /DAY|DUSK|NIGHT|DAWN/.test(play.hourWord())`);
-  await page.run(`play.finaleSkew(18e5 - Date.now() % 36e5)`);   // mid-hour, so the real top-of-hour welcome and last-minute finale cannot change these answers
+  await page.run(`play.finaleSkew(12e5)`);   // these checks pass an explicit time t from 0 to 10 minutes, so a fixed 20-minute skew keeps t inside the quiet middle of an hour whatever the real clock says (the old skew went negative in the second half of each hour)
   await check('every hourly event has a short stage show, and a quiz reveals its answer', `(() => { const ok = l => l.length === 2 && l.every(x => typeof x === 'string' && x.length > 0 && x.length <= 14);
     for (const e of play.EVENTS) for (let t = 0; t < 600000; t += 3700) if (!ok(play.showNow(e, t).lines)) return false;
     return play.showNow('QUIZ NIGHT', 5000).lines[0] !== 'ANSWER' && play.showNow('QUIZ NIGHT', 15000).lines[0] === 'ANSWER' && play.showNow('STAGE SET', 0).key !== play.showNow('STAGE SET', 15000).key; })()`);
@@ -283,7 +283,7 @@ module.exports = async page => {
     const near = Math.min(...c.map(w => Math.hypot(w.x - (play.me.x - q[0]), w.y - (play.me.y - q[1])))); return min >= 6 && near >= 8 && c.every(w => Math.abs(w.x) <= 60 && w.y >= -20 && w.y <= 36); })()`);
   await page.sleep(500);
   await check('every resident in the plaza and the stage host wears an AI mark all the time', `play.qstat.marks >= 6`);
-  await page.run(`play.finaleSkew(18e5 - Date.now() % 36e5)`);   // mid-hour, so the real top-of-hour welcome and last-minute finale cannot change these answers
+  await page.run(`play.finaleSkew(12e5)`);   // these checks pass an explicit time t from 0 to 10 minutes, so a fixed 20-minute skew keeps t inside the quiet middle of an hour whatever the real clock says (the old skew went negative in the second half of each hour)
   await check('each hourly event has its own calm motion: the host sways, the crowd hops on a quiz answer, stall lanterns swing', `(() => { const c = play.choreoNow; return c('STAGE SET').sway && !c('STAGE SET').hands && !c('STAGE SET').swing && !c('QUIZ NIGHT', 5000).hands && c('QUIZ NIGHT', 15000).hands && !c('QUIZ NIGHT', 15000).sway && c('MARKET NIGHT').swing && !c('MARKET NIGHT').hands; })()`);
   await page.run(`play.finaleSkew(0)`);
   await check('E at the quarter is offered', `play.near()?.kind === 'quarter'`);
@@ -677,6 +677,8 @@ module.exports = async page => {
   const lit = async h => { await page.run(`play.setHour(${h})`); await page.sleep(500); return page.run(`(() => { const c = document.getElementById('rain'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 64) if (d[i] > 0) n++; return n; })()`); };
   const dayPx = await lit(12), nightPx = await lit(23), duskPx = await lit(18);
   await check('the sky is painted over the city at noon, dusk and midnight, and the live grade matches the hour', `${dayPx} > 500 && ${nightPx} > 500 && ${duskPx} > 500 && play.grade && play.grade.n === 0.5`);
+  await check('pass 1: no lamp is lit at noon, a few are at dusk, every one is by midnight, and each city has some', `(() => { const nl = play.city.glows.length; const d = play.lampsLit(0); const u = play.lampsLit(play.nightness(18)), n = play.lampsLit(1), m = play.lampsLit(0.5);
+    return nl > 20 && d === 0 && n === nl && u > 0 && u < nl && m > 0 && m < nl; })()`);
   await page.run(`play.setHour(null)`);
   await check('the hour override clears and the real hour comes back', `Math.abs(play.hourNow() - (new Date().getHours() + new Date().getMinutes() / 60)) < 0.05`);
   await check('no page errors', `true`);
