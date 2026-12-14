@@ -535,6 +535,14 @@
     if (d) return clock - d.t0 < 11 ? GLOW : AMBER;
     return STILL || Math.sin(t * .9 + p * 30) > -.5 ? (p > .5 ? GOLD : AMBER) : GLOW;
   };
+  // a pale haze over the far water line that thickens as more far lights burn (so the bay's kept lamps have a look, not a number): fixed rows of the ordered dither, palette colours, no motion at all
+  const hazeRows = () => Math.round(farLit() / 64 * 12);
+  function farHaze(draw) {
+    const rows = hazeRows(), out = [];
+    for (let r = 0; r < rows; r++) { const y = 155 - r; for (let x = 0; x < CW; x++) if (B4[(y & 3) * 4 + (x & 3)] / 16 < (1 - r / (rows + 1)) * .42) out.push([x, y, r < rows / 2 ? LIGHTW : GLOW]); }
+    if (draw) for (const [x, y, c] of out) pn(c, x, y);
+    return out;
+  }
   function drawSky(t) {
     g.drawImage(BG.sky, 0, 0);
     const dp = world.dawnAt == null ? 0 : STILL ? (clock - world.dawnAt < 8 ? 1 : 0) : Math.max(0, Math.sin(clamp((clock - world.dawnAt) / 8, 0, 1) * 3.1416)), dr = Math.round(dp * 12);
@@ -544,6 +552,7 @@
     const rv = reveal();
     for (let x = 0; x < CW; x++) { const h = 2 * shoreH(x >> 1); pn(rv > .3 ? SHORE : DEEP, x, 148 - h, 1, h + 8); if (rv > .3) pn(LIGHTW, x, 148 - h, 1, 1); }   // one clean ridge line over a flat fill
     for (let i = 0; i < farLit(); i++) { const c = farLightCol(i, t); if (c < 0) continue; const [x, p] = farLights[i]; pn(c, x, 148 - 2 * shoreH(x >> 1) + 4 + Math.floor(p * 6), p > .6 ? 2 : 1, 1); }
+    farHaze(true);
     drawFarFlares(t);
   }
   function drawWater(t) {
@@ -791,5 +800,5 @@
   $('feed').innerHTML = ''; world.events.length = 0; renderMorning();
   const saved = load(); if (saved) enter(saved);
   requestAnimationFrame(frame);
-  window.bay = { farRising, FAR_RISE, setFarRise: v => { farRiseAt = v; }, glows, farGlow, farReflections, answerDelay, snd, bells, bellHz, farLightCol, dawnK, pc, FAR_EDGE, dimFar, farDimmed, farAns, farLit, farXY, farAnswer, FAR_LIFE, drawWater, makeKnot, knotOf, doing, spareName, tide, link, echoes, strangers, doEmote, warmBy, LAMP, GLYPH, SIGN_TEXT, drawEmote, drawSand, mykey, lampAt, flameImg, HOUSEART, BODY2, say, newCol, mouseAt: (x, y) => { mouse = { x, y }; }, tint, PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, RESCOL, RESERVED, BODY, labOf: hexToLab, dE, shade, bodyImg, drawFigure, HKINDS, drawBayFrame, motes, blooms, drawHouse, takeShell, BASKET, dive, snd, setMute, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
+  window.bay = { farHaze, hazeRows, farRising, FAR_RISE, setFarRise: v => { farRiseAt = v; }, glows, farGlow, farReflections, answerDelay, snd, bells, bellHz, farLightCol, dawnK, pc, FAR_EDGE, dimFar, farDimmed, farAns, farLit, farXY, farAnswer, FAR_LIFE, drawWater, makeKnot, knotOf, doing, spareName, tide, link, echoes, strangers, doEmote, warmBy, LAMP, GLYPH, SIGN_TEXT, drawEmote, drawSand, mykey, lampAt, flameImg, HOUSEART, BODY2, say, newCol, mouseAt: (x, y) => { mouse = { x, y }; }, tint, PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, RESCOL, RESERVED, BODY, labOf: hexToLab, dE, shade, bodyImg, drawFigure, HKINDS, drawBayFrame, motes, blooms, drawHouse, takeShell, BASKET, dive, snd, setMute, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
 })();

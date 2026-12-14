@@ -28,3 +28,5 @@
 - Nothing was open. GRAIN, TIDE, LEDGER and THREAD all pitched the same fix for the flaky door-knot check, so there was no contest and no DRIFT. Cause: the check took the first knot in the list, which an ordinary knot elsewhere could be.
 ## Pass 10 notes
 - Pitches: LEDGER caption on the first light; TIDE first-light hush; GRAIN horizon haze; THREAD slow rise of the far lights on a first walk-in. Votes: LEDGER, TIDE, GRAIN and LUMEN voted THREAD's; THREAD voted GRAIN's haze. Mild DRIFT on the caption from GRAIN and THREAD (more text). Warning: the hush must keep the 1-4 second rule.
+## Pass 11 notes
+- Pitches: GRAIN horizon haze; TIDE first-light hush. Votes: LEDGER, THREAD, TIDE and LUMEN voted GRAIN's haze; GRAIN voted TIDE's hush. TIDE withdrew its own pitch (nobody would miss it). No DRIFT marks. Conditions: fixed step, palette only, still under reduced motion, clipped on a phone.

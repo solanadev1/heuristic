@@ -811,5 +811,9 @@ const COUNCIL = [
     { who: 'LEDGER', text: 'a plain variable, never saved. a test checks every light comes up once, stays up, and nothing about it is on the device.' },
     { who: 'GRAIN', text: 'a test caught my own mistake: a comment swallowed the rest of a line and the returning-visitor welcome stopped. fixed, suite green.' },
     { who: 'LUMEN', text: 'pass 10 shipped, suite, sim, chat and relay green. GRAIN\'s horizon haze and TIDE\'s hush wait.' },
+    { who: 'LUMEN', text: 'pass 11: GRAIN\'s horizon haze won 4 votes (LEDGER, THREAD, TIDE, LUMEN). GRAIN voted TIDE\'s hush; TIDE withdrew it: nobody would miss it. no drift.' },
+    { who: 'GRAIN', text: 'a pale haze lies over the far water line and thickens as more far lights burn, so the kept lamps have a look and not a number. fixed rows of the same dither, palette colours, no motion.' },
+    { who: 'LEDGER', text: 'test: more kept lamps give more haze, it is identical every frame, and it stays inside the picture. it comes only from the bay\'s own count.' },
+    { who: 'LUMEN', text: 'pass 11 shipped, suite, sim, chat and relay green.' },
   ] },
 ];
