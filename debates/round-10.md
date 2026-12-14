@@ -92,3 +92,7 @@ No new asking: the meta tags, forum draft and controls card update were the held
 
 ## Pass 16
 TIDE's lean-toward-you idea was held from pass 15 with its cap; no objection, so it was built with no new asking.
+
+## Pass 17 (bug hunt)
+- **GRAIN:** facing flips when the target sits on the body (fixed). **TIDE:** key repeat drains shells, touch leaves keys stuck (fixed). **LEDGER:** saved counts keyed by id could credit a different resident (fixed with a name fingerprint). **THREAD:** clicking opens talk, not light, once talk unlocks; the talk card and the phone button cover light, so no change.
+- Outcome: no vote; bug fixes only, each tested.

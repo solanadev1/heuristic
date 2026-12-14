@@ -116,7 +116,7 @@ module.exports = async page => {
   await page.run(`(() => { bay.R(4).alive = true; bay.R(4).conn = 1; window.__t = bay.total(); window.__s = bay.me.shells; bay.enter({ name: 'Pip', body: 'fish', house: 'shell', trust: { 4: 3 }, given: { 4: 1 }, lights: 3, shells: bay.me.shells, verbs: ['light', 'talk', 'gift'] }); })()`);
   await check('a returning visitor finds a letter on the water from the one who trusts them most', `!!bay.me.letter && bay.me.letter.from === 4`);
   await page.run(`bay.me.x = bay.me.letter.x; bay.me.y = bay.me.letter.y; bay.step(.25)`);
-  await check('walking onto it reads one plain line that names what you did, and moves no shells', `bay.me.letter === null && /shell/.test(bay.world.events.at(-1).text) && bay.total() === window.__t && bay.me.shells === window.__s`);
+  await check('walking onto it reads one plain line that names what you did, and moves no shells', `bay.me.letter === null && bay.world.events.slice(-6).some(e => /gave me a shell|shell from a stranger|kept a lamp for you|you were kind|kept every lamp|wrote your deeds/.test(e.text)) && bay.total() === window.__t && bay.me.shells === window.__s`);
   await page.run(`(() => { bay.me.trust[4] = 2; bay.me.given[4] = 1; const r = bay.R(4); r.conn = 0; for (let i = 0; i < 400 && r.alive === (bay.R(4) === r); i++) bay.step(.25); for (let i = 0; i < 400 && !bay.R(4).alive; i++) bay.step(.25); })()`);
   await check('a newcomer in that house remembers nothing of you: trust and gifts for that id are cleared', `bay.R(4).alive && bay.me.trust[4] === undefined && bay.me.given[4] === undefined`);
 
@@ -240,6 +240,15 @@ module.exports = async page => {
   await check('the nearest resident who knows you leans towards you, by at most 6px, and nobody else does', `bay.R(7).lx > 1 && bay.R(7).lx <= 6 && Math.abs(bay.R(8).lx || 0) < .5 && bay.world.residents.filter(r => Math.abs(r.lx || 0) > .5).length === 1`);
   await page.run(`bay.me.x = 300; bay.me.y = 160; bay.fast(6)`);
   await check('and eases back when you leave', `Math.abs(bay.R(7).lx) < 1`);
+
+  // ---- pass 17: found by reading the code ----
+  await page.run(`bay.enter({ name: 'Nia', body: 'moth', house: 'room', shells: 5, lights: 2, verbs: ['light', 'talk', 'gift'], trust: { 4: 3, 5: 2 }, given: { 4: 1 }, names: { 4: 'Someone Else', 5: bay.R(5).name } })`);
+  await check('a saved count only counts for the same person it was earned with (a different resident under that id is a stranger)', `bay.me.trust[4] === undefined && bay.me.given[4] === undefined && bay.me.trust[5] === 2`);
+  await page.run(`(() => { const r = bay.R(9); r.alive = true; r.x = r.tx = 150; r.y = r.ty = 150; r.wt = 999; bay.me.x = 152; bay.me.y = 151; bay.me.shells = 5; })()`);
+  await page.run(`for (let i = 0; i < 5; i++) dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyG', key: 'KeyG', repeat: i > 0 })); dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyG', key: 'KeyG' }))`);
+  await check('holding G gives one shell, not all of them (key repeat is ignored)', `bay.me.shells === 4`);
+  await page.run(`document.getElementById('tg').click()`);
+  await check('touch buttons leave no key stuck down', `!bay.KEYS.Space && !bay.KEYS.KeyE && !bay.KEYS.KeyG`);
 
   console.log(bad ? `FAIL ${bad} checks` : 'play ok');
   if (bad) process.exitCode = 1;

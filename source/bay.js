@@ -204,7 +204,7 @@
     const forgiven = alive().reduce((n, o) => n + (o.owes[r.id] || 0), 0); r.alive = false; r.fadeAt = clock; world.faded++; world.pot += r.shells; r.shells = 0; r.owes = {};
     for (const o of alive()) for (const k of Object.keys(o.owes)) if (+k === r.id) delete o.owes[k];
     say('THE BAY', `${r.name} faded. nobody wrote. ${forgiven ? forgiven + ' shells owed to them are forgiven. ' : ''}their lamps stay`, true);
-    setTimeout(() => {}, 0); r.replaceAt = clock + 25;
+    r.replaceAt = clock + 25;
   }
   function arrive(r) {   // a new tenant takes the house; for a few seconds it has none, and the world shows it
     const n = SPARE[spareAt++ % SPARE.length] + (spareAt > SPARE.length ? ' ' + 'II' : '');
@@ -365,7 +365,7 @@
       const rc = r.conn > .6 ? GOLD : r.conn < .22 ? SHORE : LIGHTW;   // the water shows who is lit
       for (let k = 1; k < 4; k++) { if (r.conn < .22 && k === 2) continue; px(rc, r.x - 2 + k % 2, r.y + k, 4 - k, 1); }   // fading: a gap in the reflection
       if (Math.hypot(r.tx - r.x, r.ty - r.y) > 1.5) px(LIGHTW, r.x + (r.tx > r.x ? -5 : 5), r.y, 2, 1);
-      drawBody(BODIES[r.body], r.x + Math.round(r.lx || 0), r.y, BODYCOL[r.body], r.acc, { kind: r.body, act: STILL || !r.alive ? 0 : ((t + r.id * 3.7) % 11 < 1.2 ? 1 : 0), bob, flip: r.tx < r.x, ghost: !r.alive || (r.alive && r.conn < .3 && !STILL && Math.floor(t * 1.5 + r.id) % 7 === 0) });
+      drawBody(BODIES[r.body], r.x + Math.round(r.lx || 0), r.y, BODYCOL[r.body], r.acc, { kind: r.body, act: STILL || !r.alive ? 0 : ((t + r.id * 3.7) % 11 < 1.2 ? 1 : 0), bob, flip: (Math.abs(r.tx - r.x) > 1.5 && (r.face = r.tx < r.x), !!r.face), ghost: !r.alive || (r.alive && r.conn < .3 && !STILL && Math.floor(t * 1.5 + r.id) % 7 === 0) });
       if (r.alive && r.flick > 0) { for (let a = 0; a < 12; a++) { const an = a / 12 * 6.283, d = 6 + (1 - r.flick) * 5; px(r.flick > .5 ? WHITE : GOLD, r.x + Math.cos(an) * d, r.y - 3 + Math.sin(an) * d * .7); } }
       if (r.alive && !r.housed) { px(RED, r.x, r.y - 11, 1, 3); px(RED, r.x, r.y - 7); px(PALE, r.x - 3, r.y - 13, 5, 1); px(PALE, r.x - 3, r.y - 12, 1, 1); px(PALE, r.x + 1, r.y - 12, 1, 1); }   // no house: a hollow shape as well as red
       if (r.alive && r.conn < .22) px(PALE, r.x - 1, r.y - 10, 3, 1);   // fading: a thin pale mark
@@ -412,6 +412,7 @@
   });
   addEventListener('keydown', e => {
     if (e.target && e.target.tagName === 'INPUT') return;
+    if (e.repeat) return;   // holding a key must not drain shells or reopen talk
     KEYS[e.code] = true;
     if (!me.entered) return;
     if (e.code === 'Space') { e.preventDefault(); giveLight(); }
@@ -422,7 +423,7 @@
     if (/^Arrow/.test(e.code)) e.preventDefault();
   });
   // touch: three big buttons mirror SPACE, E and G; the light button dims while the lamp is cooling
-  const press = code => dispatchEvent(new KeyboardEvent('keydown', { code, key: code })), nearest = () => near(me.x, me.y, 46, alive());
+  const press = code => { dispatchEvent(new KeyboardEvent('keydown', { code, key: code })); dispatchEvent(new KeyboardEvent('keyup', { code, key: code })); }, nearest = () => near(me.x, me.y, 46, alive());
   $('tg').onclick = () => press('Space'); $('tt').onclick = () => press('KeyE'); $('tf').onclick = () => press('KeyG');
   const touchSync = () => { $('tg').classList.toggle('cool', me.cd > clock); $('tt').hidden = !me.verbs.includes('talk'); $('tf').hidden = !me.verbs.includes('gift'); };
   addEventListener('keyup', e => { KEYS[e.code] = false; });
@@ -430,13 +431,14 @@
 
   // ---- the door: a body, a name, a house. No account, no wallet; saved on this device only ----
   const KEY = 'heuristic.bay.v1';
-  function save() { try { localStorage.setItem(KEY, JSON.stringify({ name: me.name, body: me.body, house: me.house, shells: me.shells, lights: me.lights, verbs: me.verbs, trust: me.trust, given: me.given, moored: me.moored, home: me.home, sawQuarrel: me.sawQuarrel, mended: me.mended })); } catch {} }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify({ name: me.name, body: me.body, house: me.house, shells: me.shells, lights: me.lights, verbs: me.verbs, trust: me.trust, given: me.given, names: Object.fromEntries(Object.keys({ ...me.trust, ...me.given }).map(k => [k, R(k).name])), moored: me.moored, home: me.home, sawQuarrel: me.sawQuarrel, mended: me.mended })); } catch {} }
   const cleanName = s => String(s).replace(/[^A-Za-z ]/g, '').trim().slice(0, 12) || 'Stranger';
   function enter(o) {
     // a saved record is only ever read through a whitelist: nothing in it can mint shells or invent memories
     const num = (v, lo, hi) => Math.min(hi, Math.max(lo, Math.floor(+v) || 0)), table = m => { const out = {}; if (m && typeof m === 'object') for (const k of Object.keys(m)) if (/^\d+$/.test(k) && +k < 40 && Number.isFinite(+m[k])) out[k] = Math.min(99, Math.max(0, +m[k])); return out; };
     me.name = cleanName(o.name); me.body = KINDS.includes(o.body) ? o.body : 'boat'; me.house = HKINDS.includes(o.house) ? o.house : 'boat';
-    me.shells = o.shells == null ? 5 : num(o.shells, 0, 8); me.lights = num(o.lights, 0, 9999); me.trust = table(o.trust); me.given = table(o.given); me.sawQuarrel = !!o.sawQuarrel; me.mended = !!o.mended;
+    me.shells = o.shells == null ? 5 : num(o.shells, 0, 8); me.lights = num(o.lights, 0, 9999); me.trust = table(o.trust); me.given = table(o.given);
+    if (o.names && typeof o.names === 'object') for (const k of Object.keys({ ...me.trust, ...me.given })) if (o.names[k] !== R(k).name) { delete me.trust[k]; delete me.given[k]; }   // a count only counts for the same person it was earned with me.sawQuarrel = !!o.sawQuarrel; me.mended = !!o.mended;
     me.verbs = ['light', 'talk', 'gift'].slice(0, Array.isArray(o.verbs) ? Math.max(1, Math.min(3, o.verbs.length)) : 1); me.moored = Number.isInteger(o.moored) && o.moored >= 0 && o.moored < 40 ? o.moored : undefined; me.entered = true;
     if (!(o.home && o.home.x >= 6 && o.home.x <= W - 6 && o.home.y >= WATER + 6 && o.home.y <= H - 10)) delete o.home;
     if (o.home) me.home = { x: o.home.x, y: o.home.y };

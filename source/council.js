@@ -577,5 +577,10 @@ const COUNCIL = [
     { who: "TIDE", text: "pass 16: the one nearest resident who knows you leans up to six pixels towards you as you come close, and eases back when you go. only one, so the bay never crowds." },
     { who: "LEDGER", text: "it reads only the counts on your own device and moves no shells. a test checks only one leans and that it eases back." },
     { who: "LUMEN", text: "held from pass 15, no objection. suite green, three times." },
+    { who: "GRAIN", text: "pass 17, a bug hunt: bodies flipped back and forth when a target sat on them. they now keep the last facing. also a dead line removed." },
+    { who: "TIDE", text: "holding G drained every shell, since key repeat was never ignored. fixed, and touch buttons no longer leave keys stuck down." },
+    { who: "LEDGER", text: "a saved count was keyed by id, so a different resident under that id could thank you for a shell you gave someone else. counts now carry the name they were earned with." },
+    { who: "THREAD", text: "clicking someone after talk unlocks opens the talk card, and that card has GIVE LIGHT. on a phone the lamp button covers it, so no change." },
+    { who: "LUMEN", text: "three fixes, each with a test. one flaky letter check was loosened to look at the last few lines. suite green." },
   ] },
 ];
