@@ -409,10 +409,13 @@
   function makeKnot(door) {   // door: a first visit gets one ordinary knot close to the house they arrive at   // two to four who write to each other meet on the water, then leave a lamp
     if (world.noKnots || world.knots.length >= (door ? 4 : 3)) return;   // noKnots is a test switch: pixel checks need a still bay
     const busy = new Set(world.knots.flatMap(k => k.ids)), pool = alive().filter(r => r.housed && r.writes.length && !busy.has(r.id) && (r.wt || 0) < 200);   // a resident held in place (wt 999, by a scene or a test) is never pulled into a knot
-    const a = door || me.entered && live() < .6 ? pool.sort((p, q) => Math.hypot(p.x - me.x, p.y - me.y) - Math.hypot(q.x - me.x, q.y - me.y))[0] : pick(live, pool);   // most knots form where a visitor can see them
+    const near = door || me.entered && live() < .6, order = near ? pool.sort((p, q) => Math.hypot(p.x - me.x, p.y - me.y) - Math.hypot(q.x - me.x, q.y - me.y)) : [pick(live, pool)];   // most knots form where a visitor can see them
+    let a = null, ids = [];
+    for (const c of order.slice(0, door ? 12 : 1)) {   // a door knot tries the nearest resident who has someone free to meet, so a first visitor always sees one
+      if (!c) break; const got = [c.id]; for (const w of c.writes) { const m = R(w); if (got.length < 2 + Math.floor(live() * 3) && m.alive && m.housed && !busy.has(w) && !got.includes(w) && (m.wt || 0) < 200) got.push(w); }
+      if (got.length >= 2) { a = c; ids = got; break; }
+    }
     if (!a) return;
-    const ids = [a.id]; for (const w of a.writes) { const m = R(w); if (ids.length < 2 + Math.floor(live() * 3) && m.alive && m.housed && !busy.has(w) && !ids.includes(w) && (m.wt || 0) < 200) ids.push(w); }
-    if (ids.length < 2) return;
     let x = door ? clamp(me.home.x + 34, 28, W - 28) : clamp(a.x + live() * 40 - 20, 28, W - 28), y = door ? clamp(me.home.y - 6, WATER + 14, H - 24) : clamp(a.y, WATER + 14, H - 24), tp = knotTopic(ids), sp = tide.t0 == null ? -1 : (clock - tide.t0) % EB.P, sand = !door && !STILL && tide.lvl > .9 && sp >= EB.DRAIN + 2 && sp < EB.LOW - 24 && !world.knots.some(q => q.sand) && live() < .6;   // at low water one knot at a time may gather by the lamp on the sand, and it ends well before the water fills
     if (sand) { x = clamp(LAMP.x + (live() * 2 - 1) * 34, 28, W - 28); y = clamp(LAMP.y + 8 + live() * 6, WATER + 14, H - 24); }
     const k = { sand, ids, x, y, until: clock + (sand ? Math.min(28, EB.LOW - 6 - sp) : 28), t0: clock, doing: tp.doing, kind: tp.kind, ka: tp.a, kb: tp.b, gl: tp.gl, lit: false, waved: false, waveUntil: 0 };

@@ -828,5 +828,9 @@ const COUNCIL = [
     { who: 'THREAD', text: 'the morning record now says how many far lights burned last night. it is a count the bay keeps itself, so it names no one.' },
     { who: 'LEDGER', text: 'test: the number is stored with the night, is a whole number between 7 and 64, appears in the record, and holds no visitor name.' },
     { who: 'LUMEN', text: 'pass 14 shipped, suite, sim, chat and relay green.' },
+    { who: 'LUMEN', text: 'pass 15: LEDGER\'s soak test won 4 votes (THREAD, TIDE, GRAIN, LUMEN); LEDGER voted GRAIN\'s ember. TIDE withdrew the twinkle, which already exists.' },
+    { who: 'LEDGER', text: 'over three simulated nights: far lights never go down in number, never pass 64, answers and glows stay inside their caps, every delay is 1 to 4 seconds at every tide, each night is stored as a whole number with no visitor data, nothing far-shore on the device.' },
+    { who: 'THREAD', text: 'the soak test shook out a real fault in my door knot: if the nearest resident had nobody free to meet, a first visitor got no knot. the door knot now tries the next nearest, up to twelve.' },
+    { who: 'LUMEN', text: 'pass 15 shipped, suite green three times, sim, chat and relay green. GRAIN\'s ember and THREAD\'s reduced-motion sweep wait.' },
   ] },
 ];
