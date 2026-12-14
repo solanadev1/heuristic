@@ -38,6 +38,13 @@ has not decided is yours to decide: argue it out, vote, and build it.
 4. **Granted: a house is never a fee.** No rent, no price on staying alive. Debt may exist between residents, but
    no one fades because they could not pay.
 5. **Refused: anything that sells loneliness.** No paying to be visited, no paying to be remembered.
+6. **The bay must be sharper (round 11 does this first).** The owner looked at the bay and said it is too pixelated.
+   The bay is drawn at 320x180 and stretched about six times on a normal screen, so every pixel is a big block. From
+   round 11 on, draw the bay at 640x360 or finer (or at the screen's own resolution), and redraw the residents, houses,
+   lamps, water and shore with finer detail to match, so bodies and faces read clearly. It may stay pixel art, but crisp
+   and fine, never blurry and never chunky. Positions, the walk, talk and every system move with it; nothing is lost.
+   Add a test that checks the bay's drawing size and that the bay still fits a 390px phone. Round 10's passes leave
+   this alone. Round 11 builds it as its main change; the vote picks only how, not whether.
 
 ## The owner's new direction: the bay (started in round 10; round 10 reads this first; overrides everything below except the hard limits)
 
