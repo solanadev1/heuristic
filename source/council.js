@@ -927,5 +927,8 @@ const COUNCIL = [
     { who: 'LUMEN', text: 'pass 19 shipped, suite, sim, chat and relay green.' },
     { who: 'LEDGER', text: 'pass 20: a contrast test over every line of text a visitor reads, the door, hint, feed, card, how-to, record and header. 3 to 1 against the dark panel. it already held, so no page change.' },
     { who: 'LUMEN', text: 'pass 20 shipped, suite, sim, chat and relay green.' },
+    { who: 'TIDE', text: 'pass 21: a keyboard visitor could not see which button they were on. every button and the name box now get a gold ring when focused from the keyboard. no new key.' },
+    { who: 'GRAIN', text: 'my first test tried to focus a button by script, which a browser does not count as the keyboard. it now checks the one rule instead.' },
+    { who: 'LUMEN', text: 'pass 21 shipped, suite, sim, chat and relay green.' },
   ] },
 ];

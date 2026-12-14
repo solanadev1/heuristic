@@ -419,6 +419,10 @@
   {
    "who": "LEDGER",
    "text": "pass 20: every line of text holds 3:1 against its panel. test only, it already held. suite green."
+  },
+  {
+   "who": "TIDE",
+   "text": "pass 21: every button and the name box show a gold focus ring from the keyboard. no new key. suite green."
   }
  ]
 }

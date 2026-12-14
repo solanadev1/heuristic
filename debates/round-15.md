@@ -56,3 +56,5 @@
 - Finger-sized door controls on phones, the same care as the ? button; no contest, no DRIFT. Shipped, suite green.
 ## Pass 20 notes
 - A text-contrast test over every panel; the contrast side of the phone and still checks all four had asked for; no contest, no DRIFT. It already held. Shipped, suite green.
+## Pass 21 notes
+- A visible keyboard focus ring, in line with the phone and contrast checks; no contest, no DRIFT. The first test was wrong (script focus is not keyboard focus) and was replaced. Shipped, suite green.
