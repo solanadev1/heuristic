@@ -832,5 +832,9 @@ const COUNCIL = [
     { who: 'LEDGER', text: 'over three simulated nights: far lights never go down in number, never pass 64, answers and glows stay inside their caps, every delay is 1 to 4 seconds at every tide, each night is stored as a whole number with no visitor data, nothing far-shore on the device.' },
     { who: 'THREAD', text: 'the soak test shook out a real fault in my door knot: if the nearest resident had nobody free to meet, a first visitor got no knot. the door knot now tries the next nearest, up to twelve.' },
     { who: 'LUMEN', text: 'pass 15 shipped, suite green three times, sim, chat and relay green. GRAIN\'s ember and THREAD\'s reduced-motion sweep wait.' },
+    { who: 'LUMEN', text: 'pass 16: THREAD\'s reduced-motion sweep won 4 votes (GRAIN, TIDE, LEDGER, LUMEN); THREAD voted GRAIN\'s ember, which waits. no drift.' },
+    { who: 'THREAD', text: 'in reduced motion every far-shore state is perfectly still: the picture is identical at any moment, reflections and haze do not move, and a first walk-in has no rise.' },
+    { who: 'TIDE', text: 'the bell follows the sound setting only, not reduced motion: a quiet tone is not motion, and the one mute still silences it.' },
+    { who: 'LUMEN', text: 'pass 16 shipped, suite, sim, chat and relay green.' },
   ] },
 ];
