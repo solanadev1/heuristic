@@ -21,7 +21,8 @@
   #feed div b { color: var(--gold); }
   #feed div.res b { color: var(--cyan); }
   #hint { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); background: rgba(14,21,48,.92); border: 1px solid var(--gold); padding: 5px 12px; color: var(--gold); text-align: center; max-width: 92vw; }
-  #side { position: fixed; top: 8px; right: 8px; width: min(250px, 44vw); display: flex; flex-direction: column; gap: 6px; }
+  #side { position: fixed; top: 8px; right: 8px; width: min(250px, 44vw); display: flex; flex-direction: column; gap: 6px; max-height: calc(100vh - 190px); overflow: hidden; }
+  #morning { max-height: 150px; overflow: hidden; }
   .card { background: rgba(14,21,48,.92); border: 1px solid var(--line); padding: 7px 9px; }
   .card h4 { color: var(--gold); font-size: 11px; margin-bottom: 3px; }
   .card p { color: var(--text); margin-bottom: 2px; }
@@ -615,6 +616,10 @@ const COUNCIL = [
     { who: "LUMEN", text: "off until your first light (browsers need that anyway), one mute key M, the choice remembered on your device. each resident has its own note." },
     { who: "LEDGER", text: "sound never plays before a gesture and never carries an account or a name. tests count the notes and check mute and memory." },
     { who: "LUMEN", text: "the answer lands a fifth above your note, so the late reply sounds like an echo. suite green, twice." },
+    { who: "LUMEN", text: "pass 7: i looked at the screenshot after fifteen minutes of bay life and it was a forest of lamps. that is louder, not calmer." },
+    { who: "GRAIN", text: "so lamps settle: after 45 seconds a lamp becomes one quiet point with one reflection pixel. fresh ones keep the full flame." },
+    { who: "TIDE", text: "and the side cards stop overlapping the controls on a normal screen." },
+    { who: "LEDGER", text: "nothing is deleted from the record: the dive and the counts still hold every lamp, up to the 400 drawn." },
   ] },
 ];
 </script>
@@ -723,7 +728,7 @@ const COUNCIL = [
   let hintT = 0; const hint = (t, s = 6) => { const h = $('hint'); if (!t) { h.hidden = true; return; } h.textContent = t; h.hidden = false; hintT = clock + s; };
 
   // ---- light: the only thing that can be made, and only by keeping a promise ----
-  const addLamp = (x, y, by, to) => { world.lamps.push({ x, y, born: clock, by, to }); if (world.lamps.length > 700) world.lamps.shift(); world.kept++; };
+  const addLamp = (x, y, by, to) => { world.lamps.push({ x, y, born: clock, by, to }); if (world.lamps.length > 400) world.lamps.shift(); world.kept++; };
   const near = (x, y, r, list) => { let b = null, bd = r; for (const o of list) { const d = Math.hypot(o.x - x, o.y - y); if (d < bd) { bd = d; b = o; } } return b; };
   const BASKET = { x: 296, y: 164 };
   const alive = () => world.residents.filter(r => r.alive);
@@ -923,7 +928,8 @@ const COUNCIL = [
     world.nights.slice(-150).forEach((n, i) => { const h = Math.min(5, 1 + Math.floor(n.kept / 20)); px(GOLD, 2 + i * 2, 180 - h, 1, h); px(PLUM, 3 + i * 2, 180 - Math.min(5, 1 + n.sunk), 1, Math.min(5, 1 + n.sunk)); });
   }
   function lampAt(x, y, c, t, old, slow) {
-    x |= 0; y |= 0; px(old ? AMBER : c, x, y - 2, 1, 2); px(old ? WOOD : WHITE, x, y - 3); px(WOOD, x - 1, y, 3, 1);
+    x |= 0; y |= 0;
+    if (old) { px(AMBER, x, y - 1); px(WOOD, x, y); px(LIGHTW, x, y + 2); return; }   // a settled lamp is a quiet point of light, so the bay stays calm px(old ? AMBER : c, x, y - 2, 1, 2); px(old ? WOOD : WHITE, x, y - 3); px(WOOD, x - 1, y, 3, 1);
     for (let k = 2; k < 9; k++) if ((k + x) % 2 === 0 || k < 4) px(k < 5 ? (old ? AMBER : GOLD) : LIGHTW, x + Math.round(STILL ? 0 : Math.sin(t * (slow ? 1 : 2) + k + x)), y + k, 1, 1);
   }
   function ringAt(r, t) { const x = r.x | 0, y = r.y | 0; for (let a = 0; a < 16; a++) { const an = a / 16 * 6.283, rx = Math.round(Math.cos(an) * 8), ry = Math.round(Math.sin(an) * 3); px(r.fixed ? GOLD : SHORE, x + rx, y + ry); if (r.fixed && a % 4 === 0) px(WHITE, x + rx, y + ry); } }
@@ -936,7 +942,7 @@ const COUNCIL = [
     px(WOOD, BASKET.x - 5, BASKET.y, 11, 1); px(WOOD, BASKET.x - 4, BASKET.y + 1, 9, 1); px(SHORE, BASKET.x - 5, BASKET.y - 3, 1, 3); px(SHORE, BASKET.x + 5, BASKET.y - 3, 1, 3);
     for (let i = 0; i < Math.min(6, Math.floor(world.pot / 7)); i++) px(i % 2 ? PALE : GOLD, BASKET.x - 4 + i * 2 - (i > 4 ? 1 : 0), BASKET.y - 1, 2, 1);
     for (const k of world.knots) { const ms = k.ids.map(R); for (let i = 0; i < ms.length; i++) for (let j = i + 1; j < ms.length; j++) { const A = ms[i], B = ms[j]; for (let q = 1; q < 8; q++) if (q % 2) px(GOLD, A.x + (B.x - A.x) * q / 8, A.y - 3 + (B.y - A.y) * q / 8 - 1); } lampAt(k.x, k.y - 2, GOLD, t, false); }
-    for (const l of world.lamps) lampAt(l.x, l.y, GOLD, t, clock - l.born > 90, l.by >= 0 && !world.residents[l.by].alive);   // mourned lamps sway at half speed
+    for (const l of world.lamps) lampAt(l.x, l.y, GOLD, t, clock - l.born > 45, l.by >= 0 && !world.residents[l.by].alive);   // mourned lamps sway at half speed
     const all = world.residents.filter(r => r.alive || (r.fadeAt != null && clock - r.fadeAt < 6)).map(r => ({ r, y: r.y }));
     if (me.entered) all.push({ me: 1, y: me.y });
     all.sort((a, b) => a.y - b.y);

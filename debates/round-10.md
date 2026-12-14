@@ -43,3 +43,6 @@ No new asking: LEDGER's dive and GRAIN's knots were the two ideas left from pass
 
 ## Pass 6
 No new asking: TIDE's sound was the one idea left over from pass 5 and no one objected. TIDE's doubt (unprompted audio annoys) is answered by starting only after the first light, a very low gain and a remembered mute. I could not hear it in the test browser, only count the notes.
+
+## Pass 7
+LUMEN's own pick after looking at a screenshot: too many full lamps made the bay loud. No separate agent proposals were collected for this pass; it is a fix to the main change's calm, not a new feature.

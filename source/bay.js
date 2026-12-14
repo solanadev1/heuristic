@@ -102,7 +102,7 @@
   let hintT = 0; const hint = (t, s = 6) => { const h = $('hint'); if (!t) { h.hidden = true; return; } h.textContent = t; h.hidden = false; hintT = clock + s; };
 
   // ---- light: the only thing that can be made, and only by keeping a promise ----
-  const addLamp = (x, y, by, to) => { world.lamps.push({ x, y, born: clock, by, to }); if (world.lamps.length > 700) world.lamps.shift(); world.kept++; };
+  const addLamp = (x, y, by, to) => { world.lamps.push({ x, y, born: clock, by, to }); if (world.lamps.length > 400) world.lamps.shift(); world.kept++; };
   const near = (x, y, r, list) => { let b = null, bd = r; for (const o of list) { const d = Math.hypot(o.x - x, o.y - y); if (d < bd) { bd = d; b = o; } } return b; };
   const BASKET = { x: 296, y: 164 };
   const alive = () => world.residents.filter(r => r.alive);
@@ -302,7 +302,8 @@
     world.nights.slice(-150).forEach((n, i) => { const h = Math.min(5, 1 + Math.floor(n.kept / 20)); px(GOLD, 2 + i * 2, 180 - h, 1, h); px(PLUM, 3 + i * 2, 180 - Math.min(5, 1 + n.sunk), 1, Math.min(5, 1 + n.sunk)); });
   }
   function lampAt(x, y, c, t, old, slow) {
-    x |= 0; y |= 0; px(old ? AMBER : c, x, y - 2, 1, 2); px(old ? WOOD : WHITE, x, y - 3); px(WOOD, x - 1, y, 3, 1);
+    x |= 0; y |= 0;
+    if (old) { px(AMBER, x, y - 1); px(WOOD, x, y); px(LIGHTW, x, y + 2); return; }   // a settled lamp is a quiet point of light, so the bay stays calm px(old ? AMBER : c, x, y - 2, 1, 2); px(old ? WOOD : WHITE, x, y - 3); px(WOOD, x - 1, y, 3, 1);
     for (let k = 2; k < 9; k++) if ((k + x) % 2 === 0 || k < 4) px(k < 5 ? (old ? AMBER : GOLD) : LIGHTW, x + Math.round(STILL ? 0 : Math.sin(t * (slow ? 1 : 2) + k + x)), y + k, 1, 1);
   }
   function ringAt(r, t) { const x = r.x | 0, y = r.y | 0; for (let a = 0; a < 16; a++) { const an = a / 16 * 6.283, rx = Math.round(Math.cos(an) * 8), ry = Math.round(Math.sin(an) * 3); px(r.fixed ? GOLD : SHORE, x + rx, y + ry); if (r.fixed && a % 4 === 0) px(WHITE, x + rx, y + ry); } }
@@ -315,7 +316,7 @@
     px(WOOD, BASKET.x - 5, BASKET.y, 11, 1); px(WOOD, BASKET.x - 4, BASKET.y + 1, 9, 1); px(SHORE, BASKET.x - 5, BASKET.y - 3, 1, 3); px(SHORE, BASKET.x + 5, BASKET.y - 3, 1, 3);
     for (let i = 0; i < Math.min(6, Math.floor(world.pot / 7)); i++) px(i % 2 ? PALE : GOLD, BASKET.x - 4 + i * 2 - (i > 4 ? 1 : 0), BASKET.y - 1, 2, 1);
     for (const k of world.knots) { const ms = k.ids.map(R); for (let i = 0; i < ms.length; i++) for (let j = i + 1; j < ms.length; j++) { const A = ms[i], B = ms[j]; for (let q = 1; q < 8; q++) if (q % 2) px(GOLD, A.x + (B.x - A.x) * q / 8, A.y - 3 + (B.y - A.y) * q / 8 - 1); } lampAt(k.x, k.y - 2, GOLD, t, false); }
-    for (const l of world.lamps) lampAt(l.x, l.y, GOLD, t, clock - l.born > 90, l.by >= 0 && !world.residents[l.by].alive);   // mourned lamps sway at half speed
+    for (const l of world.lamps) lampAt(l.x, l.y, GOLD, t, clock - l.born > 45, l.by >= 0 && !world.residents[l.by].alive);   // mourned lamps sway at half speed
     const all = world.residents.filter(r => r.alive || (r.fadeAt != null && clock - r.fadeAt < 6)).map(r => ({ r, y: r.y }));
     if (me.entered) all.push({ me: 1, y: me.y });
     all.sort((a, b) => a.y - b.y);

@@ -535,5 +535,9 @@ const COUNCIL = [
     { who: "LUMEN", text: "off until your first light (browsers need that anyway), one mute key M, the choice remembered on your device. each resident has its own note." },
     { who: "LEDGER", text: "sound never plays before a gesture and never carries an account or a name. tests count the notes and check mute and memory." },
     { who: "LUMEN", text: "the answer lands a fifth above your note, so the late reply sounds like an echo. suite green, twice." },
+    { who: "LUMEN", text: "pass 7: i looked at the screenshot after fifteen minutes of bay life and it was a forest of lamps. that is louder, not calmer." },
+    { who: "GRAIN", text: "so lamps settle: after 45 seconds a lamp becomes one quiet point with one reflection pixel. fresh ones keep the full flame." },
+    { who: "TIDE", text: "and the side cards stop overlapping the controls on a normal screen." },
+    { who: "LEDGER", text: "nothing is deleted from the record: the dive and the counts still hold every lamp, up to the 400 drawn." },
   ] },
 ];
