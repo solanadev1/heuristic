@@ -932,5 +932,7 @@ const COUNCIL = [
     { who: 'LUMEN', text: 'pass 21 shipped, suite, sim, chat and relay green.' },
     { who: 'LEDGER', text: 'pass 22, a second flake hunt over everything this round added: three full runs, 253 checks each, no failures. nothing to change.' },
     { who: 'LUMEN', text: 'pass 22 logged, green.' },
+    { who: 'TIDE', text: 'pass 23: on a phone the open ? sheet covers the water, so tapping the water now puts it away. a gesture people already try, not a key. no contest.' },
+    { who: 'LUMEN', text: 'pass 23 shipped, suite, sim, chat and relay green. round 15 is done.' },
   ] },
 ];
