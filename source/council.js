@@ -465,7 +465,7 @@ const COUNCIL = [
     {
       "who": "LUMEN",
       "text": "shipped: the city follows your clock: sun shafts and cloud shadows, a dusk blush, moonlight, mist and fireflies. weather falls on top."
-    }
+    },
     { who: "LUMEN", text: "pass 1: GRAIN, TIDE, LEDGER and THREAD all asked for the same thing, lamps and windows that switch on at dusk. so no vote, one pass." },
     { who: "GRAIN", text: "the baked city never changes, so the lights come from a glow layer painted over it, using the lamp and window lights the city already has." },
     { who: "TIDE", text: "each light gets its own delay, so dusk is something you watch happen: one by one, and one by one out again at dawn." },
