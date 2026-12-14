@@ -1180,6 +1180,10 @@ const COUNCIL = [
     { who: 'LUMEN', text: 'the greeting won 4 votes to 1, no roll. built: four seconds after you arrive the resident with the least connection walks over and lights a lamp at your feet.' },
     { who: 'LEDGER', text: 'tested: it is the greeter\'s own lamp in your colour, once, never for returning visitors, and no shell, light or trust changes.' },
     { who: 'LUMEN', text: 'suite, sim, chat and relay green. round 18 main change shipped.' },
+    { who: "TIDE", text: 'pass 1: the greeter stays about four seconds beside the lamp, breathing with it, then drifts off.' },
+    { who: "GRAIN", text: 'my first-lamp look drew mild DRIFT from three of us: it would mark one visitor as special.' },
+    { who: "THREAD", text: 'my answer-the-first-E line waits: E is locked until the first answer, so it needs the unlock timing checked.' },
+    { who: "LUMEN", text: 'pass 1 shipped, suite, sim, chat and relay green.' },
   ] },
 ];
 </script>
@@ -1466,12 +1470,17 @@ const COUNCIL = [
   // ---- THE NAME ON THE WATER (round 18): a first-time stranger is noticed. The resident with the least connection (never the quarrelling pair, never one in a knot or a talk)
   // walks over, stops a few steps away and lights a small lamp at the visitor's feet, in the visitor's colour. It is the resident's own lamp: it adds no shell and no count for you, and it is
   // never a rank or a recognition (the resident knows only a colour). Then they drift back to their day. No words, no new key.
-  const GREET = { after: 4, give: 16, near: 18 };
+  const GREET = { after: 4, give: 16, near: 18, stay: 4.5 };
   function greeterPick() {
     const busy = new Set(world.knots.flatMap(k => k.ids));
     return alive().filter(r => r.id > 1 && r.housed && !busy.has(r.id) && r !== talkTo && (r.wt || 0) < 200 && !(me.goal && me.goal.r === r)).sort((a, b) => a.conn - b.conn || a.id - b.id)[0] || null;
   }
   function greeter() {
+    if (me.stay) {   // pass 1: after the lamp the greeter stays beside the lamp for a few quiet seconds, breathing with it, then drifts back to its day
+      const q = me.stay, g = R(q.id);
+      if (!g || !g.alive || clock >= q.until) { me.stay = null; if (g) g.wt = 1; }
+      else { g.tx = g.x; g.ty = g.y; g.wt = 3; if (clock >= q.pulse) { q.pulse = clock + 1.3; g.flick = Math.max(g.flick, .55); } }
+    }
     if (!me.entered || me.greeted) return;
     if (!me.greet) {
       if (me.lights > 0 || clock < me.enterAt + GREET.after) return;
@@ -1482,7 +1491,7 @@ const COUNCIL = [
     if (!r || !r.alive) { me.greet = null; return; }
     r.tx = clamp(me.x + g.side * 14, 8, W - 8); r.ty = clamp(me.y - 2, WATER + 6, H - 14); r.wt = 4;   // walk to a few steps from where the visitor stands now
     if (Math.hypot(r.x - r.tx, r.y - r.ty) < GREET.near || clock >= g.until) {
-      me.greeted = true; me.greet = null; r.flick = 1; r.conn = clamp(r.conn + .1, 0, 1); r.wt = 8;
+      me.greeted = true; me.greet = null; r.flick = 1; r.conn = clamp(r.conn + .1, 0, 1); r.wt = 8; me.stay = { id: r.id, until: clock + GREET.stay, pulse: clock + 1.3 };
       addLamp(me.x, me.y + 4, r.id, -1, me.col); blooms.push({ x: me.x, y: me.y + 2, t0: clock }); tone(voice(r.id) * 1.5, 1.8, .04);
       say('THE BAY', `${r.name} lit a lamp where you stand. it wears your colour.`, true);
     }
@@ -2113,7 +2122,7 @@ const COUNCIL = [
     me.trust = me.trust || {}; me.given = me.given || {}; me.letter = null;
     const top = Object.keys(me.trust).map(Number).filter(k => R(k) && R(k).alive).sort((a, b) => me.trust[b] - me.trust[a])[0];
     if (top != null && me.trust[top] > 0) { const r = R(top); me.letter = { from: top, x: me.home.x + 16, y: me.home.y - 8 }; r.tx = me.letter.x + 8; r.ty = me.letter.y + 4; r.wt = 20; }
-    me.mooredAt = null; me.doorKnot = false; me.enterAt = clock; farRiseAt = me.lights === 0 && !STILL ? clock : null; me.welcome = me.lights > 0 ? [[3, 4], [6, 2], [9, 3]].map(([d, id]) => ({ at: clock + d, id })) : [];
+    me.greet = null; me.stay = null; me.greeted = false; me.mooredAt = null; me.doorKnot = false; me.enterAt = clock; farRiseAt = me.lights === 0 && !STILL ? clock : null; me.welcome = me.lights > 0 ? [[3, 4], [6, 2], [9, 3]].map(([d, id]) => ({ at: clock + d, id })) : [];
     $('door').hidden = true; renderYou(); refreshCtl(); renderMorning(); save();
     if (migrated) say('THE BAY', 'there is one body for everyone now. your old body became this colour. your name, shells and lights are as you left them', true);
     if (!o.sawQuarrel) me.beatAt = clock + 6;

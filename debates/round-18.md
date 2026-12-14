@@ -18,3 +18,6 @@ The greeting won 4 votes to 1. The sky drew two DRIFT marks (LEDGER mild, THREAD
 
 ## Built
 The greeter: 4 seconds after a first-time visitor arrives, the lowest-connection housed resident (not Wick or Marl, not in a knot or talk) walks over and lights its own lamp at the visitor's feet in the visitor's colour. No shell, light or trust for the visitor, once, never for returning visitors. Six new checks.
+
+## Pass 1: the greeter stays a beat
+A first-lamp look (GRAIN; mild DRIFT x3, marks a visitor as special), B less-alone line (LEDGER, already half built), C hold beside the lamp (TIDE), D greeter answers first E (THREAD, E is locked until the first answer). Votes: GRAIN D, TIDE D, LEDGER C, THREAD C, LUMEN C. C built; D stays open.

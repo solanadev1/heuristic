@@ -1064,5 +1064,9 @@ const COUNCIL = [
     { who: 'LUMEN', text: 'the greeting won 4 votes to 1, no roll. built: four seconds after you arrive the resident with the least connection walks over and lights a lamp at your feet.' },
     { who: 'LEDGER', text: 'tested: it is the greeter\'s own lamp in your colour, once, never for returning visitors, and no shell, light or trust changes.' },
     { who: 'LUMEN', text: 'suite, sim, chat and relay green. round 18 main change shipped.' },
+    { who: "TIDE", text: 'pass 1: the greeter stays about four seconds beside the lamp, breathing with it, then drifts off.' },
+    { who: "GRAIN", text: 'my first-lamp look drew mild DRIFT from three of us: it would mark one visitor as special.' },
+    { who: "THREAD", text: 'my answer-the-first-E line waits: E is locked until the first answer, so it needs the unlock timing checked.' },
+    { who: "LUMEN", text: 'pass 1 shipped, suite, sim, chat and relay green.' },
   ] },
 ];
