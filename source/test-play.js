@@ -522,6 +522,11 @@ module.exports = async page => {
   await page.run(`play.close(); play.calmSet(false); play.finaleSkew(0)`);
   await page.size(1600, 900);
   await check('the quarter panel shows the I WAS THERE lanterns', `/I WAS THERE · 1 NIGHT/.test(document.getElementById('sheet').textContent)`);
+  await check('the keepsake shelf draws the lantern in that night event colour above the city stamp, with the hour, and no rank', `(() => { const sh = document.getElementById('nshelf'), k = play.me.nights[0], hr = Number(k.split(':')[1]), col = ['#ff4fd8', '#7cd0ff', '#ffd95a'][hr % 3]; return !!sh && sh.querySelectorAll('.nlan').length === 1 && /\\d\\d:00/.test(sh.textContent) && sh.innerHTML.toLowerCase().includes(col) && !!sh.querySelector('img[src^="data:image"]') && !/rank|score|#1/i.test(sh.textContent); })()`);
+  await page.run(`(() => { for (let i = 0; i < 12; i++) play.me.nights.push('neon:' + (500 + i)); play.close(); play.open({ kind: 'quarter' }); })()`);
+  await page.sleep(300);
+  await check('the shelf shows the newest eight at most, newest first, and still fits the panel', `document.querySelectorAll('#nshelf .nlan').length === 8 && document.querySelector('#nshelf .nlan').dataset.night === 'neon:511' && document.getElementById('sheet').scrollWidth <= document.getElementById('sheet').clientWidth + 1`);
+  await page.run(`play.me.nights.length = 1`);
   await page.run(`play.close()`);
   await check('no page errors', `true`);
   console.log(page.errors.length ? 'ERRORS ' + page.errors.join(' | ') : 'no errors');

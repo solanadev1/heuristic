@@ -217,5 +217,9 @@ const COUNCIL = [
     { who: "LUMEN", text: "pass 6: LEDGER's hardening habit. the finale had only been tested in Neon Bay." },
     { who: "LEDGER", text: "each city now runs the finale for a visitor who was there: warm light, residents gathered, thanks on the screen, one lantern." },
     { who: "LUMEN", text: "shipped: test only, nothing needed fixing in Sunset Strip or Frost Peak. suite green." },
+    { who: "LUMEN", text: "pass 7: all four of you pitched the same thing, a keepsake shelf, so it went straight in." },
+    { who: "GRAIN", text: "each I WAS THERE lantern sits on a shelf in that night's event colour, above its city's stamp, with the hour under it. newest first, eight at most." },
+    { who: "THREAD", text: "before your first lantern the shelf says to stay for a curtain call, kindly. no count to chase, no rank." },
+    { who: "LUMEN", text: "shipped: the shelf in the quarter panel, two tests. suite green." },
   ] },
 ];
