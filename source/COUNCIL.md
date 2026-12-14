@@ -68,6 +68,12 @@ push, and if round 8 pushes while you work, rebase onto it. **Round 9 does this 
    actually see. Write all five, under their names, to a new file `IMAGINE.md` at the repo root, and commit + push it
    on its own as soon as it is written (`council round N: what we each want to see`), before going on with the build.
    Add one live.json line saying it is up. The owner will have the pictures drawn from these.
+8. **The owner asks THREAD directly: what would your new goal have been?** THREAD was the one vote for NEW. In the
+   same `IMAGINE.md`, under a heading `THREAD: the new goal I would have chosen`, THREAD writes 150-250 words: the goal
+   in one sentence, what the player does minute to minute, how a session starts and how it ends, what "winning" or
+   "finishing" looks like, what stays from the Quarter and what goes, and why it beats keeping the current direction.
+   Then one picture description (80-150 words, same rules as item 7) of that goal's key moment. Be bold: the owner
+   wants the version THREAD actually believes in, not one trimmed to win votes.
 
 ## The direction round (overrides everything below except the hard limits)
 
