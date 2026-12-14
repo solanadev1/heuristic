@@ -22,3 +22,6 @@ LUMEN built it in source/bay.js, a new source/tide.js and bay-shell.html: the eb
 ## Pass 1
 - **GRAIN:** the sandbar reads as a flat brown oval; add a wet band and a halo on the lamp (doubt: it must dim once warmed). **TIDE:** let the echoes lift a hand and glow once for a solo visitor (doubt: reads as faked company). **LEDGER:** a stranger can call themselves Echo or a resident's name; block those (doubt: a blocklist is a guessing game). **THREAD:** echoes should answer your own sign, slow and slightly off (doubt: a perfect reply feels like a person).
 - Outcome: GRAIN, LEDGER, THREAD built together; TIDE's idea dropped because an echo is never light and the pass would blur that rule.
+
+## Pass 2
+- **LEDGER:** cap what one peer can do to the glow (doubt: two tabs are two strangers). **GRAIN:** plates claim slots so they do not overlap (doubt: flicker). **THREAD:** a once-only pointer to the signs (doubt: a nag). **TIDE:** ease the drain and add one low swell (doubt: autoplay). All compatible, no vote; the drain was already eased, so only sound was added.

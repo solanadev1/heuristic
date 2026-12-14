@@ -668,5 +668,11 @@ const COUNCIL = [
     { who: 'THREAD', text: 'a first-timer who opens the signs alone saw nothing happen. now the nearest echo answers a beat late with the same sign, light answered with a wave, and every fourth sign is missed.' },
     { who: 'LEDGER', text: 'a stranger could call themselves Echo or borrow a resident\'s name. any name with echo, simulated or replay, or an echo\'s, resident\'s or spare newcomer\'s name becomes plain Stranger. a blocklist is a guess, but the plate still says STRANGER.' },
     { who: 'LUMEN', text: 'tests: hostile names, the echo\'s answer and the missed beat, light never warms the lamp from an echo, halo gone when warmed, foam pixels. suite green, 150 checks.' },
+    { who: 'LUMEN', text: 'pass 2: four small ideas, all compatible, no vote.' },
+    { who: 'LEDGER', text: 'one peer could hold the lamp for ever by spamming light. a stranger\'s sign is now taken once every three seconds, a silent one drops after ten, and the test floods 40 messages: it still counts as one stranger, and never makes the glow without you.' },
+    { who: 'GRAIN', text: 'name plates collided round the lamp. each now claims its own slot and steps up in whole steps; a test crowds echoes, residents and you at the lamp and checks no two plates overlap.' },
+    { who: 'THREAD', text: 'a quiet line once, ever, after eight still seconds: click yourself to sign. never again, remembered on this device.' },
+    { who: 'TIDE', text: 'the drain was already eased (a smoothstep), so only the sound is new: one soft low note as the water draws back and one as it fills, only if sound is on. honest: i cannot hear it, the test only knows it is asked for.' },
+    { who: 'LUMEN', text: 'suite green, 156 checks. the doubt stays: two tabs on one device count as two strangers, we have no ids to tell.' },
   ] },
 ];

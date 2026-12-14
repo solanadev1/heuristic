@@ -141,7 +141,8 @@
     if (tide.t0 == null) tide.t0 = clock + 2;   // the first low water starts two seconds after you walk in
     const p = clock - tide.t0, k = p < 0 ? -1 : Math.floor(p / EB.P), q = p < 0 ? 0 : p % EB.P;
     tide.lvl = p < 0 ? 0 : smooth(q < EB.DRAIN ? q / EB.DRAIN : q < EB.LOW ? 1 : q < EB.FILL ? 1 - (q - EB.LOW) / (EB.FILL - EB.LOW) : 0);
-    if (k >= 0 && k !== tide.k) { tide.k = k; tide.warm.clear(); tide.glowed = false; ebbStart(); }
+    if (k >= 0 && k !== tide.k) { tide.k = k; tide.warm.clear(); tide.glowed = false; ebbStart(); tone(98, 4.5, .03); }   // one soft low swell as the water draws back (only if sound is on)
+    if (k >= 0 && tide.fillK !== k && q >= EB.LOW) { tide.fillK = k; tone(82, 4.5, .025); }
     const now = performance.now();
     for (const e of echoes) {
       if (e.replyAt && now >= e.replyAt) { e.replyAt = 0; e.emote = e.replyId; e.emoteAt = now; }
@@ -154,6 +155,7 @@
       q2.tx = clamp(q2.tx, 6, W - 6); q2.ty = clamp(q2.ty, WATER + 6, H - 10); const k2 = Math.min(1, dt * 6); q2.mv = Math.hypot(q2.tx - q2.x, q2.ty - q2.y) > 1.2; if (q2.mv) q2.fx = q2.tx < q2.x ? -1 : 1; q2.x += (q2.tx - q2.x) * k2; q2.y += (q2.ty - q2.y) * k2;
       if (q2.newEmote) { q2.newEmote = false; if (q2.emote === 2 && lampDist(q2) < 26) warmBy(q2.key); }   // a real stranger's light on the lamp counts; an echo's never does
     }
+    if (!tide.hintShown && clock - me.enterAt > 8 && !me.moving && !tide.ring && !me.pending && $('hint').hidden && !tide.signSeen) { tide.hintShown = true; try { tide.signSeen = localStorage.getItem('heuristic.bay.signhint') === '1'; if (!tide.signSeen) localStorage.setItem('heuristic.bay.signhint', '1'); } catch {} if (!tide.signSeen) hint('CLICK YOURSELF TO SIGN: WAVE, LIGHT, HUM, SIT, POINT, GOODNIGHT', 7); }   // once ever, a quiet pointer to the signs
     link.send({ name: me.name, col: me.col, x: me.x, y: me.y, e: clock < tide.emoteUntil ? tide.emote : 0 }); link.sweep();
   }
 
@@ -531,7 +533,8 @@
   const sPlates = Array.from({ length: 6 }, () => { const d = document.createElement('div'); d.className = 'pl sp'; d.style.opacity = 0; $('names').appendChild(d); return d; });
   function strangerPlates(rect, sc) {   // every echo says ECHO, every real stranger says STRANGER, on the plate and for screen readers
     const list = strangers().slice().sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y)).slice(0, 6);
-    sPlates.forEach((d, i) => { const s = list[i]; if (!s) { d.style.opacity = 0; return; } const txt = (s.echo ? 'ECHO · ' + s.name : s.name + ' · STRANGER').toUpperCase(); if (d.textContent !== txt) d.textContent = txt; d.setAttribute('aria-label', s.echo ? 'echo ' + s.name + ': a replayed walk, not a person' : 'stranger ' + s.name); d.style.color = RESCOL[s.col]; d.style.left = rect.left + s.x * sc + 'px'; d.style.top = rect.top + (s.y - 9) * sc + 'px'; d.style.opacity = .85; });
+    const taken = [...plates, mine].filter(d => +d.style.opacity > 0).map(d => ({ x: parseFloat(d.style.left), y: parseFloat(d.style.top) }));   // each plate claims its own slot: one that would sit on another steps up, in whole 10px steps
+    sPlates.forEach((d, i) => { const s = list[i]; if (!s) { d.style.opacity = 0; return; } const txt = (s.echo ? 'ECHO · ' + s.name : s.name + ' · STRANGER').toUpperCase(); if (d.textContent !== txt) d.textContent = txt; d.setAttribute('aria-label', s.echo ? 'echo ' + s.name + ': a replayed walk, not a person' : 'stranger ' + s.name); d.style.color = RESCOL[s.col]; let px = rect.left + s.x * sc, py = rect.top + (s.y - 9) * sc; for (let n = 0; n < 5 && taken.some(o => Math.abs(o.x - px) < 84 && Math.abs(o.y - py) < 12); n++) py -= 12; taken.push({ x: px, y: py }); d.style.left = px + 'px'; d.style.top = py + 'px'; d.style.opacity = .85; });
   }
   const emoBox = $('emo');   // click yourself: six small signs open around you; no key
   SIGN_TEXT.forEach((n, i) => { const b = document.createElement('button'), c = mkCanvas(7, 7), x = c.getContext('2d'), col = { W: WHITE, G: GOLD, C: CYAN, A: AMBER, P: PALE }; GLYPH[n].forEach((row, j) => [...row].forEach((ch, k) => { if (ch !== '.') { x.fillStyle = PAL[col[ch]]; x.fillRect(k, j, 1, 1); } })); b.setAttribute('aria-label', n); b.title = n; const an = -1.5708 + i / 6 * 6.283; b.style.left = Math.round(Math.cos(an) * 42) + 'px'; b.style.top = Math.round(Math.sin(an) * 42) + 'px'; b.appendChild(c); b.onclick = ev => { ev.stopPropagation(); doEmote(i + 1); }; emoBox.appendChild(b); });

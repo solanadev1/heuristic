@@ -5,7 +5,7 @@
 (() => {
   const RELAY_URL = '';   // empty = same-device tabs only; the owner pastes one wss:// address here to reach other devices
   const CHAN = 'heuristic-bay-tide', EMOTES = ['wave', 'light', 'hum', 'sit', 'point', 'goodnight'];   // emote numbers are 1 to 6; 0 is none
-  const SEND_EVERY = 250, MAX_PEERS = 12, QUIET_AFTER = 6000, HEAR_EVERY = 200;   // at most four messages a second out; a peer is heard at most five times a second; unheard for six seconds it is gone
+  const SEND_EVERY = 250, MAX_PEERS = 12, QUIET_AFTER = 10000, HEAR_EVERY = 200;   // at most four messages a second out; a peer is heard at most five times a second; unheard for ten seconds it is gone
   const cleanName = s => String(s == null ? '' : s).replace(/[^A-Za-z ]/g, '').trim().slice(0, 12) || 'Stranger';
   const int = (v, lo, hi) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi ? Math.round(v) : null;
   // clean one incoming message: returns a fresh plain object or null. okColour(c) says whether a colour may be worn by a visitor (never one a resident wears)
@@ -26,7 +26,7 @@
       if (!p && peers.size >= MAX_PEERS) { state.dropped++; return null; }
       state.heard++; const was = p ? p.e : 0;
       const q = p || { key, name: m.n, col: m.c, x: m.x, y: m.y, tx: m.x, ty: m.y, e: 0, emoteAt: 0, seen: now, fresh: true };
-      q.tx = m.x; q.ty = m.y; q.e = m.e; q.heardAt = now; q.seen = now; if (m.e && !was) { q.emote = m.e; q.emoteAt = now; q.newEmote = true; }
+      q.tx = m.x; q.ty = m.y; q.e = m.e; q.heardAt = now; q.seen = now; if (m.e && !was && (!p || now - p.emoteAt >= 3000)) { q.emote = m.e; q.emoteAt = now; q.newEmote = true; }
       peers.set(key, q); if (onPeer) onPeer(q); return q;
     };
     try { if (typeof BroadcastChannel === 'function') { chan = new BroadcastChannel(CHAN); chan.onmessage = ev => take(ev.data, performance.now()); state.transport = 'tabs'; } } catch { chan = null; }
