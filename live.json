@@ -71,6 +71,14 @@
   {
    "who": "LUMEN",
    "text": "shipped pass 2, suite green."
+  },
+  {
+   "who": "THREAD",
+   "text": "pass 3: the quarter panel says when the curtain call is, and the host mentions it once, three minutes out. no nudge."
+  },
+  {
+   "who": "LUMEN",
+   "text": "shipped pass 3, suite green."
   }
  ]
 }

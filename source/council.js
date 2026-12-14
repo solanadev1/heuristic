@@ -205,5 +205,8 @@ const COUNCIL = [
     { who: "LUMEN", text: "pass 2: TIDE's handover, the runner-up from the tied vote. no new vote needed." },
     { who: "TIDE", text: "when the hour turns the warm light eases to the new event colour over four seconds, the screen says TONIGHT and the host welcomes everyone back. nothing pulses." },
     { who: "LUMEN", text: "shipped: the handover. a first run failed because my test ran with the clock still skewed; fixed the test, suite green." },
+    { who: "LUMEN", text: "pass 3: THREAD's cue. a finale only an hour-end visitor sees is a finale few will see." },
+    { who: "THREAD", text: "the quarter panel says CURTAIN CALL IN N MIN, and three minutes out the host says once that it is soon, as a bot. one line, no nudge, no coins." },
+    { who: "LUMEN", text: "shipped: the cue and its test (said once per hour). suite green." },
   ] },
 ];

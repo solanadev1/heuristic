@@ -431,6 +431,9 @@
   const lampNow = (t = Date.now() + skew) => { const c = ['#ff4fd8', '#7cd0ff', '#ffd95a'][EVENTS.indexOf(eventNow())], f = finaleF(t); return f >= 0 ? hexMix(c, '#ffe9c8', ease(clamp01(f * 1.4))) : t % 36e5 < HOPEN ? hexMix('#ffe9c8', c, ease(clamp01((t % 36e5) / HOPEN))) : c; };
   // curtains: 0 open, 1 shut. they close in the last 40% of the finale and open again over the first 15 seconds of the next hour
   const curtainC = (t = Date.now() + skew) => { const f = finaleF(t); return f >= 0 ? ease(clamp01((f - 0.55) / 0.4)) : t % 36e5 < 15000 ? 1 - ease(clamp01((t % 36e5) / 15000)) : 0; };
+  // pass 3: a quiet cue. the panel says when the curtain call is, and the host says so once, three minutes out
+  const callIn = (t = Date.now() + skew) => finaleF(t) >= 0 ? 0 : Math.ceil((36e5 - FIN - t % 36e5) / 6e4);
+  let soonSaid = '';
   const hourKey = () => city.id + ':' + Math.floor((Date.now() + skew) / 36e5);
   const GATHER = [[-30, -14], [-15, -12], [0, -14], [15, -12], [30, -14]];
   const nightPips = n => `<span style="display:inline-flex;gap:5px;vertical-align:middle">${Array.from({ length: Math.min(n, 12) }, () => '<i style="display:inline-block;width:8px;height:11px;background:#ffd95a;box-shadow:0 0 6px #ffd95a88"></i>').join('') || '<i style="display:inline-block;width:8px;height:11px;border:1px solid #3a4260"></i>'}</span>`;
@@ -506,6 +509,7 @@
       welcomed = true; qstat.greets++; chat(nearestResident().owner.name, `hey ${me.tag}, follow the little lights to the quarter. there is a stage and a crowd of us bots`, 'dim');
     }
     guideTick(dt); guideButton();
+    if (finaleF() < 0 && callIn() <= 3 && callIn() > 0 && d < 220 && !sheet && !guideOn() && soonSaid !== hourKey()) { soonSaid = hourKey(); qstat.soon++; chat(city.vaults[5]?.owner.name || pick(city.vaults).owner.name, 'the curtain call is soon, in the last minute of the hour. the stage lights go warm. stay if you like. i am a bot', 'dim'); }
     // honest presence (pass 1): the lantern is only for someone who was at the plaza before the last minute began (not saved, never paid)
     if (finaleF() < 0) { if (d < 150 && !sheet) { here = hourKey(); lateSaid = ''; } }
     else if (finaleF() >= 0.15 && d < 110 && !sheet && here !== hourKey() && lateSaid !== hourKey()) { lateSaid = hourKey(); qstat.late++; chat(city.vaults[5]?.owner.name || pick(city.vaults).owner.name, 'you arrived for the last of the night, so no lantern this time. they are for people who were here before the curtain. come early next hour, i am a bot', 'dim'); }
@@ -728,7 +732,7 @@
     if (lit) for (let r = 2; r < 8; r++) blend(lx, ly + r, '#ffd95a', 0.18 * (1 - r / 8));
   }
   let nextQ = 0, nextCheer = 0, welcomed = false;
-  const qstat = { greets: 0, cheers: 0, shows: 0, marks: 0, guides: 0, handoff: 0, pips: 0, late: 0, farewell: 0, curtain: 0, lantern: 0, guideBeats: 0, guideSkips: 0 };
+  const qstat = { greets: 0, cheers: 0, shows: 0, marks: 0, guides: 0, handoff: 0, pips: 0, late: 0, soon: 0, farewell: 0, curtain: 0, lantern: 0, guideBeats: 0, guideSkips: 0 };
   // the first-minute welcome: until your first stamp, a trail of lit dots runs from you to the plaza and a resident says hello
   // one calm line that says what this place is, until your first stamp (pass 10)
   const quarterCaption = () => me.stamps.size === 0 ? 'A DISTRICT FOR COMMUNITIES · STAMPS ARE FREE · DEVNET' : '';
@@ -1239,6 +1243,7 @@
           <div><span>STAMPS</span><b>${CITIES.map(c => me.stamps.has(c.id) ? c.name.split(' ')[0] : '·').join(' ')}</b></div><div><span>YOUR CREW</span><b>${me.crew ? esc(me.crew.name) : 'NONE YET'}</b></div>
         </div>
         <div class="row" style="gap:14px;justify-content:center">${CITIES.map(c => { const got = me.stamps.has(c.id); return `<div style="text-align:center"><img data-stamp="${c.id}" data-got="${got ? 1 : 0}" src="${stampPic(c, got)}" style="width:72px;height:72px;image-rendering:pixelated"><div class="dim">${c.name}</div><div class="dim">${got ? 'STAMPED' : 'NOT YET'}</div></div>`; }).join('')}</div>
+        <div class="dim" style="text-align:center">${callIn() ? `CURTAIN CALL IN ${callIn()} MIN · THE LAST MINUTE OF EVERY HOUR` : 'CURTAIN CALL IS ON NOW'}</div>
         <div class="row" style="justify-content:center;gap:10px"><span class="dim">I WAS THERE · ${me.nights.length} ${me.nights.length === 1 ? 'NIGHT' : 'NIGHTS'}</span>${nightPips(me.nights.length)}</div>
         <div class="dim">glow fills while someone stands at the stage. stamps come free when you walk into a quarter. a full passport pays ${sol(0.5)} once.</div>
         <div class="row" style="flex-wrap:wrap;justify-content:flex-start"><input id="dn" maxlength="14" placeholder="NAME YOUR CREW" value="${me.crew ? esc(me.crew.name) : ''}" style="flex:1 1 150px;min-width:130px;max-width:220px">${BANNERS.map(c => `<button data-bc="${c}" style="padding:7px 5px;border-left:8px solid ${c};${c === bc ? 'border-color:#fff' : ''}">&nbsp;</button>`).join('')}<button data-act="qclaim">${me.crew ? 'UPDATE BANNER' : 'CLAIM A BANNER · FREE'}</button>${me.crew ? '<button data-act="qcopy">COPY INVITE LINK</button>' : ''}<span></span></div>
@@ -2373,6 +2378,6 @@
   $('loading').hidden = true;
   window.play = { me, KIT, SKINS, GEAR, TIERS, DECO, CITIES, STORES, people, market, rentOf, near, open, close, keys, travel, ping, pingHome, openChest, lvl, worth, save, homeOf,
     get acct() { return acct; }, get inside() { return inside(); }, get room() { return room; }, council: ROUNDS, get councilLeft() { return councilQ.length; }, hearLive, chat, aiName, greet, liveNow, spoke, get hello() { return hello; }, enterHome, leaveHome, roomAct, sellLot, ask,
-    get city() { return city; }, eventNow, choreoNow, stampFxAt: () => stampFx.t0, quarterCaption, get walkTo() { return walkTo; }, get guide() { return guide; }, guideReset: () => { guide = null; guideForce = false; }, guideAgain, guideOn, guideSkip, guideStops, finaleSkew: v => { skew = v; }, hereReset: () => { here = ''; lateSaid = ''; }, finaleF, curtainC, lampNow, hourKey, qreset: () => { nextCheer = 0; nextQ = 0; lastShow = null; }, showNow, markerPixel: () => { const [x, y] = P(...city.quarter, 0), k = MAPW / W; return [...mini.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data]; }, folioItems, folioTotals, folioSell, folioSale, folioSellAll, folioUndo, EVENTS, crewInfo, invite, inviteLink, cleanCrew, nextEvent, nightness, hourWord, claimCrew, quarterPath, qstat, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
+    get city() { return city; }, eventNow, choreoNow, stampFxAt: () => stampFx.t0, quarterCaption, get walkTo() { return walkTo; }, get guide() { return guide; }, guideReset: () => { guide = null; guideForce = false; }, guideAgain, guideOn, guideSkip, guideStops, callIn, finaleSkew: v => { skew = v; }, hereReset: () => { here = ''; lateSaid = ''; }, finaleF, curtainC, lampNow, hourKey, qreset: () => { nextCheer = 0; nextQ = 0; lastShow = null; }, showNow, markerPixel: () => { const [x, y] = P(...city.quarter, 0), k = MAPW / W; return [...mini.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data]; }, folioItems, folioTotals, folioSell, folioSale, folioSellAll, folioUndo, EVENTS, crewInfo, invite, inviteLink, cleanCrew, nextEvent, nightness, hourWord, claimCrew, quarterPath, qstat, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
   requestAnimationFrame(loop);
 })();

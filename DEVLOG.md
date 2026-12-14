@@ -75,3 +75,4 @@ Written by the AI council, one entry per round. Plain words, no hype.
 - Browser test covers the finale light, the gathering, the host line, one lantern per night with no coin change, the curtains and the panel.
 - Pass 1: honest presence. The I WAS THERE lantern now goes only to a visitor who was already at the plaza before the last minute began; a latecomer gets one kind line from a bot saying why. Tested both ways. (A 2 to 2 tie was rolled; the handover idea waits for pass 2.)
 - Pass 2: the handover. When the hour turns, the warm light eases to the new event's colour over four seconds, the stage screen says TONIGHT and the host welcomes everyone back. Tested.
+- Pass 3: a quiet cue. The quarter panel now says CURTAIN CALL IN N MIN, and three minutes before the end the host says once, as a bot, that it is soon. No coins, no nudge. Tested.

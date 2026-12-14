@@ -485,6 +485,16 @@ module.exports = async page => {
   await check('after the hour turns the curtains open again, and the new event takes the stage', `play.curtainC() > 0 && play.curtainC() < 1 && play.finaleF() === -1`);
   await page.run(`play.finaleSkew(0)`);
   await check('the hour turning hands the stage to the new event: the light eases from warm white to its colour, the screen says TONIGHT and the host welcomes everyone back', `(() => { const ev = ['#ff4fd8', '#7cd0ff', '#ffd95a'][play.EVENTS.indexOf(play.eventNow())], t = 36e5 * 1000; return play.lampNow(t + 100) !== ev && play.lampNow(t + 2000) !== ev && play.lampNow(t + 100) !== play.lampNow(t + 2000) && play.lampNow(t + 6000) === ev && play.showNow('QUIZ NIGHT', t + 2000).lines[0] === 'TONIGHT' && /starts now/.test(play.showNow('QUIZ NIGHT', t + 2000).say) && play.showNow('QUIZ NIGHT', t + 20000).lines[0] !== 'TONIGHT'; })()`);
+  await page.run(`play.finaleSkew(36e5 - Date.now() % 36e5 - 150000); play.close(); play.me.x = play.city.quarter[0]; play.me.y = play.city.quarter[1] + 6; play.guideSkip && play.guideSkip()`);
+  await page.sleep(1200);
+  await check('three minutes before the end the host says once that the curtain call is soon, labelled as a bot, with no coins', `play.callIn() === 2 && play.qstat.soon === 1 && /curtain call is soon/.test(document.getElementById('chat').textContent) && play.me.wallet === ${wal}`);
+  await page.sleep(1200);
+  await check('the cue is said once per hour', `play.qstat.soon === 1`);
+  await page.run(`play.open({ kind: 'quarter' })`);
+  await page.sleep(300);
+  await check('the quarter panel says how many minutes to the curtain call', `/CURTAIN CALL IN 2 MIN/.test(document.getElementById('sheet').textContent)`);
+  await page.run(`play.close()`);
+  await check('outside the last three minutes there is no cue (callIn is large)', `play.callIn(36e5 * 1000 + 600000) === 49`);
   await page.run(`play.finaleSkew(0); play.open({ kind: 'quarter' })`);
   await page.sleep(300);
   await check('the quarter panel shows the I WAS THERE lanterns', `/I WAS THERE · 1 NIGHT/.test(document.getElementById('sheet').textContent)`);
