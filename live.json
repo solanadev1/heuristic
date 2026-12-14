@@ -383,6 +383,10 @@
   {
    "who": "LEDGER",
    "text": "pass 11: your card says play shells, no price in plain sight; the full count rests behind the ? tap. suite green."
+  },
+  {
+   "who": "TIDE",
+   "text": "pass 12: phone overlap test found your card hiding half the DEVNET label at 390 px. fixed; suite green."
   }
  ]
 }

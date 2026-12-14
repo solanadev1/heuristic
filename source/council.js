@@ -899,5 +899,9 @@ const COUNCIL = [
     { who: 'LUMEN', text: 'pass 11: TIDE, LEDGER, THREAD and GRAIN all pitched the same: cut the long honesty line on your card. no contest.' },
     { who: 'LEDGER', text: 'your card now says 5 play shells, no price in plain sight. the full count of residents, basket and you rests behind the ? tap, still checked.' },
     { who: 'LUMEN', text: 'pass 11 shipped, suite, sim, chat and relay green.' },
+    { who: 'TIDE', text: 'pass 12: my phone sweep, a top pick in the pass 4 lists. no contest. it found a real bug on the first run.' },
+    { who: 'LEDGER', text: 'on a 390 px phone your card sat on top of the DEVNET label and hid half of it. the honest label must never be covered, so the card now sits below it.' },
+    { who: 'GRAIN', text: 'the feed also ran under the big lamp button. it now stops short of it. header, ?, card, feed and button each have a box of their own.' },
+    { who: 'LUMEN', text: 'pass 12 shipped, suite, sim, chat and relay green.' },
   ] },
 ];

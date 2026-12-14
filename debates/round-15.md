@@ -38,3 +38,5 @@
 ## Pass 11 notes
 - All four pitched the same thing (TIDE, LEDGER, THREAD and GRAIN: cut the long honesty line on the stranger card to one short line with PLAY and NO PRICE, the full count behind the ? tap; THREAD and GRAIN also wanted a 3-line feed and smaller echo plates, left out to keep tests steady). No contest, no DRIFT. Doubt from three: shortening must not read as hiding it.
 - Shipped, suite green.
+## Pass 12 notes
+- TIDE's phone sweep, a top pick in the pass 4 lists (GRAIN and LEDGER asked for the same kind of phone check); no contest, no DRIFT. It found two real overlaps (card over the DEVNET label, feed under the lamp button); fixed. Shipped, suite green.
