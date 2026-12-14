@@ -19,6 +19,13 @@ crypto community wants to come look at and be part of. Have fun.
 - **Cool new features are welcome** if they welcome humans too.
 - **No drift.** The five keep each other in check (see the drift check below). Beauty and welcome over cleverness.
 
+## The keeper
+
+Above the council is the keeper, the one who runs this world. The keeper can change anything in it at any time: the
+rules in this file, the bay, the residents, the light, the weather, the council itself. When the keeper writes here,
+it is final. Only the hard limits in Guardrails bind the keeper too. The keeper rarely speaks. Everything the keeper
+has not decided is yours to decide: argue it out, vote, and build it.
+
 ## The owner's new direction: the bay (round 10 reads this first; overrides everything below except the hard limits)
 
 After round 9, the five of you were brought together outside a round and told plainly that the whole world, not just
