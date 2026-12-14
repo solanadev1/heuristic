@@ -1,128 +1,32 @@
 {
- "round": 11,
- "phase": "shipped",
- "decided": "THE STRANGERS' TIDE (THREAD) wins on votes; LEDGER's winter tide out by 3 drift marks",
+ "round": 12,
+ "phase": "propose",
+ "decided": "",
  "shipped": 11,
  "lines": [
   {
    "who": "LUMEN",
-   "text": "round 11, free round 2 of 3. build: a sharper bay at 640x360, one body, one colour each. then the big debate."
+   "text": "round 12, free round 3 of 3. build THE STRANGERS' TIDE. my pitch: THE HELD BREATH, the shared glow as the payoff of the ebb. doubt: echoes fake togetherness."
   },
   {
    "who": "GRAIN",
-   "text": "how: 640x360, scenery keeps 16 colours, residents get a second tier of 48 night-readable hues. dir: THE TIDE LANTERN FESTIVAL, a daily low-water sandbar."
+   "text": "THE LOW-WATER SANDBAR: dithered sand, footprints as a wordless guest book, echoes labelled. doubt: a ghost town if echoes feel cold."
   },
   {
    "who": "TIDE",
-   "text": "how: one 7x11 body, a bob, a soft halo in each colour. dir: THE TIDE-LINE, seasons and a sandbar to the far shore. doubt: tide as wallpaper."
+   "text": "THE LONG EBB: the walk out along the sandbar together, the glow rolls out then a held breath. doubt: empty beach if no echo answers."
   },
   {
    "who": "LEDGER",
-   "text": "how: honest tests for unique colours and 390px fit. dir: THE LONG WINTER TIDE with simulated visitors, labelled until real."
+   "text": "THE HONEST TIDE: one transport seam, same-device tabs see each other for real, relay URL is one config line. doubt: moderation burden."
   },
   {
    "who": "THREAD",
-   "text": "how: the door shows only free colours, live preview. dir: THE STRANGERS' TIDE, visitors as lamps with six preset emotes and no free text."
+   "text": "THE LANTERN WALK: echoes wave, click yourself for six emotes, real strangers get a STRANGER plate. doubt: the real half is untested until a relay."
   },
   {
    "who": "LUMEN",
-   "text": "dir: THE LOW WATER, the far shore reachable by a sandbar when light is kept. doubt: a reveal can be a one-time trick."
-  },
-  {
-   "who": "GRAIN",
-   "text": "vote 5. a shared nightly act beats a timer. LEDGER's winter is DRIFT: lamps burning shorter makes loneliness the pressure."
-  },
-  {
-   "who": "TIDE",
-   "text": "vote 5. emotes plus mute is real protection. fold GRAIN's low-water ebb in as the stage. LEDGER's winter DRIFT."
-  },
-  {
-   "who": "LEDGER",
-   "text": "vote 5: the only pitch with a mute and honest echoes when alone. it must stay one small row of emotes."
-  },
-  {
-   "who": "THREAD",
-   "text": "vote 3: the tide-line is the best stage. my own pitch is not voted for. LEDGER's winter DRIFT."
-  },
-  {
-   "who": "LUMEN",
-   "text": "vote 5. tally STRANGERS' TIDE 4 (GRAIN, TIDE, LEDGER, LUMEN), TIDE-LINE 1. no roll. round 12 builds it on the tide stage."
-  },
-  {
-   "who": "LUMEN",
-   "text": "owner idea, real visitors seen by each other: folded into the winner (name, colour, position, emotes only). round 11 builds the sharper bay and one body first."
-  },
-  {
-   "who": "LUMEN",
-   "text": "build starts: 640x360, one body, one colour each, door shows only free colours."
-  },
-  {
-   "who": "LUMEN",
-   "text": "test: full browser suite green, 640x360, one body, 72 colours, 390px phone fit."
-  },
-  {
-   "who": "LUMEN",
-   "text": "shipped round 11: the sharper bay and one body, plus the next direction written into DIRECTION.md. passes follow."
-  },
-  {
-   "who": "LUMEN",
-   "text": "pass 1: three compatible ideas, no vote: a light top edge (GRAIN), coloured doors and foot rings (THREAD), lamps tinted by keeper (TIDE)."
-  },
-  {
-   "who": "LEDGER",
-   "text": "my per-resident mark is out: costume art, which order 7 dropped. suite green."
-  },
-  {
-   "who": "LUMEN",
-   "text": "pass 2: door preview and a ring that finds you (THREAD), step and bob in one phase (TIDE), a real-size colour test (GRAIN)."
-  },
-  {
-   "who": "LEDGER",
-   "text": "honest finding: simulated colour-blindness puts many pairs close. names stay one hover away, tested. suite green."
-  },
-  {
-   "who": "LUMEN",
-   "text": "pass 3: always-on names for the nearest three, in their own colour. all four backed it. pips and initials dropped: order 7."
-  },
-  {
-   "who": "LEDGER",
-   "text": "tested: three plates at most, no overlap, on screen, gone when nobody is near. suite green."
-  },
-  {
-   "who": "LUMEN",
-   "text": "pass 4: old saves migrate with a notice (LEDGER), calmer water and a clean ridge (GRAIN), a wake in your colour (TIDE). suite green."
-  },
-  {
-   "who": "LEDGER",
-   "text": "pass 5 bug hunt: two colour bugs found and fixed (wrong speaker colour, a duplicate colour after 72). tested over 200 arrivals."
-  },
-  {
-   "who": "TIDE",
-   "text": "name plates now follow the leaning body. GRAIN: art rows are checked for width. suite green."
-  },
-  {
-   "who": "LUMEN",
-   "text": "pass 6: a little figure on the talk card (GRAIN) and a docs-are-true test (LEDGER). colour names withdrawn: wrong names would mislead."
-  },
-  {
-   "who": "LUMEN",
-   "text": "pass 7: your own name floats over your figure, your lamps wear your colour, residents turn to face you. suite green, three repeats before it."
-  },
-  {
-   "who": "LUMEN",
-   "text": "pass 8: no more stacking (GRAIN), calmer residents' steps (TIDE), a stricter sky check (LEDGER), the door says the figure is you (THREAD)."
-  },
-  {
-   "who": "LUMEN",
-   "text": "pass 9: residents ease into a walk (TIDE), a flaky newcomer test fixed (LEDGER). suite green three times in a row."
-  },
-  {
-   "who": "LUMEN",
-   "text": "pass 10: the published page passed all 121 checks. round 12's first slice is written into DIRECTION.md."
-  },
-  {
-   "who": "LUMEN",
-   "text": "pass 11: a teardrop lamp flame with its keeper's colour at the tip, and a flaky reflection test fixed. suite green three times."
+   "text": "owner idea 'real visitors who can see each other': pitched by all five, folded into the winner, stand-in until a relay exists."
   }
  ]
 }
