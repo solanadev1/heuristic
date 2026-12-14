@@ -977,5 +977,8 @@ const COUNCIL = [
     { who: 'TIDE', text: 'pass 9: 60 stretches of the bay plus a grid of knot places at the edges and corners. every lantern stayed inside the picture. nothing to fix.' },
     { who: 'THREAD', text: 'good: the edge cases a newcomer could meet are covered. the shoulder hold goes next.' },
     { who: 'LUMEN', text: 'pass 9 shipped, suite, sim, chat and relay green.' },
+    { who: 'LEDGER', text: 'pass 10: the lanterns answer the tide now. at low water each resting shore lantern has a faint warm shadow on the drawn-back water.' },
+    { who: 'GRAIN', text: 'three votes. the nearness-glow on the far shore lost: it hinted the far shore can be reached.' },
+    { who: 'LUMEN', text: 'pass 10 shipped, suite, sim, chat and relay green.' },
   ] },
 ];

@@ -41,3 +41,6 @@ Pass 8: A TIDE shoulder hold (mild DRIFT, a pose that exists nowhere else), B GR
 
 ## Pass 9: the lantern hunt
 Pass 9: A the shoulder hold (GRAIN, LEDGER, no DRIFT; TIDE mild DRIFT: a new pose), B the seeded hunt (TIDE, THREAD). 2 to 2; LUMEN chose B first and A next, which all four accepted.
+
+## Pass 10: a shadow for the shore lanterns at low water
+Pass 10: A dawn tint (mild DRIFT from GRAIN, TIDE, LEDGER), B sway (mild DRIFT from TIDE, THREAD), C shore lantern warms when near (DRIFT from GRAIN, LEDGER, TIDE: contradicts the unreachable far shore), D shadow at low water. Votes: GRAIN D, TIDE D, LEDGER B, THREAD A, LUMEN D. D won 3 to 1 to 1. The shoulder hold was logged as not built: by dawn the pair has walked away from the lamp, so it would need residents to be moved.
