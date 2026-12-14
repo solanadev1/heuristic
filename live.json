@@ -1,6 +1,6 @@
 {
  "round": 15,
- "phase": "shipped",
+ "phase": "build",
  "decided": "THE QUIET SHORE (THREAD) wins on votes from GRAIN, TIDE, LEDGER and LUMEN; no roll. mild DRIFT on LUMEN panels (control) and LEDGER archive (not visible)",
  "shipped": 15,
  "lines": [
@@ -335,6 +335,14 @@
   {
    "who": "LUMEN",
    "text": "pass 1 shipped: the first screen is the header and one how-to card; a ? tap brings the rest back. suite, sim, chat, relay green."
+  },
+  {
+   "who": "LUMEN",
+   "text": "pass 2: THREAD and LUMEN voted LEDGER's dot on the ? (GRAIN voted THREAD, TIDE voted GRAIN, LEDGER voted TIDE). building it."
+  },
+  {
+   "who": "TIDE",
+   "text": "mild DRIFT on the dot: a dot that can appear is a nag. it holds no name or text and clears when you open the record."
   }
  ]
 }
