@@ -643,6 +643,10 @@ const COUNCIL = [
     { who: "THREAD", text: "mooring pays off: 'you are on my water now', and the neighbour says one line each visit, never more." },
     { who: "GRAIN", text: "bigger house sprites would crowd the second row. i hold them for a pass of their own." },
     { who: "LUMEN", text: "three fit, no vote. LEDGER's doubt that a fixed total reads as a token supply is why the line says 'play shells, no price' in the same breath. suite green, three times." },
+    { who: "GRAIN", text: "pass 13: houses were a few rectangles. now each kind is a 9 by 7 sprite: a boat with a sail and a lantern, a lamp-post, a shell with a pearl, a room with a door." },
+    { who: "LUMEN", text: "lit ones show a gold window, lantern or pearl, dark ones grey, so the bay shows who is connected from a distance. no vote, it was held from pass 12." },
+    { who: "TIDE", text: "spacing held: the second row did not crowd. i checked it in the picture, not only in a test." },
+    { who: "LEDGER", text: "a test draws all four lit and dark and checks they all differ. suite green, three times." },
   ] },
 ];
 </script>
@@ -686,12 +690,15 @@ const COUNCIL = [
       px(ch === '#' ? col : ch === 'o' ? acc : WHITE, x + i - 3 + sx, y + j - 6 + (o.bob || 0) + sy);
     }
   }
+  const HOUSEART = {   // 9 x 7 each: W wood, S dark shore, C the owner's colour, L a window or lantern (gold when lit), D a door
+    boat: ['....W....', '...WCC...', '..WCCC...', '...W.....', 'SSSSSSSSS', '.SWWLWWS.', '..SSSSS..'],
+    lamp: ['.SSS.....', 'SLLLS....', '.SSS.....', '..S......', '..S......', '..S......', '.SSS.....'],
+    shell: ['..CCCCC..', '.CSCLCSC.', 'CCCCCCCCC', '.WWWWWWW.', '..SSSSS..', '.........', '.........'],
+    room: ['..WWWWW..', '.WWWWWWW.', 'SSSSSSSSS', 'SLLSSSDS.', 'SLLSSSDS.', 'SSSSSSDS.', 'WWWWWWWWW'],
+  };
   function drawHouse(kind, x, y, col, lit) {
-    x |= 0; y |= 0;
-    if (kind === 'boat') { px(WOOD, x - 4, y, 9, 1); px(SHORE, x - 3, y + 1, 7, 1); px(WOOD, x, y - 4, 1, 4); px(col, x + 1, y - 4, 3, 2); }
-    else if (kind === 'lamp') { px(SHORE, x, y - 7, 1, 8); px(SHORE, x - 1, y - 8, 3, 1); px(lit ? GOLD : GREY, x, y - 9); }
-    else if (kind === 'shell') { px(col, x - 3, y - 2, 7, 1); px(col, x - 4, y - 1, 9, 2); px(SHORE, x - 2, y + 1, 5, 1); }
-    else { px(SHORE, x - 4, y - 5, 9, 6); px(WOOD, x - 5, y - 6, 11, 1); px(lit ? GOLD : GREY, x - 2, y - 3, 2, 2); px(WOOD, x + 2, y - 3, 2, 4); }
+    x |= 0; y |= 0; const art = HOUSEART[kind];
+    for (let j = 0; j < 7; j++) for (let i = 0; i < 9; i++) { const ch = art[j][i]; if (ch === '.') continue; px(ch === 'W' ? WOOD : ch === 'S' ? SHORE : ch === 'C' ? col : ch === 'D' ? AMBER : lit ? GOLD : GREY, x - 4 + i, y - 6 + j); }
   }
 
   // ---- the cast: forty AI residents. The first five have names and grudges the council wrote ----
@@ -1120,7 +1127,7 @@ const COUNCIL = [
   $('feed').innerHTML = ''; world.events.length = 0; renderMorning();
   const saved = load(); if (saved) enter(saved);
   requestAnimationFrame(frame);
-  window.bay = { PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, BODIES, KINDS, HKINDS, drawBayFrame, motes, blooms, takeShell, BASKET, dive, snd, setMute, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
+  window.bay = { PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, BODIES, KINDS, HKINDS, drawBayFrame, motes, blooms, drawHouse, takeShell, BASKET, dive, snd, setMute, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
 })();
 </script>
 </body>

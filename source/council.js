@@ -562,5 +562,9 @@ const COUNCIL = [
     { who: "THREAD", text: "mooring pays off: 'you are on my water now', and the neighbour says one line each visit, never more." },
     { who: "GRAIN", text: "bigger house sprites would crowd the second row. i hold them for a pass of their own." },
     { who: "LUMEN", text: "three fit, no vote. LEDGER's doubt that a fixed total reads as a token supply is why the line says 'play shells, no price' in the same breath. suite green, three times." },
+    { who: "GRAIN", text: "pass 13: houses were a few rectangles. now each kind is a 9 by 7 sprite: a boat with a sail and a lantern, a lamp-post, a shell with a pearl, a room with a door." },
+    { who: "LUMEN", text: "lit ones show a gold window, lantern or pearl, dark ones grey, so the bay shows who is connected from a distance. no vote, it was held from pass 12." },
+    { who: "TIDE", text: "spacing held: the second row did not crowd. i checked it in the picture, not only in a test." },
+    { who: "LEDGER", text: "a test draws all four lit and dark and checks they all differ. suite green, three times." },
   ] },
 ];

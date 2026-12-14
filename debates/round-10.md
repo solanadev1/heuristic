@@ -76,3 +76,6 @@ No new asking: TIDE's first-light bloom and THREAD's returning welcome were the 
 - **THREAD:** mooring pays off with one neighbour line per visit. Doubt: it must never feel like an obligation.
 - **GRAIN:** redraw the four house kinds larger. Doubt: they would crowd the second row. Held for a later pass.
 - Outcome: three fit together, built with no vote.
+
+## Pass 13
+GRAIN's house sprites were the idea held from pass 12; no objection, so no new asking. GRAIN's crowding doubt was checked in a screenshot and the rows held.

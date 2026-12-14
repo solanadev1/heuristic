@@ -219,6 +219,9 @@ module.exports = async page => {
   await page.run(`bay.step(2.1)`);
   await check('the circulation line adds up: residents + basket + you = the total, with no price and nothing sold', '(' + (() => { const t = document.getElementById('circ').textContent, m = /(\d+) residents hold (\d+) play shells, the basket holds (\d+), you hold (\d+)\. Play shells, no price\. Nothing was bought, nothing can be sold\./.exec(t); return !!m && +m[2] + +m[3] + +m[4] === bay.total() && +m[1] === bay.world.residents.filter(r => r.alive).length; }).toString() + ')()');
 
+  // ---- pass 13: houses as little sprites that show who is lit ----
+  await check('each of the four house kinds is its own sprite, and lit differs from dark (a gold window or lantern)', `(() => { const g = bay.canvas.getContext('2d'); const sig = (k, lit) => { g.fillStyle = '#0b1020'; g.fillRect(0, 0, 12, 10); bay.drawHouse(k, 6, 8, 3, lit); const d = g.getImageData(0, 0, 12, 10).data; let gold = 0; const o = []; for (let i = 0; i < d.length; i += 4) { o.push(d[i] + '.' + d[i + 1]); if (d[i] === 255 && d[i + 1] === 211) gold++; } return { gold, key: o.join() }; }; const kinds = bay.HKINDS, lit = kinds.map(k => sig(k, true)), dark = kinds.map(k => sig(k, false)); return new Set(lit.map(x => x.key)).size === 4 && lit.every((x, i) => x.gold > dark[i].gold && x.key !== dark[i].key); })()`);
+
   console.log(bad ? `FAIL ${bad} checks` : 'play ok');
   if (bad) process.exitCode = 1;
 };

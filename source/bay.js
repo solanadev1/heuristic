@@ -37,12 +37,15 @@
       px(ch === '#' ? col : ch === 'o' ? acc : WHITE, x + i - 3 + sx, y + j - 6 + (o.bob || 0) + sy);
     }
   }
+  const HOUSEART = {   // 9 x 7 each: W wood, S dark shore, C the owner's colour, L a window or lantern (gold when lit), D a door
+    boat: ['....W....', '...WCC...', '..WCCC...', '...W.....', 'SSSSSSSSS', '.SWWLWWS.', '..SSSSS..'],
+    lamp: ['.SSS.....', 'SLLLS....', '.SSS.....', '..S......', '..S......', '..S......', '.SSS.....'],
+    shell: ['..CCCCC..', '.CSCLCSC.', 'CCCCCCCCC', '.WWWWWWW.', '..SSSSS..', '.........', '.........'],
+    room: ['..WWWWW..', '.WWWWWWW.', 'SSSSSSSSS', 'SLLSSSDS.', 'SLLSSSDS.', 'SSSSSSDS.', 'WWWWWWWWW'],
+  };
   function drawHouse(kind, x, y, col, lit) {
-    x |= 0; y |= 0;
-    if (kind === 'boat') { px(WOOD, x - 4, y, 9, 1); px(SHORE, x - 3, y + 1, 7, 1); px(WOOD, x, y - 4, 1, 4); px(col, x + 1, y - 4, 3, 2); }
-    else if (kind === 'lamp') { px(SHORE, x, y - 7, 1, 8); px(SHORE, x - 1, y - 8, 3, 1); px(lit ? GOLD : GREY, x, y - 9); }
-    else if (kind === 'shell') { px(col, x - 3, y - 2, 7, 1); px(col, x - 4, y - 1, 9, 2); px(SHORE, x - 2, y + 1, 5, 1); }
-    else { px(SHORE, x - 4, y - 5, 9, 6); px(WOOD, x - 5, y - 6, 11, 1); px(lit ? GOLD : GREY, x - 2, y - 3, 2, 2); px(WOOD, x + 2, y - 3, 2, 4); }
+    x |= 0; y |= 0; const art = HOUSEART[kind];
+    for (let j = 0; j < 7; j++) for (let i = 0; i < 9; i++) { const ch = art[j][i]; if (ch === '.') continue; px(ch === 'W' ? WOOD : ch === 'S' ? SHORE : ch === 'C' ? col : ch === 'D' ? AMBER : lit ? GOLD : GREY, x - 4 + i, y - 6 + j); }
   }
 
   // ---- the cast: forty AI residents. The first five have names and grudges the council wrote ----
@@ -471,5 +474,5 @@
   $('feed').innerHTML = ''; world.events.length = 0; renderMorning();
   const saved = load(); if (saved) enter(saved);
   requestAnimationFrame(frame);
-  window.bay = { PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, BODIES, KINDS, HKINDS, drawBayFrame, motes, blooms, takeShell, BASKET, dive, snd, setMute, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
+  window.bay = { PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, BODIES, KINDS, HKINDS, drawBayFrame, motes, blooms, drawHouse, takeShell, BASKET, dive, snd, setMute, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
 })();
