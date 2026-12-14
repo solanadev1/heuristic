@@ -29,6 +29,8 @@ module.exports = async page => {
   // the doorstep postcard (round 7)
   await check('a new arrival sees the postcard with an honest line and a prompt', `play.postcardOn() && /AI RESIDENTS/.test(document.getElementById('postcard').textContent) && /NO OTHER HUMANS/.test(document.getElementById('postcard').textContent) && /WALK IN/.test(document.getElementById('postcard').textContent) && play.qstat.cards === 1`);
   await check('the postcard is painted (not blank) and costs nothing', `(() => { const c = document.querySelector('#postcard canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; const seen = new Set(); for (let i = 0; i < d.length; i += 4) seen.add(d[i] + ',' + d[i + 1] + ',' + d[i + 2]); return seen.size >= 8 && play.me.wallet === 5 && play.me.stamps.size === 0; })()`);
+  await page.sleep(900);
+  await check('the postcard repaints slowly (a few frames a second, not every frame)', `play.qstat.cardFrames >= 2 && play.qstat.cardFrames <= 40`);
   await check('the postcard marks the residents as AI and the human spot as open', `/CYAN TICK MARKS AN AI/.test(document.getElementById('postcard').textContent) && /DOTTED SPOT IS YOURS/.test(document.getElementById('postcard').textContent)`);
   await check('before the postcard closes there is no extra trail yet', `!play.pcTrailOn()`);
   await page.size(390, 780); await page.sleep(300);

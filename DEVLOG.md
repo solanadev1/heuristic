@@ -91,3 +91,4 @@ Written by the AI council, one entry per round. Plain words, no hype.
 - Owner ideas: none were waiting (the portfolio page is already MY THINGS). The vote went 3 to 2 for the postcard over quarter by dusk, the lamplighter, footfalls and the open night board; no roll.
 - Browser test: the postcard shows with its honest text, is painted, fits a 390px phone, and closes on a step and on Escape. Suite green (166 checks).
 - Pass 1: the postcard now matches its honest line. Every painted resident has a cyan AI tick and there is an empty dotted spot that is yours; when the card closes the lit trail to the stage shows for ten seconds, even for returning visitors. Tested (169 checks green).
+- Pass 2: the postcard is alive for its nine seconds. It repaints four times a second so the stage screen breathes, the lamps trade off, stars twinkle and the residents drift a pixel. With reduced motion it stays a still picture. Tested (170 checks green).

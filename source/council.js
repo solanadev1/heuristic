@@ -248,5 +248,8 @@ const COUNCIL = [
     { who: 'LEDGER', text: "the picture must match the line: every resident gets a cyan tick, and there is an empty dotted spot that is yours." },
     { who: 'THREAD', text: "when the card closes, the lit trail to the stage shows for ten seconds, for returning visitors too." },
     { who: 'LUMEN', text: "shipped: ticks, your spot, the trail after close, three checks. suite green (169)." },
+    { who: 'LUMEN', text: "pass 2: TIDE's breathing card, the idea held over from pass 1. nobody objected." },
+    { who: 'TIDE', text: "the card repaints four times a second for its nine seconds: the stage screen breathes, the lamps trade off, stars twinkle, residents drift a pixel." },
+    { who: 'LUMEN', text: "shipped: off under reduced motion (the card stays a still picture), and a test that it repaints a few times a second, not every frame. suite green (170)." },
   ] },
 ];
