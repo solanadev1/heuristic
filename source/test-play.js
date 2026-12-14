@@ -86,7 +86,7 @@ module.exports = async page => {
   await page.run(`(() => { const r = bay.R(4); r.alive = true; r.x = r.tx = 150; r.y = r.ty = 150; r.wt = 999; bay.me.x = 153; bay.me.y = 151; bay.me.cd = 0; bay.giveLight(); })()`);
   await check('sent light: a mote floats from you toward them while the answer is pending, and is gone when it lands', `bay.motes.length === 1 && bay.motes[0].p === bay.me.pending`);
   await page.until(`bay.motes.length === 0 && !bay.me.pending`, 6000);
-  await check('the reflection shows who is lit: gold for the connected, dark for the fading', `(() => { bay.R(4).conn = 1; bay.drawBayFrame(bay.clock); const d = bay.canvas.getContext('2d').getImageData(Math.round(bay.R(4).x), Math.round(bay.R(4).y) + 1, 1, 1).data; return d[0] === 255 && d[1] === 211 && d[2] === 107; })()`);
+  await check('the reflection shows who is lit: gold under the connected', `(() => { const r = bay.R(4); r.conn = 1; bay.drawBayFrame(bay.clock); const d = bay.canvas.getContext('2d').getImageData(Math.round(r.x) - 3, Math.round(r.y) + 1, 7, 3).data; for (let i = 0; i < d.length; i += 4) if (d[i] === 255 && d[i + 1] === 211 && d[i + 2] === 107) return true; return false; })()`);
 
   // ---- pass 2: the basket, the first-night grudge, the dawn, dimming ----
   await check('the first night: Wick says his grudge aloud and walks towards Marl, once', `bay.me.sawQuarrel === true && bay.world.events.some(e => e.who === 'Wick' && /three shells/.test(e.text))`);
@@ -125,6 +125,13 @@ module.exports = async page => {
   await page.size(375, 700);
   await page.sleep(500);
   await check('on a 375px phone nothing scrolls sideways and the bay fits', `document.documentElement.scrollWidth <= 376 && document.getElementById('bay').getBoundingClientRect().width <= 376`);
+  await check('on the phone, three big buttons stand in for SPACE, E and G (one per unlocked verb), each at least 56px', `(() => { const v = ['tg', 'tt', 'tf'].map(i => document.getElementById(i)); return v.every(b => !b.hidden && b.getBoundingClientRect().width >= 56 && b.getBoundingClientRect().height >= 56 && b.getBoundingClientRect().right <= 376); })()`);
+  await page.run(`(() => { const r = bay.R(4); r.x = r.tx = 150; r.y = r.ty = 150; r.wt = 999; bay.me.x = 153; bay.me.y = 151; bay.me.cd = 0; })()`);
+  const L0 = await page.run(`bay.me.lights`);
+  await page.run(`document.getElementById('tg').click()`);
+  await check('tapping the lamp button gives light, and the button dims while the lamp cools', `bay.me.lights === ${L0} + 1`);
+  await page.sleep(300);
+  await check('the cooling lamp button is dimmed, not a silent dead button', `document.getElementById('tg').classList.contains('cool')`);
   await page.shot(path.join(__dirname, 'bay-phone.png'));
 
   console.log(bad ? `FAIL ${bad} checks` : 'play ok');

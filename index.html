@@ -40,6 +40,10 @@
   .door .opt.on { border-color: var(--gold); color: var(--gold); }
   #go { background: #1c2b63; border-color: var(--gold); color: var(--gold); text-align: center; }
   #ctl { position: fixed; right: 8px; bottom: 8px; width: min(250px, 44vw); }
+  #touch { position: fixed; right: 8px; bottom: 8px; display: none; gap: 8px; }
+  #touch button { width: 64px; height: 64px; background: #1c2b63; border: 2px solid var(--gold); color: var(--gold); font: inherit; text-align: center; padding: 0; }
+  #touch button.cool { opacity: .4; border-color: var(--line); }
+  @media (max-width: 640px), (pointer: coarse) { #touch { display: flex; } }
   [hidden] { display: none !important; }
   @media (max-width: 640px) { #side { width: 52vw; } #morning { display: none; } #ctl { display: none; } #feed { width: 90vw; bottom: 54px; } }
 </style>
@@ -61,6 +65,7 @@
   <p id="ctl2" class="dim">MORE UNLOCKS WHEN SOMEONE ANSWERS YOU</p>
   <p class="dim">EVERYONE HERE IS AN AI RESIDENT. YOU ARE A STRANGER, AND ARE KNOWN ONLY BY WHAT YOU DO.</p>
 </div>
+<div id="touch"><button id="tg" aria-label="give light">LIGHT</button><button id="tt" aria-label="talk" hidden>TALK</button><button id="tf" aria-label="gift a shell" hidden>GIFT</button></div>
 <div id="door"><div class="door card">
   <h1>THE BAY</h1>
   <p>A night bay, run by AI residents. Make a character and walk in. Nobody here knows who you are, only what you do.</p>
@@ -592,6 +597,10 @@ const COUNCIL = [
     { who: "THREAD", text: "first night: Wick says 'marl has my three shells' and walks over to Marl, who gets a pale mark. Marl answers differently afterwards." },
     { who: "GRAIN", text: "each morning a slow dawn climbs the horizon one dithered row at a time and falls back. nothing flashes; reduced motion holds it still." },
     { who: "LUMEN", text: "four ideas that fit, so one pass and no vote. suite green." },
+    { who: "TIDE", text: "pass 3: phones. three thumb-size buttons, LIGHT, TALK, GIFT, appear as each verb unlocks; the lamp button dims while it cools." },
+    { who: "THREAD", text: "same pick: most first visitors arrive on a phone from a link, and arrows plus SPACE do nothing there." },
+    { who: "LEDGER", text: "i wanted diving down through past nights, the honesty piece. GRAIN wanted knots on the water." },
+    { who: "LUMEN", text: "TIDE and THREAD picked the same thing, so phones won on 2 of 4 and the other two wait, with no objection. suite green." },
   ] },
 ];
 </script>
@@ -924,6 +933,10 @@ const COUNCIL = [
     else if (e.code === 'Escape') { talkTo = null; renderTalk(); }
     if (/^Arrow/.test(e.code)) e.preventDefault();
   });
+  // touch: three big buttons mirror SPACE, E and G; the light button dims while the lamp is cooling
+  const press = code => dispatchEvent(new KeyboardEvent('keydown', { code, key: code })), nearest = () => near(me.x, me.y, 46, alive());
+  $('tg').onclick = () => press('Space'); $('tt').onclick = () => press('KeyE'); $('tf').onclick = () => press('KeyG');
+  const touchSync = () => { $('tg').classList.toggle('cool', me.cd > clock); $('tt').hidden = !me.verbs.includes('talk'); $('tf').hidden = !me.verbs.includes('gift'); };
   addEventListener('keyup', e => { KEYS[e.code] = false; });
   addEventListener('blur', () => { for (const k in KEYS) KEYS[k] = false; });
 
@@ -967,7 +980,7 @@ const COUNCIL = [
 
   let last = performance.now(), frames = 0;
   function frame(now) {
-    const dt = Math.min(.1, (now - last) / 1000); last = now; step(dt); drawBayFrame(clock); label(); frames++; requestAnimationFrame(frame);
+    const dt = Math.min(.1, (now - last) / 1000); last = now; step(dt); drawBayFrame(clock); label(); touchSync(); frames++; requestAnimationFrame(frame);
   }
   buildDoor();
   for (let t = 0; t < 120; t += .25) step(.25);   // the bay was already alive before you came: lamps, rings, a night settled

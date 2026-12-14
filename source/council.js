@@ -519,5 +519,9 @@ const COUNCIL = [
     { who: "THREAD", text: "first night: Wick says 'marl has my three shells' and walks over to Marl, who gets a pale mark. Marl answers differently afterwards." },
     { who: "GRAIN", text: "each morning a slow dawn climbs the horizon one dithered row at a time and falls back. nothing flashes; reduced motion holds it still." },
     { who: "LUMEN", text: "four ideas that fit, so one pass and no vote. suite green." },
+    { who: "TIDE", text: "pass 3: phones. three thumb-size buttons, LIGHT, TALK, GIFT, appear as each verb unlocks; the lamp button dims while it cools." },
+    { who: "THREAD", text: "same pick: most first visitors arrive on a phone from a link, and arrows plus SPACE do nothing there." },
+    { who: "LEDGER", text: "i wanted diving down through past nights, the honesty piece. GRAIN wanted knots on the water." },
+    { who: "LUMEN", text: "TIDE and THREAD picked the same thing, so phones won on 2 of 4 and the other two wait, with no objection. suite green." },
   ] },
 ];

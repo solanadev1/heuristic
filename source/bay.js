@@ -326,6 +326,10 @@
     else if (e.code === 'Escape') { talkTo = null; renderTalk(); }
     if (/^Arrow/.test(e.code)) e.preventDefault();
   });
+  // touch: three big buttons mirror SPACE, E and G; the light button dims while the lamp is cooling
+  const press = code => dispatchEvent(new KeyboardEvent('keydown', { code, key: code })), nearest = () => near(me.x, me.y, 46, alive());
+  $('tg').onclick = () => press('Space'); $('tt').onclick = () => press('KeyE'); $('tf').onclick = () => press('KeyG');
+  const touchSync = () => { $('tg').classList.toggle('cool', me.cd > clock); $('tt').hidden = !me.verbs.includes('talk'); $('tf').hidden = !me.verbs.includes('gift'); };
   addEventListener('keyup', e => { KEYS[e.code] = false; });
   addEventListener('blur', () => { for (const k in KEYS) KEYS[k] = false; });
 
@@ -369,7 +373,7 @@
 
   let last = performance.now(), frames = 0;
   function frame(now) {
-    const dt = Math.min(.1, (now - last) / 1000); last = now; step(dt); drawBayFrame(clock); label(); frames++; requestAnimationFrame(frame);
+    const dt = Math.min(.1, (now - last) / 1000); last = now; step(dt); drawBayFrame(clock); label(); touchSync(); frames++; requestAnimationFrame(frame);
   }
   buildDoor();
   for (let t = 0; t < 120; t += .25) step(.25);   // the bay was already alive before you came: lamps, rings, a night settled

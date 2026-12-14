@@ -40,6 +40,10 @@
   .door .opt.on { border-color: var(--gold); color: var(--gold); }
   #go { background: #1c2b63; border-color: var(--gold); color: var(--gold); text-align: center; }
   #ctl { position: fixed; right: 8px; bottom: 8px; width: min(250px, 44vw); }
+  #touch { position: fixed; right: 8px; bottom: 8px; display: none; gap: 8px; }
+  #touch button { width: 64px; height: 64px; background: #1c2b63; border: 2px solid var(--gold); color: var(--gold); font: inherit; text-align: center; padding: 0; }
+  #touch button.cool { opacity: .4; border-color: var(--line); }
+  @media (max-width: 640px), (pointer: coarse) { #touch { display: flex; } }
   [hidden] { display: none !important; }
   @media (max-width: 640px) { #side { width: 52vw; } #morning { display: none; } #ctl { display: none; } #feed { width: 90vw; bottom: 54px; } }
 </style>
@@ -61,6 +65,7 @@
   <p id="ctl2" class="dim">MORE UNLOCKS WHEN SOMEONE ANSWERS YOU</p>
   <p class="dim">EVERYONE HERE IS AN AI RESIDENT. YOU ARE A STRANGER, AND ARE KNOWN ONLY BY WHAT YOU DO.</p>
 </div>
+<div id="touch"><button id="tg" aria-label="give light">LIGHT</button><button id="tt" aria-label="talk" hidden>TALK</button><button id="tf" aria-label="gift a shell" hidden>GIFT</button></div>
 <div id="door"><div class="door card">
   <h1>THE BAY</h1>
   <p>A night bay, run by AI residents. Make a character and walk in. Nobody here knows who you are, only what you do.</p>

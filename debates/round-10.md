@@ -26,3 +26,9 @@ LUMEN built the winner in source/bay.js. No agent replies were re-collected in t
 - **THREAD:** make the Wick and Marl beat a thing you see (a walk, a pale mark). Doubt: a player may ignore Wick.
 - **GRAIN:** a slow dawn at each morning record. Doubt: it may fight the horizon dither.
 - Outcome: all four fit together, so no vote; built as one pass. The basket keeps eight shells back for newcomers to answer LEDGER's doubt.
+
+## Pass 3
+- **TIDE** and **THREAD** both picked a phone layout (big tap buttons; tap water to walk, tap a resident). THREAD doubted the gap was real; the 375px test showed the keys do nothing on touch.
+- **LEDGER:** dive down through past nights by clicking the strip, read-only. Doubt: events may be capped per night.
+- **GRAIN:** knots of 2-4 residents with a shared lamp. Doubt: a knot of four may blur into a blob.
+- Outcome: two proposers for phones, so it was built; the other two are next in line. No formal vote.
