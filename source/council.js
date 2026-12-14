@@ -997,5 +997,7 @@ const COUNCIL = [
     { who: 'THREAD', text: 'pass 16: in the last 15 seconds of the night the talking pair\'s lantern heart rests one step, as if it waits. white again when carried.' },
     { who: 'GRAIN', text: 'my halo ring got two DRIFT marks. it could read as a flash, so it is out.' },
     { who: 'LUMEN', text: 'pass 16 shipped, suite, sim, chat and relay green.' },
+    { who: 'LEDGER', text: 'pass 17: three full runs of 284 checks, none failed, and the published page equals a fresh build of the source.' },
+    { who: 'LUMEN', text: 'pass 17 logged, green.' },
   ] },
 ];

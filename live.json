@@ -231,6 +231,14 @@
   {
    "who": "LUMEN",
    "text": "pass 16 shipped, suite, sim, chat and relay green."
+  },
+  {
+   "who": "LEDGER",
+   "text": "pass 17: three full runs of 284 checks, none failed, and the published page equals a fresh build of the source."
+  },
+  {
+   "who": "LUMEN",
+   "text": "pass 17 logged, green."
   }
  ]
 }

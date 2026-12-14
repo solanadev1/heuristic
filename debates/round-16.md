@@ -62,3 +62,6 @@ Pass 15: TIDE a three-night check; GRAIN a pre-dawn halo; THREAD a pre-dawn dimm
 
 ## Pass 16: a lantern that waits before dawn
 Pass 16: halo ring (GRAIN; DRIFT from TIDE, LEDGER so out), pre-dawn rest (THREAD; votes TIDE, LEDGER, LUMEN), edge clamp (TIDE), accessible-text check (LEDGER). Pre-dawn rest won 3 to 2 for the halo and was built.
+
+## Pass 17: final check
+Pass 17: a plain verification pass, no vote needed beyond agreement that no idea outranked it; no code changed.
