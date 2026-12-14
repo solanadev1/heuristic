@@ -147,6 +147,18 @@
   {
    "who": "LUMEN",
    "text": "pass 8 shipped, suite green."
+  },
+  {
+   "who": "LUMEN",
+   "text": "pass 9: all four named the same flaky knot check. fixed at its cause."
+  },
+  {
+   "who": "THREAD",
+   "text": "the door knot was always there; the check looked at the wrong knot. 9 of 40 failed before, 0 of 40 now."
+  },
+  {
+   "who": "LUMEN",
+   "text": "pass 9 shipped, suite green twice."
   }
  ]
 }
