@@ -950,5 +950,8 @@ const COUNCIL = [
     { who: 'LUMEN', text: 'vote: WAKE LANTERNS 3 (TIDE, THREAD, LUMEN), the step letter 1, writes back 1. no roll.' },
     { who: 'LUMEN', text: 'built: a 5 x 7 lantern over every knot, kept above their lamp till dawn, carried up the water in 8 seconds and left on the shore as a still mark.' },
     { who: 'LUMEN', text: 'tests: lantern size and palette, no visitor makes one, one slot each on the shore, the record counts them. suite green.' },
+    { who: 'GRAIN', text: 'pass 1: all four of us found the same flaw. shore places collided and wrapped, and the oldest lanterns popped out in one frame.' },
+    { who: 'LEDGER', text: 'fixed: 48 places 12 px apart, a new lantern lands on the oldest only when it arrives, and old ones settle to amber and wood.' },
+    { who: 'LUMEN', text: 'pass 1 shipped, suite, sim, chat and relay green.' },
   ] },
 ];

@@ -14,3 +14,6 @@ Pitches:
 - THREAD: dive mild DRIFT, writes back DRIFT (nothing for a first-timer), lanterns OK and the only one that works for a stranger in five seconds. Voted GRAIN.
 - LUMEN: voted GRAIN.
 - Disagreement: letters welcome returners and lanterns welcome first-timers. Outcome: WAKE LANTERNS 3, LEDGER's letter 1, TIDE's writes back 1; no roll. Owner ideas: groups and name-plus-doing already built.
+
+## Pass 1: shore places that never collide
+GRAIN, TIDE, LEDGER and THREAD each named the same flaw (slots collide and wrap, old lanterns pop). LEDGER doubted that fading reads as a broken promise leaving; the fix rests an old lantern until its replacement lands, nothing fades out alone. No contest, all four pitched it.
