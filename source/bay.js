@@ -426,7 +426,10 @@
   function morning() {   // the layer settles; nothing is erased
     mornAt += 90; const lamps = world.lamps.length, rings = world.rings.filter(r => !r.fixed).length;
     const log = world.events.filter(e => e.t >= mornAt - 180 && /kept|broke|faded|arrived|repaid|lent|met on/.test(e.text)).slice(-60).map(e => (e.who ? e.who + ' ' : '') + e.text);
+    const prevSunk = world.nights.length ? world.nights[world.nights.length - 1].sunk : 0;
     world.nights.push({ n: night, kept: lamps, sunk: rings, log, far: farLit() }); world.dim.length = 0; night++; world.dawnAt = clock; renderMorning();
+    // a small dot on the ? when the settled night holds a new broken promise: the record stays one tap away, and the dot holds no name and no text
+    $('qm').classList.toggle('new', rings > prevSunk && !document.body.classList.contains('open'));
   }
   const WEATHER = typeof COUNCIL !== 'undefined' && COUNCIL.length ? COUNCIL[COUNCIL.length - 1] : null;
   function renderMorning() {
@@ -797,6 +800,6 @@
   $('feed').innerHTML = ''; world.events.length = 0; renderMorning();
   const saved = load(); if (saved) enter(saved);
   requestAnimationFrame(frame);
-  $('qm').onclick = () => { const o = document.body.classList.toggle('open'); $('qm').setAttribute('aria-pressed', String(o)); };
+  $('qm').onclick = () => { const o = document.body.classList.toggle('open'); if (o) $('qm').classList.remove('new'); $('qm').setAttribute('aria-pressed', String(o)); };
   window.bay = { FAR_INK, phoneW, FAR_MARKS, farRising, FAR_RISE, setFarRise: v => { farRiseAt = v; }, glows, farGlow, farReflections, answerDelay, snd, bells, bellHz, farLightCol, dawnK, pc, FAR_EDGE, dimFar, farDimmed, farAns, farLit, farXY, farAnswer, FAR_LIFE, drawWater, makeKnot, knotOf, doing, spareName, tide, link, echoes, strangers, doEmote, warmBy, LAMP, GLYPH, SIGN_TEXT, drawEmote, drawSand, mykey, lampAt, flameImg, HOUSEART, BODY2, say, newCol, mouseAt: (x, y) => { mouse = { x, y }; }, tint, PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, RESCOL, RESERVED, BODY, labOf: hexToLab, dE, shade, bodyImg, drawFigure, HKINDS, drawBayFrame, motes, blooms, drawHouse, takeShell, BASKET, dive, snd, setMute, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
 })();

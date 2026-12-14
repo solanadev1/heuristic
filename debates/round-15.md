@@ -14,3 +14,4 @@
 - Pass 1 shipped, suite green.
 ## Pass 2 notes
 - Pitches: TIDE the how-to card glides to the ? and fades; GRAIN the ? as a small glowing pixel lamp; LEDGER a dot on the ? when the settled night holds a new broken promise (still wants the archive later); THREAD the card rewrites once to a warm line before resting. Votes: THREAD and LUMEN voted LEDGER's dot; GRAIN voted THREAD's; TIDE voted GRAIN's; LEDGER voted TIDE's. Mild DRIFT: GRAIN's glow (a mark that moves on a quiet screen), THREAD's line ("saw you" about a stranger; more text), TIDE's glide (motion against the path), LEDGER's dot (a nag). Outcome: LEDGER's dot, 2 votes, no roll. Conditions: no name or text in it, one tap clears it.
+- Pass 2 shipped, suite green.
