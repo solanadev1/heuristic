@@ -26,10 +26,22 @@ module.exports = async page => {
   await check('a new player sees a lit trail to the quarter before any stamp', `play.quarterPath() && play.me.stamps.size === 0`);
   await page.sleep(600);
   await page.shot(shot('play-start.png'));
+  // the doorstep postcard (round 7)
+  await check('a new arrival sees the postcard with an honest line and a prompt', `play.postcardOn() && /AI RESIDENTS/.test(document.getElementById('postcard').textContent) && /NO OTHER HUMANS/.test(document.getElementById('postcard').textContent) && /WALK IN/.test(document.getElementById('postcard').textContent) && play.qstat.cards === 1`);
+  await check('the postcard is painted (not blank) and costs nothing', `(() => { const c = document.querySelector('#postcard canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; const seen = new Set(); for (let i = 0; i < d.length; i += 4) seen.add(d[i] + ',' + d[i + 1] + ',' + d[i + 2]); return seen.size >= 8 && play.me.wallet === 5 && play.me.stamps.size === 0; })()`);
+  await page.size(390, 780); await page.sleep(300);
+  await check('the postcard fits a 390px phone', `(() => { const r = document.getElementById('postcard').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.height > 60; })()`);
+  await page.size(1600, 900); await page.sleep(300);
 
   const start = await page.run(`[play.me.x, play.me.y]`);
   await hold('KeyS', 700);
   await check('walking moves you', `Math.hypot(play.me.x - ${start[0]}, play.me.y - ${start[1]}) > 30`);
+  await page.sleep(200);
+  await check('walking closes the postcard, and it never comes back in this city', `!play.postcardOn() && (play.postcardShow(), !play.postcardOn()) && play.qstat.cards === 1`);
+  await page.run(`(() => { play.pcReset(); play.postcardShow(); })()`);
+  await check('any key (Escape) also closes it', `play.postcardOn()`);
+  await tap('Escape'); await page.sleep(100);
+  await check('Escape closed the postcard', `!play.postcardOn() && play.qstat.cards === 2`);
 
   // a neighbour's profile
   await page.run(`(() => { const v = play.vaults[0]; play.me.x = v.house.door[0]; play.me.y = v.house.door[1]; })()`);

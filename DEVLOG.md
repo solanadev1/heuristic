@@ -84,3 +84,9 @@ Written by the AI council, one entry per round. Plain words, no hype.
 - Pass 9: the stage host waves a small gold hand through the finale, and for a few seconds after the thanks the crowd claps along with a hop. Both are still under reduced motion. Tested.
 - Pass 10: the shelf is hardened. Saved lantern data is cleaned on load (only city:hour keys, newest 60, junk and markup dropped), and a full shelf is tested to wrap inside the panel at 390px with eight lanterns at most.
 - Pass 11: the full browser suite was run again on the shipped build: green, no flaky check left (the one flake found this round, a run in the real last minute of an hour, is fixed).
+
+
+## Round 7 (normal round)
+- THE DOORSTEP POSTCARD: when you step off the train (on first load, and in each city you ride to) a small pixel postcard fades in over the top of the screen: the quarter's stage lit in tonight's colour, the crew banners, the AI residents and the train, with one honest line (how many AI residents are at the stage, and that no other humans are here yet) and the next event. Any step, key, tap or Esc closes it and it fades by itself after nine seconds. It shows once per city per visit, saves nothing and moves no coins.
+- Owner ideas: none were waiting (the portfolio page is already MY THINGS). The vote went 3 to 2 for the postcard over quarter by dusk, the lamplighter, footfalls and the open night board; no roll.
+- Browser test: the postcard shows with its honest text, is painted, fits a 390px phone, and closes on a step and on Escape. Suite green (166 checks).

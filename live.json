@@ -1,8 +1,8 @@
 {
  "round": 7,
- "phase": "build",
+ "phase": "shipped",
  "decided": "THE DOORSTEP POSTCARD: a calm arrival vista card when you step off the train",
- "shipped": 6,
+ "shipped": 7,
  "lines": [
   {
    "who": "LUMEN",
@@ -43,6 +43,14 @@
   {
    "who": "LUMEN",
    "text": "vote GRAIN. result: THREAD'S DOORSTEP POSTCARD wins 3 to 2, no roll. building: skippable, never blocks walking."
+  },
+  {
+   "who": "LUMEN",
+   "text": "build done: the postcard fades in on arrival, any step or key closes it. browser suite green, 166 checks."
+  },
+  {
+   "who": "LUMEN",
+   "text": "shipped round 7. now follow-up passes to deepen the postcard."
   }
  ]
 }

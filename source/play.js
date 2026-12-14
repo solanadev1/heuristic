@@ -515,6 +515,46 @@
     box(x - 3, y - 3, 0, 6, 6, 34, '#262c44', '#1a1f33', '#10131f');
     for (let i = 0; i < 10; i++) { const [px, py] = P(x + 3, y + 3, 3 + i * 3), on = i < Math.round(g * 10) || (fx >= 0 && fx < 1.2 && (i + (fx * 14 | 0)) % 3 === 0); for (let k = 0; k < 2; k++) for (let j = 0; j < 2; j++) put(px - 1 + k, py - j, on ? '!#ffd95a' : '#3a4260'); }
   }
+  // ---------- the doorstep postcard (round 7): stepping off the train, a calm picture of the quarter ahead ----------
+  // a small pixel vista (stage lit in tonight's colour, the crew banners, the AI residents) with one honest line and one prompt.
+  // it never blocks: any step, key, tap or Esc closes it, and it fades by itself. once per city per visit. no coins, nothing saved.
+  const pcSeen = new Set(); let pc = null, pcWait = false;
+  function postcardPaint(cv, c) {
+    const g = cv.getContext('2d'), Wd = cv.width, Hd = cv.height, R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+    let seed = [...c.id].reduce((a, ch) => a * 31 + ch.charCodeAt(0), 7); const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+    const lamp = lampNow(), n = nightness();
+    const top = hexMix('#9ec3ee', '#0b0e1d', 0.25 + 0.75 * n), low = hexMix(top, lamp, 0.22 + 0.2 * n);
+    for (let i = 0; i < 8; i++) R(0, i * 5, Wd, 5, hexMix(top, low, i / 7));
+    for (let i = 0; i < 22; i++) { const sx = (rnd() * Wd) | 0, sy = (rnd() * 20) | 0; if (n > 0.3) R(sx, sy, 1, 1, '#ffe9c8'); }
+    for (let x = 0; x < Wd; x += 7 + ((rnd() * 5) | 0)) { const h = 14 + ((rnd() * 22) | 0), w = 6 + ((rnd() * 3) | 0); R(x, 42 - h, w, h, hexMix('#10131f', lamp, 0.07)); for (let yy = 42 - h + 3; yy < 40; yy += 4) for (let xx = x + 1; xx < x + w - 1; xx += 3) if (rnd() < 0.35 + 0.3 * n) R(xx, yy, 1, 2, '#ffd95a'); }
+    R(0, 42, Wd, Hd - 42, '#1a1f33'); R(0, 42, Wd, 1, '#3a4260');
+    for (let x = 0; x < Wd; x += 8) R(x + ((x / 8) & 1) * 4, 47 + ((x / 8) % 3) * 3, 3, 1, '#262c44');
+    const sx = (Wd / 2 - 16) | 0;   // the stage, its screen and its two lamps in tonight's colour
+    R(sx, 30, 32, 14, '#262c44'); R(sx + 2, 32, 28, 8, '#05060b'); R(sx + 3, 33, 26, 6, hexMix(lamp, '#05060b', 0.35)); R(sx + 3, 33, 26, 1, lamp);
+    for (let i = 0; i < 4; i++) R(sx + 6 + i * 6, 35 + (i & 1), 3, 2, lamp);
+    R(sx - 3, 26, 2, 18, '#3a4260'); R(sx + 33, 26, 2, 18, '#3a4260');
+    for (const lx of [sx - 3, sx + 33]) { R(lx - 1, 24, 4, 3, lamp); R(lx - 3, 22, 8, 1, hexMix(lamp, top, 0.7)); R(lx - 2, 23, 6, 1, hexMix(lamp, top, 0.5)); }
+    [CREWS[0][1], CREWS[1][1], CREWS[2][1], '#2a3045'].forEach((col, i) => { const px = i < 2 ? 24 + i * 15 : Wd - 24 - (3 - i) * 15 - 8; R(px, 30, 1, 14, '#59617c'); R(px + 1, 30, 7, 6, col); R(px + 1, 36, 7, 1, hexMix(col, '#05060b', 0.5)); });
+    const shirts = ['#4da8ff', '#ff4fd8', '#14f195', '#ffd95a', '#c070ff'];   // the residents, one small figure each
+    for (let i = 0; i < Math.min(c.crowd.length, 9); i++) { const rx = sx - 6 + ((i * 53) % 44), ry = 46 + (i % 3) * 3; R(rx, ry - 5, 3, 3, ['#e8b894', '#c98f6a', '#f2cfa8'][i % 3]); R(rx, ry - 2, 3, 4, hexMix(shirts[i % 5], '#05060b', 0.25)); }
+    R(2, 38, 14, 8, '#4da8ff'); R(4, 40, 4, 4, '#ffe27a'); R(10, 40, 4, 4, '#1a2a3a'); R(2, 44, 14, 1, '#ffffff');   // the train, doors open
+  }
+  function postcardShow() {
+    if (sheet && !pc && !pcSeen.has(city.id)) { pcWait = true; return; }
+    if (pc || sheet || pcSeen.has(city.id) || !city.quarter || document.getElementById('postcard')) return;
+    pcSeen.add(city.id);
+    const el = document.createElement('div'); el.id = 'postcard'; el.setAttribute('role', 'status');
+    const ev = eventNow(), nx = nextEvent(), nres = city.crowd.length;
+    el.innerHTML = `<canvas width="128" height="56"></canvas><div class="pck">${esc(city.name)} · ${esc(hourWord())} · TONIGHT ${esc(ev)}</div><div class="pcl">${nres} AI RESIDENTS AT THE STAGE · NO OTHER HUMANS HERE YET</div><div class="pcw">${esc(nx.name)} IN ${nx.mins} MIN · WALK IN</div>`;
+    postcardPaint(el.querySelector('canvas'), city);
+    el.onclick = postcardHide; document.body.appendChild(el);
+    requestAnimationFrame(() => el.classList.add('on'));
+    pc = { t0: clock, x: me.x, y: me.y, el }; qstat.cards++;
+  }
+  function postcardHide() { if (!pc) return; const el = pc.el; pc = null; el.classList.remove('on'); if (calm) el.remove(); else setTimeout(() => el.remove(), 700); }
+  function postcardTick() { if (!pc && pcWait && !sheet && !busy) { pcWait = false; postcardShow(); }
+    if (pc && (sheet || inside() || me.moving || Math.hypot(me.x - pc.x, me.y - pc.y) > 3 || clock - pc.t0 > 9)) postcardHide(); }
+  addEventListener('keydown', e => { if (pc && !/^Shift/.test(e.code)) postcardHide(); });
   function quarterTick(dt) {
     const q = city.quarter; if (!q || inside()) return;
     const d = Math.hypot(me.x - q[0], me.y - (q[1] - 4));
@@ -751,7 +791,7 @@
     if (lit) for (let r = 2; r < 8; r++) blend(lx, ly + r, '#ffd95a', 0.18 * (1 - r / 8));
   }
   let nextQ = 0, nextCheer = 0, welcomed = false;
-  const qstat = { greets: 0, cheers: 0, shows: 0, marks: 0, guides: 0, handoff: 0, pips: 0, late: 0, wave: 0, soon: 0, farewell: 0, curtain: 0, lantern: 0, guideBeats: 0, guideSkips: 0 };
+  const qstat = { greets: 0, cheers: 0, shows: 0, marks: 0, guides: 0, handoff: 0, pips: 0, late: 0, wave: 0, soon: 0, farewell: 0, curtain: 0, lantern: 0, guideBeats: 0, guideSkips: 0, cards: 0 };
   // the first-minute welcome: until your first stamp, a trail of lit dots runs from you to the plaza and a resident says hello
   // one calm line that says what this place is, until your first stamp (pass 10)
   const quarterCaption = () => me.stamps.size === 0 ? 'A DISTRICT FOR COMMUNITIES · STAMPS ARE FREE · DEVNET' : '';
@@ -781,7 +821,7 @@
     show(c);
     spawn();
     me.ping = null;
-    $('loading').hidden = true; busy = false;
+    $('loading').hidden = true; busy = false; postcardShow();
     log(`you rode into <b>${c.name}</b> · ${c.vibe}`, 'gold');
     if (Math.random() < 0.7) setTimeout(() => chat(pick(talkers()), pick([`welcome to ${c.name.toLowerCase()}`, 'new face', `${c.name.toLowerCase()} >>> every other city`])), 1800);
   }
@@ -2076,7 +2116,7 @@
     }
     if (clock >= nextChat) { nextChat = clock + 7 + Math.random() * 12; chat(pick(talkers()), chatLine(LINES, true)); }
     if (councilQ.length && clock >= nextCouncil) { const l = councilQ.shift(); nextCouncil = clock + 5 + Math.random() * 4; chat(aiName(l.who), l.text, 'ai'); spoke[aiName(l.who)] = clock; }
-    quarterTick(dt);
+    quarterTick(dt); postcardTick();
     if (hello && !hello.v && clock >= hello.at && !sheet && !inside()) greet();
     if (hello?.v && clock > hello.until) hello = null;
     if (me.ping && Math.hypot(me.x - me.ping.x, me.y - me.ping.y) < 18) { log(`you reached the ping · ${me.ping.label}`, 'dim'); me.ping = null; }
@@ -2384,7 +2424,7 @@
     if (now > hudAt) { hud(); minimap(); if (sheet) render(); hudAt = now + 250; }
   }
 
-  show(NEON); spawn(); showAddr();
+  show(NEON); spawn(); showAddr(); postcardShow();
   chat('SYSTEM', 'the other runners are bots for now · no server yet', 'red');
   if (loaded) log(`welcome back, <b>${esc(me.tag)}</b> · LVL ${lvl()} · ${sol(me.wallet)} in your wallet`, 'gold');
   else {
@@ -2396,7 +2436,7 @@
   if (me.migrated) log(`update: homes are bought now · your old land, home and vault came back as ${sol(me.migrated)}`, 'gold');
   if (!acct && !fresh) loaded ? log('no wallet yet · PROFILE (P) makes you a devnet one', 'dim') : open({ kind: 'signup', tab: true });
   $('loading').hidden = true;
-  window.play = { me, KIT, SKINS, GEAR, TIERS, DECO, CITIES, STORES, people, market, rentOf, near, open, close, keys, travel, ping, pingHome, openChest, lvl, worth, save, homeOf,
+  window.play = { postcardOn: () => !!pc, postcardHide, postcardShow, pcReset: () => { pcSeen.clear(); }, me, KIT, SKINS, GEAR, TIERS, DECO, CITIES, STORES, people, market, rentOf, near, open, close, keys, travel, ping, pingHome, openChest, lvl, worth, save, homeOf,
     get acct() { return acct; }, get inside() { return inside(); }, get room() { return room; }, council: ROUNDS, get councilLeft() { return councilQ.length; }, hearLive, chat, aiName, greet, liveNow, spoke, get hello() { return hello; }, enterHome, leaveHome, roomAct, sellLot, ask,
     get city() { return city; }, eventNow, choreoNow, stampFxAt: () => stampFx.t0, quarterCaption, get walkTo() { return walkTo; }, get guide() { return guide; }, guideReset: () => { guide = null; guideForce = false; }, guideAgain, guideOn, guideSkip, guideStops, callIn, LANTERN_RAMP, nightShelf, cleanNights, FAREWELL, evLabel, applause, calmSet: v => { calm = v; }, finaleSkew: v => { skew = v === 0 ? baseSkew() : v; }, hereReset: () => { here = ''; lateSaid = ''; }, finaleF, curtainC, lampNow, hourKey, qreset: () => { nextCheer = 0; nextQ = 0; lastShow = null; }, showNow, markerPixel: () => { const [x, y] = P(...city.quarter, 0), k = MAPW / W; return [...mini.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data]; }, folioItems, folioTotals, folioSell, folioSale, folioSellAll, folioUndo, EVENTS, crewInfo, invite, inviteLink, cleanCrew, nextEvent, nightness, hourWord, claimCrew, quarterPath, qstat, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
   requestAnimationFrame(loop);

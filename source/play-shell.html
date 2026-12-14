@@ -188,6 +188,14 @@
   #loading strong { font-size: 40px; letter-spacing: 8px; }
   #loading progress { width: 320px; accent-color: var(--sol); }
   /* the stamp moment (pass 15): a picture slams up, holds, fades. it never takes a click. */
+  /* the doorstep postcard (round 7): a calm arrival picture. it never takes the game: tap or step and it goes. */
+  #postcard { position: fixed; left: 50%; top: 64px; z-index: 4; width: min(384px, calc(100vw - 24px)); transform: translateX(-50%); background: rgba(5,6,11,.88); border: 1px solid var(--gold); padding: 6px; opacity: 0; transition: opacity .7s ease; cursor: pointer; text-align: center; font: inherit; letter-spacing: 1px; }
+  #postcard.on { opacity: 1; }
+  #postcard canvas { display: block; width: 100%; image-rendering: pixelated; }
+  #postcard .pck { color: var(--gold); font-size: 12px; margin-top: 6px; }
+  #postcard .pcl { color: #cfd6ea; font-size: 10px; margin-top: 3px; }
+  #postcard .pcw { color: #8892b0; font-size: 10px; margin-top: 3px; }
+  @media (prefers-reduced-motion: reduce) { #postcard { transition: none; } }
   #skiptour { position: fixed; left: 12px; top: 58px; z-index: 5; min-height: 32px; padding: 6px 12px; background: rgba(5,6,11,.82); border: 1px solid var(--gold); color: var(--gold); font: inherit; letter-spacing: 1px; cursor: pointer; }
   @media (pointer: coarse) { #skiptour { min-height: 44px; } }
   #stampfx { position: fixed; left: 50%; top: 24%; transform: translateX(-50%); z-index: 5; pointer-events: none; text-align: center; color: var(--gold); letter-spacing: 2px; animation: stampslam 2.4s ease-out forwards; }
