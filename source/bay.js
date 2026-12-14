@@ -93,7 +93,7 @@
   }
   const R = id => world.residents[id];
   let colNext = RESERVED + 12;
-  function newCol() { if (colNext < POOL) return colNext++; const held = new Set(world.residents.filter(r => r && r.alive).map(r => r.col)), m = world.mourned.find(x => !held.has(x.col)); return m ? m.col : RESERVED + 12; }   // a newcomer gets a colour never worn; only when all are used does a mourned one return
+  function newCol() { if (colNext < POOL) return colNext++; const held = new Set(world.residents.filter(r => r && r.alive).map(r => r.col)), free = c => !held.has(c), m = world.mourned.find(x => free(x.col)); if (m) return m.col; for (let c = RESERVED + 12; c < POOL; c++) if (free(c)) return c; for (let c = 0; c < RESERVED; c++) if (free(c)) return c; return RESERVED + 12; }   // a newcomer gets a colour never worn; only when all are used does a free one return (never one a living resident wears)
   Object.assign(R(0), { grudge: 1 }); R(0).owes[1] = 3; R(0).since = { 1: 1 }; R(0).shells = 2; R(1).shells = 8;   // WICK owes MARL; MARL once sank a promise to WICK
   R(1).grudge = 0; R(2).grudge = 3; R(4).writes = [0, 1, 2, 3, 5, 6, 7]; R(1).writes = [0, 3];
   world.rings.push({ x: R(0).home.x + 12, y: R(0).home.y + 10, a: 1, b: 0, t: -300 });   // an old dark ring between MARL and WICK, left for someone to repair
@@ -120,7 +120,7 @@
   const me = { name: '', col: RESERVED, house: 'boat', x: 160, y: 150, tx: null, ty: null, shells: 5, lights: 0, verbs: ['light'], trust: {}, given: {}, letter: null, home: { x: 160, y: 160 }, cd: 0, entered: false, kept: 0 };
   const verbs = () => me.verbs, motes = [], blooms = [];   // sent light: a mote that floats from you to the one who will answer, timed to the real answer
   const KEYS = {};
-  const say = (who, text, res) => { world.events.push({ t: clock, who, text, res }); const f = $('feed'), d = document.createElement('div'); if (res) d.className = 'res'; d.innerHTML = `<b></b> <span></span>`; d.firstChild.textContent = who; const wr = who === 'YOU' ? null : world.residents.find(r => r && r.name === who); d.firstChild.style.color = wr ? RESCOL[wr.col] : who === 'YOU' ? RESCOL[me.col] : ''; d.lastChild.textContent = text; f.appendChild(d); while (f.children.length > 5) f.firstChild.remove(); setTimeout(() => d.remove(), 14000); };
+  const say = (who, text, res) => { world.events.push({ t: clock, who, text, res }); const f = $('feed'), d = document.createElement('div'); if (res) d.className = 'res'; d.innerHTML = `<b></b> <span></span>`; d.firstChild.textContent = who; const wr = who === 'YOU' ? null : world.residents.find(r => r && r.alive && r.name === who) || world.residents.find(r => r && r.name === who); d.firstChild.style.color = wr ? RESCOL[wr.col] : who === 'YOU' ? RESCOL[me.col] : ''; d.lastChild.textContent = text; f.appendChild(d); while (f.children.length > 5) f.firstChild.remove(); setTimeout(() => d.remove(), 14000); };
   const note = text => { world.events.push({ t: clock, who: '', text, quiet: true }); };
   const unlock = (v, why) => { if (me.verbs.includes(v)) return; me.verbs.push(v); hint(why, 9); refreshCtl(); save(); };
   let hintT = 0; const hint = (t, s = 6) => { const h = $('hint'); if (!t) { h.hidden = true; return; } h.textContent = t; h.hidden = false; hintT = clock + s; };
@@ -395,7 +395,7 @@
     if (me.entered) all.push({ me: 1, y: me.y });
     all.sort((a, b) => a.y - b.y);
     for (const o of all) {
-      if (o.me) { const bob = STILL ? 0 : Math.round(Math.sin(t * (me.moving ? 9 : 2)) * (me.moving ? 1 : .5)), fx = me.hx > .3 ? 1 : me.hx < -.3 ? -1 : 0; drawFigure(me.x, me.y, RESCOL[me.col], { bob, fr: me.moving && !STILL ? Math.floor(t * 7) % 2 : 0, ex: fx }); pn(WHITE, n2(me.x) - 5, n2(me.y) + 3, 11, 1); continue; }
+      if (o.me) { const bob = STILL ? 0 : Math.round(Math.sin(t * (me.moving ? 9 : 2)) * (me.moving ? 1 : .5)), fx = me.hx > .3 ? 1 : me.hx < -.3 ? -1 : 0; drawFigure(me.x, me.y, RESCOL[me.col], { bob, fr: me.moving && !STILL ? Math.floor(t * 7) % 2 : 0, ex: fx }); pn(WHITE, n2(me.x) - 5, n2(me.y) + 1, 11, 1); continue; }
       const r = o.r, rh = resHex(r), mv = Math.hypot(r.tx - r.x, r.ty - r.y) > 1.5, fr = mv && !STILL ? Math.floor(t * 6 + r.id) % 2 : 0, bob = (STILL ? 0 : mv ? fr : Math.sin(t * .7 + r.id * 1.7) > .35 ? 1 : 0) + (r.alive && r.conn < .3 ? 1 : 0), X = n2(r.x + (r.lx || 0)), Y = n2(r.y);
       const rc = r.conn > .6 ? GOLD : r.conn < .22 ? SHORE : LIGHTW;   // the water shows who is lit
       for (let k = 2; k < 8; k++) { if (r.conn < .22 && k >= 4 && k < 6) continue; pn(rc, X - 4 + (k & 1) * 2, Y + k, 9 - k, 1); }   // fading: a gap in the reflection
@@ -428,13 +428,13 @@
     namePlates(r);
     if (!r) { who.style.display = 'none'; return; }
     who.innerHTML = '<i>◆ AI</i> '; const nm = document.createElement('span'); nm.textContent = r.name.toUpperCase(); nm.style.color = resHex(r); who.append(nm);
-    who.style.left = rect.left + r.x * sc + 'px'; who.style.top = rect.top + (r.y - 9) * sc + 'px'; who.style.display = 'block'; who.dataset.id = r.id;
+    who.style.left = rect.left + (r.x + (r.lx || 0)) * sc + 'px'; who.style.top = rect.top + (r.y - 9) * sc + 'px'; who.style.display = 'block'; who.dataset.id = r.id;
   }
   const plates = [0, 1, 2].map(() => { const d = document.createElement('div'); d.className = 'pl'; d.style.opacity = 0; $('names').appendChild(d); return d; });
   function namePlates(hov) {   // the nearest three always wear their names, in their own colour, for anyone who cannot tell colours apart; they never overlap
     const rect = cv.getBoundingClientRect(), sc = rect.width / W, put = [];
     const list = me.entered ? alive().filter(r => r !== hov && Math.hypot(r.x - me.x, r.y - me.y) < 70).sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y)) : [];
-    for (const r of list) { if (put.length >= 3) break; const px = rect.left + r.x * sc, py = rect.top + (r.y - 9) * sc; if (put.some(p => Math.abs(p.x - px) < 46 && Math.abs(p.y - py) < 12) || hov && Math.abs(rect.left + hov.x * sc - px) < 46 && Math.abs(rect.top + (hov.y - 9) * sc - py) < 12) continue; put.push({ r, x: px, y: py }); }
+    for (const r of list) { if (put.length >= 3) break; const px = rect.left + (r.x + (r.lx || 0)) * sc, py = rect.top + (r.y - 9) * sc; if (put.some(p => Math.abs(p.x - px) < 46 && Math.abs(p.y - py) < 12) || hov && Math.abs(rect.left + (hov.x + (hov.lx || 0)) * sc - px) < 46 && Math.abs(rect.top + (hov.y - 9) * sc - py) < 12) continue; put.push({ r, x: px, y: py }); }
     plates.forEach((d, i) => { const p = put[i]; if (!p) { d.style.opacity = 0; return; } if (d.dataset.id !== String(p.r.id)) { d.dataset.id = p.r.id; d.textContent = p.r.name.toUpperCase(); d.style.color = resHex(p.r); } d.style.left = p.x + 'px'; d.style.top = p.y + 'px'; d.style.opacity = i === 0 ? 1 : .65; });   // the nearest at full strength, the next two softer
   }
   const toLogical = e => { const rect = cv.getBoundingClientRect(); return { x: (e.clientX - rect.left) / rect.width * W, y: (e.clientY - rect.top) / rect.height * H }; };
@@ -534,5 +534,5 @@
   $('feed').innerHTML = ''; world.events.length = 0; renderMorning();
   const saved = load(); if (saved) enter(saved);
   requestAnimationFrame(frame);
-  window.bay = { mouseAt: (x, y) => { mouse = { x, y }; }, tint, PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, RESCOL, RESERVED, BODY, labOf: hexToLab, dE, shade, bodyImg, drawFigure, HKINDS, drawBayFrame, motes, blooms, drawHouse, takeShell, BASKET, dive, snd, setMute, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
+  window.bay = { HOUSEART, BODY2, say, newCol, mouseAt: (x, y) => { mouse = { x, y }; }, tint, PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, RESCOL, RESERVED, BODY, labOf: hexToLab, dE, shade, bodyImg, drawFigure, HKINDS, drawBayFrame, motes, blooms, drawHouse, takeShell, BASKET, dive, snd, setMute, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
 })();

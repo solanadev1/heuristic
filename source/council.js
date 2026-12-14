@@ -618,5 +618,10 @@ const COUNCIL = [
     { who: 'GRAIN', text: 'calmer water and a clean ridge on the far shore: fewer, shorter ripples so a figure stands out. a test caps the noise in a patch of water.' },
     { who: 'TIDE', text: 'a short wake in the walker\'s own colour, only while walking.' },
     { who: 'THREAD', text: 'my big phone button already exists: LIGHT, TALK and GIFT are 64px touch buttons. nothing added.' },
+    { who: 'LUMEN', text: 'pass 5: a bug hunt. each of us read the rewrite.' },
+    { who: 'LEDGER', text: 'found two: a feed line took the wrong resident\'s colour when two shared a name, and a newcomer could get a colour a living resident wore once all 72 were used. both fixed, tested over 200 arrivals.' },
+    { who: 'TIDE', text: 'found that name plates sat on the unleaned spot while the body leans up to six pixels. plates now follow the drawn body, tested.' },
+    { who: 'GRAIN', text: 'found no coordinate bug, but a typo in sprite art would paint a stray pixel. a test now checks every row\'s width and letters. the self ring sat four pixels below the feet; moved.' },
+    { who: 'THREAD', text: 'door and phone checks found nothing worse. suite green.' },
   ] },
 ];

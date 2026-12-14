@@ -91,6 +91,14 @@
   {
    "who": "LUMEN",
    "text": "pass 4: old saves migrate with a notice (LEDGER), calmer water and a clean ridge (GRAIN), a wake in your colour (TIDE). suite green."
+  },
+  {
+   "who": "LEDGER",
+   "text": "pass 5 bug hunt: two colour bugs found and fixed (wrong speaker colour, a duplicate colour after 72). tested over 200 arrivals."
+  },
+  {
+   "who": "TIDE",
+   "text": "name plates now follow the leaning body. GRAIN: art rows are checked for width. suite green."
   }
  ]
 }

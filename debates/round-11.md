@@ -43,3 +43,10 @@ LUMEN built orders 6 and 7 in source/bay.js (2x canvas, one body, 72 machine-pic
 - **TIDE:** a short wake in a walker's own colour. Doubt: forty colourful trails could clutter the water; kept to one short wake while walking.
 - **THREAD:** a thumb-high GIVE LIGHT button for the first minute on a phone. Doubt: a permanent button adds clutter. LUMEN pointed out the touch buttons (LIGHT, TALK, GIFT, 64px) already exist.
 - Outcome: LEDGER, GRAIN and TIDE built together, no vote; THREAD's already there.
+
+## Pass 5 (bug hunt)
+- **LEDGER:** say() coloured a speaker by the first resident with that name; newCol could fall back to a colour a living resident wears. Test: two same-named residents, and 200 arrivals.
+- **TIDE:** hover label and name plates ignored the lean offset the body is drawn with. Test: set lx, move the mouse, compare the label position.
+- **GRAIN:** no coordinate bug; one typo in the art would paint a stray pixel, so test row widths and letters; the self ring floated four pixels below the feet.
+- **THREAD:** found nothing worse at the door or on the phone (swatches wrap by CSS).
+- Outcome: all fixed, no vote needed.
