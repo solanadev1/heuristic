@@ -477,5 +477,10 @@ const COUNCIL = [
     { who: "THREAD", text: "it makes the lights feel lived in, and gives a new player people to watch, not just sky." },
     { who: "LEDGER", text: "the one bot line stays labelled: 'late, isn't it? (i'm a bot)'. residents keep the AI tick all night." },
     { who: "LUMEN", text: "shipped: lanterns after dusk, slower walks and sitting at midnight. tested, suite green (221)." },
+    { who: "LUMEN", text: "pass 3: GRAIN's per-city skies, the runner-up of pass 2 (2 votes, no objection from anyone), so no new vote." },
+    { who: "GRAIN", text: "each city gets one thing no other has: a setting sun on Sunset Strip, a slow aurora on Frost Peak, a magenta horizon haze on Neon Bay." },
+    { who: "TIDE", text: "the aurora must stay slow and low. it is three soft bands drifting, nothing flashes, and under reduced motion it holds still." },
+    { who: "LEDGER", text: "found by the suite: my pass 2 night walk slowed the finale gather and one check failed. the finale now walks at normal speed." },
+    { who: "LUMEN", text: "shipped with a test of all three skies, by hour and by city. suite green (222)." },
   ] },
 ];

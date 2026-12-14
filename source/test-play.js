@@ -681,6 +681,8 @@ module.exports = async page => {
     return nl > 20 && d === 0 && n === nl && u > 0 && u < nl && m > 0 && m < nl; })()`);
   await check('pass 2: residents keep the hour: no lanterns by day, lanterns at dusk, slower and sitting at midnight, every other one sits, and only when stopped', `(() => { const d = play.residentNight(0), u = play.residentNight(0.5), n = play.residentNight(1), still = { mv: false }, moving = { mv: true };
     return !d.lantern && d.slow === 1 && !d.sits && u.lantern && u.slow < 1 && !u.sits && n.lantern && n.slow === 0.6 && n.sits && play.sitting(still, 1, 1) && !play.sitting(still, 0, 1) && !play.sitting(moving, 1, 1) && !play.sitting(still, 1, 0); })()`);
+  await check('pass 3: each city has its own sky: a setting sun in Sunset Strip at dusk, an aurora in Frost Peak at night, a magenta haze in Neon Bay, and none of them elsewhere or by day', `(() => { const G = (n, id) => play.skyGrade(n, id);
+    return G(0.5, 'sun').sun > 0.2 && G(0.5, 'neon').sun === 0 && G(0, 'sun').sun === 0 && G(1, 'frost').aurora > 0.15 && G(0, 'frost').aurora === 0 && G(1, 'neon').aurora === 0 && G(1, 'neon').haze > 0.1 && G(0, 'neon').haze === 0 && G(1, 'sun').haze === 0 && G(1, 'sun').sun < 0.05; })()`);
   await page.run(`play.setHour(23)`); await page.sleep(400);
   await check('pass 2: at midnight the live sky is full night and residents carry lanterns', `play.grade && play.grade.n === 1 && play.residentNight().lantern`);
   await page.run(`play.setHour(null)`);

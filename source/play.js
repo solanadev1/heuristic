@@ -797,7 +797,7 @@
       }
       const dx = c.tx - c.x, dy = c.ty - c.y, d = Math.hypot(dx, dy);
       if (d < 1.5) { c.wait = 4 + Math.random() * 7; c.mv = false; continue; }
-      const st = Math.min(d, 14 * residentNight().slow * dt); c.x += dx / d * st; c.y += dy / d * st; c.dy = dy; c.mv = true;
+      const st = Math.min(d, 14 * (c.fin ? 1 : residentNight().slow) * dt); c.x += dx / d * st; c.y += dy / d * st; c.dy = dy; c.mv = true;
     }
   }
   // first-sight honesty (pass 18): every resident in the plaza, and the stage host, wears a tiny AI mark all the time,
@@ -2491,7 +2491,7 @@
   const DAYC = { neon: '#9fd0ff', sun: '#ffd9a0', frost: '#eaf6ff' }, WARMC = { neon: '#ff7ac8', sun: '#ff8a3a', frost: '#ffb59a' };
   function skyGrade(n = nightness(), id = 'neon') {
     const warm = 4 * n * (1 - n), day = 1 - n;
-    return { n, warm, day, dayA: 0.46 * day * day, warmA: 0.34 * warm, moonA: 0.16 * n * n, shade: 0.4 * n, clouds: 0.22 * day, shafts: 0.12 * Math.max(day * day, warm), motes: Math.round(34 * n * n), mist: 0.11 * n, dayC: DAYC[id] || DAYC.neon, warmC: WARMC[id] || WARMC.neon };
+    return { n, warm, day, dayA: 0.46 * day * day, warmA: 0.34 * warm, moonA: 0.16 * n * n, shade: 0.4 * n, clouds: 0.22 * day, shafts: 0.12 * Math.max(day * day, warm), motes: Math.round(34 * n * n), sun: id === 'sun' ? 0.5 * Math.max(0, warm * 1.2 - 0.1) : 0, aurora: id === 'frost' ? 0.2 * Math.max(0, n * n * n) : 0, haze: id === 'neon' ? 0.16 * n * n : 0, mist: 0.11 * n, dayC: DAYC[id] || DAYC.neon, warmC: WARMC[id] || WARMC.neon };
   }
   // pass 1: lamps and windows switch on one by one as dusk deepens, and go out one by one at dawn (each has its own hash delay)
   const lampOn = (i, n) => calm ? (n > 0.5 ? 1 : 0) : clamp01((n - 0.06 - hash(i, 77) * 0.6) / 0.25);
@@ -2534,6 +2534,17 @@
       const m = sky.createRadialGradient(x, y, 0, x, y, 260); m.addColorStop(0, 'rgba(120,150,230,' + g.mist + ')'); m.addColorStop(1, 'rgba(120,150,230,0)');
       sky.globalCompositeOperation = 'screen'; sky.globalAlpha = 1; sky.fillStyle = m; sky.save(); sky.translate(x, y); sky.scale(2.6, 0.5); sky.translate(-x, -y); sky.fillRect(x - 260, y - 260, 520, 520); sky.restore();
     }
+    // pass 3: each city has its own sky. SUNSET STRIP: a low orange sun sinking as dusk deepens. FROST PEAK: a slow green aurora at night. NEON BAY: a magenta haze on the horizon.
+    if (g.sun > 0.01) { const x = w * 0.78, y = h * (0.7 + 0.5 * g.n), r = Math.min(w, h) * 0.34, c = sky.createRadialGradient(x, y, 0, x, y, r); c.addColorStop(0, 'rgba(255,200,110,' + g.sun + ')'); c.addColorStop(0.3, 'rgba(255,120,50,' + g.sun * 0.55 + ')'); c.addColorStop(1, 'rgba(255,80,40,0)'); sky.globalCompositeOperation = 'screen'; sky.globalAlpha = 1; sky.fillStyle = c; sky.fillRect(0, 0, w, h); }
+    if (g.aurora > 0.01) for (let b = 0; b < 3; b++) {
+      const col = ['80,255,170', '60,220,210', '120,200,255'][b], y0 = h * (0.12 + b * 0.09), A = g.aurora * (1 - b * 0.22), grad = sky.createLinearGradient(0, y0 - 70, 0, y0 + 90);
+      grad.addColorStop(0, `rgba(${col},0)`); grad.addColorStop(0.5, `rgba(${col},${A})`); grad.addColorStop(1, `rgba(${col},0)`);
+      sky.globalCompositeOperation = 'screen'; sky.globalAlpha = 1; sky.fillStyle = grad; sky.beginPath(); sky.moveTo(0, y0 - 70);
+      for (let x = 0; x <= w; x += 40) sky.lineTo(x, y0 - 70 + Math.sin(x * 0.006 + K * 0.15 + b * 2) * 28);
+      for (let x = w; x >= 0; x -= 40) sky.lineTo(x, y0 + 90 + Math.sin(x * 0.005 + K * 0.12 + b) * 22);
+      sky.fill();
+    }
+    if (g.haze > 0.01) { const hz = sky.createLinearGradient(0, h * 0.55, 0, h); hz.addColorStop(0, 'rgba(255,79,216,0)'); hz.addColorStop(1, 'rgba(255,79,216,' + g.haze + ')'); sky.globalCompositeOperation = 'screen'; sky.globalAlpha = 1; sky.fillStyle = hz; sky.fillRect(0, 0, w, h); }
     lampsPaint(g.n, w, h);
     sky.globalCompositeOperation = 'lighter';   // fireflies: warm motes that wake with the dark
     for (let i = 0; i < g.motes; i++) {
