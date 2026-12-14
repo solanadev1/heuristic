@@ -498,6 +498,16 @@ module.exports = async page => {
   await check('outside the last three minutes there is no cue (callIn is large)', `play.callIn(36e5 * 1000 + 600000) === 49`);
   await page.run(`play.finaleSkew(0); play.open({ kind: 'quarter' })`);
   await page.sleep(300);
+  // reduced motion: steps, not eases, and lanterns hang still; a 390px phone keeps the cue and the host line inside the screen
+  await page.run(`play.calmSet(true); play.finaleSkew(36e5 - Date.now() % 36e5 - 30000)`);
+  await page.sleep(600);
+  await check('with reduced motion the finale light steps to warm white (no ease), curtains are shut or open (never half), lanterns hang still and no coins move', `play.lampNow() === '#ffe9c8' && [0, 1].includes(play.curtainC()) && play.curtainC(36e5 * 1000 + 2000) === 1 && play.curtainC(36e5 * 1000 + 9000) === 0 && play.me.wallet === ${wal}`);
+  await page.size(390, 844);
+  await page.run(`play.finaleSkew(36e5 - Date.now() % 36e5 - 150000); play.open({ kind: 'quarter' })`);
+  await page.sleep(400);
+  await check('on a 390px phone the curtain call cue sits inside the quarter panel with no sideways scroll', `(() => { const sh = document.getElementById('sheet'), r = sh.getBoundingClientRect(); return /CURTAIN CALL IN/.test(sh.textContent) && r.left >= 0 && r.right <= innerWidth + 1 && sh.scrollWidth <= sh.clientWidth + 1; })()`);
+  await page.run(`play.close(); play.calmSet(false); play.finaleSkew(0)`);
+  await page.size(1600, 900);
   await check('the quarter panel shows the I WAS THERE lanterns', `/I WAS THERE · 1 NIGHT/.test(document.getElementById('sheet').textContent)`);
   await page.run(`play.close()`);
   await check('no page errors', `true`);

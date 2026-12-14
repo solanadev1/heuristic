@@ -423,14 +423,16 @@
   // next hour), and lanterns rise. if you are near the stage you get an I WAS THERE lantern in your passport: no coins, no rank.
   // skew only moves the clock for the browser test.
   let skew = 0, here = '', lateSaid = '';
+  // reduced motion (pass 5): with prefers-reduced-motion the light changes in steps, curtains swap, lanterns hang still. residents still walk.
+  let calm = false; try { calm = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
   const FIN = 60000, ease = f => f * f * (3 - 2 * f), clamp01 = v => Math.max(0, Math.min(1, v));
   const finaleF = (t = Date.now() + skew) => { const r = 36e5 - t % 36e5; return r <= FIN ? 1 - r / FIN : -1; };
   const hexMix = (a, b, k) => { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); const u = p(a), v = p(b); return '#' + u.map((x, i) => Math.round(x + (v[i] - x) * k).toString(16).padStart(2, '0')).join(''); };
   const HOPEN = 4000, OPENSAY = 9000;
   // the handover (pass 2): when the hour turns, the warm light eases back to the new event's colour over four seconds
-  const lampNow = (t = Date.now() + skew) => { const c = ['#ff4fd8', '#7cd0ff', '#ffd95a'][EVENTS.indexOf(eventNow())], f = finaleF(t); return f >= 0 ? hexMix(c, '#ffe9c8', ease(clamp01(f * 1.4))) : t % 36e5 < HOPEN ? hexMix('#ffe9c8', c, ease(clamp01((t % 36e5) / HOPEN))) : c; };
+  const lampNow = (t = Date.now() + skew) => { const c = ['#ff4fd8', '#7cd0ff', '#ffd95a'][EVENTS.indexOf(eventNow())], f = finaleF(t); if (calm) return f >= 0.4 ? '#ffe9c8' : t % 36e5 < 1500 ? '#ffe9c8' : c; return f >= 0 ? hexMix(c, '#ffe9c8', ease(clamp01(f * 1.4))) : t % 36e5 < HOPEN ? hexMix('#ffe9c8', c, ease(clamp01((t % 36e5) / HOPEN))) : c; };
   // curtains: 0 open, 1 shut. they close in the last 40% of the finale and open again over the first 15 seconds of the next hour
-  const curtainC = (t = Date.now() + skew) => { const f = finaleF(t); return f >= 0 ? ease(clamp01((f - 0.55) / 0.4)) : t % 36e5 < 15000 ? 1 - ease(clamp01((t % 36e5) / 15000)) : 0; };
+  const curtainC = (t = Date.now() + skew) => { const f = finaleF(t); if (calm) return f >= 0.75 ? 1 : f < 0 && t % 36e5 < 4000 ? 1 : 0; return f >= 0 ? ease(clamp01((f - 0.55) / 0.4)) : t % 36e5 < 15000 ? 1 - ease(clamp01((t % 36e5) / 15000)) : 0; };
   // pass 3: a quiet cue. the panel says when the curtain call is, and the host says so once, three minutes out
   const callIn = (t = Date.now() + skew) => finaleF(t) >= 0 ? 0 : Math.ceil((36e5 - FIN - t % 36e5) / 6e4);
   let soonSaid = '';
@@ -445,8 +447,8 @@
     const f = finaleF(); if (f < 0.3) return;
     const mine = me.nights.includes(hourKey()), n = 5 + (mine ? 1 : 0);
     for (let i = 0; i < n; i++) {
-      const age = clamp01((f - 0.3 - i * 0.07) / 0.55); if (age <= 0 || age >= 1) continue;
-      const ox = (i < 5 ? GATHER[i][0] : me.x - x) + Math.round(Math.sin(clock * 0.8 + i * 2) * 4 / 2) * 2, [qx, qy] = P(x + ox, y - 14, 12 + age * 90), px = Math.round(qx), py = Math.round(qy);
+      const age = calm ? 0.3 : clamp01((f - 0.3 - i * 0.07) / 0.55); if (age <= 0 || age >= 1) continue;
+      const ox = (i < 5 ? GATHER[i][0] : me.x - x) + (calm ? 0 : Math.round(Math.sin(clock * 0.8 + i * 2) * 4 / 2) * 2), [qx, qy] = P(x + ox, y - 14, 12 + age * 90), px = Math.round(qx), py = Math.round(qy);
       const body = i === 5 && age < 0.6 ? LANTERN_RAMP[0] : LANTERN_RAMP[age < 0.45 ? 1 : 2];
       for (let j = -4; j <= 4; j++) for (let k = -4; k <= 4; k++) { const d = Math.abs(j) + Math.abs(k); if (d > 1 && d <= 4 && (j + k & 1) === 0 && age < 0.8) blend(px + k, py + j, '#ffd9a0', d <= 2 ? 0.22 : 0.12); }
       for (let j = -1; j <= 1; j++) for (let k = -1; k <= 0; k++) put(px + k, py + j, body);
@@ -2383,6 +2385,6 @@
   $('loading').hidden = true;
   window.play = { me, KIT, SKINS, GEAR, TIERS, DECO, CITIES, STORES, people, market, rentOf, near, open, close, keys, travel, ping, pingHome, openChest, lvl, worth, save, homeOf,
     get acct() { return acct; }, get inside() { return inside(); }, get room() { return room; }, council: ROUNDS, get councilLeft() { return councilQ.length; }, hearLive, chat, aiName, greet, liveNow, spoke, get hello() { return hello; }, enterHome, leaveHome, roomAct, sellLot, ask,
-    get city() { return city; }, eventNow, choreoNow, stampFxAt: () => stampFx.t0, quarterCaption, get walkTo() { return walkTo; }, get guide() { return guide; }, guideReset: () => { guide = null; guideForce = false; }, guideAgain, guideOn, guideSkip, guideStops, callIn, LANTERN_RAMP, finaleSkew: v => { skew = v; }, hereReset: () => { here = ''; lateSaid = ''; }, finaleF, curtainC, lampNow, hourKey, qreset: () => { nextCheer = 0; nextQ = 0; lastShow = null; }, showNow, markerPixel: () => { const [x, y] = P(...city.quarter, 0), k = MAPW / W; return [...mini.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data]; }, folioItems, folioTotals, folioSell, folioSale, folioSellAll, folioUndo, EVENTS, crewInfo, invite, inviteLink, cleanCrew, nextEvent, nightness, hourWord, claimCrew, quarterPath, qstat, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
+    get city() { return city; }, eventNow, choreoNow, stampFxAt: () => stampFx.t0, quarterCaption, get walkTo() { return walkTo; }, get guide() { return guide; }, guideReset: () => { guide = null; guideForce = false; }, guideAgain, guideOn, guideSkip, guideStops, callIn, LANTERN_RAMP, calmSet: v => { calm = v; }, finaleSkew: v => { skew = v; }, hereReset: () => { here = ''; lateSaid = ''; }, finaleF, curtainC, lampNow, hourKey, qreset: () => { nextCheer = 0; nextQ = 0; lastShow = null; }, showNow, markerPixel: () => { const [x, y] = P(...city.quarter, 0), k = MAPW / W; return [...mini.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data]; }, folioItems, folioTotals, folioSell, folioSale, folioSellAll, folioUndo, EVENTS, crewInfo, invite, inviteLink, cleanCrew, nextEvent, nightness, hourWord, claimCrew, quarterPath, qstat, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
   requestAnimationFrame(loop);
 })();

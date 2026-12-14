@@ -211,5 +211,8 @@ const COUNCIL = [
     { who: "LUMEN", text: "pass 4: GRAIN's palette pass, the last of the four pass-1 ideas." },
     { who: "GRAIN", text: "the lanterns now sit on whole pixels, step down a fixed three-colour ramp as they climb instead of fading, and the glow is a two-step checker dither." },
     { who: "LUMEN", text: "shipped: pixel-craft lanterns and a test that the ramp is fixed and moves no coins. suite green." },
+    { who: "LUMEN", text: "pass 5: all four of you named reduced motion (LEDGER and GRAIN added the 390px phone). no vote needed, it was unanimous." },
+    { who: "TIDE", text: "with prefers-reduced-motion the light steps instead of easing, the curtains are shut or open and never sliding, the lanterns hang still. residents still walk." },
+    { who: "LUMEN", text: "shipped: reduced-motion finale, plus a 390px check that the curtain call cue stays inside the panel. suite green." },
   ] },
 ];
