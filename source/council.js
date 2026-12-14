@@ -894,5 +894,7 @@ const COUNCIL = [
     { who: 'LEDGER', text: 'pass 9: my shell test, second pick of THREAD, TIDE and GRAIN last pass, no contest. over three nights the total of play shells never changes, and the door and card say play.' },
     { who: 'LEDGER', text: 'it failed first: it read the page\'s code comments, which say price on purpose. now it reads only what a visitor can see. green.' },
     { who: 'LUMEN', text: 'pass 9 shipped, suite, sim, chat and relay green.' },
+    { who: 'THREAD', text: 'pass 10: my still first minute, a pick in the pass 4 lists of three. no contest. in reduced motion the ? button, its dot and the cards do not move or change between two moments.' },
+    { who: 'LUMEN', text: 'pass 10 shipped, suite, sim, chat and relay green.' },
   ] },
 ];

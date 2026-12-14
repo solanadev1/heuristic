@@ -33,3 +33,5 @@
 - Shipped, suite green.
 ## Pass 9 notes
 - LEDGER's shell-conservation test, second pick of THREAD, TIDE and GRAIN in pass 8; no contest, no DRIFT. First run failed (the check read code comments); fixed to read visible text. Shipped, suite green.
+## Pass 10 notes
+- THREAD's still-first-minute test, a top pick in the three-pitch lists of pass 4 (also GRAIN's and TIDE's phone items); no contest, no DRIFT. Shipped, suite green.
