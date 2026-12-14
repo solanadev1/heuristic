@@ -2457,6 +2457,8 @@
   const mini = $('mini').getContext('2d');
   function hud() {
     const L = lvl(), into = me.xp - need(L), span = need(L + 1) - need(L);
+    const hh = hourNow(), pad = v => String(v).padStart(2, '0');
+    $('sky').innerHTML = `${hourWord()}<span class="hm"> ${pad(Math.floor(hh))}:${pad(Math.floor(hh % 1 * 60))}</span>`;
     $('wallet').textContent = sol(me.wallet);
     $('lvl').textContent = 'LVL ' + L;
     $('xpfill').style.width = into / span * 100 + '%';

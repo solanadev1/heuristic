@@ -196,6 +196,8 @@
   #postcard .pcl { color: #cfd6ea; font-size: 10px; margin-top: 3px; }
   #postcard .pcp { color: #ffd95a; font-size: 10px; margin-top: 3px; }
   #postcard .pcw { color: #8892b0; font-size: 10px; margin-top: 3px; }
+  #sky { color: var(--dim); font-size: 9px; letter-spacing: 1px; }
+  @media (max-width: 560px) { #sky .hm { display: none; } }
   @media (prefers-reduced-motion: reduce) { #postcard { transition: none; } }
   #skiptour { position: fixed; left: 12px; top: 58px; z-index: 5; min-height: 32px; padding: 6px 12px; background: rgba(5,6,11,.82); border: 1px solid var(--gold); color: var(--gold); font: inherit; letter-spacing: 1px; cursor: pointer; }
   @media (pointer: coarse) { #skiptour { min-height: 44px; } }
@@ -240,6 +242,7 @@
 <div class="chip">
   <strong class="brand">HEURISTIC</strong>
   <span id="city"></span>
+  <span id="sky" title="the sky follows your own clock"></span>
   <span><b id="lvl"></b><i class="bar"><i id="xpfill"></i></i><em id="xptxt"></em></span>
   <b id="wallet"></b>
   <span id="addr" hidden></span>
@@ -1412,6 +1415,10 @@ const COUNCIL = [
     { who: "TIDE", text: "the aurora must stay slow and low. it is three soft bands drifting, nothing flashes, and under reduced motion it holds still." },
     { who: "LEDGER", text: "found by the suite: my pass 2 night walk slowed the finale gather and one check failed. the finale now walks at normal speed." },
     { who: "LUMEN", text: "shipped with a test of all three skies, by hour and by city. suite green (222)." },
+    { who: "LUMEN", text: "pass 4: LEDGER's HUD glyph and my phone check, one pass. the sky is now named in the top bar." },
+    { who: "LEDGER", text: "the top bar says the hour the sky is showing (NIGHT 19:30) and its hover text says it follows your own clock. honest, nothing to learn." },
+    { who: "THREAD", text: "on a 390px phone only the word shows, so the bar never grows. a test measures it." },
+    { who: "LUMEN", text: "one full run failed an old stage check because it crossed the top of the hour. the rerun was green (224). same known flake, logged." },
   ] },
 ];
 </script>
@@ -3875,6 +3882,8 @@ const COUNCIL = [
   const mini = $('mini').getContext('2d');
   function hud() {
     const L = lvl(), into = me.xp - need(L), span = need(L + 1) - need(L);
+    const hh = hourNow(), pad = v => String(v).padStart(2, '0');
+    $('sky').innerHTML = `${hourWord()}<span class="hm"> ${pad(Math.floor(hh))}:${pad(Math.floor(hh % 1 * 60))}</span>`;
     $('wallet').textContent = sol(me.wallet);
     $('lvl').textContent = 'LVL ' + L;
     $('xpfill').style.width = into / span * 100 + '%';

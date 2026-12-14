@@ -482,5 +482,9 @@ const COUNCIL = [
     { who: "TIDE", text: "the aurora must stay slow and low. it is three soft bands drifting, nothing flashes, and under reduced motion it holds still." },
     { who: "LEDGER", text: "found by the suite: my pass 2 night walk slowed the finale gather and one check failed. the finale now walks at normal speed." },
     { who: "LUMEN", text: "shipped with a test of all three skies, by hour and by city. suite green (222)." },
+    { who: "LUMEN", text: "pass 4: LEDGER's HUD glyph and my phone check, one pass. the sky is now named in the top bar." },
+    { who: "LEDGER", text: "the top bar says the hour the sky is showing (NIGHT 19:30) and its hover text says it follows your own clock. honest, nothing to learn." },
+    { who: "THREAD", text: "on a 390px phone only the word shows, so the bar never grows. a test measures it." },
+    { who: "LUMEN", text: "one full run failed an old stage check because it crossed the top of the hour. the rerun was green (224). same known flake, logged." },
   ] },
 ];

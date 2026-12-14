@@ -196,6 +196,8 @@
   #postcard .pcl { color: #cfd6ea; font-size: 10px; margin-top: 3px; }
   #postcard .pcp { color: #ffd95a; font-size: 10px; margin-top: 3px; }
   #postcard .pcw { color: #8892b0; font-size: 10px; margin-top: 3px; }
+  #sky { color: var(--dim); font-size: 9px; letter-spacing: 1px; }
+  @media (max-width: 560px) { #sky .hm { display: none; } }
   @media (prefers-reduced-motion: reduce) { #postcard { transition: none; } }
   #skiptour { position: fixed; left: 12px; top: 58px; z-index: 5; min-height: 32px; padding: 6px 12px; background: rgba(5,6,11,.82); border: 1px solid var(--gold); color: var(--gold); font: inherit; letter-spacing: 1px; cursor: pointer; }
   @media (pointer: coarse) { #skiptour { min-height: 44px; } }
@@ -240,6 +242,7 @@
 <div class="chip">
   <strong class="brand">HEURISTIC</strong>
   <span id="city"></span>
+  <span id="sky" title="the sky follows your own clock"></span>
   <span><b id="lvl"></b><i class="bar"><i id="xpfill"></i></i><em id="xptxt"></em></span>
   <b id="wallet"></b>
   <span id="addr" hidden></span>
