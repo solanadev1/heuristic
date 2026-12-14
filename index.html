@@ -53,7 +53,7 @@
   @media (max-width: 640px), (pointer: coarse) { #touch { display: flex; } }
   #emo { position: fixed; width: 0; height: 0; z-index: 4; }
   #emo button { position: absolute; width: 30px; height: 30px; padding: 0; margin: -15px 0 0 -15px; background: rgba(14,21,48,.95); border: 1px solid var(--gold); display: grid; place-items: center; cursor: pointer; }
-  #emo canvas { width: 21px; height: 21px; image-rendering: pixelated; }
+  #emo canvas { width: 60%; height: 60%; image-rendering: pixelated; }
   [hidden] { display: none !important; }
   @media (max-width: 700px) { #bay { image-rendering: auto; } }
   @media (max-width: 640px) { #side { width: 52vw; } #morning { display: none; } #ctl { display: none; } #feed { width: 90vw; bottom: 54px; } }
@@ -779,6 +779,12 @@ const COUNCIL = [
     { who: 'GRAIN', text: 'in still mode the sandbar is simply there at full low water, and the glow does not roll. the signs ring clamps to the screen: at 390px beside the left edge all six stay on screen, each at least 24px to tap. screenshot taken.' },
     { who: 'THREAD', text: 'the door now says it warmly: quiet echoes keep you company until someone real arrives, and a figure with a ring and the word stranger is a real visitor.' },
     { who: 'LEDGER', text: 'the doubts: a ripple per arrival could become noise with a relay (capped), and a clamped ring sits off-centre near an edge. tests cover the fade, the ring of the one who left, the door line, still mode and the 390px fit.' },
+    { who: 'LUMEN', text: 'pass 5: LEDGER first, because a test that fails one time in ten teaches us to ignore red.' },
+    { who: 'LEDGER', text: 'two causes found, not guessed. spare newcomer names repeated after about two dozen fades (Kit II twice), so the newcomer-inherits-nothing check could fail on a repeated name: names now run Kit, Kit II, Kit III and never repeat, tested. and the walk-out onto the sand yanked residents other checks had placed by hand: tests switch it off, and reduced motion switches it off too.' },
+    { who: 'THREAD', text: 'on a 390px phone the signs are now 44px thumb targets on a wider ring, still clamped on screen; the closing tap outside already works.' },
+    { who: 'GRAIN', text: 'the name of a sign shows while a finger or pointer is on it. my six fixed tints are out: they would sit beside the 72 figure colours and muddy the one thing colour is for.' },
+    { who: 'TIDE', text: 'my afterglow is not built: a brighter lamp could read as a rank and the pass was full. it waits, with the doubt written down.' },
+    { who: 'LUMEN', text: 'suite green twice, relay test green. screenshot of the ring on a phone checked by eye.' },
   ] },
 ];
 </script>
@@ -942,7 +948,7 @@ const COUNCIL = [
   // ---- THE STRANGERS' TIDE (round 12): a nightly low water, a lamp left on the sand, labelled echoes, and strangers who can see each other ----
   // Visitors share only a cleaned name, a colour, a place and one of six preset signs (tide.js). Echoes are scripted, always labelled, and never count as light.
   const LAMP = { x: 160, y: 90 }, EB = { P: 80, DRAIN: 10, LOW: 50, FILL: 60 };   // a cycle of 80 seconds: the water draws back for 10, stays low until 50, fills until 60
-  const tide = { lvl: 0, k: -1, t0: null, warm: new Set(), glowAt: 0, glowed: false, told: false, emote: 0, emoteUntil: 0, muted: new Set(), ring: false, signs: 0 };
+  const tide = { lvl: 0, k: -1, t0: null, warm: new Set(), glowAt: 0, glowed: false, told: false, emote: 0, emoteUntil: 0, muted: new Set(), ring: false, signs: 0, noGather: STILL };   // in reduced motion nobody walks out onto the sand
   const link = TIDE.link(c => c >= RESERVED && c < RESERVED + 12 && !world.residents.some(r => r && r.alive && r.col === c), n => !takenNames().has(n.toLowerCase()));   // a colour a resident wears is refused
   const lerp = (a, b, k) => a + (b - a) * k, smooth = v => v * v * (3 - 2 * v);
   const GLYPH = {   // six preset signs, 7 x 7, one palette colour each (W white, G gold, C cyan, A amber, P pale)
@@ -967,6 +973,7 @@ const COUNCIL = [
   }
   function ebbStart() {
     if (!tide.told) { tide.told = true; say('THE BAY', 'the water is drawing back. a lamp was left on the sand.', true); }
+    if (tide.noGather) return;   // (tests that place residents by hand switch the walk-out off)
     alive().filter(r => r.housed).sort((a, b) => lampDist(a) - lampDist(b)).slice(0, 4).forEach((r, i) => { r.tx = LAMP.x + (i - 1.5) * 15; r.ty = LAMP.y + 8 + (i % 2) * 5; r.wt = 25; });   // a few residents walk out onto the sand
   }
   function doEmote(id) {
@@ -1128,8 +1135,9 @@ const COUNCIL = [
     say('THE BAY', `${r.name} faded. nobody wrote. ${forgiven ? forgiven + ' shells owed to them are forgiven. ' : ''}their lamps stay`, true);
     r.replaceAt = clock + 25;
   }
+  function spareName() { const cyc = Math.floor(spareAt / SPARE.length); return SPARE[spareAt++ % SPARE.length] + (cyc ? ' ' + (['', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'][cyc] || cyc + 1) : ''); }   // a spare name is never worn twice: later newcomers are Kit II, Kit III and so on
   function arrive(r) {   // a new tenant takes the house; for a few seconds it has none, and the world shows it
-    const n = SPARE[spareAt++ % SPARE.length] + (spareAt > SPARE.length ? ' ' + 'II' : '');
+    const n = spareName();
     const k = makeResident(r.id, n); Object.assign(k, { x: r.home.x, y: r.home.y + 24, housed: false, home: r.home, writes: [Math.floor(live() * 36)], conn: .5, shells: Math.min(4, world.pot) }); k.born = clock; world.pot -= k.shells;
     delete me.trust[r.id]; delete me.given[r.id];   // a newcomer owes you nothing and remembers nothing of you
     for (const o of world.residents) delete o.owes[r.id];   // a newcomer inherits no loans from whoever had this id
@@ -1383,8 +1391,12 @@ const COUNCIL = [
   }
   const emoBox = $('emo');   // click yourself: six small signs open around you; no key
   SIGN_TEXT.forEach((n, i) => { const b = document.createElement('button'), c = mkCanvas(7, 7), x = c.getContext('2d'), col = { W: WHITE, G: GOLD, C: CYAN, A: AMBER, P: PALE }; GLYPH[n].forEach((row, j) => [...row].forEach((ch, k) => { if (ch !== '.') { x.fillStyle = PAL[col[ch]]; x.fillRect(k, j, 1, 1); } })); b.setAttribute('aria-label', n); b.title = n; const an = -1.5708 + i / 6 * 6.283; b.style.left = Math.round(Math.cos(an) * 42) + 'px'; b.style.top = Math.round(Math.sin(an) * 42) + 'px'; b.appendChild(c); b.onclick = ev => { ev.stopPropagation(); doEmote(i + 1); }; emoBox.appendChild(b); });
-  function emoPos(rect, sc) {   // the six signs always stay on screen, even beside the edge or on a phone
-    emoBox.hidden = !(tide.ring && me.entered); if (!emoBox.hidden) { const cx = clamp(rect.left + me.x * sc, 62, Math.max(62, innerWidth - 62)), cy = clamp(rect.top + (me.y - 7) * sc, 62, Math.max(62, innerHeight - 62)); emoBox.style.left = cx + 'px'; emoBox.style.top = cy + 'px'; } }
+  const emoLab = document.createElement('div'); emoLab.style.cssText = 'position:absolute;left:0;top:0;transform:translate(-50%,-50%);color:#ffd36b;white-space:nowrap;pointer-events:none;font-size:9px;text-shadow:0 0 3px #0b1020'; emoBox.appendChild(emoLab);   // the name of the sign under a finger or pointer
+  SIGN_TEXT.forEach((n, i) => { const b = emoBox.children[i]; b.onpointerenter = b.onfocus = () => { emoLab.textContent = n.toUpperCase(); }; b.onpointerleave = b.onblur = () => { emoLab.textContent = ''; }; });
+  function emoPos(rect, sc) {   // the six signs always stay on screen, even beside the edge or on a phone; on a small or touch screen they are big enough for a thumb
+    const big = innerWidth <= 640 || (matchMedia && matchMedia('(pointer: coarse)').matches), R2 = big ? 56 : 42, sz = big ? 44 : 30, mg = R2 + sz / 2 + 4;
+    SIGN_TEXT.forEach((n, i) => { const b = emoBox.children[i], an = -1.5708 + i / 6 * 6.283; b.style.width = b.style.height = sz + 'px'; b.style.margin = -sz / 2 + 'px 0 0 ' + -sz / 2 + 'px'; b.style.left = Math.round(Math.cos(an) * R2) + 'px'; b.style.top = Math.round(Math.sin(an) * R2) + 'px'; });
+    emoBox.hidden = !(tide.ring && me.entered); if (!emoBox.hidden) { const cx = clamp(rect.left + me.x * sc, mg, Math.max(mg, innerWidth - mg)), cy = clamp(rect.top + (me.y - 7) * sc, mg, Math.max(mg, innerHeight - mg)); emoBox.style.left = cx + 'px'; emoBox.style.top = cy + 'px'; } }
   function minePlate() {   // your own name, over your own figure, in the colour you chose
     if (!me.entered) { mine.style.opacity = 0; return; }
     const rect = cv.getBoundingClientRect(), sc = rect.width / W;
@@ -1497,7 +1509,7 @@ const COUNCIL = [
   $('feed').innerHTML = ''; world.events.length = 0; renderMorning();
   const saved = load(); if (saved) enter(saved);
   requestAnimationFrame(frame);
-  window.bay = { tide, link, echoes, strangers, doEmote, warmBy, LAMP, GLYPH, SIGN_TEXT, drawEmote, drawSand, mykey, lampAt, flameImg, HOUSEART, BODY2, say, newCol, mouseAt: (x, y) => { mouse = { x, y }; }, tint, PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, RESCOL, RESERVED, BODY, labOf: hexToLab, dE, shade, bodyImg, drawFigure, HKINDS, drawBayFrame, motes, blooms, drawHouse, takeShell, BASKET, dive, snd, setMute, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
+  window.bay = { spareName, tide, link, echoes, strangers, doEmote, warmBy, LAMP, GLYPH, SIGN_TEXT, drawEmote, drawSand, mykey, lampAt, flameImg, HOUSEART, BODY2, say, newCol, mouseAt: (x, y) => { mouse = { x, y }; }, tint, PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, RESCOL, RESERVED, BODY, labOf: hexToLab, dE, shade, bodyImg, drawFigure, HKINDS, drawBayFrame, motes, blooms, drawHouse, takeShell, BASKET, dive, snd, setMute, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
 })();
 </script>
 </body>

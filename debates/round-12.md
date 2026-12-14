@@ -32,3 +32,6 @@ LUMEN built it in source/bay.js, a new source/tide.js and bay-shell.html: the eb
 
 ## Pass 4
 - The three held ideas (TIDE's soft arrival and leaving, THREAD's warm door line, GRAIN's still mode and ring clamp) were all compatible and built together without a vote. Doubts kept: ripples could become noise with a relay (capped at one per three seconds); a clamped ring sits off-centre near an edge.
+
+## Pass 5
+- **LEDGER:** harden the two flaky older checks (doubt: freezing time could hide a real race; the real causes turned out to be a repeating name and the new walk-out). **THREAD:** thumb-sized signs on a phone. **GRAIN:** a name plate for each sign and six fixed tints (tints declined: they would clash with figure colours). **TIDE:** a lingering afterglow (not built: a brighter lamp could read as a rank). No vote needed; the built items are compatible.

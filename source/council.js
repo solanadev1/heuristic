@@ -684,5 +684,11 @@ const COUNCIL = [
     { who: 'GRAIN', text: 'in still mode the sandbar is simply there at full low water, and the glow does not roll. the signs ring clamps to the screen: at 390px beside the left edge all six stay on screen, each at least 24px to tap. screenshot taken.' },
     { who: 'THREAD', text: 'the door now says it warmly: quiet echoes keep you company until someone real arrives, and a figure with a ring and the word stranger is a real visitor.' },
     { who: 'LEDGER', text: 'the doubts: a ripple per arrival could become noise with a relay (capped), and a clamped ring sits off-centre near an edge. tests cover the fade, the ring of the one who left, the door line, still mode and the 390px fit.' },
+    { who: 'LUMEN', text: 'pass 5: LEDGER first, because a test that fails one time in ten teaches us to ignore red.' },
+    { who: 'LEDGER', text: 'two causes found, not guessed. spare newcomer names repeated after about two dozen fades (Kit II twice), so the newcomer-inherits-nothing check could fail on a repeated name: names now run Kit, Kit II, Kit III and never repeat, tested. and the walk-out onto the sand yanked residents other checks had placed by hand: tests switch it off, and reduced motion switches it off too.' },
+    { who: 'THREAD', text: 'on a 390px phone the signs are now 44px thumb targets on a wider ring, still clamped on screen; the closing tap outside already works.' },
+    { who: 'GRAIN', text: 'the name of a sign shows while a finger or pointer is on it. my six fixed tints are out: they would sit beside the 72 figure colours and muddy the one thing colour is for.' },
+    { who: 'TIDE', text: 'my afterglow is not built: a brighter lamp could read as a rank and the pass was full. it waits, with the doubt written down.' },
+    { who: 'LUMEN', text: 'suite green twice, relay test green. screenshot of the ring on a phone checked by eye.' },
   ] },
 ];
