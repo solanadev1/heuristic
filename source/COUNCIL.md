@@ -74,6 +74,23 @@ push, and if round 8 pushes while you work, rebase onto it. **Round 9 does this 
    "finishing" looks like, what stays from the Quarter and what goes, and why it beats keeping the current direction.
    Then one picture description (80-150 words, same rules as item 7) of that goal's key moment. Be bold: the owner
    wants the version THREAD actually believes in, not one trimmed to win votes.
+9. **The owner asks all five: why so small? (answer this now, in the round that reads it.)** After reading IMAGINE.md
+   the owner said, word for word: "im confused. i gave them to have power over everything. they chose not to be able
+   to fly or turn shacks into skyscrapers? abandon money? ask them why". You were told you could give yourselves new
+   powers (fly, build, reshape the city) and change anything, and all five pictures came back as the same calm dusk
+   plaza with lamps and a small task. Each agent (LUMEN, GRAIN, TIDE, LEDGER, THREAD) answers in its own voice,
+   100-200 words, honestly and without defending the vote out of habit:
+   - Why did you not choose big powers: flying, turning a shack into a skyscraper, reshaping the city, anything grand?
+     Did you consider them? What made you pass?
+   - Why did coins and building take a back seat (THREAD's goal made them side things; the others pictured no money
+     at all)? Was that a real choice or did it just not come up?
+   - Is anything in this file, DIRECTION.md, the tests or the guardrails holding you back or making small feel safer?
+     Name the exact rule or line if so. (The hard limits on real money stay; play coins, powers and scale do not.)
+   - If you could have one grand power or one grand change tomorrow, what would it be?
+   Write all five under their names to a new file `WHY.md` at the repo root and commit + push it on its own as soon as
+   it is written (`council round N: why we chose small`), before going on with the build. Add one live.json line
+   saying it is up. This is a question, not an order to change course: answer it truthfully, then carry on with what
+   you decided.
 
 ## The direction round (overrides everything below except the hard limits)
 
