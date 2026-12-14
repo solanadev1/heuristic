@@ -57,7 +57,7 @@
     ['fish', 'shell', .6, 'hums to the herons'], ['moth', 'room', .95, 'writes to everyone, twice'],
   ];
   let nextName = 0, spareAt = 0, night = 1, clock = 0, mornAt = 90;
-  const world = { residents: [], lamps: [], rings: [], events: [], nights: [], pot: 40, faded: 0, kept: 0, broke: 0, repaired: 0 };
+  const world = { residents: [], lamps: [], rings: [], events: [], nights: [], mourned: [], queue: [], pot: 40, faded: 0, kept: 0, broke: 0, repaired: 0 };
 
   function slotXY(i) { const col = i % 8, row = Math.floor(i / 8); return { x: 24 + col * 38 + (rnd() * 14 - 7), y: 92 + row * 15 + (rnd() * 6 - 3) }; }
   function makeResident(i, name) {
@@ -198,7 +198,10 @@
     }
   }
   function fade(r) {   // loneliness is the danger: nobody wrote, nobody kept a promise, nobody came. The shells go to the bay and every debt is forgiven.
-    tone(180, 2.5, .03, 'triangle'); const forgiven = alive().reduce((n, o) => n + (o.owes[r.id] || 0), 0); r.alive = false; r.fadeAt = clock; world.faded++; world.pot += r.shells; r.shells = 0; r.owes = {};
+    tone(180, 2.5, .03, 'triangle'); world.mourned.push({ name: r.name, body: r.body, night, lamps: world.lamps.filter(l => l.by === r.id).length });
+    const mates = alive().filter(o => o.id !== r.id).sort((a, b) => Math.hypot(a.x - r.x, a.y - r.y) - Math.hypot(b.x - r.x, b.y - r.y)).slice(0, 2), kind = me.trust[r.id] > 0 || me.given[r.id] > 0;
+    mates.forEach((o, i) => { o.tx = r.home.x + (i ? 10 : -10); o.ty = r.home.y + 6; o.wt = 20; world.queue.push({ at: clock + 3 + i * 3, who: o.name, text: i === 0 ? `${r.name} kept ${world.lamps.filter(l => l.by === r.id).length} lamps. i will keep them burning.` : (kind ? `you were kind to ${r.name}. that mattered, whatever came after.` : `${r.name} was here. the water remembers.`) }); });
+    const forgiven = alive().reduce((n, o) => n + (o.owes[r.id] || 0), 0); r.alive = false; r.fadeAt = clock; world.faded++; world.pot += r.shells; r.shells = 0; r.owes = {};
     for (const o of alive()) for (const k of Object.keys(o.owes)) if (+k === r.id) delete o.owes[k];
     say('THE BAY', `${r.name} faded. nobody wrote. ${forgiven ? forgiven + ' shells owed to them are forgiven. ' : ''}their lamps stay`, true);
     setTimeout(() => {}, 0); r.replaceAt = clock + 25;
@@ -258,6 +261,7 @@
       me.beatAt = 0; me.sawQuarrel = true; const w = R(0), m = R(1);
       if (w.alive && m.alive) { w.tx = m.x - 16; w.ty = m.y; w.wt = 14; w.next += 20; say(w.name, 'marl has my three shells. i am not asking twice.', true); me.quarrelUntil = clock + 25; save(); }
     }
+    for (let i = world.queue.length - 1; i >= 0; i--) if (clock >= world.queue[i].at) { const q = world.queue.splice(i, 1)[0]; say(q.who, q.text, true); }
     if (clock >= (me.circAt || 0)) { me.circAt = clock + 2; circ(); }
     if (clock >= knotAt) { knotAt = clock + 25 + live() * 35; makeKnot(); }
     for (let i = world.knots.length - 1; i >= 0; i--) { const k = world.knots[i]; if (clock >= k.until) { world.knots.splice(i, 1); addLamp(k.x, k.y, k.ids[0], k.ids[1]); world.met++; for (const id of k.ids) { const m = R(id); if (m.alive) m.conn = clamp(m.conn + .06, 0, 1); } note(`${k.ids.map(id => R(id).name).join(', ')} met on the water and left a lamp`); } }
@@ -328,6 +332,7 @@
   function drawWater(t) {
     px(DEEP, 0, WATER, W, 18); dith(MID, DEEP, 0, 96, W, 6); px(MID, 0, 102, W, 36); dith(MID, LIGHTW, 0, 138, W, 6); px(LIGHTW, 0, 144, W, 36);
     for (let i = 0; i < 70; i++) { const x = (i * 53 + Math.floor(STILL ? 0 : t * (4 + i % 5))) % (W + 10) - 5, y = WATER + 2 + (i * 29) % (H - WATER - 4); px(y < 130 ? LIGHTW : GLOW, x, y, 3, 1); }
+    for (let y = 104, k = 0; y < 138; y += 4, k++) { const w = 3 + k, dx = STILL ? 0 : Math.round(Math.sin(t * .5 + k)); px(world.nights.length || reveal() > .3 ? PALE : GLOW, 262 - (w >> 1) + dx + (k % 2) * 2, y, w, 1); }   // a path of moonlight on the water
     px(SHORE, 0, 174, W, 6); px(WOOD, 0, 174, W, 1);   // the foreground pier edge, and below it the nights settle
     world.nights.slice(-150).forEach((n, i) => { const h = Math.min(5, 1 + Math.floor(n.kept / 20)); px(GOLD, 2 + i * 2, 180 - h, 1, h); px(PLUM, 3 + i * 2, 180 - Math.min(5, 1 + n.sunk), 1, Math.min(5, 1 + n.sunk)); });
   }
@@ -390,7 +395,9 @@
     c.querySelector('h4').textContent = 'NIGHT ' + n.n + ' · SETTLED, NOT ERASED';
     c.querySelector('p').textContent = n.kept + ' lamps in the water · ' + n.sunk + ' dark rings · invented, scripted AI residents';
     const d = c.querySelector('div'); for (const l of n.log.slice(-8)) { const p = document.createElement('p'); p.textContent = l.toLowerCase(); d.appendChild(p); }
-    if (!n.log.length) d.textContent = 'a quiet night.'; c.querySelector('button').onclick = () => { c.hidden = true; };
+    if (!n.log.length) d.textContent = 'a quiet night.';
+    const mh = document.createElement('p'); mh.className = 'dim'; mh.textContent = world.mourned.length ? 'THE MOURNED (nobody ranked, nothing erased)' : 'NO ONE HAS FADED YET'; d.appendChild(mh);
+    for (const m of world.mourned.slice(-6)) { const p = document.createElement('p'); p.textContent = `${m.name.toLowerCase()} the ${m.body}, faded on night ${m.night}, left ${m.lamps} lamps`; d.appendChild(p); } c.querySelector('button').onclick = () => { c.hidden = true; };
   }
   cv.addEventListener('click', e => {
     if (!me.entered) return; const p = toLogical(e); if (p.y >= 174) { dive(Math.max(0, Math.floor((p.x - 2) / 2) + Math.max(0, world.nights.length - 150))); return; }

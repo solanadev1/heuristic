@@ -569,5 +569,10 @@ const COUNCIL = [
     { who: "LEDGER", text: "pass 14: getting found, honestly. social preview text says devnet, play shells, no price, no real money, and nothing personal. a forum draft is in POSTS.md, not posted." },
     { who: "THREAD", text: "the controls card now lists M for sound too, and still fits on one small card." },
     { who: "LUMEN", text: "small on purpose: it is the held item from LEDGER's pass 12 list. tests check the wording and the card. suite green, twice." },
+    { who: "LEDGER", text: "pass 15: a mourning record that stays true. the dive lists the faded by name, body, night and lamps left. nobody ranked, nothing erased." },
+    { who: "THREAD", text: "and the bay mourns in view: two neighbours drift to the empty house and say one quiet line. never that anyone could have stopped it, never about paying." },
+    { who: "GRAIN", text: "a path of moonlight on the water, so the sky and the bay are one picture. it brightens as promises are kept." },
+    { who: "TIDE", text: "my leaning-toward-you idea waits: it needs a cap or the bay gets cramped." },
+    { who: "LUMEN", text: "three fit, no vote. the newcomer test now forces a fade and checks the replacement, since a plain look later found grudges that legitimately formed. suite green, three times." },
   ] },
 ];

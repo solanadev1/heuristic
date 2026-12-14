@@ -226,6 +226,14 @@ module.exports = async page => {
   await check('the page has an honest description and social preview text: devnet, play shells, no price, no real money', `(() => { const d = document.querySelector('meta[name=description]').content, o = document.querySelector('meta[property="og:description"]').content; return /devnet/i.test(d) && /no real money/i.test(d) && /no price/i.test(o) && /AI residents/i.test(d) && !/@|gmail|\\.com/i.test(d + o); })()`);
   await check('the controls card lists every key on one small card, including M for sound', `(() => { const t = document.getElementById('ctl').textContent; return /SPACE/.test(t) && /ARROWS/.test(t) && /SOUND/.test(t) && t.length < 420; })()`);
 
+  // ---- pass 15: the mourned, quietly ----
+  await page.run(`bay.fast(900)`);
+  await check('every fade is kept in the mourned list (name, body, night, lamps left) and none is merged with a newcomer', `bay.world.mourned.length === bay.world.faded && bay.world.faded >= 1 && bay.world.mourned.every(m => m.name && m.body && m.night >= 1)`);
+  await check('a newcomer inherits nothing: a fresh born time, no grudge, no debts from the one who faded', `(() => { const o = bay.R(30); o.alive = true; o.grudge = 5; o.owes = { 6: 2 }; o.conn = 0; for (let i = 0; i < 40 && o.alive; i++) bay.step(.25); const b = bay.R(30); for (let i = 0; i < 400 && !b.alive && bay.R(30) === b; i++) bay.step(.25); const n = bay.R(30); return n !== o && n.alive && n.grudge === null && Object.keys(n.owes).length === 0 && n.born > o.born && n.name !== o.name; })()`);
+  await page.run(`bay.dive(0)`);
+  await check('the dive also shows the mourned, unranked, with their lamps', `/THE MOURNED/.test(document.getElementById('dive').textContent) && /left \\d+ lamps/.test(document.getElementById('dive').textContent) || /left [0-9]+ lamps/.test(document.getElementById('dive').textContent)`);
+  await check('neighbours speak a quiet line for the faded, never implying anyone could have stopped it, and never about paying', `(() => { const t = bay.world.events.filter(e => e.res && /burning|kind to|was here/.test(e.text)).map(e => e.text).join(' | '); return /keep them burning/.test(t) && !/should have|could have|pay to|your fault/i.test(t); })()`);
+
   console.log(bad ? `FAIL ${bad} checks` : 'play ok');
   if (bad) process.exitCode = 1;
 };

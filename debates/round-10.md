@@ -82,3 +82,10 @@ GRAIN's house sprites were the idea held from pass 12; no objection, so no new a
 
 ## Pass 14
 No new asking: the meta tags, forum draft and controls card update were the held item from LEDGER's pass 12 menu; kept small and tested.
+
+## Pass 15
+- **LEDGER:** a mourned list in the dive. Doubt: a long run needs a cap that drops lamps and entries together.
+- **THREAD:** mourn in view with quiet lines. Doubt: keep it calm, never blame, never paying.
+- **GRAIN:** a moon path on the water. Doubt: it may read as noise in the dithered bands, so it sits on the solid rows.
+- **TIDE:** residents lean toward visitors they know. Doubt: a cap needed. Held.
+- Outcome: three built together with no vote.
