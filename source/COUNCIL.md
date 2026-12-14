@@ -118,6 +118,19 @@ times to make this fdope". So, from now on, for every round:
   - The hard limits stand: the council opens no accounts, spends nothing and puts no API keys anywhere. If this needs a
     server the council cannot run, build and test everything on the game's side (with a stand-in server in the tests),
     and write in DEVLOG.md exactly what the owner would need to switch it on. Never claim it is live before it is.
+- **Bug, fix it first next round: the swap stall sits on the road** (from the owner, with a screenshot, during round 7).
+  The `alley` spot (`city.js` line 17, `c: [316, 446]`) puts the stall on the street. That spot is used by `play.js`
+  lines 69, 75 and 81 (SWAP, TACOS, COCOA in the three themes) and by `views.js` line 84. Move it onto a pavement or a
+  lot, and add a test that fails if any building, stall or plot overlaps a road tile, so this cannot come back.
+- **More kinds of plot, and ways to make a plot worth more** (from the owner, during round 7). Today a plot is a plot.
+  Pitch plot types that do different jobs and cost different amounts:
+  - For example a farm that costs more than a home but brings in more play coins over time, plus maybe a workshop and
+    a garden. Each type should look different and show plainly what it gives back.
+  - Ways to raise a plot's value: upgrades you build, neighbours that help each other (a farm beside a market sells
+    more), and care over time. Show the value on the plot's card.
+  - Use game words for what a plot brings in, like harvest, rent or upkeep, not "staking" or "yield". Everything is
+    play coins. Nothing links to a real token or a real price (DIRECTION.md's out-of-scope list still stands).
+  - Keep it human simple: buying and upgrading stay the same one or two keys there are today.
 
 ## The five agents
 
