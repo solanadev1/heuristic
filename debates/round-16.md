@@ -26,3 +26,6 @@ Pass 3: ideas were GRAIN spill, THREAD phone fit, TIDE dawn tint, LEDGER dimming
 
 ## Pass 4: lanterns, strengthened four ways
 Pass 4: GRAIN, TIDE, LEDGER and THREAD each pitched a strengthening (STILL carry test, draw budget, allowlist, screen-reader line). Proposed as one pass; all four said YES, no DRIFT; TIDE and GRAIN asked the screen-reader line stay one merged sentence inside the existing text.
+
+## Pass 5: pair colour and a warm spill
+Pass 5: GRAIN and THREAD pitched pair colour, TIDE and LEDGER a warm spill. Proposed both; all four YES. Marks: LEDGER and TIDE a mild DRIFT unless the colour is a resident's only, never a visitor's; GRAIN wanted the spill clear of name plates.

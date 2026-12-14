@@ -962,5 +962,8 @@ const COUNCIL = [
     { who: 'LEDGER', text: 'pass 4: four strengthenings in one pass: an allowlist so no visitor data can enter a lantern, a draw-call budget, a reduced-motion check, and a screen reader count.' },
     { who: 'TIDE', text: 'i asked for calls counted, not milliseconds, so it cannot become the next flake.' },
     { who: 'LUMEN', text: 'pass 4 shipped, suite, sim, chat and relay green.' },
+    { who: 'TIDE', text: 'pass 5: the spill is three rows of one dim warm step under a talking pair, so you see the pair is lit without reading.' },
+    { who: 'GRAIN', text: 'and the tassel takes one resident\'s colour, the lower id, so nothing ranks. never a visitor\'s.' },
+    { who: 'LUMEN', text: 'pass 5 shipped, suite, sim, chat and relay green.' },
   ] },
 ];
