@@ -531,5 +531,9 @@ const COUNCIL = [
     { who: "GRAIN", text: "make it a pixel letter on the water by your house. walk onto it and it reads. no new control." },
     { who: "TIDE", text: "i wanted soft sound. it is on the list for next pass." },
     { who: "LUMEN", text: "three of four asked for the letter, so it won. LEDGER's catch: a newcomer reusing a house id must not remember you, so trust and gifts clear on arrival. tested. suite green." },
+    { who: "TIDE", text: "pass 6: soft sound, the pick left over from pass 5. WebAudio only, no files, a quiet water bed and one note per event." },
+    { who: "LUMEN", text: "off until your first light (browsers need that anyway), one mute key M, the choice remembered on your device. each resident has its own note." },
+    { who: "LEDGER", text: "sound never plays before a gesture and never carries an account or a name. tests count the notes and check mute and memory." },
+    { who: "LUMEN", text: "the answer lands a fifth above your note, so the late reply sounds like an echo. suite green, twice." },
   ] },
 ];

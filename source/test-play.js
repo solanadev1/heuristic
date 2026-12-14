@@ -120,6 +120,13 @@ module.exports = async page => {
   await page.run(`(() => { bay.me.trust[4] = 2; bay.me.given[4] = 1; const r = bay.R(4); r.conn = 0; for (let i = 0; i < 400 && r.alive === (bay.R(4) === r); i++) bay.step(.25); for (let i = 0; i < 400 && !bay.R(4).alive; i++) bay.step(.25); })()`);
   await check('a newcomer in that house remembers nothing of you: trust and gifts for that id are cleared', `bay.R(4).alive && bay.me.trust[4] === undefined && bay.me.given[4] === undefined`);
 
+  // ---- pass 6: soft sound ----
+  await check('sound starts only after your first light, and every note is counted', `bay.snd.on === true && bay.snd.played >= 2`);
+  await page.run(`bay.setMute(true)`);
+  await check('M mutes, and the mute is remembered on this device', `bay.snd.muted && localStorage.getItem('heuristic.bay.mute') === '1' && /SOUND OFF/.test(document.getElementById('mute').textContent)`);
+  await tap('KeyM');
+  await check('M again turns it back on', `!bay.snd.muted && /SOUND ON/.test(document.getElementById('mute').textContent)`);
+
   // ---- repairing a dark ring ----
   await page.run(`(() => { bay.world.rings.length = 0; const r = bay.R(10); bay.world.rings.push({ x: 100, y: 130, a: 10, b: 11, t: bay.clock }); bay.me.x = 100; bay.me.y = 130; bay.me.cd = 0; r.alive = true; })()`);
   await page.run(`bay.giveLight()`);

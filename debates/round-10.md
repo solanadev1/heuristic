@@ -40,3 +40,6 @@ No new asking: LEDGER's dive and GRAIN's knots were the two ideas left from pass
 - **LEDGER, THREAD, GRAIN** all asked for residents who write back about what you did (LEDGER: plain lines from counts; GRAIN: a pixel letter; THREAD: one line per visit). Doubt: lines may feel templated, and a newcomer must not thank you for a gift it never got.
 - **TIDE:** soft WebAudio sound, off until the first SPACE, with a mute. Doubt: unprompted audio annoys.
 - Outcome: the letter won 3 of 4 (not voted formally). The newcomer-id doubt turned into a fix and a test. Sound is next.
+
+## Pass 6
+No new asking: TIDE's sound was the one idea left over from pass 5 and no one objected. TIDE's doubt (unprompted audio annoys) is answered by starting only after the first light, a very low gain and a remembered mute. I could not hear it in the test browser, only count the notes.

@@ -76,6 +76,22 @@
   world.knots = []; world.met = 0; let knotAt = 20;
   const total = () => world.residents.reduce((s, r) => s + (r.alive ? r.shells : 0), 0) + world.pot + me.shells;
 
+  // ---- soft sound: WebAudio only, no files, very quiet, off until your first light, one mute that is remembered ----
+  const snd = { on: false, muted: false, played: 0, ctx: null, bed: null };
+  try { snd.muted = localStorage.getItem('heuristic.bay.mute') === '1'; } catch {}
+  function tone(freq, dur = 1.2, vol = .035, type = 'sine') {
+    snd.played++;
+    if (!snd.ctx || snd.muted || STILL && false) return;
+    try { const c = snd.ctx, o = c.createOscillator(), g2 = c.createGain(), t = c.currentTime; o.type = type; o.frequency.value = freq; g2.gain.setValueAtTime(0, t); g2.gain.linearRampToValueAtTime(vol, t + .05); g2.gain.exponentialRampToValueAtTime(.0001, t + dur); o.connect(g2); g2.connect(c.destination); o.start(t); o.stop(t + dur + .1); } catch {}
+  }
+  const voice = id => 220 * Math.pow(2, [0, 2, 4, 7, 9][id % 5] / 12) * (id % 3 ? 1 : 2);   // each resident has a recognisable note
+  function soundStart() {   // browsers need a gesture; the first light is that gesture
+    if (snd.on) return; snd.on = true;
+    try { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; snd.ctx = new C(); if (snd.muted) return; waterBed(); } catch {}
+  }
+  function waterBed() { try { const c = snd.ctx, n = c.sampleRate * 2, b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); let l = 0; for (let i = 0; i < n; i++) { l = l * .98 + (Math.random() * 2 - 1) * .02; d[i] = l; } const src = c.createBufferSource(), f = c.createBiquadFilter(), gg = c.createGain(); src.buffer = b; src.loop = true; f.type = 'lowpass'; f.frequency.value = 500; gg.gain.value = .5; src.connect(f); f.connect(gg); gg.connect(c.destination); src.start(); snd.bed = gg; } catch {} }
+  function setMute(m) { snd.muted = m; try { localStorage.setItem('heuristic.bay.mute', m ? '1' : '0'); } catch {} if (snd.bed) snd.bed.gain.value = m ? 0 : .5; else if (!m && snd.ctx) waterBed(); const b = $('mute'); if (b) b.textContent = m ? 'SOUND OFF · M' : 'SOUND ON · M'; }
+
   // ---- you: a stranger with a body, a name and a house. Known only by what you do ----
   const me = { name: '', body: 'boat', house: 'boat', x: 160, y: 150, tx: null, ty: null, shells: 5, lights: 0, verbs: ['light'], trust: {}, given: {}, letter: null, home: { x: 160, y: 160 }, cd: 0, entered: false, kept: 0 };
   const verbs = () => me.verbs, motes = [];   // sent light: a mote that floats from you to the one who will answer, timed to the real answer
@@ -97,7 +113,7 @@
     const ring = near(me.x, me.y, 22, world.rings.filter(r => !r.fixed));
     const res = near(me.x, me.y, 46, alive());
     if (!ring && !res) { hint('MOVE NEAR SOMEONE, THEN GIVE LIGHT', 4); return; }
-    me.cd = clock + 5; me.lights++; me.mote0 = { x: me.x, y: me.y - 4, t: clock };
+    soundStart(); tone(440, 1.4); me.cd = clock + 5; me.lights++; me.mote0 = { x: me.x, y: me.y - 4, t: clock };
     if (ring) { ring.fixed = true; world.repaired++; const a = R(ring.a), b = R(ring.b); if (a.alive) a.conn = clamp(a.conn + .2, 0, 1); if (b.alive) b.conn = clamp(b.conn + .2, 0, 1); ring.answer = clock + 1.5 + live() * 2; ring.by = a.alive ? a : b; me.trust[ring.by.id] = (me.trust[ring.by.id] || 0) + 2; me.pending = { r: ring.by, at: ring.answer, ring }; }
     else { res.flick = 1; me.trust[res.id] = (me.trust[res.id] || 0) + 1; me.pending = { r: res, at: clock + 2 + live() * 1.9 }; }   // the flicker is now; the answer comes a beat late (under four seconds)
     const p = me.pending; motes.push({ x0: me.x, y0: me.y - 4, p, t0: clock });
@@ -106,7 +122,7 @@
   function answerLight(p) {
     const r = p.r; if (!r.alive) return;
     const fix = p.ring;
-    addLamp(me.x + (live() * 12 - 6), me.y - 2 - live() * 6, r.id, -1); r.flick = 1; r.conn = clamp(r.conn + .2, 0, 1); me.kept++;
+    tone(voice(r.id) * 1.5, 1.8, .04); addLamp(me.x + (live() * 12 - 6), me.y - 2 - live() * 6, r.id, -1); r.flick = 1; r.conn = clamp(r.conn + .2, 0, 1); me.kept++;
     say(r.name, fix ? pick(live, LINES_REPAIR) : pick(live, LINES_HI), true);
     if (r.shells > 3 && me.lights % 3 === 0) { r.shells--; me.shells++; say(r.name, 'a shell for you. it is only play, but it is warm.', true); }
     unlock('talk', 'SOMEONE ANSWERED. NOW WALK UP AND PRESS E TO TALK');
@@ -174,7 +190,7 @@
     }
   }
   function fade(r) {   // loneliness is the danger: nobody wrote, nobody kept a promise, nobody came. The shells go to the bay and every debt is forgiven.
-    r.alive = false; r.fadeAt = clock; world.faded++; world.pot += r.shells; r.shells = 0; r.owes = {};
+    tone(180, 2.5, .03, 'triangle'); r.alive = false; r.fadeAt = clock; world.faded++; world.pot += r.shells; r.shells = 0; r.owes = {};
     for (const o of alive()) for (const k of Object.keys(o.owes)) if (+k === r.id) delete o.owes[k];
     say('THE BAY', `${r.name} faded. nobody wrote. ${r.name}'s lamps stay`, true);
     setTimeout(() => {}, 0); r.replaceAt = clock + 25;
@@ -355,6 +371,7 @@
     if (e.code === 'Space') { e.preventDefault(); giveLight(); }
     else if (e.code === 'KeyE' && me.verbs.includes('talk')) { const r = near(me.x, me.y, 46, alive()); if (r) talkOpen(r); else hint('WALK UP TO SOMEONE FIRST', 3); }
     else if (e.code === 'KeyG' && me.verbs.includes('gift')) { const r = near(me.x, me.y, 46, alive()); if (Math.hypot(me.x - BASKET.x, me.y - BASKET.y) < 16) { takeShell(); return; } if (r) gift(r); else hint('WALK UP TO SOMEONE FIRST', 3); }
+    else if (e.code === 'KeyM') setMute(!snd.muted);
     else if (e.code === 'Escape') { talkTo = null; renderTalk(); }
     if (/^Arrow/.test(e.code)) e.preventDefault();
   });
@@ -410,10 +427,10 @@
   function frame(now) {
     const dt = Math.min(.1, (now - last) / 1000); last = now; step(dt); drawBayFrame(clock); label(); touchSync(); frames++; requestAnimationFrame(frame);
   }
-  buildDoor();
+  buildDoor(); setMute(snd.muted);
   for (let t = 0; t < 120; t += .25) step(.25);   // the bay was already alive before you came: lamps, rings, a night settled
   $('feed').innerHTML = ''; world.events.length = 0; renderMorning();
   const saved = load(); if (saved) enter(saved);
   requestAnimationFrame(frame);
-  window.bay = { PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, BODIES, KINDS, HKINDS, drawBayFrame, motes, takeShell, BASKET, dive, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
+  window.bay = { PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, BODIES, KINDS, HKINDS, drawBayFrame, motes, takeShell, BASKET, dive, snd, setMute, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
 })();
