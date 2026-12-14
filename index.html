@@ -794,6 +794,9 @@ const COUNCIL = [
     { who: 'LUMEN', text: 'pass 7: the published index.html itself passed the whole suite, 168 checks, and the sim, chat and relay tests pass too. a forum draft for the strangers\' tide is in POSTS.md; it says plainly that other devices need a relay the owner has not hosted.' },
     { who: 'LEDGER', text: 'the draft claims nothing about players or numbers, and says the relay is a reference, not running.' },
     { who: 'LUMEN', text: 'round 12 is done: free round 3 of 3 used, the direction is locked. tide\'s afterglow and grain\'s footprints wait for the owner or a later normal round.' },
+    { who: 'TIDE', text: 'pass 8: my afterglow, the small honest part. after the glow, residents near the lamp turn to look at it for eight seconds, then go back. the lingering brighter lamp stays out: it could read as a rank.' },
+    { who: 'LEDGER', text: 'tested: one resident each side of the lamp faces it, and the look ends. no lamp is ranked, nothing is counted.' },
+    { who: 'LEDGER', text: 'pass 8, a fix at the cause: the nearest-three-names check failed once in a few repeat runs. name plates kept apart by a fixed 46 pixels, but a long newcomer name (Quince VIII) is wider than that. plates now keep apart by their real widths. suite green three times in a row.' },
   ] },
 ];
 </script>
@@ -978,7 +981,8 @@ const COUNCIL = [
   const lampDist = o => Math.hypot(o.x - LAMP.x, o.y - LAMP.y);
   function warmBy(key) { if (tide.lvl < .5) return false; tide.warm.add(key); if (!tide.glowed && tide.warm.has('me') && tide.warm.size >= 2) glow(); return true; }
   function glow() {   // two real strangers gave the lamp light: the bay glows for everyone, then goes quiet. An echo can never cause this.
-    tide.glowed = true; tide.glowAt = clock; addLamp(LAMP.x, LAMP.y + 2, -1, -1); for (const r of alive()) r.conn = clamp(r.conn + .04, 0, 1);
+    tide.glowed = true; tide.glowAt = clock; for (const r of alive()) if (lampDist(r) < 45) r.faceLamp = clock + 8;   // those on the sand turn to look at the lamp for a few seconds, then go back to what they were doing
+    addLamp(LAMP.x, LAMP.y + 2, -1, -1); for (const r of alive()) r.conn = clamp(r.conn + .04, 0, 1);
     say('THE BAY', 'two strangers gave the lamp light. the water glowed for everyone here, then went quiet.', true); tone(392, 3.4, .03); tone(588, 4, .025);
   }
   function ebbStart() {
@@ -1361,7 +1365,7 @@ const COUNCIL = [
       if (mv) { const dr = r.tx > r.x ? -1 : 1; pn(LIGHTW, X + dr * 10, Y, 4, 1); pn(rh, X + dr * 7, Y + 1, 2, 1); }   // a wake in their own colour, only while walking
       for (let i = -5; i <= 5; i += 2) pn(rh, X + i, Y, 1, 1);   // a dotted ring under their feet, in their own colour
       if (r.alive && r.flick > 0) { for (let a = 0; a < 20; a++) { const an = a / 20 * 6.283, d = 12 + (1 - r.flick) * 10; pn(r.flick > .5 ? rh : GOLD, r.x * 2 + Math.cos(an) * d, Y - 7 + Math.sin(an) * d * .7, 2, 1); } }   // a ring in their own colour
-      const face = (Math.abs(r.tx - r.x) > 1.5 ? (r.face = r.tx < r.x) : me.entered && Math.hypot(me.x - r.x, me.y - r.y) < 40 ? (r.face = me.x < r.x) : r.face);   // someone near turns their eyes towards you
+      const face = (r.faceLamp > clock ? (r.face = LAMP.x < r.x) : Math.abs(r.tx - r.x) > 1.5 ? (r.face = r.tx < r.x) : me.entered && Math.hypot(me.x - r.x, me.y - r.y) < 40 ? (r.face = me.x < r.x) : r.face);   // someone near turns their eyes towards you
       drawFigure(r.x + (r.lx || 0), r.y, rh, { bob, fr, ex: face ? -1 : 1, ghost: !r.alive || (r.alive && r.conn < .3 && !STILL && Math.floor(t * 1.5 + r.id) % 7 === 0) });
       if (r.alive && !r.housed) { pn(RED, X, Y - 24, 2, 6); pn(RED, X, Y - 16, 2, 2); pn(PALE, X - 6, Y - 28, 11, 1); pn(PALE, X - 6, Y - 27, 1, 2); pn(PALE, X + 4, Y - 27, 1, 2); }   // no house: a hollow shape as well as red
       if (r.alive && r.conn < .22) pn(PALE, X - 3, Y - 20, 6, 1);   // fading: a thin pale mark
@@ -1416,7 +1420,7 @@ const COUNCIL = [
   function namePlates(hov) {   // the nearest three always wear their names, in their own colour, for anyone who cannot tell colours apart; they never overlap
     const rect = cv.getBoundingClientRect(), sc = rect.width / W, put = [];
     const list = me.entered ? alive().filter(r => r !== hov && Math.hypot(r.x - me.x, r.y - me.y) < 70).sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y)) : [];
-    for (const r of list) { if (put.length >= 3) break; const px = rect.left + (r.x + (r.lx || 0)) * sc, py = rect.top + (r.y - 9) * sc; if (put.some(p => Math.abs(p.x - px) < 46 && Math.abs(p.y - py) < 12) || hov && Math.abs(rect.left + (hov.x + (hov.lx || 0)) * sc - px) < 46 && Math.abs(rect.top + (hov.y - 9) * sc - py) < 12) continue; put.push({ r, x: px, y: py }); }
+    for (const r of list) { if (put.length >= 3) break; const px = rect.left + (r.x + (r.lx || 0)) * sc, py = rect.top + (r.y - 9) * sc; const w = r.name.length * 7 + 12; if (put.some(p => Math.abs(p.x - px) < (p.w + w) / 2 + 4 && Math.abs(p.y - py) < 12) || hov && Math.abs(rect.left + (hov.x + (hov.lx || 0)) * sc - px) < (hov.name.length * 7 + 12 + w) / 2 + 4 && Math.abs(rect.top + (hov.y - 9) * sc - py) < 12) continue; put.push({ r, x: px, y: py, w }); }
     plates.forEach((d, i) => { const p = put[i]; if (!p) { d.style.opacity = 0; return; } if (d.dataset.id !== String(p.r.id)) { d.dataset.id = p.r.id; d.textContent = p.r.name.toUpperCase(); d.style.color = resHex(p.r); } d.style.left = p.x + 'px'; d.style.top = p.y + 'px'; d.style.opacity = i === 0 ? 1 : .65; });   // the nearest at full strength, the next two softer
   }
   const toLogical = e => { const rect = cv.getBoundingClientRect(); return { x: (e.clientX - rect.left) / rect.width * W, y: (e.clientY - rect.top) / rect.height * H }; };

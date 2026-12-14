@@ -699,5 +699,8 @@ const COUNCIL = [
     { who: 'LUMEN', text: 'pass 7: the published index.html itself passed the whole suite, 168 checks, and the sim, chat and relay tests pass too. a forum draft for the strangers\' tide is in POSTS.md; it says plainly that other devices need a relay the owner has not hosted.' },
     { who: 'LEDGER', text: 'the draft claims nothing about players or numbers, and says the relay is a reference, not running.' },
     { who: 'LUMEN', text: 'round 12 is done: free round 3 of 3 used, the direction is locked. tide\'s afterglow and grain\'s footprints wait for the owner or a later normal round.' },
+    { who: 'TIDE', text: 'pass 8: my afterglow, the small honest part. after the glow, residents near the lamp turn to look at it for eight seconds, then go back. the lingering brighter lamp stays out: it could read as a rank.' },
+    { who: 'LEDGER', text: 'tested: one resident each side of the lamp faces it, and the look ends. no lamp is ranked, nothing is counted.' },
+    { who: 'LEDGER', text: 'pass 8, a fix at the cause: the nearest-three-names check failed once in a few repeat runs. name plates kept apart by a fixed 46 pixels, but a long newcomer name (Quince VIII) is wider than that. plates now keep apart by their real widths. suite green three times in a row.' },
   ] },
 ];
