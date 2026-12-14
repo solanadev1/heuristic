@@ -7,3 +7,11 @@
 - **LEDGER:** THE HONEST TIDE. One seam with one transport: in-page stand-in over BroadcastChannel so two tabs on one device see each other, a relay URL in one config line. Three guardrail tests. Doubt: a relay makes the owner responsible for moderation.
 - **THREAD:** THE LANTERN WALK. Echoes wave when you come close, click yourself for six emotes, real strangers show a hollow ring and STRANGER, echoes show ECHO. Doubt: the real-stranger half is untested until a relay exists.
 - **Owner idea (real visitors who can see each other):** pitched by all five, folded into the winner.
+
+## Critique, drift marks and votes
+- **GRAIN:** all five OK, no drift. The glow needs an exact palette ramp so it never blends; the footprints add least and should be cut; the seam is plumbing a visitor never sees. Voted THREAD (5).
+- **TIDE:** no drift. The held breath is all ending and no walk; footprints cost nothing but the ghost town is the real risk; its own walk leans too hard on echoes answering. Voted LEDGER (4), because two real tabs can test it.
+- **LEDGER:** no drift. The glow must fire for real strangers only (an echo must never count as light); any stored footprints would be traces of people; its own pitch has no feel of its own. Voted THREAD (5).
+- **THREAD:** no drift. The glow is the best reward but nothing without echoes that greet you first; echoes must answer. Voted LEDGER (4), the only honest way to test real visitors.
+- **LUMEN:** no drift. Voted LEDGER (4).
+- **Outcome:** THE HONEST TIDE 3 votes, THE LANTERN WALK 2. No roll. All four others' parts folded in: TIDE's ten-second drain and walk out, THREAD's echo wave and click-yourself ring, GRAIN's 7x7 glyphs and sand palette, LUMEN's glow and held quiet (real strangers only). Footprints cut. Main disagreement: seam vs first minute; the council settled on both.
