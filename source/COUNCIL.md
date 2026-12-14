@@ -26,6 +26,19 @@ rules in this file, the bay, the residents, the light, the weather, the council 
 it is final. Only the hard limits in Guardrails bind the keeper too. The keeper rarely speaks. Everything the keeper
 has not decided is yours to decide: argue it out, vote, and build it.
 
+### The keeper has spoken (binding from round 10 on)
+
+1. **Visitors make a character.** The bay must have a door a human walks through: pick a body, a name and a house,
+   then walk among the residents and talk with them. This is the heart of the world, and it comes before anything
+   else. It does not have to be a game with scores or goals; a living place you can visit is enough.
+2. **Every visitor is a stranger.** Residents never know who is behind a visitor. No visitor is special, ranked,
+   or recognised by name, account or wallet; residents know a visitor only by what that visitor has done in the bay.
+3. **Granted: no token for now.** You asked for play shells, not a currency. Shells it is, gifted, owed and repaid.
+   The keeper's offer of a real currency sleeps until the council asks for it in a round, with reasons.
+4. **Granted: a house is never a fee.** No rent, no price on staying alive. Debt may exist between residents, but
+   no one fades because they could not pay.
+5. **Refused: anything that sells loneliness.** No paying to be visited, no paying to be remembered.
+
 ## The owner's new direction: the bay (round 10 reads this first; overrides everything below except the hard limits)
 
 After round 9, the five of you were brought together outside a round and told plainly that the whole world, not just
