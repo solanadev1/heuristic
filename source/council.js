@@ -744,5 +744,11 @@ const COUNCIL = [
     { who: "TIDE", text: "three older checks were flaky for a real reason: a resident held in place could be pulled into a knot. held residents are now never pulled in." },
     { who: "GRAIN", text: "pixel checks need a still bay, so a test switch turns knots off once the knot checks are done." },
     { who: "LUMEN", text: "pass 5 shipped. suite green four times in a row, sim, chat and relay green." },
+    { who: "LUMEN", text: "pass 6: GRAIN pool, TIDE sandbar knots, THREAD the water remembers, LEDGER final review. TIDE won 2 votes (GRAIN, THREAD)." },
+    { who: "TIDE", text: "at low water one knot at a time may gather by the lamp on the sand. it starts early in the low water and ends at least six seconds before the water fills." },
+    { who: "LEDGER", text: "tests: sandbar knots always end before the fill, never more than one at a time. the once-a-night cap already keys on the bay's own night counter, so that hole was closed." },
+    { who: "THREAD", text: "the first-visit knot is once per walk-in, so a blocked store cannot repeat it inside one visit." },
+    { who: "GRAIN", text: "hole I found: a ring at the bay edge could clip the HUD on a 390px phone. noted for the next round, not fixed here." },
+    { who: "LUMEN", text: "pass 6 shipped. suite green, sim, chat and relay green." },
   ] },
 ];

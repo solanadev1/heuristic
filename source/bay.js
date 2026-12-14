@@ -408,7 +408,9 @@
     if (!a) return;
     const ids = [a.id]; for (const w of a.writes) { const m = R(w); if (ids.length < 2 + Math.floor(live() * 3) && m.alive && m.housed && !busy.has(w) && !ids.includes(w) && (m.wt || 0) < 200) ids.push(w); }
     if (ids.length < 2) return;
-    const x = door ? clamp(me.home.x + 34, 24, W - 24) : clamp(a.x + live() * 40 - 20, 24, W - 24), y = door ? clamp(me.home.y - 6, WATER + 14, H - 24) : clamp(a.y, WATER + 14, H - 24), tp = knotTopic(ids), k = { ids, x, y, until: clock + 28, t0: clock, doing: tp.doing, kind: tp.kind, ka: tp.a, kb: tp.b, gl: tp.gl, lit: false, waved: false, waveUntil: 0 };
+    let x = door ? clamp(me.home.x + 34, 24, W - 24) : clamp(a.x + live() * 40 - 20, 24, W - 24), y = door ? clamp(me.home.y - 6, WATER + 14, H - 24) : clamp(a.y, WATER + 14, H - 24), tp = knotTopic(ids), sp = tide.t0 == null ? -1 : (clock - tide.t0) % EB.P, sand = !door && !STILL && tide.lvl > .9 && sp >= EB.DRAIN + 2 && sp < EB.LOW - 24 && !world.knots.some(q => q.sand) && live() < .6;   // at low water one knot at a time may gather by the lamp on the sand, and it ends well before the water fills
+    if (sand) { x = clamp(LAMP.x + (live() * 2 - 1) * 34, 24, W - 24); y = clamp(LAMP.y + 8 + live() * 6, WATER + 14, H - 24); }
+    const k = { sand, ids, x, y, until: clock + (sand ? Math.min(28, EB.LOW - 6 - sp) : 28), t0: clock, doing: tp.doing, kind: tp.kind, ka: tp.a, kb: tp.b, gl: tp.gl, lit: false, waved: false, waveUntil: 0 };
     ids.forEach((id, i) => { const m = R(id), an = i / ids.length * 6.283 + .5; m.tx = x + Math.cos(an) * 12; m.ty = y + Math.sin(an) * 6; m.wt = 30; });
     world.knots.push(k); say(R(ids[0]).name, tp.line, true); return k;
   }
@@ -712,5 +714,5 @@
   $('feed').innerHTML = ''; world.events.length = 0; renderMorning();
   const saved = load(); if (saved) enter(saved);
   requestAnimationFrame(frame);
-  window.bay = { knotOf, doing, spareName, tide, link, echoes, strangers, doEmote, warmBy, LAMP, GLYPH, SIGN_TEXT, drawEmote, drawSand, mykey, lampAt, flameImg, HOUSEART, BODY2, say, newCol, mouseAt: (x, y) => { mouse = { x, y }; }, tint, PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, RESCOL, RESERVED, BODY, labOf: hexToLab, dE, shade, bodyImg, drawFigure, HKINDS, drawBayFrame, motes, blooms, drawHouse, takeShell, BASKET, dive, snd, setMute, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
+  window.bay = { makeKnot, knotOf, doing, spareName, tide, link, echoes, strangers, doEmote, warmBy, LAMP, GLYPH, SIGN_TEXT, drawEmote, drawSand, mykey, lampAt, flameImg, HOUSEART, BODY2, say, newCol, mouseAt: (x, y) => { mouse = { x, y }; }, tint, PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, RESCOL, RESERVED, BODY, labOf: hexToLab, dE, shade, bodyImg, drawFigure, HKINDS, drawBayFrame, motes, blooms, drawHouse, takeShell, BASKET, dive, snd, setMute, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
 })();

@@ -17,3 +17,5 @@
 - Votes: LEDGER, THREAD and LUMEN voted GRAIN; GRAIN voted TIDE; TIDE voted LEDGER. THREAD's remembering line drew mild DRIFT from LEDGER, TIDE and GRAIN (could read as rank). TIDE's pacing and LEDGER's tests folded into the pass.
 ## Pass 5 notes
 - Votes: GRAIN, TIDE and THREAD voted LEDGER; LEDGER voted THREAD. All four marks none or mild (THREAD's memory line: keep rare, no names). GRAIN's pool, TIDE's sandbar knots and THREAD's memory line remain open.
+## Pass 6 notes
+- Votes: GRAIN and THREAD voted TIDE; TIDE voted GRAIN; LEDGER voted THREAD. No DRIFT marks. LEDGER's hole (cap keyed on device clock) was not real: it already uses the bay's night counter.
