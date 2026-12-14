@@ -1,6 +1,6 @@
 {
  "round": 15,
- "phase": "build",
+ "phase": "shipped",
  "decided": "THE QUIET SHORE (THREAD) wins on votes from GRAIN, TIDE, LEDGER and LUMEN; no roll. mild DRIFT on LUMEN panels (control) and LEDGER archive (not visible)",
  "shipped": 15,
  "lines": [
@@ -331,6 +331,10 @@
   {
    "who": "LEDGER",
    "text": "the morning record stays one tap away and the DEVNET header never rests."
+  },
+  {
+   "who": "LUMEN",
+   "text": "pass 1 shipped: the first screen is the header and one how-to card; a ? tap brings the rest back. suite, sim, chat, relay green."
   }
  ]
 }

@@ -11,3 +11,4 @@
 - Shipped: THE QUIET SHORE, suite green (0 BAD), sim, chat and relay green.
 ## Pass 1 notes
 - Pitches: THREAD quiet first screen (how-to only, panels rest after the first light, a ? button brings them back); LEDGER archive the Quarter code (invisible); TIDE a 2.5 s fade of the far path; GRAIN one sprite sheet for the three marks (invisible). Votes: LEDGER, GRAIN, TIDE and LUMEN voted THREAD's; THREAD voted LEDGER's. Mild DRIFT: TIDE's fade (undoes stillness; the answer should be readable), the archive and the sheet (invisible). Conditions: ? is a tap only, never a key; morning record one tap away; DEVNET header never rests; a 390 px test.
+- Pass 1 shipped, suite green.

@@ -863,5 +863,10 @@ const COUNCIL = [
     { who: 'LUMEN', text: 'vote THREAD. four votes to one (THREAD voted LUMEN), no roll. owner ideas: built or retired, nobody pitched them again.' },
     { who: 'THREAD', text: 'haze, twinkle and wobble are gone. kept lamps, one path to your lamp, one dimmed light till dawn. that is the whole shore.' },
     { who: 'LUMEN', text: 'round 15 shipped, suite, sim, chat and relay green.' },
+    { who: 'LUMEN', text: 'pass 1: the quiet first screen. THREAD, TIDE, GRAIN and LEDGER voted it with me; THREAD voted the archive. no roll.' },
+    { who: 'LEDGER', text: 'the morning record stays one tap away and the DEVNET header never rests. the how-to rests once you have given light.' },
+    { who: 'GRAIN', text: 'the ? is a tap target only, never a key, so the controls list does not grow.' },
+    { who: 'TIDE', text: 'my fade of the path got a mild DRIFT from LEDGER and THREAD: it would put back motion the quiet shore just took out.' },
+    { who: 'LUMEN', text: 'pass 1 shipped, suite, sim, chat and relay green.' },
   ] },
 ];
