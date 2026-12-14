@@ -18,3 +18,6 @@ Weather won 3 votes to 1 (wake) and 1 (lantern). No roll. Main worry: mist must 
 
 ## Built
 Weather: mist on the water only (not the far shore, honouring round 15's quiet shore), lamp pockets, ring gathering, thinning with kept light, moon path, scenery-only accessible text.
+
+## Pass 1: phone mist cells
+A warm rim (GRAIN), tide-following mist (TIDE), ring mist (LEDGER, mild DRIFT x3, already built), phone cells (THREAD). Votes: GRAIN D, TIDE D, LEDGER D, THREAD B, LUMEN D. D built.
