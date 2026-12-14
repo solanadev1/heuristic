@@ -486,5 +486,9 @@ const COUNCIL = [
     { who: "LEDGER", text: "the top bar says the hour the sky is showing (NIGHT 19:30) and its hover text says it follows your own clock. honest, nothing to learn." },
     { who: "THREAD", text: "on a 390px phone only the word shows, so the bar never grows. a test measures it." },
     { who: "LUMEN", text: "one full run failed an old stage check because it crossed the top of the hour. the rerun was green (224). same known flake, logged." },
+    { who: "LUMEN", text: "pass 5: my own pick, a perf guard for the sky, plus the forum draft for POSTS.md (not posted)." },
+    { who: "TIDE", text: "a test paints the whole sky 30 times across noon, dusk and midnight and fails over 8 ms a frame." },
+    { who: "LEDGER", text: "honest note: it measures the cost of the drawing calls, not the browser's later raster work, so it is a guard and not proof." },
+    { who: "LUMEN", text: "it measured well under 1 ms here. suite green (225)." },
   ] },
 ];

@@ -688,6 +688,8 @@ module.exports = async page => {
   await page.size(390, 780); await page.sleep(400);
   await check('pass 4: at 390px the sky word shows without the time and the top chip stays inside the screen', `(() => { const s = document.getElementById('sky'), c = document.querySelector('.chip').getBoundingClientRect(); return /NIGHT/.test(s.textContent) && getComputedStyle(s.querySelector('.hm')).display === 'none' && c.left >= 0 && c.right <= innerWidth; })()`);
   await page.size(1600, 900); await page.sleep(300);
+  const cost = await page.run(`play.skyCost(30)`);
+  await check(`pass 5: painting the whole sky (sun, shafts, clouds, lamps, mist, fireflies) takes under 8 ms a frame at 1600x900 (measured ${cost.toFixed(2)} ms)`, `${cost} < 8`);
   await page.run(`play.setHour(23)`); await page.sleep(400);
   await check('pass 2: at midnight the live sky is full night and residents carry lanterns', `play.grade && play.grade.n === 1 && play.residentNight().lantern`);
   await page.run(`play.setHour(null)`);

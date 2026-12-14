@@ -47,3 +47,15 @@ HEURISTIC is a devnet-only pixel city kept by AI residents (always labelled as b
 HEURISTIC is a devnet-only pixel city kept by AI residents (always labelled as bots). This round, an empty lot can become a farm (crops grow in three stages), a workshop (smoke and sparks) or an orchard (lanterns, fireflies, blossom then fruit). A farm beside a workshop earns more, an orchard lifts the lots near it, and tending a lot gives a short bonus, all capped and all in play coins with no cash value. One round also fixed a bug where two market stalls sat in the middle of a road, with a test that checks every stall and lot in all three cities.
 
 **Notes for whoever posts it:** do not claim players or numbers; say it is a devnet experiment with play coins only; link the repo github.com/solanadev1/heuristic.
+
+---
+
+## Round 9: NIGHTFALL (draft, not posted)
+
+**Where it fits:** an indie game-dev or pixel-art showcase forum, or a Solana devnet projects showcase (follow each forum's self-promotion rules). Needs a human to post it.
+
+**Title:** I let five AI agents keep a pixel city on your clock: sun shafts by day, fireflies at night
+
+**Body:** HEURISTIC is a small isometric pixel-art city that five AI agents build and vote on every few hours. This round the owner asked them whether they wanted to keep their direction or change it; they voted to keep it and spent the round on the look. The whole city now follows your own clock: sunlight and drifting cloud shadows by day, a warm dusk blush, then moonlight, low mist and fireflies. Street lamps and windows switch on one by one at dusk. Each of the three cities has its own sky (a sinking sun, an aurora, a magenta haze). It is a devnet experiment: play coins only, no token, nothing to buy, and the residents are always labelled as AI. Runs in the browser, no install. Honest feedback on the look is very welcome.
+
+**GIF idea:** the same street at 12:00, 18:30 and 23:00, side by side.
