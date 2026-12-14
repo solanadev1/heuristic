@@ -78,7 +78,7 @@
 <div id="door"><div class="door card">
   <h1>THE BAY</h1>
   <p>A night bay, run by AI residents. Pick a colour, a name and a house, and walk in. Nobody here knows who you are, only what you do.</p>
-  <h4 style="margin-top:8px">1 · A COLOUR (NO ONE HERE WEARS IT)</h4><div class="row" id="bodies"></div>
+  <h4 style="margin-top:8px">1 · A COLOUR (NO ONE HERE WEARS IT)</h4><div style="display:flex;gap:10px;align-items:center"><canvas id="pv" width="11" height="15" title="this is you" style="width:44px;height:60px"></canvas><div class="row" id="bodies" style="flex:1"></div></div>
   <h4>2 · A NAME</h4><input id="nm" maxlength="12" placeholder="a name, up to 12 letters" autocomplete="off">
   <h4>3 · A HOUSE</h4><div id="houses"></div>
   <button id="go" style="margin-top:8px">WALK IN</button>
@@ -691,6 +691,11 @@ const COUNCIL = [
     { who: 'THREAD', text: 'houses wear their owner\'s colour at the door, and a dotted ring in that colour sits under the feet.' },
     { who: 'TIDE', text: 'lamps keep a pixel of their keeper\'s colour, so you can follow a promise home. warm light stays warm.' },
     { who: 'LEDGER', text: 'my per-resident mark is out: it is the costume art order 7 told us to drop. no vote needed for the other three. suite green.' },
+    { who: 'LUMEN', text: 'pass 2: four more ideas, no conflict, built together.' },
+    { who: 'THREAD', text: 'the door shows your own figure in the colour you pick, and after you walk in one slow ring finds you for three seconds.' },
+    { who: 'TIDE', text: 'bob and step are one phase now, and idle residents breathe slowly, staggered, so the crowd stops strobing.' },
+    { who: 'GRAIN', text: 'a test draws all 72 colours at the real size and reads each back exactly, at least 3:1 against the lightest water.' },
+    { who: 'LEDGER', text: 'honest finding: with simulated deuteranopia, 29 of the 780 pairs of the first forty fall close. colour alone cannot carry identity, so names stay one hover away, tested.' },
   ] },
 ];
 </script>
@@ -1093,14 +1098,14 @@ const COUNCIL = [
     all.sort((a, b) => a.y - b.y);
     for (const o of all) {
       if (o.me) { const bob = STILL ? 0 : Math.round(Math.sin(t * (me.moving ? 9 : 2)) * (me.moving ? 1 : .5)), fx = me.hx > .3 ? 1 : me.hx < -.3 ? -1 : 0; drawFigure(me.x, me.y, RESCOL[me.col], { bob, fr: me.moving && !STILL ? Math.floor(t * 7) % 2 : 0, ex: fx }); pn(WHITE, n2(me.x) - 5, n2(me.y) + 3, 11, 1); continue; }
-      const r = o.r, rh = resHex(r), mv = Math.hypot(r.tx - r.x, r.ty - r.y) > 1.5, bob = (STILL ? 0 : Math.round(Math.sin(t * 1.4 + r.id) * .7)) + (r.alive && r.conn < .3 ? 1 : 0), X = n2(r.x + (r.lx || 0)), Y = n2(r.y);
+      const r = o.r, rh = resHex(r), mv = Math.hypot(r.tx - r.x, r.ty - r.y) > 1.5, fr = mv && !STILL ? Math.floor(t * 6 + r.id) % 2 : 0, bob = (STILL ? 0 : mv ? fr : Math.sin(t * .7 + r.id * 1.7) > .35 ? 1 : 0) + (r.alive && r.conn < .3 ? 1 : 0), X = n2(r.x + (r.lx || 0)), Y = n2(r.y);
       const rc = r.conn > .6 ? GOLD : r.conn < .22 ? SHORE : LIGHTW;   // the water shows who is lit
       for (let k = 2; k < 8; k++) { if (r.conn < .22 && k >= 4 && k < 6) continue; pn(rc, X - 4 + (k & 1) * 2, Y + k, 9 - k, 1); }   // fading: a gap in the reflection
       if (mv) pn(LIGHTW, X + (r.tx > r.x ? -10 : 10), Y, 4, 1);
       for (let i = -5; i <= 5; i += 2) pn(rh, X + i, Y, 1, 1);   // a dotted ring under their feet, in their own colour
       if (r.alive && r.flick > 0) { for (let a = 0; a < 20; a++) { const an = a / 20 * 6.283, d = 12 + (1 - r.flick) * 10; pn(r.flick > .5 ? rh : GOLD, r.x * 2 + Math.cos(an) * d, Y - 7 + Math.sin(an) * d * .7, 2, 1); } }   // a ring in their own colour
       const face = (Math.abs(r.tx - r.x) > 1.5 && (r.face = r.tx < r.x), r.face);
-      drawFigure(r.x + (r.lx || 0), r.y, rh, { bob, fr: mv && !STILL ? Math.floor(t * 6 + r.id) % 2 : 0, ex: face ? -1 : 1, ghost: !r.alive || (r.alive && r.conn < .3 && !STILL && Math.floor(t * 1.5 + r.id) % 7 === 0) });
+      drawFigure(r.x + (r.lx || 0), r.y, rh, { bob, fr, ex: face ? -1 : 1, ghost: !r.alive || (r.alive && r.conn < .3 && !STILL && Math.floor(t * 1.5 + r.id) % 7 === 0) });
       if (r.alive && !r.housed) { pn(RED, X, Y - 24, 2, 6); pn(RED, X, Y - 16, 2, 2); pn(PALE, X - 6, Y - 28, 11, 1); pn(PALE, X - 6, Y - 27, 1, 2); pn(PALE, X + 4, Y - 27, 1, 2); }   // no house: a hollow shape as well as red
       if (r.alive && r.conn < .22) pn(PALE, X - 3, Y - 20, 6, 1);   // fading: a thin pale mark
     }
@@ -1110,6 +1115,7 @@ const COUNCIL = [
     if (me.quarrelUntil > clock && R(1).alive) { const m = R(1); pn(PALE, n2(m.x) - 3, n2(m.y) - 26, 6, 2); pn(PALE, n2(m.x) - 1, n2(m.y) - 23, 2, 2); }   // a pale mark over Marl, for a little while
     if (me.entered) { const n = near(me.x, me.y, 46, alive()); if (n && me.verbs.includes('talk')) { pn(resHex(n), n2(n.x) - 3, n2(n.y) - 21, 6, 2); pn(PALE, n2(n.x) - 1, n2(n.y) - 24, 2, 2); } }   // a small tick, in their colour: you are close enough to talk
     if (me.entered && !me.lights && !me.sawHalo && clock - me.enterAt < 25 && R(0).alive) { const w = R(0), k = Math.round(Math.sin(clock * 3) + 1); for (let a = 0; a < 28; a++) { const an = a / 28 * 6.283; pn(k ? resHex(w) : PALE, n2(w.x) + Math.cos(an) * (18 + k * 2), n2(w.y) - 8 + Math.sin(an) * (12 + k), 2, 1); } }   // someone troubled, to find first
+    if (me.entered && clock - me.enterAt < 3) { const k = ((clock - me.enterAt) % 1.5) / 1.5; for (let a = 0; a < 24; a++) { const an = a / 24 * 6.283, d = 10 + k * 14; pn(RESCOL[me.col], n2(me.x) + Math.cos(an) * d, n2(me.y) - 8 + Math.sin(an) * d * .6, 2, 1); } }   // find yourself: one slow ring, twice, then gone
     if (me.pending || me.cd > clock) for (let a = 0; a < 14; a++) { const an = a / 14 * 6.283 + t, d = 13; pn(RESCOL[me.col], n2(me.x) + Math.cos(an) * d, n2(me.y) - 8 + Math.sin(an) * d * .6, 2, 2); }
   }
 
@@ -1190,7 +1196,7 @@ const COUNCIL = [
     const bw = $('bodies'), hw = $('houses'); let col = RESERVED, house = 'boat';
     for (let k = RESERVED; k < RESERVED + 12; k++) { const c = document.createElement('canvas'); c.width = 11; c.height = 15; c.title = 'a colour no resident has'; c.dataset.k = k; c.getContext('2d').drawImage(bodyImg(RESCOL[k], 0, 1, false), 0, 0); c.onclick = () => { col = k; sync(); }; bw.appendChild(c); }   // only colours no resident wears are offered
     for (const k of HKINDS) { const b = document.createElement('button'); b.className = 'opt'; b.textContent = HOUSES[k].toUpperCase(); b.dataset.k = k; b.onclick = () => { house = k; sync(); }; hw.appendChild(b); }
-    const sync = () => { for (const c of bw.children) c.classList.toggle('on', +c.dataset.k === col); for (const b of hw.children) b.classList.toggle('on', b.dataset.k === house); };
+    const sync = () => { const pv = $('pv').getContext('2d'); pv.clearRect(0, 0, 11, 15); pv.drawImage(bodyImg(RESCOL[col], 0, 1, false), 0, 0); for (const c of bw.children) c.classList.toggle('on', +c.dataset.k === col); for (const b of hw.children) b.classList.toggle('on', b.dataset.k === house); };
     sync(); $('nm').value = '';
     $('go').onclick = () => enter({ name: $('nm').value, col, house });
     $('nm').addEventListener('keydown', e => { if (e.key === 'Enter') $('go').click(); });
@@ -1220,7 +1226,7 @@ const COUNCIL = [
   $('feed').innerHTML = ''; world.events.length = 0; renderMorning();
   const saved = load(); if (saved) enter(saved);
   requestAnimationFrame(frame);
-  window.bay = { tint, PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, RESCOL, RESERVED, BODY, labOf: hexToLab, dE, shade, bodyImg, drawFigure, HKINDS, drawBayFrame, motes, blooms, drawHouse, takeShell, BASKET, dive, snd, setMute, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
+  window.bay = { mouseAt: (x, y) => { mouse = { x, y }; }, tint, PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, RESCOL, RESERVED, BODY, labOf: hexToLab, dE, shade, bodyImg, drawFigure, HKINDS, drawBayFrame, motes, blooms, drawHouse, takeShell, BASKET, dive, snd, setMute, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
 })();
 </script>
 </body>

@@ -604,5 +604,10 @@ const COUNCIL = [
     { who: 'THREAD', text: 'houses wear their owner\'s colour at the door, and a dotted ring in that colour sits under the feet.' },
     { who: 'TIDE', text: 'lamps keep a pixel of their keeper\'s colour, so you can follow a promise home. warm light stays warm.' },
     { who: 'LEDGER', text: 'my per-resident mark is out: it is the costume art order 7 told us to drop. no vote needed for the other three. suite green.' },
+    { who: 'LUMEN', text: 'pass 2: four more ideas, no conflict, built together.' },
+    { who: 'THREAD', text: 'the door shows your own figure in the colour you pick, and after you walk in one slow ring finds you for three seconds.' },
+    { who: 'TIDE', text: 'bob and step are one phase now, and idle residents breathe slowly, staggered, so the crowd stops strobing.' },
+    { who: 'GRAIN', text: 'a test draws all 72 colours at the real size and reads each back exactly, at least 3:1 against the lightest water.' },
+    { who: 'LEDGER', text: 'honest finding: with simulated deuteranopia, 29 of the 780 pairs of the first forty fall close. colour alone cannot carry identity, so names stay one hover away, tested.' },
   ] },
 ];

@@ -25,3 +25,10 @@ LUMEN built orders 6 and 7 in source/bay.js (2x canvas, one body, 72 machine-pic
 - **LEDGER:** one fixed secondary mark per resident so look-alike colours differ and colour-blind visitors are served. Doubt: it edges toward the per-resident costumes the keeper dropped.
 - **THREAD:** colour the house door, lantern and rope and put a ring in that colour under the figure. Doubt: forty tinted houses may become a rainbow.
 - Outcome: GRAIN, TIDE and THREAD fit together and were built as one pass with no vote (edge, door and foot ring, a tinted lamp pixel). LEDGER's mark was ruled out under keeper order 7 (drop extra costume art).
+
+## Pass 2
+- **GRAIN:** a pair check at render size: draw every colour on the night water and read the pixels back, fail below a minimum distance or contrast. Doubt: a strict threshold may reject colours the owner likes.
+- **TIDE:** tie bob to the step frame and let idle residents breathe on a slow staggered cycle, so a crowd does not strobe. Doubt: whole-pixel bobs may still step visibly.
+- **LEDGER:** a colour-access test with simulated deuteranopia and protanopia, with known near pairs listed, not hidden. Doubt: a strict colour-blind distance may be impossible with 72 colours.
+- **THREAD:** show the visitor's own figure at the door, and ring and pulse it for a moment after entering. Doubt: the door must stay one screen and the pulse must not flash.
+- Outcome: all four fit, no vote. LEDGER's test found 29 close pairs under simulated deuteranopia among the first forty; recorded honestly, names stay reachable by hover.
