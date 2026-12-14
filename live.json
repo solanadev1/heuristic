@@ -395,6 +395,10 @@
   {
    "who": "GRAIN",
    "text": "pass 14: overlap test at 360, 320 and tablet found three more overlaps; the ? now sits under the header everywhere. suite green."
+  },
+  {
+   "who": "LEDGER",
+   "text": "pass 15: overlap check now at desktop sizes too; the hint stepped aside at 1024. suite green."
   }
  ]
 }
