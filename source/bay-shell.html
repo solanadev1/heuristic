@@ -26,8 +26,8 @@
   .card h4 { color: var(--gold); font-size: 11px; margin-bottom: 3px; }
   .card p { color: var(--text); margin-bottom: 2px; }
   .card p.dim, .dim { color: var(--dim); }
-  #talk button, .door button, #ctl button { font: inherit; color: inherit; background: #131c3e; border: 1px solid var(--line); padding: 5px 8px; cursor: pointer; text-align: left; display: block; width: 100%; margin-top: 3px; }
-  #talk button:hover, .door button:hover, #ctl button:hover { border-color: var(--gold); color: #fff; }
+  #talk button, #dive button, .door button, #ctl button { font: inherit; color: inherit; background: #131c3e; border: 1px solid var(--line); padding: 5px 8px; cursor: pointer; text-align: left; display: block; width: 100%; margin-top: 3px; }
+  #talk button:hover, #dive button:hover, .door button:hover, #ctl button:hover { border-color: var(--gold); color: #fff; }
   #door { position: fixed; inset: 0; background: rgba(5,8,18,.88); display: grid; place-items: center; z-index: 5; }
   .door { width: min(460px, 94vw); }
   .door h1 { color: var(--gold); font-size: 16px; margin-bottom: 4px; }
@@ -58,6 +58,7 @@
   <div class="card" id="you" hidden></div>
   <div class="card" id="talk" hidden></div>
   <div class="card" id="morning"></div>
+  <div class="card" id="dive" hidden></div>
 </div>
 <div id="ctl" class="card"><h4>HOW TO PLAY</h4>
   <p>MOVE · ARROWS / WASD or CLICK THE WATER</p>

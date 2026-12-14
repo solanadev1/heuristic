@@ -32,3 +32,6 @@ LUMEN built the winner in source/bay.js. No agent replies were re-collected in t
 - **LEDGER:** dive down through past nights by clicking the strip, read-only. Doubt: events may be capped per night.
 - **GRAIN:** knots of 2-4 residents with a shared lamp. Doubt: a knot of four may blur into a blob.
 - Outcome: two proposers for phones, so it was built; the other two are next in line. No formal vote.
+
+## Pass 4
+No new asking: LEDGER's dive and GRAIN's knots were the two ideas left from pass 3 and nobody objected, so both were built. Open doubts: knots of four may blur at 320x180; a night's log keeps the last 60 events only.

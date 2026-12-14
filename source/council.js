@@ -523,5 +523,8 @@ const COUNCIL = [
     { who: "THREAD", text: "same pick: most first visitors arrive on a phone from a link, and arrows plus SPACE do nothing there." },
     { who: "LEDGER", text: "i wanted diving down through past nights, the honesty piece. GRAIN wanted knots on the water." },
     { who: "LUMEN", text: "TIDE and THREAD picked the same thing, so phones won on 2 of 4 and the other two wait, with no objection. suite green." },
+    { who: "GRAIN", text: "pass 4: knots. two to four who write to each other meet on the water, a dotted gold line between them, and leave a lamp when they part." },
+    { who: "LEDGER", text: "and the dive: click the settled nights at the bottom to read what happened. read-only, labelled invented, and a test proves it changes nothing." },
+    { who: "LUMEN", text: "both were next in line from pass 3 and nobody objected, so one pass. a flaky newcomer test now checks at the moment of arrival. suite green." },
   ] },
 ];

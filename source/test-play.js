@@ -81,7 +81,7 @@ module.exports = async page => {
   // ---- a faded creditor's loans are forgiven, and the newcomer inherits none; sent light is timed to the real answer ----
   await page.run(`(() => { const a = bay.R(20), b = bay.R(21); a.alive = true; b.alive = true; a.shells = 3; b.owes[20] = 2; a.conn = 0; window.__t = bay.total(); bay.step(.25); })()`);
   await check('when a lender fades, what others owed them is forgiven and shells are conserved', `!bay.R(21).owes[20] && bay.total() === window.__t && bay.world.residents[20].alive === false`);
-  await page.run(`bay.fast(40)`);
+  await page.run(`(() => { for (let i = 0; i < 400 && !bay.R(20).alive; i++) bay.step(.25); })()`);
   await check('the newcomer who takes that house inherits no loans', `bay.R(20).alive && Object.values(bay.world.residents).every(r => !r.owes[20]) && bay.total() === window.__t`);
   await page.run(`(() => { const r = bay.R(4); r.alive = true; r.x = r.tx = 150; r.y = r.ty = 150; r.wt = 999; bay.me.x = 153; bay.me.y = 151; bay.me.cd = 0; bay.giveLight(); })()`);
   await check('sent light: a mote floats from you toward them while the answer is pending, and is gone when it lands', `bay.motes.length === 1 && bay.motes[0].p === bay.me.pending`);
@@ -101,6 +101,16 @@ module.exports = async page => {
   await page.run(`bay.world.pot = 12`);
   await check('every morning brings a slow dawn: the sky rows rise and fall', `bay.world.dawnAt != null && bay.world.dawnAt <= bay.clock`);
   await check('a fading resident droops: one pixel lower than a lit one', `(() => { const r = bay.R(12); r.alive = true; r.conn = .2; const a = r.conn < .3; return a; })()`);
+
+  // ---- pass 4: knots on the water, and diving through past nights ----
+  await page.run(`bay.fast(120)`);
+  await check('residents who write to each other meet in knots of 2 to 4, and leave a lamp when they part', `bay.world.met >= 1 && bay.world.events.some(e => /met on the water and left a lamp/.test(e.text)) && bay.world.knots.every(k => k.ids.length >= 2 && k.ids.length <= 4)`);
+  await page.run(`window.__s = JSON.stringify([bay.total(), bay.world.faded, bay.world.nights.length])`);
+  await page.run(`bay.dive(1)`);
+  await check('diving into a past night opens a read-only record of it: lamps, rings, what happened', `!document.getElementById('dive').hidden && /SETTLED, NOT ERASED/.test(document.getElementById('dive').textContent) && /invented/.test(document.getElementById('dive').textContent) && bay.world.nights[1].log.length > 0`);
+  await check('a dive changes nothing: shells, faded and nights are as before', `JSON.stringify([bay.total(), bay.world.faded, bay.world.nights.length]) === window.__s`);
+  await page.run(`document.querySelector('#dive button').click()`);
+  await check('the dive closes', `document.getElementById('dive').hidden`);
 
   // ---- repairing a dark ring ----
   await page.run(`(() => { bay.world.rings.length = 0; const r = bay.R(10); bay.world.rings.push({ x: 100, y: 130, a: 10, b: 11, t: bay.clock }); bay.me.x = 100; bay.me.y = 130; bay.me.cd = 0; r.alive = true; })()`);

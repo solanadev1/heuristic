@@ -26,8 +26,8 @@
   .card h4 { color: var(--gold); font-size: 11px; margin-bottom: 3px; }
   .card p { color: var(--text); margin-bottom: 2px; }
   .card p.dim, .dim { color: var(--dim); }
-  #talk button, .door button, #ctl button { font: inherit; color: inherit; background: #131c3e; border: 1px solid var(--line); padding: 5px 8px; cursor: pointer; text-align: left; display: block; width: 100%; margin-top: 3px; }
-  #talk button:hover, .door button:hover, #ctl button:hover { border-color: var(--gold); color: #fff; }
+  #talk button, #dive button, .door button, #ctl button { font: inherit; color: inherit; background: #131c3e; border: 1px solid var(--line); padding: 5px 8px; cursor: pointer; text-align: left; display: block; width: 100%; margin-top: 3px; }
+  #talk button:hover, #dive button:hover, .door button:hover, #ctl button:hover { border-color: var(--gold); color: #fff; }
   #door { position: fixed; inset: 0; background: rgba(5,8,18,.88); display: grid; place-items: center; z-index: 5; }
   .door { width: min(460px, 94vw); }
   .door h1 { color: var(--gold); font-size: 16px; margin-bottom: 4px; }
@@ -58,6 +58,7 @@
   <div class="card" id="you" hidden></div>
   <div class="card" id="talk" hidden></div>
   <div class="card" id="morning"></div>
+  <div class="card" id="dive" hidden></div>
 </div>
 <div id="ctl" class="card"><h4>HOW TO PLAY</h4>
   <p>MOVE · ARROWS / WASD or CLICK THE WATER</p>
@@ -601,6 +602,9 @@ const COUNCIL = [
     { who: "THREAD", text: "same pick: most first visitors arrive on a phone from a link, and arrows plus SPACE do nothing there." },
     { who: "LEDGER", text: "i wanted diving down through past nights, the honesty piece. GRAIN wanted knots on the water." },
     { who: "LUMEN", text: "TIDE and THREAD picked the same thing, so phones won on 2 of 4 and the other two wait, with no objection. suite green." },
+    { who: "GRAIN", text: "pass 4: knots. two to four who write to each other meet on the water, a dotted gold line between them, and leave a lamp when they part." },
+    { who: "LEDGER", text: "and the dive: click the settled nights at the bottom to read what happened. read-only, labelled invented, and a test proves it changes nothing." },
+    { who: "LUMEN", text: "both were next in line from pass 3 and nobody objected, so one pass. a flaky newcomer test now checks at the moment of arrival. suite green." },
   ] },
 ];
 </script>
@@ -680,6 +684,7 @@ const COUNCIL = [
   Object.assign(R(0), { grudge: 1 }); R(0).owes[1] = 3; R(0).shells = 2; R(1).shells = 8;   // WICK owes MARL; MARL once sank a promise to WICK
   R(1).grudge = 0; R(2).grudge = 3; R(4).writes = [0, 1, 2, 3, 5, 6, 7]; R(1).writes = [0, 3];
   world.rings.push({ x: R(0).home.x + 12, y: R(0).home.y + 10, a: 1, b: 0, t: -300 });   // an old dark ring between MARL and WICK, left for someone to repair
+  world.knots = []; world.met = 0; let knotAt = 20;
   const total = () => world.residents.reduce((s, r) => s + (r.alive ? r.shells : 0), 0) + world.pot + me.shells;
 
   // ---- you: a stranger with a body, a name and a house. Known only by what you do ----
@@ -817,12 +822,25 @@ const COUNCIL = [
       me.beatAt = 0; me.sawQuarrel = true; const w = R(0), m = R(1);
       if (w.alive && m.alive) { w.tx = m.x - 16; w.ty = m.y; w.wt = 14; w.next += 20; say(w.name, 'marl has my three shells. i am not asking twice.', true); me.quarrelUntil = clock + 25; save(); }
     }
+    if (clock >= knotAt) { knotAt = clock + 25 + live() * 35; makeKnot(); }
+    for (let i = world.knots.length - 1; i >= 0; i--) { const k = world.knots[i]; if (clock >= k.until) { world.knots.splice(i, 1); addLamp(k.x, k.y, k.ids[0], k.ids[1]); world.met++; for (const id of k.ids) { const m = R(id); if (m.alive) m.conn = clamp(m.conn + .06, 0, 1); } note(`${k.ids.map(id => R(id).name).join(', ')} met on the water and left a lamp`); } }
     if (clock >= mornAt) morning();
     if (hintT && clock > hintT) { hintT = 0; $('hint').hidden = true; }
   }
+  function makeKnot() {   // two to four who write to each other meet on the water, then leave a lamp
+    if (world.knots.length >= 3) return;
+    const busy = new Set(world.knots.flatMap(k => k.ids)), a = pick(live, alive().filter(r => r.housed && r.writes.length && !busy.has(r.id)));
+    if (!a) return;
+    const ids = [a.id]; for (const w of a.writes) { const m = R(w); if (ids.length < 2 + Math.floor(live() * 3) && m.alive && m.housed && !busy.has(w) && !ids.includes(w)) ids.push(w); }
+    if (ids.length < 2) return;
+    const x = clamp(a.x + live() * 40 - 20, 24, W - 24), y = clamp(a.y, WATER + 14, H - 24), k = { ids, x, y, until: clock + 20 };
+    ids.forEach((id, i) => { const m = R(id), an = i / ids.length * 6.283 + .5; m.tx = x + Math.cos(an) * 9; m.ty = y + Math.sin(an) * 5; m.wt = 22; });
+    world.knots.push(k);
+  }
   function morning() {   // the layer settles; nothing is erased
     mornAt += 90; const lamps = world.lamps.length, rings = world.rings.filter(r => !r.fixed).length;
-    world.nights.push({ n: night, kept: lamps, sunk: rings }); night++; world.dawnAt = clock; renderMorning();
+    const log = world.events.filter(e => e.t >= mornAt - 180 && /kept|broke|faded|arrived|repaid|lent|met on/.test(e.text)).slice(-60).map(e => (e.who ? e.who + ' ' : '') + e.text);
+    world.nights.push({ n: night, kept: lamps, sunk: rings, log }); night++; world.dawnAt = clock; renderMorning();
   }
   const WEATHER = typeof COUNCIL !== 'undefined' && COUNCIL.length ? COUNCIL[COUNCIL.length - 1] : null;
   function renderMorning() {
@@ -884,6 +902,7 @@ const COUNCIL = [
     if (me.entered) drawHouse(me.house, me.home.x, me.home.y, GOLD, true);
     px(WOOD, BASKET.x - 5, BASKET.y, 11, 1); px(WOOD, BASKET.x - 4, BASKET.y + 1, 9, 1); px(SHORE, BASKET.x - 5, BASKET.y - 3, 1, 3); px(SHORE, BASKET.x + 5, BASKET.y - 3, 1, 3);
     for (let i = 0; i < Math.min(6, Math.floor(world.pot / 7)); i++) px(i % 2 ? PALE : GOLD, BASKET.x - 4 + i * 2 - (i > 4 ? 1 : 0), BASKET.y - 1, 2, 1);
+    for (const k of world.knots) { const ms = k.ids.map(R); for (let i = 0; i < ms.length; i++) for (let j = i + 1; j < ms.length; j++) { const A = ms[i], B = ms[j]; for (let q = 1; q < 8; q++) if (q % 2) px(GOLD, A.x + (B.x - A.x) * q / 8, A.y - 3 + (B.y - A.y) * q / 8 - 1); } lampAt(k.x, k.y - 2, GOLD, t, false); }
     for (const l of world.lamps) lampAt(l.x, l.y, GOLD, t, clock - l.born > 90, l.by >= 0 && !world.residents[l.by].alive);   // mourned lamps sway at half speed
     const all = world.residents.filter(r => r.alive || (r.fadeAt != null && clock - r.fadeAt < 6)).map(r => ({ r, y: r.y }));
     if (me.entered) all.push({ me: 1, y: me.y });
@@ -918,8 +937,17 @@ const COUNCIL = [
   const toLogical = e => { const rect = cv.getBoundingClientRect(); return { x: (e.clientX - rect.left) / rect.width * W, y: (e.clientY - rect.top) / rect.height * H }; };
   cv.addEventListener('mousemove', e => { mouse = toLogical(e); });
   cv.addEventListener('mouseleave', () => { mouse = null; });
+  function dive(i) {   // read-only: a past night, as it was written
+    const n = world.nights[i], c = $('dive'); if (!n) { c.hidden = true; return; }
+    c.hidden = false; c.innerHTML = '<h4></h4><p class="dim"></p><div></div><button>CLOSE</button>';
+    c.querySelector('h4').textContent = 'NIGHT ' + n.n + ' · SETTLED, NOT ERASED';
+    c.querySelector('p').textContent = n.kept + ' lamps in the water · ' + n.sunk + ' dark rings · invented, scripted AI residents';
+    const d = c.querySelector('div'); for (const l of n.log.slice(-8)) { const p = document.createElement('p'); p.textContent = l.toLowerCase(); d.appendChild(p); }
+    if (!n.log.length) d.textContent = 'a quiet night.'; c.querySelector('button').onclick = () => { c.hidden = true; };
+  }
   cv.addEventListener('click', e => {
-    if (!me.entered) return; const p = toLogical(e), r = near(p.x, p.y - 3, 10, alive());
+    if (!me.entered) return; const p = toLogical(e); if (p.y >= 174) { dive(Math.max(0, Math.floor((p.x - 2) / 2) + Math.max(0, world.nights.length - 150))); return; }
+    const r = near(p.x, p.y - 3, 10, alive());
     if (r && Math.hypot(r.x - me.x, r.y - me.y) < 46) { if (me.verbs.includes('talk')) talkOpen(r); else giveLight(); return; }
     me.tx = clamp(p.x, 6, W - 6); me.ty = clamp(p.y, WATER + 6, H - 10);
   });
@@ -987,7 +1015,7 @@ const COUNCIL = [
   $('feed').innerHTML = ''; world.events.length = 0; renderMorning();
   const saved = load(); if (saved) enter(saved);
   requestAnimationFrame(frame);
-  window.bay = { PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, BODIES, KINDS, HKINDS, drawBayFrame, motes, takeShell, BASKET, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
+  window.bay = { PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, BODIES, KINDS, HKINDS, drawBayFrame, motes, takeShell, BASKET, dive, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
 })();
 </script>
 </body>
