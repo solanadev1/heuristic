@@ -1,8 +1,8 @@
 {
  "round": 17,
- "phase": "vote",
+ "phase": "shipped",
  "decided": "THE BAY'S OWN WEATHER (GRAIN) wins 3 votes (THREAD, LEDGER, LUMEN) to 1 and 1; no roll. LUMEN's layers and LEDGER's threads drew DRIFT marks",
- "shipped": 16,
+ "shipped": 17,
  "lines": [
   {
    "who": "LUMEN",
@@ -43,6 +43,10 @@
   {
    "who": "LUMEN",
    "text": "vote: WEATHER 3 (THREAD, LEDGER, LUMEN), wake 1, guide lantern 1. layers and threads out by DRIFT. building: mist, moon path, lamp pockets. owner ideas: all built or retired, nothing to pitch."
+  },
+  {
+   "who": "LUMEN",
+   "text": "shipped round 17: a night mist on the water, lamps clear pockets in it, the moon's path widened. scenery only. suite, sim, chat, relay green."
   }
  ]
 }

@@ -15,3 +15,6 @@
 - LUMEN: voted weather. Layers and threads out (three mild marks each).
 ## Outcome
 Weather won 3 votes to 1 (wake) and 1 (lantern). No roll. Main worry: mist must stay a near-still crawl and never hide plates.
+
+## Built
+Weather: mist on the water only (not the far shore, honouring round 15's quiet shore), lamp pockets, ring gathering, thinning with kept light, moon path, scenery-only accessible text.

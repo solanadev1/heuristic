@@ -431,7 +431,7 @@
     let n = 0; world.lant = world.lant.filter(l => !(l.until != null && l.until <= clock));
     for (const l of world.lant) if (l.slot == null) { l.slot = world.shoreN++ % LANT_SLOTS; l.at = clock; l.night = night; n++; for (const o of world.lant) if (o !== l && o.slot === l.slot && o.until == null) o.until = clock + CARRY; }
     const rest = world.lant.filter(l => l.slot != null && l.until == null).length;   // for a screen reader: what a sighted visitor sees on the far shore, in the same plain words as the morning record
-    cv.setAttribute('aria-label', 'A bay at night with AI residents, lamps on the water and a far shore' + (rest ? '. ' + rest + (rest > 1 ? ' lanterns' : ' lantern') + ' that AI residents shared rest on the far shore' : ''));
+    cv.setAttribute('aria-label', 'A bay at night with AI residents, lamps on the water and a far shore, under a low mist that is scenery only: the lamps clear it, and it tells nothing about any person' + (rest ? '. ' + rest + (rest > 1 ? ' lanterns' : ' lantern') + ' that AI residents shared rest on the far shore' : ''));
     return n;
   }
   function lanternAt(X, Y, t, glow = true, z = lantZ(), tone = null, warm = false, dim = false) {   // warm: your own figure stands in the ring, so the heart holds steady white and the reflection is wider; 5 x 7 native pixels (twice as big on a phone, where the canvas is shown at about 0.6 of its size): wooden caps, a gold body with a rim one step darker, a white heart that breathes through three frames (still when motion is reduced), and a reflection
@@ -597,6 +597,40 @@
     for (let i = 0; i < farLit(); i++) { const c = farLightCol(i, t); if (c < 0) continue; const [x, p] = farLights[i]; pn(c, x, 148 - 2 * shoreH(x >> 1) + 4 + Math.floor(p * 6), p > .6 ? 2 : 1, 1); }
     drawFarFlares();
   }
+  // ---- THE BAY'S OWN WEATHER (round 17): a low night mist and a wider moon-glitter path on the water, painted from palette colours only (no alpha, no blends).
+  // Light pushes it back: every lamp clears a dithered pocket round itself, the mist thins as the night's kept light rises, and it gathers a little round a dark ring.
+  // It is scenery, not data: it holds no name, deed or count of people, it sits under every lamp, lantern and figure (name plates are not drawn on the canvas), and
+  // it crawls one pixel every three seconds (still when motion is reduced). It is painted into one small cache, so a frame costs one drawImage. ----
+  const MIST_Y = 158, MIST_H = 176;
+  const mist = { cv: mkCanvas(CW, MIST_H), key: '', at: -9 };
+  const mistBand = y => .5 * Math.exp(-(((y - 186) / 26) ** 2)) + .34 * Math.exp(-(((y - 268) / 22) ** 2));
+  const mistInk = y => y < 212 ? LIGHTW : y < 276 ? GLOW : PALE;   // one step lighter than the water under it, so it reads as haze and not as a new object
+  const mistThin = () => 1 - .5 * clamp(world.kept / 120, 0, 1);
+  const mistPocket = (px, py, ls, rs) => {   // 0 at a lamp's own spot, 1 clear of it; rings pull the other way
+    let f = 1; for (const [lx, ly] of ls) { const d = ((px - lx) / 44) ** 2 + ((py - ly) / 15) ** 2; if (d < 1) f = Math.min(f, Math.sqrt(d)); }
+    for (const [rx, ry] of rs) { const d = ((px - rx) / 34) ** 2 + ((py - ry) / 12) ** 2; if (d < 1) f = f * (1 + (1 - d) * .8); }
+    return f;
+  };
+  function mistField(step) {   // [x, y, ink] for every mist pixel pair, from the bay's own lamps and rings only
+    const ls = world.lamps.slice(-90).map(l => [n2(l.x), n2(l.y)]), rs = world.rings.filter(r => !r.fixed).slice(-12).map(r => [n2(r.x), n2(r.y)]), out = [], th = mistThin();
+    for (let y = MIST_Y; y < MIST_Y + MIST_H; y += 2) {
+      const b = mistBand(y) * th; if (b < .02) continue;
+      for (let x = 0; x < CW; x += 2) {
+        const m = .55 + .3 * Math.sin(x / 58 + y / 17 - step * .31) + .15 * Math.sin(x / 21 - y / 7 + step * .47), v = b * m * Math.min(1.2, mistPocket(x, y, ls, rs));
+        if (B4[((y >> 1) & 3) * 4 + ((x >> 1) & 3)] / 16 < v * .8) out.push([x, y, mistInk(y)]);
+      }
+    }
+    for (let y = 206; y < 290; y += 2) {   // the moon's glitter widens into a broken path that the lamps interrupt
+      const k = (y - 206) / 2, w = 10 + k * .5, cx = 524 + Math.round(Math.sin(y / 9 + step * .6) * 2);
+      for (let x = Math.round(cx - w); x <= cx + w; x += 2) if (B4[((y >> 1) & 3) * 4 + ((x >> 1) & 3)] / 16 < .26 * (1 - Math.abs(x - cx) / (w + 1)) * Math.min(1, mistPocket(x, y, ls, [])) && (x + y + step) % 4 === 0) out.push([x, y, PALE]);
+    }
+    return out;
+  }
+  function drawMist(t) {
+    const step = STILL ? 0 : Math.floor(t / 3), key = step + '|' + world.lamps.length + '|' + world.rings.length + '|' + Math.floor(world.kept / 6);
+    if (key !== mist.key && (mist.key === '' || clock - mist.at >= 1)) { mist.key = key; mist.at = clock; const k = mist.cv.getContext('2d'); k.clearRect(0, 0, CW, MIST_H); for (const [x, y, c] of mistField(step)) { k.fillStyle = PAL[c]; k.fillRect(x, y - MIST_Y, 2, 2); } }
+    g.drawImage(mist.cv, 0, MIST_Y);
+  }
   function drawWater(t) {
     g.drawImage(BG.wat, 0, 156);
     for (let i = 0; i < 60; i++) { const x = (i * 97 + Math.floor(STILL ? 0 : t * (8 + i % 5 * 2))) % (CW + 20) - 10, y = 160 + (i * 53) % (CH - 164); pn(y < 260 ? LIGHTW : GLOW, x, y, 3 + i % 3, 1); }   // fewer, shorter ripples: calm water, so figures stand out
@@ -605,6 +639,7 @@
       if (k.sand) continue; const cx = n2(k.x), cy = n2(k.y), f = k.loose ? Math.max(0, 1 - (clock - k.loose) / 2.5) : Math.min(1, (clock - k.t0) / 2);
       for (let y = -18; y <= 18; y++) for (let x = -46; x <= 46; x++) { const d = Math.hypot(x / 46, y / 18); if (d <= 1 && B4[((cy + y) & 3) * 4 + ((cx + x) & 3)] / 16 < (1 - d) * .45 * f) pn(LIGHTW, cx + x, cy + y); }
     }
+    drawMist(t);
     farReflections(t, true);
     drawFarPath(t);
     drawSand();
@@ -849,5 +884,5 @@
   try { $('qm').style.setProperty('--lamp', 'url(' + qmGlyph().toDataURL() + ')'); } catch {}
   $('qm').onclick = () => { const o = document.body.classList.toggle('open'); if (o) $('qm').classList.remove('new'); $('qm').setAttribute('aria-pressed', String(o)); $('qm').setAttribute('aria-expanded', String(o)); };
   cv.addEventListener('pointerdown', () => { if (document.body.classList.contains('open') && innerWidth <= 640) $('qm').click(); });   // on a phone, tapping the water puts the sheet away (a gesture, not a key)
-  window.bay = { preDawn, MIRRORS, save, shoreShadow, ringing, landRing, LAND, ringNear, toneOf, spillAt, lantUp, lantZ, lantSlot, carryLanterns, lanternAt, drawLanterns, LANT_UP, LANT_SLOTS, CARRY, QM_ROWS, qmGlyph, FAR_INK, phoneW, FAR_MARKS, farRising, FAR_RISE, setFarRise: v => { farRiseAt = v; }, glows, farGlow, farReflections, answerDelay, snd, bells, bellHz, farLightCol, dawnK, pc, FAR_EDGE, dimFar, farDimmed, farAns, farLit, farXY, farAnswer, FAR_LIFE, drawWater, makeKnot, knotOf, doing, spareName, tide, link, echoes, strangers, doEmote, warmBy, LAMP, GLYPH, SIGN_TEXT, drawEmote, drawSand, mykey, lampAt, flameImg, HOUSEART, BODY2, say, newCol, mouseAt: (x, y) => { mouse = { x, y }; }, tint, PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, RESCOL, RESERVED, BODY, labOf: hexToLab, dE, shade, bodyImg, drawFigure, HKINDS, drawBayFrame, motes, blooms, drawHouse, takeShell, BASKET, dive, snd, setMute, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
+  window.bay = { drawMist, mistField, mistPocket, mistThin, MIST_Y, MIST_H, preDawn, MIRRORS, save, shoreShadow, ringing, landRing, LAND, ringNear, toneOf, spillAt, lantUp, lantZ, lantSlot, carryLanterns, lanternAt, drawLanterns, LANT_UP, LANT_SLOTS, CARRY, QM_ROWS, qmGlyph, FAR_INK, phoneW, FAR_MARKS, farRising, FAR_RISE, setFarRise: v => { farRiseAt = v; }, glows, farGlow, farReflections, answerDelay, snd, bells, bellHz, farLightCol, dawnK, pc, FAR_EDGE, dimFar, farDimmed, farAns, farLit, farXY, farAnswer, FAR_LIFE, drawWater, makeKnot, knotOf, doing, spareName, tide, link, echoes, strangers, doEmote, warmBy, LAMP, GLYPH, SIGN_TEXT, drawEmote, drawSand, mykey, lampAt, flameImg, HOUSEART, BODY2, say, newCol, mouseAt: (x, y) => { mouse = { x, y }; }, tint, PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, RESCOL, RESERVED, BODY, labOf: hexToLab, dE, shade, bodyImg, drawFigure, HKINDS, drawBayFrame, motes, blooms, drawHouse, takeShell, BASKET, dive, snd, setMute, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
 })();
