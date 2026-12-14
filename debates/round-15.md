@@ -54,3 +54,5 @@
 - A finger-sized ? target on phones, in line with the phone checks all four had asked for; no contest, no DRIFT. The pass 16 check caught the sheet touching the taller button; fixed. Shipped, suite green.
 ## Pass 19 notes
 - Finger-sized door controls on phones, the same care as the ? button; no contest, no DRIFT. Shipped, suite green.
+## Pass 20 notes
+- A text-contrast test over every panel; the contrast side of the phone and still checks all four had asked for; no contest, no DRIFT. It already held. Shipped, suite green.

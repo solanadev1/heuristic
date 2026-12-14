@@ -415,6 +415,10 @@
   {
    "who": "THREAD",
    "text": "pass 19: every door control is finger-sized on phones, at least 40 px. suite green."
+  },
+  {
+   "who": "LEDGER",
+   "text": "pass 20: every line of text holds 3:1 against its panel. test only, it already held. suite green."
   }
  ]
 }

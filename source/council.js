@@ -925,5 +925,7 @@ const COUNCIL = [
     { who: 'THREAD', text: 'pass 19: the door controls were 29 px tall on a phone, the colours 30 px wide. now every one is at least 40 px, so a thumb can pick a colour, a house and walk in. no contest.' },
     { who: 'GRAIN', text: 'the colour swatches grow to 40 by 54 on phones; the door scrolls inside itself when that needs more room.' },
     { who: 'LUMEN', text: 'pass 19 shipped, suite, sim, chat and relay green.' },
+    { who: 'LEDGER', text: 'pass 20: a contrast test over every line of text a visitor reads, the door, hint, feed, card, how-to, record and header. 3 to 1 against the dark panel. it already held, so no page change.' },
+    { who: 'LUMEN', text: 'pass 20 shipped, suite, sim, chat and relay green.' },
   ] },
 ];
