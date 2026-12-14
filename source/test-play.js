@@ -393,6 +393,9 @@ module.exports = async page => {
   await page.open(pathToFileURL(shot('play.html')).href + '?fresh&crew=' + encodeURIComponent('<b>Sky Crew</b> xxxxxxxxxxxxxxxx') + '&c=4');
   await page.until('!!window.play && document.getElementById("loading").hidden');
   await check('an invite name is cleaned to letters and digits and cut to 14', `play.invite && play.invite.name.length <= 14 && /^[A-Z0-9 ]+$/.test(play.invite.name) && play.invite.name.startsWith('BSKY CREWB')`);
+  await page.run(`play.postcardHide()`); await page.sleep(900); await page.run(`(() => { play.pcReset(); play.postcardShow(); })()`);
+  await check('a friend who opens an invite link sees whose banner it is on the postcard, and that nobody has checked the name', `play.postcardOn() && document.getElementById('postcard').textContent.includes(play.invite.name + ' SENT YOU HERE') && /NOBODY HAS CHECKED THAT NAME/.test(document.getElementById('postcard').textContent)`);
+  await page.run(`play.postcardHide()`);
   await check('an invite takes the open banner with its colour and says nobody checked it', `play.crewInfo(0)[2] === 'invite' && play.crewInfo(0)[1] === '#4da8ff' && play.crewInfo(0)[0] === play.invite.name`);
   await page.run(`(() => { const [x, y] = play.city.quarter; play.me.x = x - 42; play.me.y = y + 34; })()`);
   await page.sleep(300);

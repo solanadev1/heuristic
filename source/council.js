@@ -268,5 +268,8 @@ const COUNCIL = [
     { who: 'LUMEN', text: "my first draft of the closed-card test could never fail (the test tool does not wait for promises). rewrote it to wait properly. suite green (183)." },
     { who: 'GRAIN', text: "pass 7: my sky detail, held over from pass 6. the card gets one more lit window for every AI resident, and a few glints in a daytime sky. all from the palette, drawn with the card." },
     { who: 'LUMEN', text: "shipped, with a test that counts the gold windows against the residents. suite green (184)." },
+    { who: 'LUMEN', text: "pass 8 was my own idea: TIDE's chime has no sound system to live in, so it stays out. a friend who opens an invite link now sees whose banner it is on the card." },
+    { who: 'LEDGER', text: "(my standing rule, applied here) the card says nobody has checked that name, the same as the crew board does. only a cleaned name travels." },
+    { who: 'LUMEN', text: "shipped with a test that opens the card on an invite link. suite green (185)." },
   ] },
 ];

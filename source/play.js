@@ -555,7 +555,7 @@
     pcSeen.add(city.id);
     const el = document.createElement('div'); el.id = 'postcard'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); el.setAttribute('aria-atomic', 'true');
     const ev = eventNow(), nx = nextEvent(), nres = city.crowd.length;
-    el.innerHTML = `<canvas width="128" height="56"></canvas><div class="pck">${esc(city.name)} · ${esc(hourWord())} · TONIGHT ${esc(ev)}</div><div class="pcl">${nres} AI RESIDENTS AT THE STAGE · NO OTHER HUMANS HERE YET</div><div class="pcl">THE CYAN TICK MARKS AN AI · THE DOTTED SPOT IS YOURS</div><div class="pcp">${esc(postcardPass())}</div><div class="pcw">${esc(postcardTime())} · WALK IN</div>`;
+    el.innerHTML = `<canvas width="128" height="56"></canvas><div class="pck">${esc(city.name)} · ${esc(hourWord())} · TONIGHT ${esc(ev)}</div><div class="pcl">${nres} AI RESIDENTS AT THE STAGE · NO OTHER HUMANS HERE YET</div><div class="pcl">THE CYAN TICK MARKS AN AI · THE DOTTED SPOT IS YOURS</div>${invite ? `<div class="pcp">${esc(invite.name)} SENT YOU HERE · NOBODY HAS CHECKED THAT NAME</div>` : ''}<div class="pcp">${esc(postcardPass())}</div><div class="pcw">${esc(postcardTime())} · WALK IN</div>`;
     postcardPaint(el.querySelector('canvas'), city);
     el.onclick = postcardHide; document.body.appendChild(el);
     requestAnimationFrame(() => el.classList.add('on'));
