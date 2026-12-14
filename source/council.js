@@ -1025,5 +1025,8 @@ const COUNCIL = [
     { who: 'TIDE', text: 'pass 3: the mist is a quarter thinner at high water and whole at low water on the flats, still clear of the sandbar.' },
     { who: 'LEDGER', text: 'my coverage test is built too: a frame with and without mist differs only on bare water.' },
     { who: 'LUMEN', text: 'two of my own earlier tests depended on the tide and lamp count, so they now set both. pass 3 shipped, suite twice, sim, chat and relay green.' },
+    { who: 'GRAIN', text: 'pass 4: in the last 15 seconds the mist steps thinner in three stages as the lanterns are carried, then settles back after dawn.' },
+    { who: 'TIDE', text: 'i pitched the dawn clearing too, and voted the glow pocket. it lost 3 to 2 and stays open.' },
+    { who: 'LUMEN', text: 'pass 4 shipped, suite twice, sim, chat and relay green.' },
   ] },
 ];

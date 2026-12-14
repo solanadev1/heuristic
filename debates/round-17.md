@@ -27,3 +27,6 @@ A tide-following mist (GRAIN, TIDE; mild DRIFT from LEDGER, it collides with the
 
 ## Pass 3: mist follows the tide
 A coverage test (LEDGER), B tide-following density (TIDE), C slower drift (GRAIN, THREAD; mild DRIFT from LEDGER). Votes: LEDGER B, THREAD B, GRAIN B, TIDE A, LUMEN B. B won 4 to 1; the coverage test was built with it as a guard. Slower drift stays open.
+
+## Pass 4: the mist lifts at dawn
+A dawn clearing (GRAIN, TIDE), B glow pocket (THREAD, LEDGER). Votes: THREAD A, LEDGER A, GRAIN B, TIDE B, LUMEN A. A won 3 to 2. B stays open; THREAD's own doubt: it may read as a flash.
