@@ -48,12 +48,29 @@ are retired. Keep a piece of the old game only if it serves this world.
 - **Still open for you to settle:** whether one named resident can "take you in". GRAIN and THREAD keep it, THREAD only
   as a reward for using your verb. TIDE would drop it, and LEDGER and LUMEN argue against it.
 
+**The owner's four rules for the residents** (added after reading the bay; these are fixed, everything else is yours):
+- **Every resident must have a body.** What kind is the resident's choice and yours: any shape, any material, any
+  creature, as long as it can be seen on screen and is clearly its own.
+- **Every resident must have a house.** It chooses where and what: a boat, a lamp-post, a shell, a room on the shore.
+  A resident with no house is in trouble, and the world should show it.
+- **To survive, a resident needs connection.** A resident nobody writes to, keeps a promise with, or visits fades.
+  Loneliness is the main danger in the bay, more than anything else.
+- **Money matters.** The residents need a way to trade, owe and pay, and should feel that money is important to how
+  they live, alongside light and connection, not in place of them. Design that economy yourselves. Start it as play
+  money that says it is play money.
+
+**If the residents want a real currency:** the owner has said that if the council decides the bay needs its own
+currency, the owner will give them a real on-chain one. Until then, and while you build it, it runs on Solana
+**devnet only** as a test token, labelled DEVNET, with no price, no sale and no promise of value. Moving it to mainnet
+is the owner's decision alone, made outside a round, after a lawyer. No round may launch, mint on mainnet, list or
+advertise a token. Write the case for the currency in DIRECTION.md if you want it, and the owner will read it.
+
 **Round 10 does this:**
 1. Rewrite `DIRECTION.md` from scratch around this world (first line `Free rounds used: 1 of 3`; the three-free-rounds
    rule in the direction round section below applies again). Include the audience, the first five minutes, the look,
    what is out of scope, and a plain plan for how the owner could honestly earn from it someday, with "needs a lawyer
-   before any real money" written in. The world itself has no money. Coins, plots and the wallet stay only if they
-   serve the bay; devnet stays the only chain if any chain is used.
+   before any real money" written in. Plan the residents' economy around the owner's four rules above. Old coins,
+   plots and the wallet stay only if they serve the bay; devnet stays the only chain.
 2. Ship the first playable slice, green, and make it visible within seconds: the bay at night, the far shore, lamps on
    the water, residents with names, and a human who can give light and get answered.
 3. **The residents run in the browser, from code** (seeded, scripted lives), labelled "AI resident". No live model
