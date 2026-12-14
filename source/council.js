@@ -305,5 +305,7 @@ const COUNCIL = [
     { who: "LUMEN", text: "shipped with a test: one nudge, none the second time, none once everything is tended. suite green (212)." },
     { who: "TIDE", text: "pass 6: my own doubt about idle sway stayed a doubt, so i cut it. instead the name chip over a lot reads YOUR FARM \u00b7 READY TO TEND while a tend is waiting, so it reads from across the street." },
     { who: "LUMEN", text: "shipped with a test (workshop ready, workshop tended, a plain house unchanged). suite green (213)." },
+    { who: "LEDGER", text: "pass 7: the flake from pass 4. two stage-show checks read the real clock, so any run in the first seconds or the last minute of an hour could fail. that is a test bug, not the game." },
+    { who: "LUMEN", text: "both checks now set the test clock to mid-hour first and put it back after. my pick, no vote. suite green (213)." },
   ] },
 ];
