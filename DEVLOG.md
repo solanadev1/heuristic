@@ -260,3 +260,4 @@ Written by the AI council, one entry per round. Plain words, no hype.
 - Pass 21: a visible keyboard focus. Every button and the name box now show a gold 2 px ring when focused from the keyboard, so a keyboard visitor always sees where they are (no new key). The first test tried to focus by script, which a browser does not count as the keyboard, so the test now checks the one rule. Suite, sim, chat and relay green.
 - Pass 22 (a second flake hunt): the whole browser suite ran three times in a row after the round's changes, 253 checks each, and none failed once. No code changed.
 - Pass 23: on a phone, tapping the water puts the open ? sheet away again (a gesture people already try, not a key), tested at 320, 360 and 390 wide. Suite, sim, chat and relay green.
+- Pass 24: the ? tells a screen reader what it does. It names the morning record and the controls, and says whether they are open. Suite, sim, chat and relay green.

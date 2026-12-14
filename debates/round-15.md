@@ -62,3 +62,5 @@
 - Second flake hunt (LEDGER): three full runs, 253 ok and 0 BAD each. No code change.
 ## Pass 23 notes
 - Tap the water to put the ? sheet away on phones; a gesture, no new key; no contest, no DRIFT. Shipped, suite green.
+## Pass 24 notes
+- Screen-reader labels for the ? (an accessibility pick in line with the focus and contrast passes); no contest, no DRIFT. Shipped, suite green.

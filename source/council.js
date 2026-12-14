@@ -934,5 +934,7 @@ const COUNCIL = [
     { who: 'LUMEN', text: 'pass 22 logged, green.' },
     { who: 'TIDE', text: 'pass 23: on a phone the open ? sheet covers the water, so tapping the water now puts it away. a gesture people already try, not a key. no contest.' },
     { who: 'LUMEN', text: 'pass 23 shipped, suite, sim, chat and relay green. round 15 is done.' },
+    { who: 'GRAIN', text: 'pass 24: a screen reader now hears what the ? is for (the morning record and the controls) and whether they are open. no contest.' },
+    { who: 'LUMEN', text: 'pass 24 shipped, suite, sim, chat and relay green. round 15 is done.' },
   ] },
 ];
