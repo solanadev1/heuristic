@@ -222,6 +222,30 @@
     const p = me.pending; motes.push({ x0: me.x, y0: me.y - 4, p, t0: clock });
     save();
   }
+  // ---- THE NAME ON THE WATER (round 18): a first-time stranger is noticed. The resident with the least connection (never the quarrelling pair, never one in a knot or a talk)
+  // walks over, stops a few steps away and lights a small lamp at the visitor's feet, in the visitor's colour. It is the resident's own lamp: it adds no shell and no count for you, and it is
+  // never a rank or a recognition (the resident knows only a colour). Then they drift back to their day. No words, no new key.
+  const GREET = { after: 4, give: 16, near: 18 };
+  function greeterPick() {
+    const busy = new Set(world.knots.flatMap(k => k.ids));
+    return alive().filter(r => r.id > 1 && r.housed && !busy.has(r.id) && r !== talkTo && (r.wt || 0) < 200 && !(me.goal && me.goal.r === r)).sort((a, b) => a.conn - b.conn || a.id - b.id)[0] || null;
+  }
+  function greeter() {
+    if (!me.entered || me.greeted) return;
+    if (!me.greet) {
+      if (me.lights > 0 || clock < me.enterAt + GREET.after) return;
+      const r = greeterPick(); if (!r) return;
+      me.greet = { id: r.id, until: clock + GREET.give, side: me.x > W / 2 ? -1 : 1 }; return;
+    }
+    const g = me.greet, r = R(g.id);
+    if (!r || !r.alive) { me.greet = null; return; }
+    r.tx = clamp(me.x + g.side * 14, 8, W - 8); r.ty = clamp(me.y - 2, WATER + 6, H - 14); r.wt = 4;   // walk to a few steps from where the visitor stands now
+    if (Math.hypot(r.x - r.tx, r.y - r.ty) < GREET.near || clock >= g.until) {
+      me.greeted = true; me.greet = null; r.flick = 1; r.conn = clamp(r.conn + .1, 0, 1); r.wt = 8;
+      addLamp(me.x, me.y + 4, r.id, -1, me.col); blooms.push({ x: me.x, y: me.y + 2, t0: clock }); tone(voice(r.id) * 1.5, 1.8, .04);
+      say('THE BAY', `${r.name} lit a lamp where you stand. it wears your colour.`, true);
+    }
+  }
   function answerLight(p) {
     const r = p.r; if (!r.alive) return;
     const fix = p.ring;
@@ -361,6 +385,7 @@
       const line = w.id === 4 ? (me.mended ? 'the ring is gone from marl\'s door. i noticed.' : 'welcome back. the water kept a light of yours.') : w.id === 2 ? (g ? 'someone gave shells in this bay. i counted them. i think it was you.' : 'i count the tide at dawn. it has not forgotten you.') : `i count your lights: ${me.lights}. it is a good number, i think.`;
       say(r.name, line, true);
     }
+    greeter();   // THE NAME ON THE WATER (round 18): the loneliest resident walks over and lights a lamp where a first-time visitor stands
     if (me.beatAt && clock >= me.beatAt) {   // the first night: a grudge you can see before you press anything
       me.beatAt = 0; me.sawQuarrel = true; const w = R(0), m = R(1);
       if (w.alive && m.alive) { w.tx = m.x - 16; w.ty = m.y; w.wt = 14; w.next += 20; say(w.name, 'marl has my three shells. i am not asking twice.', true); me.quarrelUntil = clock + 25; save(); }
@@ -893,5 +918,5 @@
   try { $('qm').style.setProperty('--lamp', 'url(' + qmGlyph().toDataURL() + ')'); } catch {}
   $('qm').onclick = () => { const o = document.body.classList.toggle('open'); if (o) $('qm').classList.remove('new'); $('qm').setAttribute('aria-pressed', String(o)); $('qm').setAttribute('aria-expanded', String(o)); };
   cv.addEventListener('pointerdown', () => { if (document.body.classList.contains('open') && innerWidth <= 640) $('qm').click(); });   // on a phone, tapping the water puts the sheet away (a gesture, not a key)
-  window.bay = { mistWelcome, mistGlow, mist, mistDawn, LAMP, mistCell, drawMist, mistField, mistPocket, mistThin, MIST_Y, MIST_H, preDawn, MIRRORS, save, shoreShadow, ringing, landRing, LAND, ringNear, toneOf, spillAt, lantUp, lantZ, lantSlot, carryLanterns, lanternAt, drawLanterns, LANT_UP, LANT_SLOTS, CARRY, QM_ROWS, qmGlyph, FAR_INK, phoneW, FAR_MARKS, farRising, FAR_RISE, setFarRise: v => { farRiseAt = v; }, glows, farGlow, farReflections, answerDelay, snd, bells, bellHz, farLightCol, dawnK, pc, FAR_EDGE, dimFar, farDimmed, farAns, farLit, farXY, farAnswer, FAR_LIFE, drawWater, makeKnot, knotOf, doing, spareName, tide, link, echoes, strangers, doEmote, warmBy, LAMP, GLYPH, SIGN_TEXT, drawEmote, drawSand, mykey, lampAt, flameImg, HOUSEART, BODY2, say, newCol, mouseAt: (x, y) => { mouse = { x, y }; }, tint, PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, RESCOL, RESERVED, BODY, labOf: hexToLab, dE, shade, bodyImg, drawFigure, HKINDS, drawBayFrame, motes, blooms, drawHouse, takeShell, BASKET, dive, snd, setMute, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
+  window.bay = { greeter, greeterPick, GREET, mistWelcome, mistGlow, mist, mistDawn, LAMP, mistCell, drawMist, mistField, mistPocket, mistThin, MIST_Y, MIST_H, preDawn, MIRRORS, save, shoreShadow, ringing, landRing, LAND, ringNear, toneOf, spillAt, lantUp, lantZ, lantSlot, carryLanterns, lanternAt, drawLanterns, LANT_UP, LANT_SLOTS, CARRY, QM_ROWS, qmGlyph, FAR_INK, phoneW, FAR_MARKS, farRising, FAR_RISE, setFarRise: v => { farRiseAt = v; }, glows, farGlow, farReflections, answerDelay, snd, bells, bellHz, farLightCol, dawnK, pc, FAR_EDGE, dimFar, farDimmed, farAns, farLit, farXY, farAnswer, FAR_LIFE, drawWater, makeKnot, knotOf, doing, spareName, tide, link, echoes, strangers, doEmote, warmBy, LAMP, GLYPH, SIGN_TEXT, drawEmote, drawSand, mykey, lampAt, flameImg, HOUSEART, BODY2, say, newCol, mouseAt: (x, y) => { mouse = { x, y }; }, tint, PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, RESCOL, RESERVED, BODY, labOf: hexToLab, dE, shade, bodyImg, drawFigure, HKINDS, drawBayFrame, motes, blooms, drawHouse, takeShell, BASKET, dive, snd, setMute, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
 })();

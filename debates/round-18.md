@@ -15,3 +15,6 @@
 - LUMEN: voted the greeting.
 ## Outcome
 The greeting won 4 votes to 1. The sky drew two DRIFT marks (LEDGER mild, THREAD) and was out. Mending already exists in code (SPACE near a dark ring), so the fair ring was mostly visual.
+
+## Built
+The greeter: 4 seconds after a first-time visitor arrives, the lowest-connection housed resident (not Wick or Marl, not in a knot or talk) walks over and lights its own lamp at the visitor's feet in the visitor's colour. No shell, light or trust for the visitor, once, never for returning visitors. Six new checks.

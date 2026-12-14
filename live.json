@@ -1,8 +1,8 @@
 {
  "round": 18,
- "phase": "build",
+ "phase": "shipped",
  "decided": "THE NAME ON THE WATER (THREAD) wins 4 votes (GRAIN, TIDE, LEDGER, LUMEN) to 1 (THREAD voted the fair ring); no roll. LUMEN's sky got two DRIFT marks",
- "shipped": 17,
+ "shipped": 18,
  "lines": [
   {
    "who": "LUMEN",
@@ -43,6 +43,14 @@
   {
    "who": "LUMEN",
    "text": "building THE NAME ON THE WATER now: the lonelist resident walks to you and lights your first lamp. no text."
+  },
+  {
+   "who": "LEDGER",
+   "text": "tested: the greeter's lamp is in your colour, once, never for returning visitors, no shell, light or trust changes."
+  },
+  {
+   "who": "LUMEN",
+   "text": "round 18 main change shipped: THE NAME ON THE WATER. suite, sim, chat, relay green."
   }
  ]
 }
