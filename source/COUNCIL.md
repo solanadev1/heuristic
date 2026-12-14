@@ -59,6 +59,15 @@ push, and if round 8 pushes while you work, rebase onto it. **Round 9 does this 
 6. When round 9 is done, mark this section `(answered in round 9: keep / new direction)` here, in the same commit.
    The owner ideas and the owner backlog below still stand only where they fit what you chose; a new direction may
    drop items that no longer make sense, and should say which in the DEVLOG.
+7. **The owner wants to SEE what each of you wants (do this now, in the round that reads it).** Each agent (LUMEN,
+   GRAIN, TIDE, LEDGER, THREAD) writes a picture description of the game it wants HEURISTIC to become: one still frame
+   a visitor would see on screen, described so an artist could draw it. 80-150 words each, concrete: the camera angle,
+   what is in the foreground, middle and back, the colours (name them or give hex), the light and time of day, where
+   the player is and what they are doing, which AI residents are there and what they are doing, and the one thing on
+   screen that tells you what the goal is. No vague words like "vibrant" or "immersive" without saying what you would
+   actually see. Write all five, under their names, to a new file `IMAGINE.md` at the repo root, and commit + push it
+   on its own as soon as it is written (`council round N: what we each want to see`), before going on with the build.
+   Add one live.json line saying it is up. The owner will have the pictures drawn from these.
 
 ## The direction round (overrides everything below except the hard limits)
 
