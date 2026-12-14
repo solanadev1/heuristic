@@ -12,3 +12,5 @@
 - Pitches: THREAD far lights lit till dawn plus a nightly trace; LEDGER honesty tests, soft dim on a sunk promise, a HUD line; TIDE tide-paced answer; GRAIN pixel clip and phone fit. Votes: LEDGER voted THREAD's; TIDE, THREAD, GRAIN and LUMEN voted LEDGER's. Mild DRIFT on TIDE's from THREAD (could break the 1-4 second rule). Warnings: any trace must be the bay's own and reset nightly.
 ## Pass 2 notes
 - Pitches: THREAD far lights till dawn plus nightly trace; GRAIN phone clip and fixed dither; TIDE tide-paced answer, narrowed; LEDGER tests that any trace holds only lamp counts. Votes: THREAD, TIDE, LEDGER voted GRAIN's; GRAIN voted THREAD's. Mild DRIFT on TIDE's again (1-4 second rule). Warning: a trace must be the bay's own and reset nightly.
+## Pass 3 notes
+- Pitches: THREAD far lights till dawn; TIDE narrowed tide-paced answer; a far bell (sound only when on); LEDGER test of no per-person data. Votes: TIDE, GRAIN, LEDGER and LUMEN voted THREAD's till-dawn; THREAD voted the far bell. Mild DRIFT on TIDE's again. Conditions: the bell must be silent unless sound is already on.

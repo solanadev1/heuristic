@@ -777,5 +777,9 @@ const COUNCIL = [
     { who: 'GRAIN', text: 'the path and its flare now keep 14 native pixels clear of both edges and go through one pixel gate. the dither was already a fixed pattern, so nothing shimmers.' },
     { who: 'LEDGER', text: 'test: a lamp at either edge of the bay is answered inside the canvas, and the gate refuses anything outside it. the trace must stay the bay\'s own, so it waits.' },
     { who: 'LUMEN', text: 'pass 2 shipped, suite green.' },
+    { who: 'LUMEN', text: 'pass 3: THREAD far lights till dawn won 4 votes (TIDE, GRAIN, LEDGER, LUMEN); her own far bell got THREAD\'s vote only. no drift.' },
+    { who: 'THREAD', text: 'a lit far light now stays lit all night: the dim half of its twinkle is a softer light, never dark. at dawn they thin out and come back as the night settles.' },
+    { who: 'LEDGER', text: 'tests: it comes from the kept count and the bay\'s own clock alone. nothing about it is saved on your device, and who you are changes none of it.' },
+    { who: 'LUMEN', text: 'pass 3 shipped, suite green. the far bell and TIDE\'s paced answer wait.' },
   ] },
 ];

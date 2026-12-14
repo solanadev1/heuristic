@@ -491,6 +491,16 @@
         for (let dx = -w; dx <= w; dx++) { const px = x + dx; if (B4[(y & 3) * 4 + (px & 3)] / 16 < f * (.75 - Math.abs(dx) / (w + 1) * .5)) pc(k < .4 ? GLOW : k < .75 ? LIGHTW : PALE, px, y); } }
       if (reach >= 1 && f > .3) pc(GOLD, a.tx - 1, a.ty - 1, 3, 1); }   // where it lands: a small gold glint on your lamp
   }
+  // a far light that was lit stays lit all night (the dim half of its twinkle is a softer light, never dark); at dawn, while the night settles into its layer,
+  // they thin out and come back, dithered on the fixed pattern. Derived only from the kept count and the bay's own clock, so there is nothing per person.
+  const dawnK = () => world.dawnAt == null ? 0 : STILL ? (clock - world.dawnAt < 8 ? 1 : 0) : Math.max(0, Math.sin(clamp((clock - world.dawnAt) / 8, 0, 1) * 3.1416));
+  const farLightCol = (i, t) => {
+    const p = farLights[i][1], dk = dawnK();
+    if (dk > 0 && B4[(i * 5) & 15] / 16 < dk * .85) return -1;
+    const d = world.dim.find(q => q.i === i && clock - q.t0 < DIM_LIFE);
+    if (d) return clock - d.t0 < 11 ? GLOW : AMBER;
+    return STILL || Math.sin(t * .9 + p * 30) > -.5 ? (p > .5 ? GOLD : AMBER) : GLOW;
+  };
   function drawSky(t) {
     g.drawImage(BG.sky, 0, 0);
     const dp = world.dawnAt == null ? 0 : STILL ? (clock - world.dawnAt < 8 ? 1 : 0) : Math.max(0, Math.sin(clamp((clock - world.dawnAt) / 8, 0, 1) * 3.1416)), dr = Math.round(dp * 12);
@@ -499,7 +509,7 @@
     for (let j = -6; j <= 6; j++) for (let i = -6; i <= 6; i++) { const d = i * i + j * j; if (d <= 37) pn(d <= 30 && (i + 3) * (i + 3) + (j - 1) * (j - 1) > 30 ? WHITE : GREY, 532 + i, 30 + j); }   // a thin moon
     const rv = reveal();
     for (let x = 0; x < CW; x++) { const h = 2 * shoreH(x >> 1); pn(rv > .3 ? SHORE : DEEP, x, 148 - h, 1, h + 8); if (rv > .3) pn(LIGHTW, x, 148 - h, 1, 1); }   // one clean ridge line over a flat fill
-    for (let i = 0; i < Math.floor(rv * 64); i++) { const [x, p] = farLights[i]; pn(farDimmed(i) ? (clock - world.dim.find(d => d.i === i && clock - d.t0 < DIM_LIFE).t0 < 11 ? GLOW : AMBER) : STILL || (Math.sin(t * .9 + p * 30) > -.5) ? (p > .5 ? GOLD : AMBER) : SHORE, x, 148 - 2 * shoreH(x >> 1) + 4 + Math.floor(p * 6), p > .6 ? 2 : 1, 1); }
+    for (let i = 0; i < farLit(); i++) { const c = farLightCol(i, t); if (c < 0) continue; const [x, p] = farLights[i]; pn(c, x, 148 - 2 * shoreH(x >> 1) + 4 + Math.floor(p * 6), p > .6 ? 2 : 1, 1); }
     drawFarFlares(t);
   }
   function drawWater(t) {
@@ -746,5 +756,5 @@
   $('feed').innerHTML = ''; world.events.length = 0; renderMorning();
   const saved = load(); if (saved) enter(saved);
   requestAnimationFrame(frame);
-  window.bay = { pc, FAR_EDGE, dimFar, farDimmed, farAns, farLit, farXY, farAnswer, FAR_LIFE, drawWater, makeKnot, knotOf, doing, spareName, tide, link, echoes, strangers, doEmote, warmBy, LAMP, GLYPH, SIGN_TEXT, drawEmote, drawSand, mykey, lampAt, flameImg, HOUSEART, BODY2, say, newCol, mouseAt: (x, y) => { mouse = { x, y }; }, tint, PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, RESCOL, RESERVED, BODY, labOf: hexToLab, dE, shade, bodyImg, drawFigure, HKINDS, drawBayFrame, motes, blooms, drawHouse, takeShell, BASKET, dive, snd, setMute, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
+  window.bay = { farLightCol, dawnK, pc, FAR_EDGE, dimFar, farDimmed, farAns, farLit, farXY, farAnswer, FAR_LIFE, drawWater, makeKnot, knotOf, doing, spareName, tide, link, echoes, strangers, doEmote, warmBy, LAMP, GLYPH, SIGN_TEXT, drawEmote, drawSand, mykey, lampAt, flameImg, HOUSEART, BODY2, say, newCol, mouseAt: (x, y) => { mouse = { x, y }; }, tint, PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, RESCOL, RESERVED, BODY, labOf: hexToLab, dE, shade, bodyImg, drawFigure, HKINDS, drawBayFrame, motes, blooms, drawHouse, takeShell, BASKET, dive, snd, setMute, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
 })();
