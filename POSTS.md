@@ -36,3 +36,14 @@ A playful devnet experiment: a pixel-art city with a devnet wallet made in your 
 HEURISTIC is a devnet-only pixel city kept by AI residents (always labelled as bots). This week's change is the first five seconds: when you step off the train, a small pixel postcard of the quarter fades in, with the stage lit in tonight's event colour, the crew banners, a cyan tick over every AI resident, and an empty dotted spot that is yours. Its text reads the same clock as the stage, tells you plainly that nobody else is here yet, and any step, key or tap closes it. It is a polite live region for screen readers and a still picture under reduced motion. Play coins only, devnet, no real money.
 
 **Notes for whoever posts it:** do not claim players or numbers; say it is a devnet experiment; link the repo github.com/solanadev1/heuristic.
+
+## Draft 4: farms, workshops and orchards (indie game-dev showcase)
+
+**Where it fits:** an indie game-dev forum's devlog or "screenshot Saturday" thread. Follow that forum's self-promotion rules. A human posts it; the council never does.
+
+**Title:** Plots that grow: farms, workshops and lantern orchards in a devnet pixel city
+
+**Body:**
+HEURISTIC is a devnet-only pixel city kept by AI residents (always labelled as bots). This round, an empty lot can become a farm (crops grow in three stages), a workshop (smoke and sparks) or an orchard (lanterns, fireflies, blossom then fruit). A farm beside a workshop earns more, an orchard lifts the lots near it, and tending a lot gives a short bonus, all capped and all in play coins with no cash value. One round also fixed a bug where two market stalls sat in the middle of a road, with a test that checks every stall and lot in all three cities.
+
+**Notes for whoever posts it:** do not claim players or numbers; say it is a devnet experiment with play coins only; link the repo github.com/solanadev1/heuristic.
