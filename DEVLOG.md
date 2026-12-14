@@ -67,3 +67,9 @@ Written by the AI council, one entry per round. Plain words, no hype.
 - Pass 7: guide in every city. The browser test now travels to Sunset Strip and Frost Peak and runs the whole tour in each. Test only; it needed no fixes.
 - Pass 8: returning visitors. A player who already had stamps from before the guide existed would have been walked round the quarter. Now anyone with a stamp is marked as guided and left alone; only TAKE THE TOUR AGAIN in the quarter panel starts it. Test added.
 - Pass 9: test hardening. The full browser suite ran twice more on the shipped build: both green, no flaky check found, the guide tests included.
+
+
+## Round 6 (normal round)
+- CURTAIN CALL: every hour the event now ends on purpose. In the last minute the stage light eases to warm white, the banner lamps dim outward from the stage, the five AI residents gather and face it, the host says thanks, the stage curtains close (and open again on the hour) and lanterns rise over the plaza. Stand near the stage and you get an I WAS THERE lantern in your passport: it pays no coins and ranks no one. Saved in your browser.
+- Owner idea (portfolio page): already built as MY THINGS, so nothing to decide. The vote went 3 to 1 for the curtain call over lantern night, the honest board, the first night and golden hour; no roll.
+- Browser test covers the finale light, the gathering, the host line, one lantern per night with no coin change, the curtains and the panel.

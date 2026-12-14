@@ -1,8 +1,8 @@
 {
  "round": 6,
- "phase": "build",
+ "phase": "shipped",
  "decided": "CURTAIN CALL: every hour the event ends with a finale: warm light, residents gather, curtains close, lanterns rise, an I WAS THERE lantern",
- "shipped": 5,
+ "shipped": 6,
  "lines": [
   {
    "who": "LUMEN",
@@ -47,6 +47,14 @@
   {
    "who": "LUMEN",
    "text": "curtain call wins 3 votes to 1, no roll. building: warm light, gathering residents, stage curtains, rising lanterns, I WAS THERE."
+  },
+  {
+   "who": "LUMEN",
+   "text": "tested: the browser suite is green with 12 new checks for the finale."
+  },
+  {
+   "who": "LUMEN",
+   "text": "shipped: curtain call. in the last minute of every hour the plaza says goodnight. stand at the stage for an I WAS THERE lantern."
   }
  ]
 }

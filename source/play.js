@@ -266,7 +266,7 @@
     tag: 'YOU', x: 0, y: 0, up: false, moving: false,
     xp: 0, kit: new Set(), skins: new Set(), gear: new Set(), wear: new Set(), look: 'you', seen: new Set(['neon']), lots: {}, homeKey: null, ping: null,
     listings: [], posted: [], jobs: [], extras: [],
-    friends: new Set(), stamps: new Set(), crew: null, stats: { pins: 0, games: 0, best: 0, chests: 0, sold: 0 },
+    friends: new Set(), stamps: new Set(), nights: [], crew: null, stats: { pins: 0, games: 0, best: 0, chests: 0, sold: 0 },
   });
   const has = id => me.kit.has(id);
   const bag = cat => ({ tools: me.kit, skins: me.skins, gear: me.gear })[cat];
@@ -292,7 +292,7 @@
     Object.assign(me, { xp: s.xp, tag: s.tag, look: s.look });
     Object.assign(me.stats, s.stats);
     me.kit = new Set(s.kit); me.skins = new Set(s.skins); me.seen = new Set(s.seen);
-    me.stamps = new Set(s.stamps || []); me.crew = s.crew && typeof s.crew.name === 'string' ? { name: String(s.crew.name).slice(0, 14), col: String(s.crew.col || '#ffd95a') } : null;
+    me.stamps = new Set(s.stamps || []); me.nights = Array.isArray(s.nights) ? s.nights.filter(k => typeof k === 'string' && k.length < 24).slice(-60) : []; me.crew = s.crew && typeof s.crew.name === 'string' ? { name: String(s.crew.name).slice(0, 14), col: String(s.crew.col || '#ffd95a') } : null;
     me.gift = s.gift || null; me.guided = !!s.guided; me.gear = new Set(s.gear || []); me.wear = new Set(s.wear || []); me.friends = new Set(s.friends || []);
     if (!TEAM[me.look]) me.look = 'you';
   }
@@ -322,7 +322,7 @@
     if (fresh) return;
     const { wallet, stake, xp, tag, look, lots, homeKey, stats, listings, posted, jobs, extras } = me;
     localStorage.setItem(SAVE, JSON.stringify({ wallet, stake, xp, tag, look, lots, homeKey, stats, listings, posted, jobs, extras,
-      gift: me.gift, guided: me.guided, friends: [...me.friends], stamps: [...me.stamps], crew: me.crew, kit: [...me.kit], skins: [...me.skins], gear: [...me.gear], wear: [...me.wear], seen: [...me.seen] }));
+      gift: me.gift, guided: me.guided, friends: [...me.friends], stamps: [...me.stamps], nights: me.nights, crew: me.crew, kit: [...me.kit], skins: [...me.skins], gear: [...me.gear], wear: [...me.wear], seen: [...me.seen] }));
   }
   const loaded = load();
 
@@ -417,6 +417,33 @@
   const nightness = (h = new Date().getHours() + new Date().getMinutes() / 60) => h >= 19 || h < 5 ? 1 : h >= 17 ? (h - 17) / 2 : h < 7 ? 1 - (h - 5) / 2 : 0;
   const hourWord = () => { const n = nightness(), h = new Date().getHours(); return n >= 1 ? 'NIGHT' : n <= 0 ? 'DAY' : h >= 12 ? 'DUSK' : 'DAWN'; };
   const eventNow = () => EVENTS[Math.floor(Date.now() / 36e5) % 3];
+  // ---------- the curtain call (round 6): every hour the event ends, and the plaza says so ----------
+  // in the last minute of each hour the stage light eases from the event colour to warm white, the banner lamps dim in a ripple
+  // outward from the stage, the AI residents gather and face it, the host says thanks, the stage curtains close (and open on the
+  // next hour), and lanterns rise. if you are near the stage you get an I WAS THERE lantern in your passport: no coins, no rank.
+  // skew only moves the clock for the browser test.
+  let skew = 0;
+  const FIN = 60000, ease = f => f * f * (3 - 2 * f), clamp01 = v => Math.max(0, Math.min(1, v));
+  const finaleF = (t = Date.now() + skew) => { const r = 36e5 - t % 36e5; return r <= FIN ? 1 - r / FIN : -1; };
+  const hexMix = (a, b, k) => { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); const u = p(a), v = p(b); return '#' + u.map((x, i) => Math.round(x + (v[i] - x) * k).toString(16).padStart(2, '0')).join(''); };
+  const lampNow = () => { const c = ['#ff4fd8', '#7cd0ff', '#ffd95a'][EVENTS.indexOf(eventNow())], f = finaleF(); return f < 0 ? c : hexMix(c, '#ffe9c8', ease(clamp01(f * 1.4))); };
+  // curtains: 0 open, 1 shut. they close in the last 40% of the finale and open again over the first 15 seconds of the next hour
+  const curtainC = (t = Date.now() + skew) => { const f = finaleF(t); return f >= 0 ? ease(clamp01((f - 0.55) / 0.4)) : t % 36e5 < 15000 ? 1 - ease(clamp01((t % 36e5) / 15000)) : 0; };
+  const hourKey = () => city.id + ':' + Math.floor((Date.now() + skew) / 36e5);
+  const GATHER = [[-30, -14], [-15, -12], [0, -14], [15, -12], [30, -14]];
+  const nightPips = n => `<span style="display:inline-flex;gap:5px;vertical-align:middle">${Array.from({ length: Math.min(n, 12) }, () => '<i style="display:inline-block;width:8px;height:11px;background:#ffd95a;box-shadow:0 0 6px #ffd95a88"></i>').join('') || '<i style="display:inline-block;width:8px;height:11px;border:1px solid #3a4260"></i>'}</span>`;
+  // the farewell lanterns: one per resident, plus yours if you were there. they start rising at staggered moments and fade as they climb.
+  function drawFarewell(x, y) {
+    const f = finaleF(); if (f < 0.3) return;
+    const mine = me.nights.includes(hourKey()), n = 5 + (mine ? 1 : 0);
+    for (let i = 0; i < n; i++) {
+      const age = clamp01((f - 0.3 - i * 0.07) / 0.55); if (age <= 0 || age >= 1) continue;
+      const ox = (i < 5 ? GATHER[i][0] : me.x - x) + Math.sin(clock * 0.8 + i * 2) * 4, [px, py] = P(x + ox, y - 14, 12 + age * 90), a = (1 - age) * 0.9;
+      for (let j = -3; j <= 3; j++) for (let k = -3; k <= 3; k++) blend(px + k, py + j, '#ffd9a0', a * 0.18 * (1 - Math.hypot(j, k) / 4.3));
+      for (let j = -1; j <= 1; j++) for (let k = -1; k <= 0; k++) blend(px + k, py + j, i === 5 ? '#fff0b8' : '#ffc470', a);
+      qstat.farewell++;
+    }
+  }
   const QOFF = [[-40, -6], [-20, 6], [0, -2], [22, 8], [42, -4]];
   function placeQuarter(c) {
     const [kx, ky] = gx(...SPOT.shop.c), sx0 = kx, sy0 = ky + 34, far = (x, y, ps, d) => ps.every(p => Math.hypot(p[0] - x, p[1] - y) > d);
@@ -431,13 +458,13 @@
     c.glow = 0; c.crowd = crowdInit();
   }
   function drawQuarter(x, y) {
-    const e = eventNow(), lamp = ['#ff4fd8', '#7cd0ff', '#ffd95a'][EVENTS.indexOf(e)];
+    const lamp = lampNow();
     box(x - 60, y - 40, 0, 120, 80, 1, (u, v) => u < 3 || v < 3 || u > 116 || v > 76 ? '#7a84b0' : (u >> 4) + (v >> 4) & 1 ? '#323a62' : '#3b4572', '#1c2133', '#141826');
     const [fx, fy] = P(x, y, 1), pulse = 0.75 + 0.25 * Math.sin(clock * 2);
-    for (let j = -34; j <= 34; j++) for (let i = -76; i <= 76; i++) { const d = (i / 76) ** 2 + (j / 34) ** 2; if (d < 1) blend(fx + i, fy + j, lamp, (0.05 + 0.13 * nightness()) * (1 - d) * pulse); }
+    for (let j = -34; j <= 34; j++) for (let i = -76; i <= 76; i++) { const d = (i / 76) ** 2 + (j / 34) ** 2; if (d < 1) blend(fx + i, fy + j, lamp, (0.05 + 0.13 * nightness()) * (1 - d) * pulse * (1 - 0.3 * ease(clamp01(finaleF())))); }
   }
   function drawStage(x, y, perf) {
-    const e = eventNow(), lamp = ['#ff4fd8', '#7cd0ff', '#ffd95a'][EVENTS.indexOf(e)];
+    const lamp = lampNow();
     box(x - 38, y - 42, 1, 76, 24, 1, '#8a94c0', '#4a5272', '#323a56');
     box(x - 34, y - 40, 2, 68, 16, 5, '#6a7294', '#454c68', '#2e344c');
     box(x - 34, y - 40, 7, 68, 2, 28, '#171b2c', '#10131f', '#0b0d17');
@@ -447,13 +474,15 @@
     text(tx, ty - 26, sh.lines[0], '!' + lamp, { weight: 700, align: 'center' });
     text(tx, ty - 15, sh.lines[1], '!#ffffff', { weight: 700, align: 'center' });
     text(tx, ty - 4, 'AI HOST', '#8e99b8', { align: 'center' });
+    const cc = curtainC();
+    if (cc > 0.02) { const w = Math.max(2, Math.round(34 * cc)); qstat.curtain = cc; for (const sx of [-34, 34 - w]) box(x + sx, y - 41, 7, w, 2, 28, '#7a2a5c', '#5a1f44', '#401530'); }
     const [px, py] = P(x, y - 32, 7);
     if (perf) { const lift = Math.abs(Math.sin(clock * 6)) * 2 | 0, sw = ch.sway ? Math.round(Math.sin(clock * 3) * 3) : 0; stamp(figure(perf, 'stand', 0.42), px + sw, py - lift); aiMark(px + sw, py - 30 - lift); }
   }
   function drawBanner(x, y, col, lit) {
     box(x - 1, y - 1, 0, 2, 2, 26, '#3a4260', '#262c44', '#1a1f33');
     box(x - 6, y - 1, 12, 12, 1, 12, col, shade(col, 0.68), shade(col, 0.46));
-    const [lx, ly] = P(x, y, 27), k = lit ? 1 : 0.5;
+    const [lx, ly] = P(x, y, 27), q0 = city.quarter, k = (lit ? 1 : 0.5) * (1 - 0.75 * clamp01(finaleF() * 1.7 - 0.35 - Math.abs(x - q0[0]) / 90));
     for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) put(lx + i, ly + j, lit && nightness() > 0.15 ? '!#ffe9a8' : '#7a8098');
     for (let r = 2; r < 7; r++) blend(lx + 0, ly + r, '#ffd95a', (0.04 + 0.12 * nightness()) * k * (0.7 + 0.3 * Math.sin(clock * 3 + x)));
   }
@@ -475,6 +504,10 @@
       welcomed = true; qstat.greets++; chat(nearestResident().owner.name, `hey ${me.tag}, follow the little lights to the quarter. there is a stage and a crowd of us bots`, 'dim');
     }
     guideTick(dt); guideButton();
+    if (finaleF() >= 0.15 && d < 110 && !sheet && !me.nights.includes(hourKey())) {
+      me.nights.push(hourKey()); if (me.nights.length > 60) me.nights.shift(); qstat.pips++;
+      pop('I WAS THERE', '!#ffd95a'); log(`you were at the stage for the last of ${eventNow().toLowerCase()} · a lantern for your passport (${me.nights.length}) · nothing to win, nothing to spend`, 'gold'); save();
+    }
     if (d < 62 && !me.stamps.has(city.id)) {
       if (!me.stamps.size && !guideOn()) { qstat.greets++; chat(nearestResident().owner.name, `welcome to the quarter, ${me.tag}. tonight is ${eventNow().toLowerCase()}. press E for banners and your passport. i am a bot`, 'dim'); }
       me.stamps.add(city.id); pop('STAMP', '!#ffd95a'); stampMoment(city);
@@ -594,6 +627,7 @@
   const TRACKS = ['NEON RAIN', 'LAST TRAIN', 'LANTERN WALTZ', 'SNOW LIGHT'];
   const QUIZ = [['HOW MANY', 'CITIES HERE?', '3'], ['COUNCIL AIS,', 'HOW MANY?', '5'], ['ARE COINS', 'REAL MONEY?', 'NO, PLAY'], ['WHICH NETWORK', 'IS THIS?', 'DEVNET'], ['BANNERS ON', 'THE PLAZA?', '4'], ['STAMPS FOR A', 'FULL PASSPORT?', '3']];
   function showNow(e = eventNow(), t = Date.now()) {
+    if (finaleF(t + skew) >= 0) return { key: 'F', lines: ['THANKS FOR', 'COMING'], say: `thanks for coming, that is the end of ${e.toLowerCase()}. the next event starts on the hour` };
     if (e === 'STAGE SET') { const n = Math.floor(t / 15000) % TRACKS.length; return { key: 'T' + n, lines: ['NOW PLAYING', TRACKS[n]], say: `now playing: ${TRACKS[n].toLowerCase()}` }; }
     if (e === 'QUIZ NIGHT') {
       const n = Math.floor(t / 20000) % QUIZ.length, q = QUIZ[n], shown = t % 20000 > 12000;
@@ -621,6 +655,8 @@
     }
   }
   function crowdStep(dt) {
+    const fin = finaleF() >= 0.05;
+    city.crowd.forEach((c, i) => { c.fin = fin; if (fin && GATHER[i]) { c.tx = GATHER[i][0]; c.ty = GATHER[i][1]; c.wait = 0; } });
     for (const c of city.crowd) {
       if (c.wait > 0) {
         c.wait -= dt; c.mv = false;
@@ -686,7 +722,7 @@
     if (lit) for (let r = 2; r < 8; r++) blend(lx, ly + r, '#ffd95a', 0.18 * (1 - r / 8));
   }
   let nextQ = 0, nextCheer = 0, welcomed = false;
-  const qstat = { greets: 0, cheers: 0, shows: 0, marks: 0, guides: 0, handoff: 0, lantern: 0, guideBeats: 0, guideSkips: 0 };
+  const qstat = { greets: 0, cheers: 0, shows: 0, marks: 0, guides: 0, handoff: 0, pips: 0, farewell: 0, curtain: 0, lantern: 0, guideBeats: 0, guideSkips: 0 };
   // the first-minute welcome: until your first stamp, a trail of lit dots runs from you to the plaza and a resident says hello
   // one calm line that says what this place is, until your first stamp (pass 10)
   const quarterCaption = () => me.stamps.size === 0 ? 'A DISTRICT FOR COMMUNITIES · STAMPS ARE FREE · DEVNET' : '';
@@ -1197,6 +1233,7 @@
           <div><span>STAMPS</span><b>${CITIES.map(c => me.stamps.has(c.id) ? c.name.split(' ')[0] : '·').join(' ')}</b></div><div><span>YOUR CREW</span><b>${me.crew ? esc(me.crew.name) : 'NONE YET'}</b></div>
         </div>
         <div class="row" style="gap:14px;justify-content:center">${CITIES.map(c => { const got = me.stamps.has(c.id); return `<div style="text-align:center"><img data-stamp="${c.id}" data-got="${got ? 1 : 0}" src="${stampPic(c, got)}" style="width:72px;height:72px;image-rendering:pixelated"><div class="dim">${c.name}</div><div class="dim">${got ? 'STAMPED' : 'NOT YET'}</div></div>`; }).join('')}</div>
+        <div class="row" style="justify-content:center;gap:10px"><span class="dim">I WAS THERE · ${me.nights.length} ${me.nights.length === 1 ? 'NIGHT' : 'NIGHTS'}</span>${nightPips(me.nights.length)}</div>
         <div class="dim">glow fills while someone stands at the stage. stamps come free when you walk into a quarter. a full passport pays ${sol(0.5)} once.</div>
         <div class="row" style="flex-wrap:wrap;justify-content:flex-start"><input id="dn" maxlength="14" placeholder="NAME YOUR CREW" value="${me.crew ? esc(me.crew.name) : ''}" style="flex:1 1 150px;min-width:130px;max-width:220px">${BANNERS.map(c => `<button data-bc="${c}" style="padding:7px 5px;border-left:8px solid ${c};${c === bc ? 'border-color:#fff' : ''}">&nbsp;</button>`).join('')}<button data-act="qclaim">${me.crew ? 'UPDATE BANNER' : 'CLAIM A BANNER · FREE'}</button>${me.crew ? '<button data-act="qcopy">COPY INVITE LINK</button>' : ''}<span></span></div>
         ${row('<button data-act="tour">TAKE THE TOUR AGAIN</button><button data-act="folio">MY THINGS</button>')}`;
@@ -2173,11 +2210,12 @@
         const hands = choreoNow().hands;
         layer.push([qx + qy - 120, () => drawQuarter(qx, qy)]);
         layer.push([qx + qy - 36, () => drawStage(qx, qy, crowd[5]?.look)]);
+        layer.push([qx + qy + 90, () => drawFarewell(qx, qy)]);
         [[-54, 12, '#ff8a3a'], [54, 14, '#4da8ff']].forEach(([ox, oy, col]) => layer.push([qx + ox + qy + oy, () => drawStall(qx + ox, qy + oy, col, eventNow() === 'MARKET NIGHT')]));
         layer.push([qx + qy + 20, () => drawGlowPillar(qx + 52, qy - 20, city.glow || 0)]);
         crews.forEach(([nm, col], i) => { const bx = qx - 42 + i * 28, by = qy + 34; layer.push([bx + by, () => drawBanner(bx, by, col, i > 0 || c0[2] !== false)]); });
         city.crowd.forEach((w, i) => { const v = crowd[i]; if (!v) return; const [fx, fy] = P(qx + w.x, qy + w.y, 1), bob = (w.mv ? Math.abs(Math.sin(clock * 10 + i)) * 2 | 0 : Math.abs(Math.sin(clock * 3 + i * 1.7)) * 1.5 | 0) + (hands ? Math.abs(Math.sin(clock * 7 + i)) * 4 | 0 : 0);
-          layer.push([qx + w.x + qy + w.y + 6, () => { shadow(fx, fy, 6); stamp(figure(v.look, w.mv && w.dy < 0 ? 'back' : 'stand', 0.42), fx, fy - bob); aiMark(fx, fy - 30 - bob); }]);
+          layer.push([qx + w.x + qy + w.y + 6, () => { shadow(fx, fy, 6); stamp(figure(v.look, (w.mv && w.dy < 0) || (w.fin && !w.mv) ? 'back' : 'stand', 0.42), fx, fy - bob); aiMark(fx, fy - 30 - bob); }]);
           if (Math.hypot(me.x - (qx + w.x), me.y - (qy + w.y)) < 26) chips.push(() => chip(fx, fy - 34, `AI · ${v.owner.name}`, '#8fd3ff')); });
         chips.push(() => {
           const [cx, cy] = P(qx, qy - 40, 44);
@@ -2329,6 +2367,6 @@
   $('loading').hidden = true;
   window.play = { me, KIT, SKINS, GEAR, TIERS, DECO, CITIES, STORES, people, market, rentOf, near, open, close, keys, travel, ping, pingHome, openChest, lvl, worth, save, homeOf,
     get acct() { return acct; }, get inside() { return inside(); }, get room() { return room; }, council: ROUNDS, get councilLeft() { return councilQ.length; }, hearLive, chat, aiName, greet, liveNow, spoke, get hello() { return hello; }, enterHome, leaveHome, roomAct, sellLot, ask,
-    get city() { return city; }, eventNow, choreoNow, stampFxAt: () => stampFx.t0, quarterCaption, get walkTo() { return walkTo; }, get guide() { return guide; }, guideReset: () => { guide = null; guideForce = false; }, guideAgain, guideOn, guideSkip, guideStops, qreset: () => { nextCheer = 0; nextQ = 0; lastShow = null; }, showNow, markerPixel: () => { const [x, y] = P(...city.quarter, 0), k = MAPW / W; return [...mini.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data]; }, folioItems, folioTotals, folioSell, folioSale, folioSellAll, folioUndo, EVENTS, crewInfo, invite, inviteLink, cleanCrew, nextEvent, nightness, hourWord, claimCrew, quarterPath, qstat, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
+    get city() { return city; }, eventNow, choreoNow, stampFxAt: () => stampFx.t0, quarterCaption, get walkTo() { return walkTo; }, get guide() { return guide; }, guideReset: () => { guide = null; guideForce = false; }, guideAgain, guideOn, guideSkip, guideStops, finaleSkew: v => { skew = v; }, finaleF, curtainC, lampNow, hourKey, qreset: () => { nextCheer = 0; nextQ = 0; lastShow = null; }, showNow, markerPixel: () => { const [x, y] = P(...city.quarter, 0), k = MAPW / W; return [...mini.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data]; }, folioItems, folioTotals, folioSell, folioSale, folioSellAll, folioUndo, EVENTS, crewInfo, invite, inviteLink, cleanCrew, nextEvent, nightness, hourWord, claimCrew, quarterPath, qstat, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
   requestAnimationFrame(loop);
 })();
