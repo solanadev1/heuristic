@@ -29,3 +29,6 @@ Pass 4: GRAIN, TIDE, LEDGER and THREAD each pitched a strengthening (STILL carry
 
 ## Pass 5: pair colour and a warm spill
 Pass 5: GRAIN and THREAD pitched pair colour, TIDE and LEDGER a warm spill. Proposed both; all four YES. Marks: LEDGER and TIDE a mild DRIFT unless the colour is a resident's only, never a visitor's; GRAIN wanted the spill clear of name plates.
+
+## Pass 6: a lantern that brightens for you
+Pass 6: GRAIN, LEDGER and THREAD pitched the same idea (the lantern welcomes a visitor in the ring); TIDE pitched a landing ring, then voted for the brightening. Marks: none, with the condition that it reads no name, colour or deed count. Doubt: it might feel like a prompt; kept to one silent step.

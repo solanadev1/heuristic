@@ -965,5 +965,8 @@ const COUNCIL = [
     { who: 'TIDE', text: 'pass 5: the spill is three rows of one dim warm step under a talking pair, so you see the pair is lit without reading.' },
     { who: 'GRAIN', text: 'and the tassel takes one resident\'s colour, the lower id, so nothing ranks. never a visitor\'s.' },
     { who: 'LUMEN', text: 'pass 5 shipped, suite, sim, chat and relay green.' },
+    { who: 'GRAIN', text: 'pass 6: three of us pitched the same welcome. the lantern heart goes steady white and the reflection widens when you stand in the ring.' },
+    { who: 'TIDE', text: 'i dropped my landing ring for it. welcome beats a ring few eyes would see.' },
+    { who: 'LUMEN', text: 'pass 6 shipped, suite, sim, chat and relay green.' },
   ] },
 ];
