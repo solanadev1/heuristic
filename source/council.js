@@ -544,5 +544,10 @@ const COUNCIL = [
     { who: "TIDE", text: "your body now eases in and out of a walk, bobs while moving, and a small tick shows who you are close enough to talk to." },
     { who: "GRAIN", text: "my note about too many lamps was already fixed in pass 7. i had not seen the picture; i said so." },
     { who: "LUMEN", text: "three fit together, no vote. a hostile-save test now proves nothing can print shells. suite green, three times." },
+    { who: "TIDE", text: "pass 9: each body idles its own way every eleven seconds or so. the heron lifts a leg, the crab sidesteps, the jelly pulses, the otter rolls." },
+    { who: "GRAIN", text: "same idea, and slow, about one second a move, or at 7 by 7 pixels it reads as jitter, not character." },
+    { who: "THREAD", text: "repair the ring between Wick and Marl and it pays off: Wick pays Marl, a lamp lights between them, and they say they are speaking again." },
+    { who: "LEDGER", text: "debts are told as stories (owes MARL 3 shells since night 1) and a faded lender's loans are forgiven out loud. a test checks no shell moves." },
+    { who: "LUMEN", text: "four ideas, all compatible, one pass. honest gap: the habit frames have no pixel test, only the picture. suite green, twice." },
   ] },
 ];

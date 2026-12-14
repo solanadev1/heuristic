@@ -29,10 +29,12 @@
   const HKINDS = Object.keys(HOUSES);
 
   function drawBody(rows, x, y, col, acc, o = {}) {
+    const a = o.act > .5, kind = o.kind, sx = kind === 'crab' && a ? 2 : 0, sy = kind === 'boat' && a ? 1 : 0;   // each body idles in its own way
     for (let j = 0; j < 7; j++) for (let i = 0; i < 7; i++) {
-      const ch = rows[j][o.flip ? 6 - i : i]; if (ch === '.') continue;
+      const ch = rows[j][(o.flip ? !(kind === 'otter' && a) : kind === 'otter' && a) ? 6 - i : i]; if (ch === '.') continue;
+      if (a && (kind === 'heron' && j === 6 && i < 3 || kind === 'jelly' && j === 5 || kind === 'moth' && j === 1 && (i === 0 || i === 6) || kind === 'shell' && j === 3 || kind === 'fish' && j === 3 && i === 6)) continue;
       if (o.ghost && (i + j) % 2) continue;
-      px(ch === '#' ? col : ch === 'o' ? acc : WHITE, x + i - 3, y + j - 6 + (o.bob || 0));
+      px(ch === '#' ? col : ch === 'o' ? acc : WHITE, x + i - 3 + sx, y + j - 6 + (o.bob || 0) + sy);
     }
   }
   function drawHouse(kind, x, y, col, lit) {
@@ -70,7 +72,7 @@
     if (r.id >= 36) r.conn = .45 + rnd() * .1;
   }
   const R = id => world.residents[id];
-  Object.assign(R(0), { grudge: 1 }); R(0).owes[1] = 3; R(0).shells = 2; R(1).shells = 8;   // WICK owes MARL; MARL once sank a promise to WICK
+  Object.assign(R(0), { grudge: 1 }); R(0).owes[1] = 3; R(0).since = { 1: 1 }; R(0).shells = 2; R(1).shells = 8;   // WICK owes MARL; MARL once sank a promise to WICK
   R(1).grudge = 0; R(2).grudge = 3; R(4).writes = [0, 1, 2, 3, 5, 6, 7]; R(1).writes = [0, 3];
   world.rings.push({ x: R(0).home.x + 12, y: R(0).home.y + 10, a: 1, b: 0, t: -300 });   // an old dark ring between MARL and WICK, left for someone to repair
   world.knots = []; world.met = 0; let knotAt = 20;
@@ -115,7 +117,7 @@
     if (me.lights === 0 && res) me.sawHalo = true;
     if (!ring && !res) { hint('MOVE NEAR SOMEONE, THEN GIVE LIGHT', 4); return; }
     soundStart(); tone(440, 1.4); me.cd = clock + 5; me.lights++; me.mote0 = { x: me.x, y: me.y - 4, t: clock };
-    if (ring) { ring.fixed = true; world.repaired++; const a = R(ring.a), b = R(ring.b); if (a.alive) a.conn = clamp(a.conn + .2, 0, 1); if (b.alive) b.conn = clamp(b.conn + .2, 0, 1); ring.answer = clock + 1.5 + live() * 2; ring.by = a.alive ? a : b; me.trust[ring.by.id] = (me.trust[ring.by.id] || 0) + 2; me.pending = { r: ring.by, at: ring.answer, ring }; }
+    if (ring) { ring.fixed = true; world.repaired++; const a = R(ring.a), b = R(ring.b); if (a.alive) a.conn = clamp(a.conn + .2, 0, 1); if (b.alive) b.conn = clamp(b.conn + .2, 0, 1); if (ring.a + ring.b === 1 && !me.mended) me.mendAt = clock + 8; ring.answer = clock + 1.5 + live() * 2; ring.by = a.alive ? a : b; me.trust[ring.by.id] = (me.trust[ring.by.id] || 0) + 2; me.pending = { r: ring.by, at: ring.answer, ring }; }
     else { res.flick = 1; me.trust[res.id] = (me.trust[res.id] || 0) + 1; me.pending = { r: res, at: clock + 2 + live() * 1.9 }; }   // the flicker is now; the answer comes a beat late (under four seconds)
     const p = me.pending; motes.push({ x0: me.x, y0: me.y - 4, p, t0: clock });
     save();
@@ -138,13 +140,14 @@
     if (q === 'hello' && me.given[r.id]) return `${r.name}: ${me.given[r.id] > 1 ? 'you have given me shells' : 'you gave me a shell'}, stranger. it is still warm. only play, but warm.`;
     if (q === 'hello') return m === 'wary' ? `${r.name}: you are new here. ${r.habit}, that is me. watch the water.` : `${r.name}: stranger! you gave light, so i know you a little. about me: ${r.habit}.`;
     if (q === 'how') return r.conn < .3 ? `${r.name}: quiet. nobody has written in days. i can feel the dark coming in.` : `${r.name}: ${r.shells} shells and ${r.writes.length} letters to answer. i am all right.`;
+    if (q === 'grudge' && me.mended && r.id < 2) return `${r.name}: ${R(1 - r.id).name} and i are speaking again. a ring you mended did that.`;
     if (q === 'grudge') return r.id === 1 && me.sawQuarrel && o && o.alive ? `${r.name}: ${o.name} says i have his shells. i have them. i will pay when it stops being said out loud.` : o && o.alive ? (m === 'wary' ? `${r.name}: that is between ${o.name} and me.` : `${r.name}: ${o.name} sank a promise to me once. i have not forgotten, and i have not stopped writing.`) : `${r.name}: nobody, now. it is strange to miss a quarrel.`;
     if (q === 'owe') return debt != null ? `${r.name}: i owe ${R(debt).name} ${r.owes[debt]} shells. i will pay. a debt is a promise too.` : `${r.name}: i owe nothing. ask me again when it rains.`;
     return `${r.name}: ...`;
   }
   function renderTalk() {
     const c = $('talk'), r = talkTo; if (!r) { c.hidden = true; return; }
-    const debts = Object.keys(r.owes).filter(k => r.owes[k] > 0).map(k => `${r.owes[k]} to ${R(k).name}`).join(', ') || 'nothing';
+    const debts = Object.keys(r.owes).filter(k => r.owes[k] > 0).map(k => `${R(k).name.toUpperCase()} ${r.owes[k]} shell${r.owes[k] > 1 ? 's' : ''}${r.since && r.since[k] ? ' since night ' + r.since[k] : ''}`).join(', and ') || 'nothing';
     c.hidden = false;
     c.innerHTML = `<h4></h4><p class="dim"></p><p></p><p class="dim"></p><div id="qs"></div>`;
     c.querySelector('h4').textContent = r.name + ' · AI RESIDENT';
@@ -184,16 +187,16 @@
       else { world.rings.push({ x: r.x, y: r.y + 3, a: r.id, b: o.id, t: clock }); world.broke++; o.conn = clamp(o.conn - .08, 0, 1); if (o.grudge == null) o.grudge = r.id; loud(r.name, `broke a promise to ${o.name}. a dark ring sinks`); }
     } else if (roll < .86) {   // a loan, a story
       const amt = 1 + Math.floor(live() * 2);
-      if (r.shells >= amt) { r.shells -= amt; o.shells += amt; o.owes[r.id] = (o.owes[r.id] || 0) + amt; loud(r.name, `lent ${o.name} ${amt} shell${amt > 1 ? 's' : ''}`); }
+      if (r.shells >= amt) { r.shells -= amt; o.shells += amt; o.owes[r.id] = (o.owes[r.id] || 0) + amt; (o.since = o.since || {})[r.id] = o.since[r.id] || night; loud(r.name, `lent ${o.name} ${amt} shell${amt > 1 ? 's' : ''}`); }
     } else {   // repay what is owed, in full or in part, never a rush
       const k = Object.keys(r.owes).map(Number).find(x => r.owes[x] > 0 && R(x).alive);
       if (k != null) { const pay = Math.min(r.owes[k], r.shells); if (pay > 0) { r.shells -= pay; R(k).shells += pay; r.owes[k] -= pay; R(k).conn = clamp(R(k).conn + .1, 0, 1); loud(r.name, `repaid ${R(k).name} ${pay} shell${pay > 1 ? 's' : ''}`); } }
     }
   }
   function fade(r) {   // loneliness is the danger: nobody wrote, nobody kept a promise, nobody came. The shells go to the bay and every debt is forgiven.
-    tone(180, 2.5, .03, 'triangle'); r.alive = false; r.fadeAt = clock; world.faded++; world.pot += r.shells; r.shells = 0; r.owes = {};
+    tone(180, 2.5, .03, 'triangle'); const forgiven = alive().reduce((n, o) => n + (o.owes[r.id] || 0), 0); r.alive = false; r.fadeAt = clock; world.faded++; world.pot += r.shells; r.shells = 0; r.owes = {};
     for (const o of alive()) for (const k of Object.keys(o.owes)) if (+k === r.id) delete o.owes[k];
-    say('THE BAY', `${r.name} faded. nobody wrote. ${r.name}'s lamps stay`, true);
+    say('THE BAY', `${r.name} faded. nobody wrote. ${forgiven ? forgiven + ' shells owed to them are forgiven. ' : ''}their lamps stay`, true);
     setTimeout(() => {}, 0); r.replaceAt = clock + 25;
   }
   function arrive(r) {   // a new tenant takes the house; for a few seconds it has none, and the world shows it
@@ -232,6 +235,11 @@
       const r = R(me.letter.from), t = me.trust[r.id] || 0, g = me.given[r.id] || 0; me.letter = null;
       const lines = g ? [`you gave me a shell once. it is still warm.`, `a shell from a stranger. i have not spent it.`] : t >= 4 ? [`you came back to me, again and again. i kept every lamp.`, `i wrote your deeds on the water. it is a long line.`] : [`you gave me light, and i kept one lamp for you.`, `you were kind once. i remember it, only that.`];
       say(r.name, lines[(r.id + t) % lines.length], true); r.conn = clamp(r.conn + .1, 0, 1);
+    }
+    if (me.mendAt && clock >= me.mendAt) {   // the grudge between Wick and Marl, mended because you repaired its ring
+      me.mendAt = 0; me.mended = true; const w = R(0), m = R(1);
+      if (w.alive && m.alive) { const pay = Math.min(w.owes[1] || 0, w.shells); if (pay > 0) { w.shells -= pay; m.shells += pay; w.owes[1] -= pay; } w.tx = m.x - 10; w.ty = m.y; w.wt = 18; w.conn = clamp(w.conn + .3, 0, 1); m.conn = clamp(m.conn + .3, 0, 1);
+        addLamp((w.x + m.x) / 2, (w.y + m.y) / 2, 0, 1); say(w.name, `marl. ${pay ? 'here are ' + pay + ' shell' + (pay > 1 ? 's' : '') + '. ' : ''}i should have said so out loud.`, true); say(m.name, 'we are speaking again. thank you, stranger.', true); save(); }
     }
     if (me.beatAt && clock >= me.beatAt) {   // the first night: a grudge you can see before you press anything
       me.beatAt = 0; me.sawQuarrel = true; const w = R(0), m = R(1);
@@ -329,7 +337,7 @@
       const rc = r.conn > .6 ? GOLD : r.conn < .22 ? SHORE : LIGHTW;   // the water shows who is lit
       for (let k = 1; k < 4; k++) px(rc, r.x - 2 + k % 2, r.y + k, 4 - k, 1);
       if (Math.hypot(r.tx - r.x, r.ty - r.y) > 1.5) px(LIGHTW, r.x + (r.tx > r.x ? -5 : 5), r.y, 2, 1);
-      drawBody(BODIES[r.body], r.x, r.y, BODYCOL[r.body], r.acc, { bob, flip: r.tx < r.x, ghost: !r.alive || (r.alive && r.conn < .3 && !STILL && Math.floor(t * 1.5 + r.id) % 7 === 0) });
+      drawBody(BODIES[r.body], r.x, r.y, BODYCOL[r.body], r.acc, { kind: r.body, act: STILL || !r.alive ? 0 : ((t + r.id * 3.7) % 11 < 1.2 ? 1 : 0), bob, flip: r.tx < r.x, ghost: !r.alive || (r.alive && r.conn < .3 && !STILL && Math.floor(t * 1.5 + r.id) % 7 === 0) });
       if (r.alive && r.flick > 0) { for (let a = 0; a < 12; a++) { const an = a / 12 * 6.283, d = 6 + (1 - r.flick) * 5; px(r.flick > .5 ? WHITE : GOLD, r.x + Math.cos(an) * d, r.y - 3 + Math.sin(an) * d * .7); } }
       if (r.alive && !r.housed) { px(RED, r.x, r.y - 11, 1, 3); px(RED, r.x, r.y - 7); }
       if (r.alive && r.conn < .22) px(PALE, r.x - 1, r.y - 10, 3, 1);   // fading: a thin pale mark
@@ -390,13 +398,13 @@
 
   // ---- the door: a body, a name, a house. No account, no wallet; saved on this device only ----
   const KEY = 'heuristic.bay.v1';
-  function save() { try { localStorage.setItem(KEY, JSON.stringify({ name: me.name, body: me.body, house: me.house, shells: me.shells, lights: me.lights, verbs: me.verbs, trust: me.trust, given: me.given, moored: me.moored, home: me.home, sawQuarrel: me.sawQuarrel })); } catch {} }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify({ name: me.name, body: me.body, house: me.house, shells: me.shells, lights: me.lights, verbs: me.verbs, trust: me.trust, given: me.given, moored: me.moored, home: me.home, sawQuarrel: me.sawQuarrel, mended: me.mended })); } catch {} }
   const cleanName = s => String(s).replace(/[^A-Za-z ]/g, '').trim().slice(0, 12) || 'Stranger';
   function enter(o) {
     // a saved record is only ever read through a whitelist: nothing in it can mint shells or invent memories
     const num = (v, lo, hi) => Math.min(hi, Math.max(lo, Math.floor(+v) || 0)), table = m => { const out = {}; if (m && typeof m === 'object') for (const k of Object.keys(m)) if (/^\d+$/.test(k) && +k < 40 && Number.isFinite(+m[k])) out[k] = Math.min(99, Math.max(0, +m[k])); return out; };
     me.name = cleanName(o.name); me.body = KINDS.includes(o.body) ? o.body : 'boat'; me.house = HKINDS.includes(o.house) ? o.house : 'boat';
-    me.shells = o.shells == null ? 5 : num(o.shells, 0, 8); me.lights = num(o.lights, 0, 9999); me.trust = table(o.trust); me.given = table(o.given); me.sawQuarrel = !!o.sawQuarrel;
+    me.shells = o.shells == null ? 5 : num(o.shells, 0, 8); me.lights = num(o.lights, 0, 9999); me.trust = table(o.trust); me.given = table(o.given); me.sawQuarrel = !!o.sawQuarrel; me.mended = !!o.mended;
     me.verbs = ['light', 'talk', 'gift'].slice(0, Array.isArray(o.verbs) ? Math.max(1, Math.min(3, o.verbs.length)) : 1); me.moored = Number.isInteger(o.moored) && o.moored >= 0 && o.moored < 40 ? o.moored : undefined; me.entered = true;
     if (!(o.home && o.home.x >= 6 && o.home.x <= W - 6 && o.home.y >= WATER + 6 && o.home.y <= H - 10)) delete o.home;
     if (o.home) me.home = { x: o.home.x, y: o.home.y };

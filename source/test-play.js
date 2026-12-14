@@ -176,6 +176,20 @@ module.exports = async page => {
   await check('and eases to a stop', `bay.me.sp < 6`);
 
 
+  // ---- pass 9: habits, debt stories, a mended grudge ----
+  await page.run(`bay.enter({ name: 'Pip', body: 'fish', house: 'shell', shells: 5, lights: 1, verbs: ['light', 'talk', 'gift'], trust: {}, given: {} })`);
+  await page.run(`(() => { const w = bay.R(0), m = bay.R(1); w.alive = m.alive = true; w.owes = { 1: 3 }; w.shells = 3; w.since = { 1: 1 }; bay.world.rings.length = 0; bay.world.rings.push({ x: 100, y: 130, a: 1, b: 0, t: bay.clock }); bay.me.x = 100; bay.me.y = 130; bay.me.cd = 0; bay.me.mended = false; window.__t = bay.total(); })()`);
+  await page.run(`bay.talkOpen(bay.R(0))`);
+  await check('a debt is told as a story: who, how many shells, since which night', `/MARL 3 shells since night 1/.test(document.getElementById('talk').textContent)`);
+  await page.run(`bay.giveLight()`);
+  await page.until(`bay.me.mended === true`, 20000);
+  await check('repairing the ring between Wick and Marl mends the grudge: he pays what he owes, a lamp is lit, shells conserved', `bay.R(0).owes[1] === 0 && bay.R(1).shells >= 3 && bay.total() === window.__t && bay.world.events.some(e => /speaking again/.test(e.text))`);
+  await page.run(`bay.talkOpen(bay.R(1)); [...document.querySelectorAll('#qs button')].find(b => /QUARRELS/.test(b.textContent)).click()`);
+  await page.until(`/speaking again/.test(bay.talkReply.text)`, 6000);
+  await check('afterwards they say so when you ask about quarrels', `/speaking again/.test(bay.talkReply.text)`);
+  await page.run(`(() => { const a = bay.R(25), b = bay.R(26); a.alive = b.alive = true; b.owes[25] = 2; a.conn = 0; window.__t = bay.total(); bay.step(.25); })()`);
+  await check('when a lender fades the debt owed to them is forgiven in plain words, and no shell moves', `bay.total() === window.__t && /forgiven/.test(document.getElementById('feed').textContent + bay.world.events.map(e => e.text).join(' '))`);
+
   console.log(bad ? `FAIL ${bad} checks` : 'play ok');
   if (bad) process.exitCode = 1;
 };

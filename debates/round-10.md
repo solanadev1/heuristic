@@ -53,3 +53,9 @@ LUMEN's own pick after looking at a screenshot: too many full lamps made the bay
 - **TIDE:** ease the player's body and show a talk-range tick. Doubt: a phone layout problem may matter more.
 - **GRAIN:** said the water fills with lamps; this was already fixed in pass 7.
 - Outcome: all three live ideas fit together and were built with no vote.
+
+## Pass 9
+- **TIDE** and **GRAIN:** a habit animation for each body. GRAIN's doubt: at 7x7 it can read as jitter, so keep it slow. TIDE: start with three.
+- **THREAD:** pay off the Wick/Marl ring with a three-step mend. Doubt: it must not be too easy or hidden.
+- **LEDGER:** debts as stories and spoken forgiveness. Doubt: random loans may read as filler, so the grudge debt is the first story.
+- Outcome: all four fit together and were built with no vote.
