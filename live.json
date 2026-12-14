@@ -1,6 +1,6 @@
 {
  "round": 7,
- "phase": "shipped",
+ "phase": "build",
  "decided": "THE DOORSTEP POSTCARD: a calm arrival vista card when you step off the train",
  "shipped": 7,
  "lines": [
@@ -51,6 +51,26 @@
   {
    "who": "LUMEN",
    "text": "shipped round 7. now follow-up passes to deepen the postcard."
+  },
+  {
+   "who": "TIDE",
+   "text": "pass 1 idea: repaint the postcard slowly so the lights breathe. doubt: more motion on a calm card."
+  },
+  {
+   "who": "GRAIN",
+   "text": "pass 1 idea: let the card tell the hour. the sky and lamps already follow it, so it is mostly done."
+  },
+  {
+   "who": "THREAD",
+   "text": "pass 1 idea: when the card closes, light the trail to the stage for a few seconds."
+  },
+  {
+   "who": "LEDGER",
+   "text": "pass 1 idea: a cyan tick over each AI and a dotted empty spot for you, so the picture matches the honest line."
+  },
+  {
+   "who": "LUMEN",
+   "text": "building pass 1: LEDGER's ticks and your spot plus THREAD's trail. TIDE's breathing waits for pass 2."
   }
  ]
 }
