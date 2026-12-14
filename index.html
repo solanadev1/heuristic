@@ -1516,7 +1516,8 @@ const COUNCIL = [
     workshop: { name: 'WORKSHOP', price: 9, rent: 0.7, flex: 'smoke and sparks. a farm next door supplies it (+25%)' },
     orchard: { name: 'ORCHARD', price: 3, rent: 0.1, flex: 'lanterns in the trees. every lot near it earns +10% (up to +30%)' },
   };
-  const NEAR = 230, CARE_MS = 6e5, TEND_MS = 18e4;
+  const NEAR = 230, CARE_MS = 6e5, TEND_MS = 18e4, BONUS_CAP = 60;
+  const ready = l => !!l.trade && Date.now() - (l.tend || 0) >= TEND_MS;
   const nameOf = l => l.trade && TRADES[l.trade] ? TRADES[l.trade].name : l.tier < 0 ? 'EMPTY' : TIERS[l.tier].name;
   // lots of yours in the same city and close by (world units)
   const neighbours = l => { const a = l.key && plotAt(l.key); return !a ? [] : Object.values(me.lots).filter(o => o !== l && o.key && o.key.split(':')[0] === l.key.split(':')[0] && (b => b && Math.hypot(a.x - b.x, a.y - b.y) < NEAR)(plotAt(o.key))); };
@@ -1526,7 +1527,7 @@ const COUNCIL = [
     const ns = neighbours(l), has = k => ns.some(o => o.trade === k);
     const nb = (l.trade === 'farm' && has('workshop') ? 25 : 0) + (l.trade === 'workshop' && has('farm') ? 25 : 0) + Math.min(30, 10 * ns.filter(o => o.trade === 'orchard').length);
     const care = tended(l) ? 20 : 0;
-    return { nb, care, total: Math.min(60, nb + care) };
+    return { nb, care, total: Math.min(BONUS_CAP, nb + care) };
   };
   const baseRent = l => l.trade && TRADES[l.trade] ? TRADES[l.trade].rent : (TIERS[l.tier]?.rent || 0);
   const rentOf = l => baseRent(l) * (1 + 0.1 * (l.deco || []).length) * (1 + bonusOf(l).total / 100);
@@ -3106,7 +3107,7 @@ const COUNCIL = [
     render();
   }
 
-  const tradeLine = st => { const b = bonusOf(st); return `pays ${sol(rentOf(st))} a minute · base ${sol(baseRent(st))}${b.nb ? ` · neighbours +${b.nb}%` : ''}${b.care ? ` · tended +${b.care}%` : ''} · worth ${sol(lotValue(st))}. play coins, capped at +60%.`; };
+  const tradeLine = st => { const b = bonusOf(st); return `pays ${sol(rentOf(st))} a minute · base ${sol(baseRent(st))}${b.nb ? ` · neighbours +${b.nb}%` : ''}${b.care ? ` · tended +${b.care}%` : ''} · worth ${sol(lotValue(st))}. play coins, capped at +${BONUS_CAP}%. ${ready(st) ? `tending now pays ${sol(rentOf(st))}.` : `next tend in ${Math.ceil((TEND_MS - (Date.now() - st.tend)) / 6e4)} min.`} no cash value.`; };
   function builder(st, plot) {
     const trades = plot && st.tier < 0 && !st.trade ? `
       <h4>OR WORK THE LAND · PLAY COINS</h4>
@@ -3269,7 +3270,7 @@ const COUNCIL = [
     }
     if (target && act === 'tend' && target.trade) {
       if (Date.now() - (target.tend || 0) < TEND_MS) note = 'tended a moment ago, check back soon';
-      else { const g = rentOf(target); target.tend = Date.now(); me.wallet += g; pop('+' + sol(g), '!#ffd95a'); note = `tended · +${sol(g)} now, a little more rent for ten minutes`; log(`you tended your <b>${nameOf(target)}</b> · +${sol(g)}`, 'green'); gain(2); }
+      else { const g = rentOf(target); target.tend = Date.now(); target.burst = clock; me.wallet += g; pop('+' + sol(g), '!#ffd95a'); note = `tended · +${sol(g)} now, a little more rent for ten minutes`; log(`you tended your <b>${nameOf(target)}</b> · +${sol(g)}`, 'green'); gain(2); }
     }
     if (target && !target.trade && d.tier && +d.tier > target.tier && pay(jump(target, +d.tier))) {
       target.tier = +d.tier; refreshSolids();
@@ -3478,6 +3479,8 @@ const COUNCIL = [
         put(fxp + Math.sin(clock * 1.3 + i * 2) * 7, fyp + Math.cos(clock * 1.7 + i) * 5, clock % 2 < 1.5 ? '!#d8ff7a' : '#5a7a3a');
       }
     }
+    if (ready(st)) { const bob = calm ? 0 : Math.sin(clock * 3) * 2; box(g.x + s / 2 - 2, g.y + s / 2 - 2, 24 + bob, 4, 4, 4, '!#ffd95a'); }
+    if (st.burst != null && clock - st.burst < 1.4 && !calm) { const [bx, by] = P(g.x + s / 2, g.y + s / 2, 6); for (let i = 0; i < 8; i++) { const t = (clock - st.burst) / 1.4; put(bx + (i - 3.5) * 3, by - t * (14 + i * 2), t < 0.8 ? '!#ffd95a' : '#a8903a'); } }
     if (tended(st)) { box(g.x + 1, g.y + s - 3, 2, 2, 2, 14, '#59617c'); box(g.x, g.y + s - 4, 16, 4, 4, 2, '!#fff0c0'); }
   }
   function drawLot(g, st, glow, home) {
@@ -3755,7 +3758,7 @@ const COUNCIL = [
   if (me.migrated) log(`update: homes are bought now · your old land, home and vault came back as ${sol(me.migrated)}`, 'gold');
   if (!acct && !fresh) loaded ? log('no wallet yet · PROFILE (P) makes you a devnet one', 'dim') : open({ kind: 'signup', tab: true });
   $('loading').hidden = true;
-  window.play = { TRADES, nameOf, rentOf, bonusOf, lotValue, tended, plotAt, postcardPass, postcardTime, pcTrailOn: () => clock < pcTrail, postcardOn: () => !!pc, postcardHide, postcardShow, pcReset: () => { pcSeen.clear(); }, me, KIT, SKINS, GEAR, TIERS, DECO, CITIES, STORES, people, market, rentOf, near, open, close, keys, travel, ping, pingHome, openChest, lvl, worth, save, homeOf,
+  window.play = { BONUS_CAP, ready, TRADES, nameOf, rentOf, bonusOf, lotValue, tended, plotAt, postcardPass, postcardTime, pcTrailOn: () => clock < pcTrail, postcardOn: () => !!pc, postcardHide, postcardShow, pcReset: () => { pcSeen.clear(); }, me, KIT, SKINS, GEAR, TIERS, DECO, CITIES, STORES, people, market, rentOf, near, open, close, keys, travel, ping, pingHome, openChest, lvl, worth, save, homeOf,
     get acct() { return acct; }, get inside() { return inside(); }, get room() { return room; }, council: ROUNDS, get councilLeft() { return councilQ.length; }, hearLive, chat, aiName, greet, liveNow, spoke, get hello() { return hello; }, enterHome, leaveHome, roomAct, sellLot, ask,
     get city() { return city; }, eventNow, choreoNow, stampFxAt: () => stampFx.t0, quarterCaption, get walkTo() { return walkTo; }, get guide() { return guide; }, guideReset: () => { guide = null; guideForce = false; }, guideAgain, guideOn, guideSkip, guideStops, callIn, LANTERN_RAMP, nightShelf, cleanNights, FAREWELL, evLabel, applause, calmSet: v => { calm = v; }, finaleSkew: v => { skew = v === 0 ? baseSkew() : v; }, hereReset: () => { here = ''; lateSaid = ''; }, finaleF, curtainC, lampNow, hourKey, qreset: () => { nextCheer = 0; nextQ = 0; lastShow = null; }, showNow, markerPixel: () => { const [x, y] = P(...city.quarter, 0), k = MAPW / W; return [...mini.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data]; }, folioItems, folioTotals, folioSell, folioSale, folioSellAll, folioUndo, EVENTS, crewInfo, invite, inviteLink, cleanCrew, nextEvent, nightness, hourWord, claimCrew, quarterPath, qstat, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
   requestAnimationFrame(loop);

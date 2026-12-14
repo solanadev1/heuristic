@@ -643,6 +643,8 @@ module.exports = async page => {
   await page.run(`play.close && play.close(); play.me.lots[${JSON.stringify(kb)}].trade = 'workshop'`);
   await page.sleep(500);
   await page.shot(shot('play-allotment.png'));
+  await check('the lot panel shows the same cap the game enforces, and says there is no cash value', `(() => { play.open({ kind: 'plot', p: play.city.plots.find(p => p.key === ${JSON.stringify(ka)}) }); const t = document.body.textContent; return play.BONUS_CAP === 60 && t.includes('capped at +' + play.BONUS_CAP + '%') && /no cash value/.test(t) && /next tend in \\d+ min/.test(t); })()`);
+  await check('a lot ready to tend shows it, and a tended one does not', `(() => { const l = play.me.lots[${JSON.stringify(kb)}]; l.tend = 0; const r1 = play.ready(l); l.tend = Date.now(); const r2 = play.ready(l); l.tend = 0; return r1 && !r2; })()`);
   await check('the allotment draws without errors and shows the trade names on the map list', `play.nameOf(play.me.lots[${JSON.stringify(ka)}]) === 'FARM' && play.nameOf(play.me.lots[${JSON.stringify(kb)}]) === 'WORKSHOP'`);
   await check('no page errors', `true`);
   console.log(page.errors.length ? 'ERRORS ' + page.errors.join(' | ') : 'no errors');

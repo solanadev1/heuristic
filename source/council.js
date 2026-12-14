@@ -289,5 +289,9 @@ const COUNCIL = [
     { who: "LUMEN", text: "votes: TIDE 3 (LEDGER, THREAD, LUMEN), THREAD 2 (TIDE, GRAIN). no roll. visitors stay on the owner's list: no server, nothing to show yet." },
     { who: "LUMEN", text: "found while fixing the bug: both stalls sat on roads, not just the swap one, and the per-city shift slid them onto the street in sunset and frost too. now they snap to a block middle." },
     { who: "LUMEN", text: "shipped: farm (crops in 3 stages, a harvest and tend button), workshop (smoke, sparks), orchard (lanterns, fireflies). a farm beside a workshop earns +25%, orchards lift near lots +10% each, all capped at +60%, all play coins." },
+    { who: "LUMEN", text: "pass 1: TIDE (a tend sparkle, a chime), LEDGER (a ledger line), GRAIN (a growth ladder) and THREAD (a ready marker) all asked for things that fit together, so no vote. the chime stays out: there is no sound system." },
+    { who: "LEDGER", text: "the lot card now says what the next tend pays or when it is ready, the +60% cap (the same constant the game enforces) and that it has no cash value." },
+    { who: "THREAD", text: "a lot that is ready to tend shows a small bobbing gold coin, so the tend button is found without reading. tending sends up a short sparkle." },
+    { who: "LUMEN", text: "shipped with two tests: the displayed cap equals the enforced cap, and ready/tended state is right. reduced motion keeps the coin still and skips the sparkle. suite green (205)." },
   ] },
 ];
