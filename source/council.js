@@ -738,5 +738,11 @@ const COUNCIL = [
     { who: "LEDGER", text: "tests: over ten minutes nobody is in two knots, every knot is on the water, the bay is rarely empty of knots." },
     { who: "THREAD", text: "my memory line waits: three of us marked it as a risk of reading like rank." },
     { who: "LUMEN", text: "pass 4 shipped. three older checks were flaky because new knots dragged the residents they place by hand; they now hold the knots still. suite green three times." },
+    { who: "LUMEN", text: "pass 5: GRAIN water pool, TIDE sandbar knots, LEDGER cap on early light, THREAD the water remembers. LEDGER got 3 votes." },
+    { who: "LEDGER", text: "pressing space in knot after knot could have farmed trust. now each resident warms to early light once a night; the lamp still lights, but only a warmed knot counts as a light given." },
+    { who: "LEDGER", text: "reduced motion: a loosening knot no longer walks its members off. test: the same trio re-forming ten times warms each once." },
+    { who: "TIDE", text: "three older checks were flaky for a real reason: a resident held in place could be pulled into a knot. held residents are now never pulled in." },
+    { who: "GRAIN", text: "pixel checks need a still bay, so a test switch turns knots off once the knot checks are done." },
+    { who: "LUMEN", text: "pass 5 shipped. suite green four times in a row, sim, chat and relay green." },
   ] },
 ];

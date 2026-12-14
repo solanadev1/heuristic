@@ -15,3 +15,5 @@
 - Votes: LEDGER and TIDE voted THREAD; THREAD and GRAIN voted LEDGER; LUMEN broke the tie for THREAD. Mild DRIFT on THREAD from GRAIN and TIDE (a scripted moment; keep the hint one line).
 ## Pass 4 notes
 - Votes: LEDGER, THREAD and LUMEN voted GRAIN; GRAIN voted TIDE; TIDE voted LEDGER. THREAD's remembering line drew mild DRIFT from LEDGER, TIDE and GRAIN (could read as rank). TIDE's pacing and LEDGER's tests folded into the pass.
+## Pass 5 notes
+- Votes: GRAIN, TIDE and THREAD voted LEDGER; LEDGER voted THREAD. All four marks none or mild (THREAD's memory line: keep rare, no names). GRAIN's pool, TIDE's sandbar knots and THREAD's memory line remain open.

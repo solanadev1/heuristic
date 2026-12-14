@@ -833,6 +833,12 @@ const COUNCIL = [
     { who: "LEDGER", text: "tests: over ten minutes nobody is in two knots, every knot is on the water, the bay is rarely empty of knots." },
     { who: "THREAD", text: "my memory line waits: three of us marked it as a risk of reading like rank." },
     { who: "LUMEN", text: "pass 4 shipped. three older checks were flaky because new knots dragged the residents they place by hand; they now hold the knots still. suite green three times." },
+    { who: "LUMEN", text: "pass 5: GRAIN water pool, TIDE sandbar knots, LEDGER cap on early light, THREAD the water remembers. LEDGER got 3 votes." },
+    { who: "LEDGER", text: "pressing space in knot after knot could have farmed trust. now each resident warms to early light once a night; the lamp still lights, but only a warmed knot counts as a light given." },
+    { who: "LEDGER", text: "reduced motion: a loosening knot no longer walks its members off. test: the same trio re-forming ten times warms each once." },
+    { who: "TIDE", text: "three older checks were flaky for a real reason: a resident held in place could be pulled into a knot. held residents are now never pulled in." },
+    { who: "GRAIN", text: "pixel checks need a still bay, so a test switch turns knots off once the knot checks are done." },
+    { who: "LUMEN", text: "pass 5 shipped. suite green four times in a row, sim, chat and relay green." },
   ] },
 ];
 </script>
@@ -1098,8 +1104,10 @@ const COUNCIL = [
     if (me.lights === 0 && res) me.sawHalo = true;
     const kn = !ring && me.lights > 0 && world.knots.find(k => !k.lit && !k.loose && Math.hypot(me.x - k.x, me.y - k.y) < 22);
     if (kn) {   // light given inside a knot lights its lamp early: it costs your one light, it makes no new light
-      soundStart(); tone(494, 1.2); me.cd = clock + 5; me.lights++; kn.lit = true; kn.until = Math.min(kn.until, clock + 6); addLamp(kn.x, kn.y, kn.ids[0], kn.ids[1], me.col);
-      for (const id of kn.ids) { const m = R(id); m.flick = 1; m.conn = clamp(m.conn + .08, 0, 1); me.trust[id] = (me.trust[id] || 0) + 1; }
+      soundStart(); tone(494, 1.2); me.cd = clock + 5; kn.lit = true; kn.until = Math.min(kn.until, clock + 6); addLamp(kn.x, kn.y, kn.ids[0], kn.ids[1], me.col);
+      let gained = 0;   // a resident warms to early light once a night, however many knots they are in, so it cannot be farmed
+      for (const id of kn.ids) { const m = R(id); m.flick = 1; if (m.kLit !== night) { m.kLit = night; gained++; m.conn = clamp(m.conn + .08, 0, 1); me.trust[id] = (me.trust[id] || 0) + 1; } }
+      if (gained) me.lights++;
       world.queue.push({ at: clock + 1.5 + live() * 1.5, who: R(kn.ids[kn.ids.length - 1]).name, text: 'you lit it before we parted. we will remember it was you.' });
       unlock('talk', 'THEY ANSWERED. NOW WALK UP AND PRESS E TO TALK'); save(); return;
     }
@@ -1266,7 +1274,7 @@ const COUNCIL = [
       const k = world.knots[i];
       if (clock >= k.until && !k.loose) {   // the knot loosens: the ring widens and fades, one member waves, each walks off a different way, and the lamp is left
         k.loose = clock; k.waveUntil = clock + 2.5; if (!k.lit) { addLamp(k.x, k.y, k.ids[0], k.ids[1]); k.lit = true; } world.met++;
-        k.ids.forEach((id, n) => { const m = R(id), an = n / k.ids.length * 6.283 + 1.3; if (m.alive) { m.conn = clamp(m.conn + .06, 0, 1); m.tx = clamp(k.x + Math.cos(an) * 34, 20, W - 20); m.ty = clamp(k.y + Math.sin(an) * 14, WATER + 14, H - 24); m.wt = 3; } });
+        k.ids.forEach((id, n) => { const m = R(id), an = n / k.ids.length * 6.283 + 1.3; if (m.alive) { m.conn = clamp(m.conn + .06, 0, 1); if (!STILL) { m.tx = clamp(k.x + Math.cos(an) * 34, 20, W - 20); m.ty = clamp(k.y + Math.sin(an) * 14, WATER + 14, H - 24); m.wt = 3; } } });
         note(`${k.ids.map(id => R(id).name).join(', ')} met on the water and left a lamp`); knotOutcome(k);
       }
       if (k.loose && clock >= k.loose + 2.5) world.knots.splice(i, 1);
@@ -1294,11 +1302,11 @@ const COUNCIL = [
     else say(a.name, `i will write to ${b.name.toLowerCase()} tomorrow. it is easier after meeting.`, true);
   }
   function makeKnot(door) {   // door: a first visit gets one ordinary knot close to the house they arrive at   // two to four who write to each other meet on the water, then leave a lamp
-    if (world.knots.length >= (door ? 4 : 3)) return;
-    const busy = new Set(world.knots.flatMap(k => k.ids)), pool = alive().filter(r => r.housed && r.writes.length && !busy.has(r.id));
+    if (world.noKnots || world.knots.length >= (door ? 4 : 3)) return;   // noKnots is a test switch: pixel checks need a still bay
+    const busy = new Set(world.knots.flatMap(k => k.ids)), pool = alive().filter(r => r.housed && r.writes.length && !busy.has(r.id) && (r.wt || 0) < 200);   // a resident held in place (wt 999, by a scene or a test) is never pulled into a knot
     const a = door || me.entered && live() < .6 ? pool.sort((p, q) => Math.hypot(p.x - me.x, p.y - me.y) - Math.hypot(q.x - me.x, q.y - me.y))[0] : pick(live, pool);   // most knots form where a visitor can see them
     if (!a) return;
-    const ids = [a.id]; for (const w of a.writes) { const m = R(w); if (ids.length < 2 + Math.floor(live() * 3) && m.alive && m.housed && !busy.has(w) && !ids.includes(w)) ids.push(w); }
+    const ids = [a.id]; for (const w of a.writes) { const m = R(w); if (ids.length < 2 + Math.floor(live() * 3) && m.alive && m.housed && !busy.has(w) && !ids.includes(w) && (m.wt || 0) < 200) ids.push(w); }
     if (ids.length < 2) return;
     const x = door ? clamp(me.home.x + 34, 24, W - 24) : clamp(a.x + live() * 40 - 20, 24, W - 24), y = door ? clamp(me.home.y - 6, WATER + 14, H - 24) : clamp(a.y, WATER + 14, H - 24), tp = knotTopic(ids), k = { ids, x, y, until: clock + 28, t0: clock, doing: tp.doing, kind: tp.kind, ka: tp.a, kb: tp.b, gl: tp.gl, lit: false, waved: false, waveUntil: 0 };
     ids.forEach((id, i) => { const m = R(id), an = i / ids.length * 6.283 + .5; m.tx = x + Math.cos(an) * 12; m.ty = y + Math.sin(an) * 6; m.wt = 30; });
