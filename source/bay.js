@@ -474,20 +474,22 @@
   const farLit = () => Math.floor(reveal() * 64);
   const farXY = i => { const [x, p] = farLights[i]; return [x, 148 - 2 * shoreH(x >> 1) + 4 + Math.floor(p * 6)]; };
   function farAnswer(x, y, n = 1) {   // x, y are logical (320 x 180) lamp spots; the nearest lit far lights answer, and no light answers twice at once
-    const tx = n2(x), ty = n2(y), live2 = farAns.filter(a => clock - a.t0 < FAR_LIFE).map(a => a.i);
+    const tx = clamp(n2(x), FAR_EDGE + 8, CW - FAR_EDGE - 8), ty = n2(y), live2 = farAns.filter(a => clock - a.t0 < FAR_LIFE).map(a => a.i);
     const order = Array.from({ length: farLit() }, (_, i) => i).filter(i => !live2.includes(i)).sort((a, b) => Math.abs(farLights[a][0] - tx) - Math.abs(farLights[b][0] - tx));
     for (let k = 0; k < Math.min(n, order.length); k++) farAns.push({ i: order[k], tx: tx + k * 6, ty, t0: clock + k * .6 });
   }
+  const FAR_EDGE = 14;   // the path and its flare keep 14 native pixels clear of both canvas edges, so on a 390 px phone no part of them runs under the edge or the panels
+  const pc = (c, x, y, w = 1, h = 1) => { if (x < FAR_EDGE || x + w > CW - FAR_EDGE) return false; pn(c, x, y, w, h); return true; };   // every far-shore pixel goes through here: whole native pixels, palette colours, clear of the edge
   const farFade = a => { const age = clock - a.t0; return age < 0 || age > FAR_LIFE ? 0 : age < 1 ? age : Math.max(0, 1 - (age - 1) / (FAR_LIFE - 1)); };
   function drawFarFlares(t) {   // over the far lights: a white core and a small gold cross that breathes out
     for (const a of farAns) { const f = farFade(a); if (f <= 0) continue; const [x, y] = farXY(a.i), r = STILL ? 3 : 2 + Math.round((1 - Math.abs(Math.sin(t * 2.2 + a.i))) * 2);
-      pn(WHITE, x - 1, y - 1, 3, 3); if (f > .25) { pn(GOLD, x - r, y, r * 2 + 1, 1); pn(GOLD, x, y - r, 1, r * 2 + 1); } if (f > .6) pn(AMBER, x - r - 2, y, 1, 1), pn(AMBER, x + r + 2, y, 1, 1); }
+      pc(WHITE, x - 1, y - 1, 3, 3); if (f > .25) { pc(GOLD, x - r, y, r * 2 + 1, 1); pc(GOLD, x, y - r, 1, r * 2 + 1); } if (f > .6) pc(AMBER, x - r - 2, y, 1, 1), pc(AMBER, x + r + 2, y, 1, 1); }
   }
   function drawFarPath(t) {   // the path: it grows from the far light to your lamp in about a second and a half, then thins out, dithered on the fixed 4 x 4 pattern
     for (const a of farAns) { const f = farFade(a); if (f <= 0) continue; const [fx, fy] = farXY(a.i), age = clock - a.t0, reach = STILL ? 1 : clamp(age / 1.5, 0, 1), end = fy + (a.ty - fy) * reach;
       for (let y = fy + 3; y < end; y++) { const k = (y - fy) / (a.ty - fy), x = Math.round(fx + (a.tx - fx) * k + (STILL ? 0 : Math.sin(t * 1.4 + y * .09) * 2 * k)), w = 1 + Math.round(k * 3);
-        for (let dx = -w; dx <= w; dx++) { const px = x + dx; if (B4[(y & 3) * 4 + (px & 3)] / 16 < f * (.75 - Math.abs(dx) / (w + 1) * .5)) pn(k < .4 ? GLOW : k < .75 ? LIGHTW : PALE, px, y); } }
-      if (reach >= 1 && f > .3) pn(GOLD, a.tx - 1, a.ty - 1, 3, 1); }   // where it lands: a small gold glint on your lamp
+        for (let dx = -w; dx <= w; dx++) { const px = x + dx; if (B4[(y & 3) * 4 + (px & 3)] / 16 < f * (.75 - Math.abs(dx) / (w + 1) * .5)) pc(k < .4 ? GLOW : k < .75 ? LIGHTW : PALE, px, y); } }
+      if (reach >= 1 && f > .3) pc(GOLD, a.tx - 1, a.ty - 1, 3, 1); }   // where it lands: a small gold glint on your lamp
   }
   function drawSky(t) {
     g.drawImage(BG.sky, 0, 0);
@@ -744,5 +746,5 @@
   $('feed').innerHTML = ''; world.events.length = 0; renderMorning();
   const saved = load(); if (saved) enter(saved);
   requestAnimationFrame(frame);
-  window.bay = { dimFar, farDimmed, farAns, farLit, farXY, farAnswer, FAR_LIFE, drawWater, makeKnot, knotOf, doing, spareName, tide, link, echoes, strangers, doEmote, warmBy, LAMP, GLYPH, SIGN_TEXT, drawEmote, drawSand, mykey, lampAt, flameImg, HOUSEART, BODY2, say, newCol, mouseAt: (x, y) => { mouse = { x, y }; }, tint, PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, RESCOL, RESERVED, BODY, labOf: hexToLab, dE, shade, bodyImg, drawFigure, HKINDS, drawBayFrame, motes, blooms, drawHouse, takeShell, BASKET, dive, snd, setMute, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
+  window.bay = { pc, FAR_EDGE, dimFar, farDimmed, farAns, farLit, farXY, farAnswer, FAR_LIFE, drawWater, makeKnot, knotOf, doing, spareName, tide, link, echoes, strangers, doEmote, warmBy, LAMP, GLYPH, SIGN_TEXT, drawEmote, drawSand, mykey, lampAt, flameImg, HOUSEART, BODY2, say, newCol, mouseAt: (x, y) => { mouse = { x, y }; }, tint, PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, RESCOL, RESERVED, BODY, labOf: hexToLab, dE, shade, bodyImg, drawFigure, HKINDS, drawBayFrame, motes, blooms, drawHouse, takeShell, BASKET, dive, snd, setMute, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
 })();

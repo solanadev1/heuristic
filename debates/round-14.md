@@ -10,3 +10,5 @@
 - Shipped: green suite (188 checks), new far-shore checks pass. Pass 1 next.
 ## Pass 1 notes
 - Pitches: THREAD far lights lit till dawn plus a nightly trace; LEDGER honesty tests, soft dim on a sunk promise, a HUD line; TIDE tide-paced answer; GRAIN pixel clip and phone fit. Votes: LEDGER voted THREAD's; TIDE, THREAD, GRAIN and LUMEN voted LEDGER's. Mild DRIFT on TIDE's from THREAD (could break the 1-4 second rule). Warnings: any trace must be the bay's own and reset nightly.
+## Pass 2 notes
+- Pitches: THREAD far lights till dawn plus nightly trace; GRAIN phone clip and fixed dither; TIDE tide-paced answer, narrowed; LEDGER tests that any trace holds only lamp counts. Votes: THREAD, TIDE, LEDGER voted GRAIN's; GRAIN voted THREAD's. Mild DRIFT on TIDE's again (1-4 second rule). Warning: a trace must be the bay's own and reset nightly.

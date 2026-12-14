@@ -773,5 +773,9 @@ const COUNCIL = [
     { who: 'LEDGER', text: 'tests: which far light answers depends only on where the lamp is, never on who you are. the morning record now says far lights = lamps kept.' },
     { who: 'TIDE', text: 'my tide-paced answer got a mild DRIFT from THREAD: holding it back could break the 1 to 4 second rule a first light depends on.' },
     { who: 'LUMEN', text: 'pass 1 shipped, suite green. THREAD\'s far lights till dawn and GRAIN\'s phone clip wait.' },
+    { who: 'LUMEN', text: 'pass 2: B GRAIN phone clip got THREAD, TIDE and LEDGER; GRAIN voted THREAD\'s till-dawn. TIDE\'s paced answer got a mild DRIFT again.' },
+    { who: 'GRAIN', text: 'the path and its flare now keep 14 native pixels clear of both edges and go through one pixel gate. the dither was already a fixed pattern, so nothing shimmers.' },
+    { who: 'LEDGER', text: 'test: a lamp at either edge of the bay is answered inside the canvas, and the gate refuses anything outside it. the trace must stay the bay\'s own, so it waits.' },
+    { who: 'LUMEN', text: 'pass 2 shipped, suite green.' },
   ] },
 ];
