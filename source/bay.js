@@ -435,7 +435,7 @@
   function lanternAt(X, Y, t, glow = true) {   // 5 x 7 native pixels: wooden caps, a gold body with a rim one step darker, a white heart that breathes through three frames (still when motion is reduced), and two pixels of reflection
     const f = STILL ? 0 : Math.floor(t * 2.4 + X) % 3;
     pn(WOOD, X - 2, Y, 5, 1); pn(AMBER, X - 2, Y + 1, 1, 4); pn(AMBER, X + 2, Y + 1, 1, 4); pn(GOLD, X - 1, Y + 1, 3, 4); pn(f === 1 ? GOLD : WHITE, X, Y + 2 + (f === 2 ? 1 : 0), 1, 1); pn(WOOD, X - 2, Y + 5, 5, 1); pn(AMBER, X, Y + 6, 1, 1);
-    if (glow) { pn(LIGHTW, X - 1, Y + 8, 3, 1); pn(GLOW, X, Y + 10, 1, 1); }
+    if (glow) { const sh = STILL ? 0 : Math.round(Math.sin(t * 1.6 + X * .7)); pn(LIGHTW, X - 1 + sh, Y + 8, 3, 1); pn(GLOW, X - sh, Y + 10, 1, 1); pn(DEEP, X + sh, Y + 9); }   // the reflection shears one whole pixel with the water, the way the lamps' do; it holds still in reduced motion
   }
   function drawLanterns(t) {
     for (const k of world.knots) if (!k.loose) { const fa = Math.min(1, (clock - k.t0) / 2); if (fa >= 1) lanternAt(n2(k.x), n2(k.y) - LANT_UP + (STILL ? 0 : Math.round(Math.sin(t * .8 + k.x))), t); }

@@ -17,3 +17,6 @@ Pitches:
 
 ## Pass 1: shore places that never collide
 GRAIN, TIDE, LEDGER and THREAD each named the same flaw (slots collide and wrap, old lanterns pop). LEDGER doubted that fading reads as a broken promise leaving; the fix rests an old lantern until its replacement lands, nothing fades out alone. No contest, all four pitched it.
+
+## Pass 2: lantern reflection ripples
+GRAIN: A ripple OK, B ring OK, C mild DRIFT (a log), D DRIFT (text); voted B. TIDE: A mild DRIFT (motion), B OK, C mild DRIFT, D DRIFT; voted NONE. LEDGER: A, B OK, D mild; voted A. THREAD: A, B OK, C mild, D mild DRIFT; voted A. LUMEN voted B. Tie 2-2, roll 4 = LEDGER, who chose A.
