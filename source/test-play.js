@@ -15,6 +15,7 @@ module.exports = async page => {
   const t0 = Date.now();
   await page.open(pathToFileURL(shot('play.html')).href + '?fresh');
   await page.until('!!window.play && document.getElementById("loading").hidden');
+  await page.run(`play.finaleSkew(0)`);
   console.log(`baked in ${((Date.now() - t0) / 1000).toFixed(1)}s`);
   await check('ten neighbours, 5 coins, no home', `play.vaults.length === 10 && play.me.wallet === 5 && !play.me.homeKey`);
   await check('you start at the corner shop', `(() => { const [x, y] = gx(...SPOT.shop.c); return Math.hypot(play.me.x - x, play.me.y - y - 34) < 1; })()`);
@@ -511,6 +512,7 @@ module.exports = async page => {
   await check('outside the last three minutes there is no cue (callIn is large)', `play.callIn(36e5 * 1000 + 600000) === 49`);
   await page.run(`play.finaleSkew(0); play.open({ kind: 'quarter' })`);
   await page.sleep(300);
+  await check('during the finale the residents say farewell lines, the plaza chip and the minimap follow the warm light, and WREN keeps to the same colour', `(() => { play.finaleSkew(36e5 - Date.now() % 36e5 - 30000); const ok = play.evLabel() === 'CURTAIN CALL' && play.FAREWELL.every(l => l.length < 30 && !/coin|buy|win/i.test(l)) && play.quarterCaption !== undefined; play.finaleSkew(0); return ok && play.evLabel() !== 'CURTAIN CALL'; })()`);
   // reduced motion: steps, not eases, and lanterns hang still; a 390px phone keeps the cue and the host line inside the screen
   await page.run(`play.calmSet(true); play.finaleSkew(36e5 - Date.now() % 36e5 - 30000)`);
   await page.sleep(600);

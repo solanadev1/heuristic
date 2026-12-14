@@ -425,6 +425,8 @@
   let skew = 0, here = '', lateSaid = '';
   // reduced motion (pass 5): with prefers-reduced-motion the light changes in steps, curtains swap, lanterns hang still. residents still walk.
   let calm = false; try { calm = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+  // tests: 0 means 'the normal clock', but never inside the real last minute of the hour, so a run at 59 minutes is not thrown by a real finale
+  const baseSkew = () => { const r = Date.now() % 36e5; return r > 36e5 - 120000 || r < 30000 ? 1800000 - r : 0; };
   const FIN = 60000, ease = f => f * f * (3 - 2 * f), clamp01 = v => Math.max(0, Math.min(1, v));
   const finaleF = (t = Date.now() + skew) => { const r = 36e5 - t % 36e5; return r <= FIN ? 1 - r / FIN : -1; };
   const hexMix = (a, b, k) => { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); const u = p(a), v = p(b); return '#' + u.map((x, i) => Math.round(x + (v[i] - x) * k).toString(16).padStart(2, '0')).join(''); };
@@ -436,6 +438,8 @@
   // pass 3: a quiet cue. the panel says when the curtain call is, and the host says so once, three minutes out
   const callIn = (t = Date.now() + skew) => finaleF(t) >= 0 ? 0 : Math.ceil((36e5 - FIN - t % 36e5) / 6e4);
   let soonSaid = '';
+  const evLabel = () => finaleF() >= 0 ? 'CURTAIN CALL' : eventNow();
+  const FAREWELL = ['thank you all', 'same time next hour', 'what a night', 'see you at the next one'];
   const hourKey = () => city.id + ':' + Math.floor((Date.now() + skew) / 36e5);
   const GATHER = [[-30, -14], [-15, -12], [0, -14], [15, -12], [30, -14]];
   // the keepsake shelf (pass 7): each I WAS THERE lantern is drawn in the colour of the night it came from, above that city's stamp,
@@ -537,12 +541,12 @@
       save();
     }
     // quiet while you read (pass 9): with any panel open the plaza stops talking, so nothing interrupts the words in front of you
-    if (!sheet && Math.hypot(me.x - q[0], me.y - (q[1] - 22)) < 16 && clock >= nextCheer) {
+    if (!sheet && finaleF() < 0 && Math.hypot(me.x - q[0], me.y - (q[1] - 22)) < 16 && clock >= nextCheer) {
       nextCheer = clock + 9; qstat.cheers++; city.glow = Math.min(1, (city.glow || 0) + 0.15); pop('CHEERS', '!#ffd95a');
       for (const v of city.vaults.slice(0, 2)) chat(v.owner.name, pick(['go go go', 'the front row has a star', 'hands up for ' + me.tag.toLowerCase(), 'encore']));
     }
     if (d < 120 && !sheet) { const sh = showNow(); if (sh.key !== lastShow) { lastShow = sh.key; qstat.shows++; chat(city.vaults[5]?.owner.name || pick(city.vaults).owner.name, sh.say, 'dim'); } }
-    if (d < 120 && !sheet && clock >= nextQ) { nextQ = clock + 9 + Math.random() * 8; chat(pick(city.vaults).owner.name, pick(QLINES[eventNow()])); }
+    if (d < 120 && !sheet && clock >= nextQ) { nextQ = clock + 9 + Math.random() * 8; chat(pick(city.vaults).owner.name, pick(finaleF() >= 0 ? FAREWELL : QLINES[eventNow()])); }
   }
 
   // THE GUIDE (round 5): a named AI resident, WREN, meets a first-time visitor and walks ahead: the plaza, the stage, the crew banners,
@@ -623,7 +627,7 @@
     const [fx, fy] = P(g.x, g.y, 1), bob = g.mv ? Math.abs(Math.sin(clock * 10)) * 2 | 0 : Math.abs(Math.sin(clock * 3)) * 1.5 | 0;
     layer.push([g.x + g.y + 6, () => { shadow(fx, fy, 6); ring(fx, fy, 9, '!#ffd95a'); stamp(figure(g.look, g.mv && g.up ? 'back' : 'stand', 0.42), fx, fy - bob); aiMark(fx, fy - 30 - bob);
       // her own lantern (pass 3), in tonight's event colour, so a newcomer can tell her from the five residents at a glance
-      const lc = ['#ff4fd8', '#7cd0ff', '#ffd95a'][EVENTS.indexOf(eventNow())], lx = fx - 10, ly = fy - 12 - bob + Math.round(Math.sin(clock * 3));
+      const lc = lampNow(), lx = fx - 10, ly = fy - 12 - bob + Math.round(Math.sin(clock * 3));
       for (let j = 0; j < 2; j++) put(lx, ly - 5 - j, '#3a4260');
       for (let j = 0; j < 4; j++) for (let i = -1; i <= 1; i++) put(lx + i, ly - j, i === 0 || j === 0 || j === 3 ? '!' + lc : '#5a6080');
       for (let j = -6; j <= 6; j++) for (let i = -8; i <= 8; i++) { const d = Math.hypot(i, j * 1.3); if (d < 8) blend(lx + i, ly - 2 + j, lc, 0.16 * (1 - d / 8)); }
@@ -2241,7 +2245,7 @@
           if (Math.hypot(me.x - (qx + w.x), me.y - (qy + w.y)) < 26) chips.push(() => chip(fx, fy - 34, `AI · ${v.owner.name}`, '#8fd3ff')); });
         chips.push(() => {
           const [cx, cy] = P(qx, qy - 40, 44);
-          const dq = Math.hypot(me.x - qx, me.y - qy); if (dq < 150 && dq > 70) chip(cx, cy - 8, `THE QUARTER · ${eventNow()} · ${hourWord()}`, '#ffd95a');
+          const dq = Math.hypot(me.x - qx, me.y - qy); if (dq < 150 && dq > 70) chip(cx, cy - 8, `THE QUARTER · ${evLabel()} · ${hourWord()}`, '#ffd95a');
           if (quarterCaption() && dq < 150) chip(cx, cy + (dq > 70 ? 10 : -8), quarterCaption(), '#8fd3ff');
           const ft = clock - stampFx.t0;
           if (ft >= 0 && ft < 1.6) { ring(px, py - 6, 14 + ft * 70, '!#ffd95a'); ring(px, py - 6, 8 + ft * 46, '!#ffffff'); for (let k = 0; k < 14; k++) { const a = k * 0.449 + ft, r = 10 + ft * 56 * (0.6 + (k % 3) * 0.2); put(px + Math.cos(a) * r, py - 6 + Math.sin(a) * r * 0.5 - ft * 8, k % 2 ? '!#ffe9a8' : '!#ffd95a'); } }
@@ -2299,7 +2303,7 @@
     for (const s of STORES) dot(...door(s), s.col.slice(1), 2.5);
     if (city.quarter) {
       // the quarter on the map (pass 8): a ring in tonight's event colour that breathes, a gold dot once you have its stamp, and its name
-      const [qx, qy] = city.quarter, [mx, my] = P(qx, qy, 0), lamp = ['#ff4fd8', '#7cd0ff', '#ffd95a'][EVENTS.indexOf(eventNow())];
+      const [qx, qy] = city.quarter, [mx, my] = P(qx, qy, 0), lamp = lampNow();
       mini.strokeStyle = lamp; mini.lineWidth = 1.5 * DS; mini.beginPath(); mini.arc(mx * k, my * k, (5 + clock * 3 % 1 * 6) * DS, 0, 7); mini.stroke();
       dot(qx, qy, me.stamps.has(city.id) ? '#ffd95a' : '#ff4fd8', 3.5);
       mini.fillStyle = '#ffffff'; mini.font = `${7 * DS}px monospace`; mini.textAlign = 'center'; mini.fillText(`QUARTER · ${eventNow()}`, mx * k, my * k - 9 * DS);
@@ -2369,7 +2373,7 @@
       person: () => `${n.v.owner.name} · PROFILE`,
       council: () => 'THE COUNCIL · FIVE AIS',
       crew: () => `${crewInfo(n.i)[0]} · CREW BOARD`,
-      quarter: () => `THE QUARTER · ${eventNow()} · ${hourWord()} · BANNERS AND PASSPORT`,
+      quarter: () => `THE QUARTER · ${evLabel()} · ${hourWord()} · BANNERS AND PASSPORT`,
     })[n.kind]();
     if (sheet && !sheet.tab && !n) close();
     if (now > hudAt) { hud(); minimap(); if (sheet) render(); hudAt = now + 250; }
@@ -2389,6 +2393,6 @@
   $('loading').hidden = true;
   window.play = { me, KIT, SKINS, GEAR, TIERS, DECO, CITIES, STORES, people, market, rentOf, near, open, close, keys, travel, ping, pingHome, openChest, lvl, worth, save, homeOf,
     get acct() { return acct; }, get inside() { return inside(); }, get room() { return room; }, council: ROUNDS, get councilLeft() { return councilQ.length; }, hearLive, chat, aiName, greet, liveNow, spoke, get hello() { return hello; }, enterHome, leaveHome, roomAct, sellLot, ask,
-    get city() { return city; }, eventNow, choreoNow, stampFxAt: () => stampFx.t0, quarterCaption, get walkTo() { return walkTo; }, get guide() { return guide; }, guideReset: () => { guide = null; guideForce = false; }, guideAgain, guideOn, guideSkip, guideStops, callIn, LANTERN_RAMP, nightShelf, calmSet: v => { calm = v; }, finaleSkew: v => { skew = v; }, hereReset: () => { here = ''; lateSaid = ''; }, finaleF, curtainC, lampNow, hourKey, qreset: () => { nextCheer = 0; nextQ = 0; lastShow = null; }, showNow, markerPixel: () => { const [x, y] = P(...city.quarter, 0), k = MAPW / W; return [...mini.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data]; }, folioItems, folioTotals, folioSell, folioSale, folioSellAll, folioUndo, EVENTS, crewInfo, invite, inviteLink, cleanCrew, nextEvent, nightness, hourWord, claimCrew, quarterPath, qstat, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
+    get city() { return city; }, eventNow, choreoNow, stampFxAt: () => stampFx.t0, quarterCaption, get walkTo() { return walkTo; }, get guide() { return guide; }, guideReset: () => { guide = null; guideForce = false; }, guideAgain, guideOn, guideSkip, guideStops, callIn, LANTERN_RAMP, nightShelf, FAREWELL, evLabel, calmSet: v => { calm = v; }, finaleSkew: v => { skew = v === 0 ? baseSkew() : v; }, hereReset: () => { here = ''; lateSaid = ''; }, finaleF, curtainC, lampNow, hourKey, qreset: () => { nextCheer = 0; nextQ = 0; lastShow = null; }, showNow, markerPixel: () => { const [x, y] = P(...city.quarter, 0), k = MAPW / W; return [...mini.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data]; }, folioItems, folioTotals, folioSell, folioSale, folioSellAll, folioUndo, EVENTS, crewInfo, invite, inviteLink, cleanCrew, nextEvent, nightness, hourWord, claimCrew, quarterPath, qstat, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
   requestAnimationFrame(loop);
 })();

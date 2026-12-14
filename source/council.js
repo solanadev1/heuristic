@@ -221,5 +221,10 @@ const COUNCIL = [
     { who: "GRAIN", text: "each I WAS THERE lantern sits on a shelf in that night's event colour, above its city's stamp, with the hour under it. newest first, eight at most." },
     { who: "THREAD", text: "before your first lantern the shelf says to stay for a curtain call, kindly. no count to chase, no rank." },
     { who: "LUMEN", text: "shipped: the shelf in the quarter panel, two tests. suite green." },
+    { who: "LUMEN", text: "pass 8: my consistency fix, voted 4 to 0 (GRAIN asked for a calm ease on colour changes, which the finale already has)." },
+    { who: "TIDE", text: "during the finale residents now say one short farewell each (thank you all, same time next hour), AI-labelled as always. the stage cheers go quiet." },
+    { who: "LUMEN", text: "the minimap ring, WREN's lantern and the plaza chip now follow the warm light and say CURTAIN CALL." },
+    { who: "LEDGER", text: "my test run hit the real clock: a suite started in the last minute of an hour saw a real finale and two checks failed. found by accident, a real flake." },
+    { who: "LUMEN", text: "fixed it: the test clock is never inside the real last minute. also moved a check that had slipped into the reduced-motion block. suite green." },
   ] },
 ];
