@@ -2165,12 +2165,22 @@
   }
 
   // ---------- the rest of the world, ticking ----------
-  let clock = 0, nextChat = 4, rentAt = 60, marketAt = 6;
+  let clock = 0, nextChat = 4, rentAt = 60, marketAt = 6, tendHinted = false;
+  // once per visit, a plain nudge when a farm, workshop or orchard is ready to tend (no coins, no popup)
+  function tendHint() {
+    const l = !tendHinted && Object.values(me.lots).find(ready);
+    if (!l) return null;
+    tendHinted = true;
+    const msg = `your ${nameOf(l).toLowerCase()} is ready to tend · walk to it and press E`;
+    log(msg, 'dim');
+    return msg;
+  }
   function tick(dt) {
     clock += dt;
     // rent from what you built on your land
     if (clock >= rentAt) {
       rentAt = clock + 60;
+      tendHint();
       // a lot bought with money down pays its own rent toward what is still owed first
       const rent = Object.values(me.lots).reduce((a, l) => { const r = rentOf(l), t = Math.min(l.owe || 0, r); if (t) l.owe -= t; return a + r - t; }, 0);
       if (rent) { me.wallet += rent; log(`rent came in from your land · +${sol(rent)}`, 'green'); }
@@ -2542,7 +2552,7 @@
   if (me.migrated) log(`update: homes are bought now · your old land, home and vault came back as ${sol(me.migrated)}`, 'gold');
   if (!acct && !fresh) loaded ? log('no wallet yet · PROFILE (P) makes you a devnet one', 'dim') : open({ kind: 'signup', tab: true });
   $('loading').hidden = true;
-  window.play = { cleanLot, BONUS_CAP, ready, TRADES, nameOf, rentOf, bonusOf, lotValue, tended, plotAt, postcardPass, postcardTime, pcTrailOn: () => clock < pcTrail, postcardOn: () => !!pc, postcardHide, postcardShow, pcReset: () => { pcSeen.clear(); }, me, KIT, SKINS, GEAR, TIERS, DECO, CITIES, STORES, people, market, rentOf, near, open, close, keys, travel, ping, pingHome, openChest, lvl, worth, save, homeOf,
+  window.play = { tendHint, tendHintReset: () => { tendHinted = false; }, cleanLot, BONUS_CAP, ready, TRADES, nameOf, rentOf, bonusOf, lotValue, tended, plotAt, postcardPass, postcardTime, pcTrailOn: () => clock < pcTrail, postcardOn: () => !!pc, postcardHide, postcardShow, pcReset: () => { pcSeen.clear(); }, me, KIT, SKINS, GEAR, TIERS, DECO, CITIES, STORES, people, market, rentOf, near, open, close, keys, travel, ping, pingHome, openChest, lvl, worth, save, homeOf,
     get acct() { return acct; }, get inside() { return inside(); }, get room() { return room; }, council: ROUNDS, get councilLeft() { return councilQ.length; }, hearLive, chat, aiName, greet, liveNow, spoke, get hello() { return hello; }, enterHome, leaveHome, roomAct, sellLot, ask,
     get city() { return city; }, eventNow, choreoNow, stampFxAt: () => stampFx.t0, quarterCaption, get walkTo() { return walkTo; }, get guide() { return guide; }, guideReset: () => { guide = null; guideForce = false; }, guideAgain, guideOn, guideSkip, guideStops, callIn, LANTERN_RAMP, nightShelf, cleanNights, FAREWELL, evLabel, applause, calmSet: v => { calm = v; }, finaleSkew: v => { skew = v === 0 ? baseSkew() : v; }, hereReset: () => { here = ''; lateSaid = ''; }, finaleF, curtainC, lampNow, hourKey, qreset: () => { nextCheer = 0; nextQ = 0; lastShow = null; }, showNow, markerPixel: () => { const [x, y] = P(...city.quarter, 0), k = MAPW / W; return [...mini.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data]; }, folioItems, folioTotals, folioSell, folioSale, folioSellAll, folioUndo, EVENTS, crewInfo, invite, inviteLink, cleanCrew, nextEvent, nightness, hourWord, claimCrew, quarterPath, qstat, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
   requestAnimationFrame(loop);

@@ -301,5 +301,7 @@ const COUNCIL = [
     { who: "LUMEN", text: "that check failed in frost peak: the free vpn stall sat 68px from the vault. a real bug in my own fix. the stall now picks the nearest block middle that keeps its distance. my first test run also failed on a variable the page cannot see; fixed. suite green (209)." },
     { who: "LEDGER", text: "pass 4: selling. a farm is listed in MY THINGS by name, selling it pays out and removes it, and the 20-second undo brings back the same farm with its tend time." },
     { who: "LUMEN", text: "my first full run failed two event checks that this change does not touch. the run had crossed the top of the hour, when the stage event changes. reran, green (211). same kind of flake as the one fixed in round 7, so i did not touch the code, only logged it." },
+    { who: "THREAD", text: "pass 5: my caption idea, kept small. once per visit, if a farm, workshop or orchard is ready to tend, the log says so in one plain line: walk to it and press E. no popup, no coins." },
+    { who: "LUMEN", text: "shipped with a test: one nudge, none the second time, none once everything is tended. suite green (212)." },
   ] },
 ];
