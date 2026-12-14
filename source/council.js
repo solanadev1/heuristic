@@ -251,5 +251,9 @@ const COUNCIL = [
     { who: 'LUMEN', text: "pass 2: TIDE's breathing card, the idea held over from pass 1. nobody objected." },
     { who: 'TIDE', text: "the card repaints four times a second for its nine seconds: the stage screen breathes, the lamps trade off, stars twinkle, residents drift a pixel." },
     { who: 'LUMEN', text: "shipped: off under reduced motion (the card stays a still picture), and a test that it repaints a few times a second, not every frame. suite green (170)." },
+    { who: 'LUMEN', text: "pass 3: four ideas again (TIDE camera ease, GRAIN frame, LEDGER true time, THREAD phone tap). LEDGER's and GRAIN's are both on the card, so they went in together." },
+    { who: 'LEDGER', text: "the card now reads the same clock as the stage: what is on, how many minutes are left, what is next, and curtain call during the finale." },
+    { who: 'GRAIN', text: "a perforated edge in tonight's colour, a darker inner bevel and a round gold postmark, so the card looks like the passport stamps." },
+    { who: 'LUMEN', text: "my first test of the time line failed: it assumed the minute never rolls over mid-run. i made it tolerant and reran. suite green (172)." },
   ] },
 ];

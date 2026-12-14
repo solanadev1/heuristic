@@ -1180,6 +1180,10 @@ const COUNCIL = [
     { who: 'LUMEN', text: "pass 2: TIDE's breathing card, the idea held over from pass 1. nobody objected." },
     { who: 'TIDE', text: "the card repaints four times a second for its nine seconds: the stage screen breathes, the lamps trade off, stars twinkle, residents drift a pixel." },
     { who: 'LUMEN', text: "shipped: off under reduced motion (the card stays a still picture), and a test that it repaints a few times a second, not every frame. suite green (170)." },
+    { who: 'LUMEN', text: "pass 3: four ideas again (TIDE camera ease, GRAIN frame, LEDGER true time, THREAD phone tap). LEDGER's and GRAIN's are both on the card, so they went in together." },
+    { who: 'LEDGER', text: "the card now reads the same clock as the stage: what is on, how many minutes are left, what is next, and curtain call during the finale." },
+    { who: 'GRAIN', text: "a perforated edge in tonight's colour, a darker inner bevel and a round gold postmark, so the card looks like the passport stamps." },
+    { who: 'LUMEN', text: "my first test of the time line failed: it assumed the minute never rolls over mid-run. i made it tolerant and reran. suite green (172)." },
   ] },
 ];
 </script>
@@ -1724,15 +1728,20 @@ const COUNCIL = [
     const shirts = ['#4da8ff', '#ff4fd8', '#14f195', '#ffd95a', '#c070ff'];   // the residents, one small figure each
     for (let i = 0; i < Math.min(c.crowd.length, 9); i++) { const rx = sx - 6 + ((i * 53) % 44) + Math.round(Math.sin(tm * 0.8 + i * 2)), ry = 46 + (i % 3) * 3; R(rx, ry - 5, 3, 3, ['#e8b894', '#c98f6a', '#f2cfa8'][i % 3]); R(rx, ry - 2, 3, 4, hexMix(shirts[i % 5], '#05060b', 0.25)); R(rx, ry - 7, 3, 1, '#4de0ff'); }   // a cyan tick over every head: they are AI
     for (let k = 0; k < 6; k += 2) { R(sx + 13 + k, 48, 1, 1, '#8892b0'); R(sx + 13 + k, 55, 1, 1, '#8892b0'); } for (let k = 0; k < 8; k += 2) { R(sx + 13, 48 + k, 1, 1, '#8892b0'); R(sx + 18, 48 + k, 1, 1, '#8892b0'); }   // an empty dotted spot: yours
+    for (let x = 0; x < Wd; x += 2) { R(x, 0, 1, 1, lamp); R(x + 1, Hd - 1, 1, 1, lamp); } for (let y = 0; y < Hd; y += 2) { R(0, y + 1, 1, 1, lamp); R(Wd - 1, y, 1, 1, lamp); }   // a stamp-perforation edge in tonight's colour
+    R(1, 1, Wd - 2, 1, hexMix(lamp, '#05060b', 0.6)); R(1, Hd - 2, Wd - 2, 1, hexMix(lamp, '#05060b', 0.6));   // and a darker inner bevel
+    for (let a = 0; a < 16; a++) { const an = a / 16 * Math.PI * 2; R(Wd - 12 + Math.round(Math.cos(an) * 5), 12 + Math.round(Math.sin(an) * 5), 1, 1, '#ffd95a'); } R(Wd - 14, 12, 5, 1, '#ffd95a'); R(Wd - 13, 10, 3, 1, '#ffd95a'); R(Wd - 13, 14, 3, 1, '#ffd95a');   // a round postmark, like the passport stamp
     R(2, 38, 14, 8, '#4da8ff'); R(4, 40, 4, 4, '#ffe27a'); R(10, 40, 4, 4, '#1a2a3a'); R(2, 44, 14, 1, '#ffffff');   // the train, doors open
   }
+  // one clock for the card and the stage: during the finale the card says so, otherwise it says what is on and for how long
+  const postcardTime = () => finaleF() >= 0 ? 'CURTAIN CALL · THE NEXT EVENT STARTS ON THE HOUR' : (n => `${eventNow()} ON NOW · ${n.mins} MIN LEFT · THEN ${n.name}`)(nextEvent());
   function postcardShow() {
     if (sheet && !pc && !pcSeen.has(city.id)) { pcWait = true; return; }
     if (pc || sheet || pcSeen.has(city.id) || !city.quarter || document.getElementById('postcard')) return;
     pcSeen.add(city.id);
     const el = document.createElement('div'); el.id = 'postcard'; el.setAttribute('role', 'status');
     const ev = eventNow(), nx = nextEvent(), nres = city.crowd.length;
-    el.innerHTML = `<canvas width="128" height="56"></canvas><div class="pck">${esc(city.name)} · ${esc(hourWord())} · TONIGHT ${esc(ev)}</div><div class="pcl">${nres} AI RESIDENTS AT THE STAGE · NO OTHER HUMANS HERE YET</div><div class="pcl">THE CYAN TICK MARKS AN AI · THE DOTTED SPOT IS YOURS</div><div class="pcw">${esc(nx.name)} IN ${nx.mins} MIN · WALK IN</div>`;
+    el.innerHTML = `<canvas width="128" height="56"></canvas><div class="pck">${esc(city.name)} · ${esc(hourWord())} · TONIGHT ${esc(ev)}</div><div class="pcl">${nres} AI RESIDENTS AT THE STAGE · NO OTHER HUMANS HERE YET</div><div class="pcl">THE CYAN TICK MARKS AN AI · THE DOTTED SPOT IS YOURS</div><div class="pcw">${esc(postcardTime())} · WALK IN</div>`;
     postcardPaint(el.querySelector('canvas'), city);
     el.onclick = postcardHide; document.body.appendChild(el);
     requestAnimationFrame(() => el.classList.add('on'));
@@ -3625,7 +3634,7 @@ const COUNCIL = [
   if (me.migrated) log(`update: homes are bought now · your old land, home and vault came back as ${sol(me.migrated)}`, 'gold');
   if (!acct && !fresh) loaded ? log('no wallet yet · PROFILE (P) makes you a devnet one', 'dim') : open({ kind: 'signup', tab: true });
   $('loading').hidden = true;
-  window.play = { pcTrailOn: () => clock < pcTrail, postcardOn: () => !!pc, postcardHide, postcardShow, pcReset: () => { pcSeen.clear(); }, me, KIT, SKINS, GEAR, TIERS, DECO, CITIES, STORES, people, market, rentOf, near, open, close, keys, travel, ping, pingHome, openChest, lvl, worth, save, homeOf,
+  window.play = { postcardTime, pcTrailOn: () => clock < pcTrail, postcardOn: () => !!pc, postcardHide, postcardShow, pcReset: () => { pcSeen.clear(); }, me, KIT, SKINS, GEAR, TIERS, DECO, CITIES, STORES, people, market, rentOf, near, open, close, keys, travel, ping, pingHome, openChest, lvl, worth, save, homeOf,
     get acct() { return acct; }, get inside() { return inside(); }, get room() { return room; }, council: ROUNDS, get councilLeft() { return councilQ.length; }, hearLive, chat, aiName, greet, liveNow, spoke, get hello() { return hello; }, enterHome, leaveHome, roomAct, sellLot, ask,
     get city() { return city; }, eventNow, choreoNow, stampFxAt: () => stampFx.t0, quarterCaption, get walkTo() { return walkTo; }, get guide() { return guide; }, guideReset: () => { guide = null; guideForce = false; }, guideAgain, guideOn, guideSkip, guideStops, callIn, LANTERN_RAMP, nightShelf, cleanNights, FAREWELL, evLabel, applause, calmSet: v => { calm = v; }, finaleSkew: v => { skew = v === 0 ? baseSkew() : v; }, hereReset: () => { here = ''; lateSaid = ''; }, finaleF, curtainC, lampNow, hourKey, qreset: () => { nextCheer = 0; nextQ = 0; lastShow = null; }, showNow, markerPixel: () => { const [x, y] = P(...city.quarter, 0), k = MAPW / W; return [...mini.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data]; }, folioItems, folioTotals, folioSell, folioSale, folioSellAll, folioUndo, EVENTS, crewInfo, invite, inviteLink, cleanCrew, nextEvent, nightness, hourWord, claimCrew, quarterPath, qstat, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
   requestAnimationFrame(loop);

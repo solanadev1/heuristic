@@ -32,6 +32,8 @@ module.exports = async page => {
   await page.sleep(900);
   await check('the postcard repaints slowly (a few frames a second, not every frame)', `play.qstat.cardFrames >= 2 && play.qstat.cardFrames <= 40`);
   await check('the postcard marks the residents as AI and the human spot as open', `/CYAN TICK MARKS AN AI/.test(document.getElementById('postcard').textContent) && /DOTTED SPOT IS YOURS/.test(document.getElementById('postcard').textContent)`);
+  await check('the postcard time line is the stage clock: what is on, minutes left, what is next', `(() => { const tx = document.querySelector('#postcard .pcw').textContent, m = /^(.+) ON NOW · (\\d+) MIN LEFT · THEN (.+) · WALK IN$/.exec(tx), nx = play.nextEvent(); return !!m && (m[1] === play.eventNow() || m[3] === play.eventNow()) && Math.abs(+m[2] - nx.mins) <= 2 || /CURTAIN CALL/.test(tx); })()`);
+  await check('during the finale the card says curtain call, not an event that is ending', `(() => { play.finaleSkew(36e5 - Date.now() % 36e5 - 30000); const t = play.postcardTime(); play.finaleSkew(0); return /CURTAIN CALL/.test(t) && !/ON NOW/.test(t); })()`);
   await check('before the postcard closes there is no extra trail yet', `!play.pcTrailOn()`);
   await page.size(390, 780); await page.sleep(300);
   await check('the postcard fits a 390px phone', `(() => { const r = document.getElementById('postcard').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.height > 60; })()`);
