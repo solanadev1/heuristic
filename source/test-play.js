@@ -34,6 +34,11 @@ module.exports = async page => {
   await check('a stranger: no wallet, no account, no id anywhere in what is saved', `(() => { const s = localStorage.getItem('heuristic.bay.v1'); return !!s && !/wallet|account|email|address|key/i.test(Object.keys(JSON.parse(s)).join(',')) && !('wallet' in bay.me); })()`);
   await check('you start with one verb, give light, and a short plain controls card', `bay.me.verbs.join() === 'light' && document.getElementById('ctl').textContent.length < 330 && /SPACE/.test(document.getElementById('ctl').textContent) && /AI RESIDENT/.test(document.getElementById('ctl').textContent)`);
   await check('round 15, pass 1: the first screen after the door holds the how-to card and no morning record (one text panel, plus the DEVNET header)', `(() => { const vis = id => getComputedStyle(document.getElementById(id)).display !== 'none'; return vis('ctl') === (innerWidth > 640) && !vis('morning') && !document.body.classList.contains('told'); })()`);
+  {   // round 15, pass 3: the guardrails are checked, not only stated: the built bay holds no wallet, key, signing, chain or price code (honest "no wallet" labels are words, not code)
+    const fs = require('fs'), code = ['bay.js', 'tide.js', 'council.js', 'bay-shell.html'].map(f => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n');
+    const bad = code.match(/Keypair|secretKey|mnemonic|passphrase|window\.solana|web3\.js|@solana|signTransaction|sendTransaction|getBalance|mainnet-beta|api\.mainnet|\bsellAll\b|\bsellPrice\b|\bprice\s*[:=]/gi);
+    await check('round 15, pass 3: the built bay holds no wallet, key, signing, chain or price code, and the retired Quarter is no longer built', String(!bad && !fs.existsSync(path.join(__dirname, 'play.js')) && fs.existsSync(path.join(__dirname, 'archive', 'play.js')) && !/play\.js|city\.js|views\.js/.test(fs.readFileSync(path.join(__dirname, 'build.js'), 'utf8').replace(/\/\/.*$/gm, ''))));
+  }
   await check('the screen says DEVNET EXPERIMENT and PLAY SHELLS at all times', `/DEVNET EXPERIMENT/.test(document.querySelector('.tag').textContent) && /PLAY SHELLS/.test(document.querySelector('.tag').textContent)`);
   await check('the far shore starts faint and unreachable', `bay.reveal() < .6 && bay.me.y >= 84`);
 
