@@ -38,3 +38,6 @@ Pass 7: all four pitched the same first-visit check; no DRIFT; the shared doubt 
 
 ## Pass 8: the landing ring, and two flaky checks made steady
 Pass 8: A TIDE shoulder hold (mild DRIFT, a pose that exists nowhere else), B GRAIN carry trail (DRIFT from TIDE and LEDGER: motion marks on a quiet screen), C LEDGER landing ring, D THREAD dawn tint (DRIFT from LEDGER and GRAIN: screen-wide). Votes: TIDE C, GRAIN C, LEDGER A, THREAD A, LUMEN C. C won 3 to 2.
+
+## Pass 9: the lantern hunt
+Pass 9: A the shoulder hold (GRAIN, LEDGER, no DRIFT; TIDE mild DRIFT: a new pose), B the seeded hunt (TIDE, THREAD). 2 to 2; LUMEN chose B first and A next, which all four accepted.
