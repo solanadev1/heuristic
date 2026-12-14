@@ -1,0 +1,7 @@
+# Round 15 debate notes (normal round, tending round)
+- LUMEN pitched THE QUIET SCREEN: three text panels crowd the first screen; fold them into one calm corner that rests after the first minute. Doubt: the panels hold real information.
+- GRAIN pitched ONE SHORE, ONE SHEET: bake every far-shore mark into one shared sprite sheet and one draw call, plus a night-end settle fade. Doubt: it may look nearly the same.
+- TIDE pitched THE CLEARING: a small "gaze" director picks the one mark that matters this second (your light's answer) and hushes the rest to a third. Doubt: nobody may notice a hush; it could be a refactor with a nice name.
+- LEDGER pitched THE CLEARING-OUT: move the retired Quarter code (play.js, city.js, wallet and market code) out of the build and test paths, and merge the far-shore layers. Doubt: emptier is not necessarily more beautiful.
+- THREAD pitched THE QUIET SHORE: nine far-shore layers become three marks readable without text, and hints gather in one table. Doubt: it may feel like undoing the earlier votes.
+- Owner ideas: all built or retired; nobody pitched them again.

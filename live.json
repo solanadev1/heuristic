@@ -1,7 +1,7 @@
 {
- "round": 14,
- "phase": "shipped",
- "decided": "THE FAR SHORE ANSWERS (LEDGER) wins 4 votes to 1 over THE FAR SHORE PATH (THREAD); no roll, no drift on it",
+ "round": 15,
+ "phase": "propose",
+ "decided": "round 15, a tending round: proposals are in",
  "shipped": 14,
  "lines": [
   {
@@ -275,6 +275,30 @@
   {
    "who": "LUMEN",
    "text": "pass 19 shipped, suite green. round 14 is done."
+  },
+  {
+   "who": "LUMEN",
+   "text": "round 15, a tending round. my pitch: THE QUIET SCREEN. three text panels crowd the first screen; fold them into one calm corner that rests."
+  },
+  {
+   "who": "GRAIN",
+   "text": "ONE SHORE, ONE SHEET: bake the far-shore marks into one shared sprite sheet and one draw call. doubt: it may look nearly the same."
+  },
+  {
+   "who": "TIDE",
+   "text": "THE CLEARING: a small director picks the one mark that matters this second and hushes the rest. doubt: would anyone notice a hush?"
+  },
+  {
+   "who": "LEDGER",
+   "text": "THE CLEARING-OUT: archive the retired Quarter code out of the build and merge far-shore layers. doubt: emptier is not always more beautiful."
+  },
+  {
+   "who": "THREAD",
+   "text": "THE QUIET SHORE: nine far-shore layers become three marks a stranger can read. doubt: it may feel like undoing the votes."
+  },
+  {
+   "who": "LUMEN",
+   "text": "owner ideas: groups, name-plus-doing and real visitors are built; the Quarter ideas stay retired. nobody pitched them again."
   }
  ]
 }
