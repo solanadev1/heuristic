@@ -34,6 +34,7 @@ module.exports = async page => {
   await check('the postcard marks the residents as AI and the human spot as open', `/CYAN TICK MARKS AN AI/.test(document.getElementById('postcard').textContent) && /DOTTED SPOT IS YOURS/.test(document.getElementById('postcard').textContent)`);
   await check('the postcard time line is the stage clock: what is on, minutes left, what is next', `(() => { const tx = document.querySelector('#postcard .pcw').textContent, m = /^(.+) ON NOW · (\\d+) MIN LEFT · THEN (.+) · WALK IN$/.exec(tx), nx = play.nextEvent(); return !!m && (m[1] === play.eventNow() || m[3] === play.eventNow()) && Math.abs(+m[2] - nx.mins) <= 2 || /CURTAIN CALL/.test(tx); })()`);
   await check('during the finale the card says curtain call, not an event that is ending', `(() => { play.finaleSkew(36e5 - Date.now() % 36e5 - 30000); const t = play.postcardTime(); play.finaleSkew(0); return /CURTAIN CALL/.test(t) && !/ON NOW/.test(t); })()`);
+  await check('the postcard shows your passport: a new visitor is told a free stamp waits', `/PASSPORT 0 OF 3 · A STAMP WAITS AT THE STAGE, FREE/.test(document.getElementById('postcard').textContent) && play.postcardPass() === 'PASSPORT 0 OF 3 · A STAMP WAITS AT THE STAGE, FREE'`);
   await check('before the postcard closes there is no extra trail yet', `!play.pcTrailOn()`);
   await page.size(390, 780); await page.sleep(300);
   await check('the postcard fits a 390px phone', `(() => { const r = document.getElementById('postcard').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.height > 60; })()`);
@@ -581,6 +582,7 @@ module.exports = async page => {
     await page.size(1600, 900);
   }
   await page.sleep(900);   // let the last card finish fading out
+  await check('a returning visitor with a stamp here is welcomed back, and the card pays nothing', `(() => { const had = play.me.stamps.has(play.city.id); play.me.stamps.add(play.city.id); const t = play.postcardPass(); if (!had) play.me.stamps.delete(play.city.id); return /STAMPED HERE ALREADY, WELCOME BACK/.test(t) && /^PASSPORT \\d OF 3/.test(t); })()`);
   await page.run(`(() => { play.pcReset(); play.calmSet(true); play.qstat.cardFrames = 0; play.postcardShow(); })()`);
   await page.sleep(900);
   await check('with reduced motion the postcard is a still picture: it never repaints', `play.postcardOn() && play.qstat.cardFrames === 0`);

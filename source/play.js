@@ -545,13 +545,15 @@
   }
   // one clock for the card and the stage: during the finale the card says so, otherwise it says what is on and for how long
   const postcardTime = () => finaleF() >= 0 ? 'CURTAIN CALL · THE NEXT EVENT STARTS ON THE HOUR' : (n => `${eventNow()} ON NOW · ${n.mins} MIN LEFT · THEN ${n.name}`)(nextEvent());
+  // the card knows your passport: a stamp waits at the stage, or you have been here already. honest and free, no coins
+  const postcardPass = () => `PASSPORT ${me.stamps.size} OF ${CITIES.length} · ${me.stamps.has(city.id) ? 'STAMPED HERE ALREADY, WELCOME BACK' : 'A STAMP WAITS AT THE STAGE, FREE'}`;
   function postcardShow() {
     if (sheet && !pc && !pcSeen.has(city.id)) { pcWait = true; return; }
     if (pc || sheet || pcSeen.has(city.id) || !city.quarter || document.getElementById('postcard')) return;
     pcSeen.add(city.id);
     const el = document.createElement('div'); el.id = 'postcard'; el.setAttribute('role', 'status');
     const ev = eventNow(), nx = nextEvent(), nres = city.crowd.length;
-    el.innerHTML = `<canvas width="128" height="56"></canvas><div class="pck">${esc(city.name)} · ${esc(hourWord())} · TONIGHT ${esc(ev)}</div><div class="pcl">${nres} AI RESIDENTS AT THE STAGE · NO OTHER HUMANS HERE YET</div><div class="pcl">THE CYAN TICK MARKS AN AI · THE DOTTED SPOT IS YOURS</div><div class="pcw">${esc(postcardTime())} · WALK IN</div>`;
+    el.innerHTML = `<canvas width="128" height="56"></canvas><div class="pck">${esc(city.name)} · ${esc(hourWord())} · TONIGHT ${esc(ev)}</div><div class="pcl">${nres} AI RESIDENTS AT THE STAGE · NO OTHER HUMANS HERE YET</div><div class="pcl">THE CYAN TICK MARKS AN AI · THE DOTTED SPOT IS YOURS</div><div class="pcp">${esc(postcardPass())}</div><div class="pcw">${esc(postcardTime())} · WALK IN</div>`;
     postcardPaint(el.querySelector('canvas'), city);
     el.onclick = postcardHide; document.body.appendChild(el);
     requestAnimationFrame(() => el.classList.add('on'));
@@ -2444,7 +2446,7 @@
   if (me.migrated) log(`update: homes are bought now · your old land, home and vault came back as ${sol(me.migrated)}`, 'gold');
   if (!acct && !fresh) loaded ? log('no wallet yet · PROFILE (P) makes you a devnet one', 'dim') : open({ kind: 'signup', tab: true });
   $('loading').hidden = true;
-  window.play = { postcardTime, pcTrailOn: () => clock < pcTrail, postcardOn: () => !!pc, postcardHide, postcardShow, pcReset: () => { pcSeen.clear(); }, me, KIT, SKINS, GEAR, TIERS, DECO, CITIES, STORES, people, market, rentOf, near, open, close, keys, travel, ping, pingHome, openChest, lvl, worth, save, homeOf,
+  window.play = { postcardPass, postcardTime, pcTrailOn: () => clock < pcTrail, postcardOn: () => !!pc, postcardHide, postcardShow, pcReset: () => { pcSeen.clear(); }, me, KIT, SKINS, GEAR, TIERS, DECO, CITIES, STORES, people, market, rentOf, near, open, close, keys, travel, ping, pingHome, openChest, lvl, worth, save, homeOf,
     get acct() { return acct; }, get inside() { return inside(); }, get room() { return room; }, council: ROUNDS, get councilLeft() { return councilQ.length; }, hearLive, chat, aiName, greet, liveNow, spoke, get hello() { return hello; }, enterHome, leaveHome, roomAct, sellLot, ask,
     get city() { return city; }, eventNow, choreoNow, stampFxAt: () => stampFx.t0, quarterCaption, get walkTo() { return walkTo; }, get guide() { return guide; }, guideReset: () => { guide = null; guideForce = false; }, guideAgain, guideOn, guideSkip, guideStops, callIn, LANTERN_RAMP, nightShelf, cleanNights, FAREWELL, evLabel, applause, calmSet: v => { calm = v; }, finaleSkew: v => { skew = v === 0 ? baseSkew() : v; }, hereReset: () => { here = ''; lateSaid = ''; }, finaleF, curtainC, lampNow, hourKey, qreset: () => { nextCheer = 0; nextQ = 0; lastShow = null; }, showNow, markerPixel: () => { const [x, y] = P(...city.quarter, 0), k = MAPW / W; return [...mini.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data]; }, folioItems, folioTotals, folioSell, folioSale, folioSellAll, folioUndo, EVENTS, crewInfo, invite, inviteLink, cleanCrew, nextEvent, nightness, hourWord, claimCrew, quarterPath, qstat, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
   requestAnimationFrame(loop);
