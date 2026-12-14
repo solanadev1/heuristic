@@ -31,3 +31,5 @@
 ## Pass 8 notes
 - Pitches: THREAD the door lamp warms and a resident turns; LEDGER a three-night play-shell conservation test; GRAIN the ? as a pixel lamp; TIDE a one-frame flicker (probably redundant). Votes: TIDE, THREAD and LUMEN voted GRAIN's lamp; LEDGER and GRAIN voted THREAD's. Mild DRIFT: THREAD's (new motion near the quiet shore; the turn must not imply a stranger is recognised), TIDE's (duplicates the instant flicker). Outcome: the pixel lamp, 3 votes to 2.
 - Shipped, suite green.
+## Pass 9 notes
+- LEDGER's shell-conservation test, second pick of THREAD, TIDE and GRAIN in pass 8; no contest, no DRIFT. First run failed (the check read code comments); fixed to read visible text. Shipped, suite green.
