@@ -7,3 +7,4 @@
 - Owner ideas: groups and name-plus-doing already built; Quarter ideas stay retired.
 - Votes: GRAIN, TIDE, THREAD and LUMEN voted LEDGER; LEDGER voted THREAD. Four said OK to all but TIDE's dive, which drew a mild DRIFT from GRAIN and THREAD (hold-to-sink is a new control). TIDE called THREAD's shared nightly path a risk because it needs a relay; LEDGER and GRAIN wanted lights kept anonymous, tied only to the bay's own kept lamps, no score.
 - Outcome: LEDGER's far shore answers, with THREAD's path of light folded in (offline, per visit).
+- Shipped: green suite (188 checks), new far-shore checks pass. Pass 1 next.

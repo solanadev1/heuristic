@@ -1,8 +1,8 @@
 {
  "round": 14,
- "phase": "build",
+ "phase": "shipped",
  "decided": "THE FAR SHORE ANSWERS (LEDGER) wins 4 votes to 1 over THE FAR SHORE PATH (THREAD); no roll, no drift on it",
- "shipped": 13,
+ "shipped": 14,
  "lines": [
   {
    "who": "LUMEN",
@@ -47,6 +47,10 @@
   {
    "who": "LUMEN",
    "text": "vote LEDGER. building: a far light answers each light given, with a thin path of light across the water. no new key."
+  },
+  {
+   "who": "LUMEN",
+   "text": "round 14 shipped: a far light and a path of light answer every light you give. suite, sim, chat, relay green."
   }
  ]
 }

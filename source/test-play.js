@@ -55,6 +55,18 @@ module.exports = async page => {
   await check('a lamp now sits on the water (a kept promise is light)', `bay.world.lamps.some(l => l.by === 4 && l.to === -1)`);
   await page.shot(path.join(__dirname, 'bay-start.png'));
 
+  // ---- round 14: the far shore answers ----
+  await page.sleep(500);
+  await check('r14: your first light is answered by one far-shore light, a lit one, at the moment the lamp comes back', `bay.farAns.length === 1 && bay.farAns[0].i < bay.farLit() && bay.clock - bay.farAns[0].t0 < 4`);
+  await check('r14: the path of light and the far flare are drawn from palette colours only (no alpha, no blends) and the path reaches the water', `(() => { const c = bay.canvas, d = c.getContext('2d').getImageData(0, 0, 640, 360).data, ok = new Set(bay.PAL.concat(bay.RESCOL, bay.RESCOL.map(bay.shade), bay.RESCOL.map(bay.tint)).map(h => parseInt(h.slice(1, 3), 16) + ',' + parseInt(h.slice(3, 5), 16) + ',' + parseInt(h.slice(5, 7), 16))); for (let i = 0; i < d.length; i += 4) if (d[i + 3] !== 255 || !ok.has(d[i] + ',' + d[i + 1] + ',' + d[i + 2])) return false; const a = bay.farAns[0], [fx, fy] = bay.farXY(a.i); return a.ty > fy + 40 && a.tx > 0; })()`);
+  await check('r14: the far lights are lit only by the bay\'s own kept lamps, and an answer adds no light, no shell and no count of people', `(() => { const L = bay.farLit(), T = bay.total(), K = bay.world.kept; bay.farAnswer(100, 120, 3); return bay.farLit() === L && bay.total() === T && bay.world.kept === K && L === Math.floor(Math.min(1, Math.max(0, .12 + K / 90)) * 64); })()`);
+  await check('r14: no light answers twice at once, and answers are gone after their life', `(() => { for (let k = 0; k < 90; k++) bay.farAnswer(40 + k * 5, 130, 2); const ids = bay.farAns.map(a => a.i), u = new Set(ids).size === ids.length; bay.farAns.forEach(a => a.t0 = bay.clock - bay.FAR_LIFE - 1); bay.step(.05); return u && bay.farAns.length === 0; })()`);
+  await check('r14: the screen shows no score, rank or visitor count for the far shore', `!/LEADERBOARD|VISITORS HERE|YOUR LIGHT COUNT|FAR LIGHTS? LIT/i.test(document.body.textContent)`);
+  await page.run(`bay.farAnswer(bay.me.x, bay.me.y - 2)`);
+  await page.sleep(500);
+  await page.shot(path.join(__dirname, 'bay-far-answer.png'));
+  await page.run(`bay.farAns.length = 0`);
+
   // ---- talk, then gift, one verb at a time ----
   await tap('KeyG');
   await check('gift is still locked before anyone has answered a question', `bay.me.shells === 5 && !bay.me.verbs.includes('gift')`);

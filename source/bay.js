@@ -204,7 +204,7 @@
     if (me.lights === 0 && res) me.sawHalo = true;
     const kn = !ring && me.lights > 0 && world.knots.find(k => !k.lit && !k.loose && Math.hypot(me.x - k.x, me.y - k.y) < 22);
     if (kn) {   // light given inside a knot lights its lamp early: it costs your one light, it makes no new light
-      soundStart(); tone(494, 1.2); me.cd = clock + 5; kn.lit = true; kn.until = Math.min(kn.until, clock + 6); addLamp(kn.x, kn.y, kn.ids[0], kn.ids[1], me.col);
+      soundStart(); tone(494, 1.2); me.cd = clock + 5; kn.lit = true; kn.until = Math.min(kn.until, clock + 6); addLamp(kn.x, kn.y, kn.ids[0], kn.ids[1], me.col); farAnswer(kn.x, kn.y, 2);
       let gained = 0;   // a resident warms to early light once a night, however many knots they are in, so it cannot be farmed
       for (const id of kn.ids) { const m = R(id); m.flick = 1; if (m.kLit !== night) { m.kLit = night; gained++; m.conn = clamp(m.conn + .08, 0, 1); me.trust[id] = (me.trust[id] || 0) + 1; } }
       if (gained) me.lights++;
@@ -224,7 +224,7 @@
     const fix = p.ring;
     if (me.firstLight) { me.firstLight = false; blooms.push({ x: me.x, y: me.y - 2, t0: clock }); }   // the very first answer: three rings of light spread over the water
     // the light you gave wears your colour
-    tone(voice(r.id) * 1.5, 1.8, .04); addLamp(me.x + (live() * 12 - 6), me.y - 2 - live() * 6, r.id, -1, me.col); r.flick = 1; r.conn = clamp(r.conn + .2, 0, 1); me.kept++;
+    tone(voice(r.id) * 1.5, 1.8, .04); addLamp(me.x + (live() * 12 - 6), me.y - 2 - live() * 6, r.id, -1, me.col); farAnswer(me.x, me.y - 2); r.flick = 1; r.conn = clamp(r.conn + .2, 0, 1); me.kept++;
     say(r.name, fix ? pick(live, LINES_REPAIR) : pick(live, LINES_HI), true);
     if (r.shells > 3 && me.lights % 3 === 0) { r.shells--; me.shells++; say(r.name, 'a shell for you. it is only play, but it is warm.', true); }
     unlock('talk', 'SOMEONE ANSWERED. NOW WALK UP AND PRESS E TO TALK');
@@ -323,6 +323,7 @@
     }
     for (let i = blooms.length - 1; i >= 0; i--) if (clock - blooms[i].t0 > 3) blooms.splice(i, 1);
     for (let i = motes.length - 1; i >= 0; i--) if (clock >= motes[i].p.at) motes.splice(i, 1);
+    for (let i = farAns.length - 1; i >= 0; i--) if (clock - farAns[i].t0 > FAR_LIFE) farAns.splice(i, 1);
     if (me.pending && clock >= me.pending.at) { const p = me.pending; me.pending = null; answerLight(p); }
     if (me.pending2 && clock >= me.pending2.at) { const p = me.pending2; me.pending2 = null; talkReply = { text: reply(p.r, p.key) }; me.trust[p.r.id] = (me.trust[p.r.id] || 0) + .5; p.r.conn = clamp(p.r.conn + .06, 0, 1); if (talkTo === p.r) renderTalk(); unlock('gift', 'THEY ANSWERED. PRESS G TO GIVE A SHELL, OR USE THE BUTTON'); }
     for (const r of world.residents) {
@@ -465,6 +466,27 @@
   const shoreH = x => 4 + Math.round(3 * Math.sin(x / 23) + 2 * Math.sin(x / 9 + 1) + 3 * Math.sin(x / 51 + 2));
   const farLights = Array.from({ length: 64 }, () => [Math.floor(rnd() * CW), rnd()]);
   const reveal = () => clamp(.12 + world.kept / 90, 0, 1);   // the far shore shows itself slowly, by kept promises; it cannot be reached yet
+  // ---- THE FAR SHORE ANSWERS (round 14): every light you give is answered by one far light, and a thin path of light runs from it across the water to your
+  // lamp. The far lights themselves are lit only by the bay's own kept lamps (reveal), never by who is here, shells or a count of visitors: no score, no names. ----
+  const farAns = [], FAR_LIFE = 7;
+  const farLit = () => Math.floor(reveal() * 64);
+  const farXY = i => { const [x, p] = farLights[i]; return [x, 148 - 2 * shoreH(x >> 1) + 4 + Math.floor(p * 6)]; };
+  function farAnswer(x, y, n = 1) {   // x, y are logical (320 x 180) lamp spots; the nearest lit far lights answer, and no light answers twice at once
+    const tx = n2(x), ty = n2(y), live2 = farAns.filter(a => clock - a.t0 < FAR_LIFE).map(a => a.i);
+    const order = Array.from({ length: farLit() }, (_, i) => i).filter(i => !live2.includes(i)).sort((a, b) => Math.abs(farLights[a][0] - tx) - Math.abs(farLights[b][0] - tx));
+    for (let k = 0; k < Math.min(n, order.length); k++) farAns.push({ i: order[k], tx: tx + k * 6, ty, t0: clock + k * .6 });
+  }
+  const farFade = a => { const age = clock - a.t0; return age < 0 || age > FAR_LIFE ? 0 : age < 1 ? age : Math.max(0, 1 - (age - 1) / (FAR_LIFE - 1)); };
+  function drawFarFlares(t) {   // over the far lights: a white core and a small gold cross that breathes out
+    for (const a of farAns) { const f = farFade(a); if (f <= 0) continue; const [x, y] = farXY(a.i), r = STILL ? 3 : 2 + Math.round((1 - Math.abs(Math.sin(t * 2.2 + a.i))) * 2);
+      pn(WHITE, x - 1, y - 1, 3, 3); if (f > .25) { pn(GOLD, x - r, y, r * 2 + 1, 1); pn(GOLD, x, y - r, 1, r * 2 + 1); } if (f > .6) pn(AMBER, x - r - 2, y, 1, 1), pn(AMBER, x + r + 2, y, 1, 1); }
+  }
+  function drawFarPath(t) {   // the path: it grows from the far light to your lamp in about a second and a half, then thins out, dithered on the fixed 4 x 4 pattern
+    for (const a of farAns) { const f = farFade(a); if (f <= 0) continue; const [fx, fy] = farXY(a.i), age = clock - a.t0, reach = STILL ? 1 : clamp(age / 1.5, 0, 1), end = fy + (a.ty - fy) * reach;
+      for (let y = fy + 3; y < end; y++) { const k = (y - fy) / (a.ty - fy), x = Math.round(fx + (a.tx - fx) * k + (STILL ? 0 : Math.sin(t * 1.4 + y * .09) * 2 * k)), w = 1 + Math.round(k * 3);
+        for (let dx = -w; dx <= w; dx++) { const px = x + dx; if (B4[(y & 3) * 4 + (px & 3)] / 16 < f * (.75 - Math.abs(dx) / (w + 1) * .5)) pn(k < .4 ? GLOW : k < .75 ? LIGHTW : PALE, px, y); } }
+      if (reach >= 1 && f > .3) pn(GOLD, a.tx - 1, a.ty - 1, 3, 1); }   // where it lands: a small gold glint on your lamp
+  }
   function drawSky(t) {
     g.drawImage(BG.sky, 0, 0);
     const dp = world.dawnAt == null ? 0 : STILL ? (clock - world.dawnAt < 8 ? 1 : 0) : Math.max(0, Math.sin(clamp((clock - world.dawnAt) / 8, 0, 1) * 3.1416)), dr = Math.round(dp * 12);
@@ -474,6 +496,7 @@
     const rv = reveal();
     for (let x = 0; x < CW; x++) { const h = 2 * shoreH(x >> 1); pn(rv > .3 ? SHORE : DEEP, x, 148 - h, 1, h + 8); if (rv > .3) pn(LIGHTW, x, 148 - h, 1, 1); }   // one clean ridge line over a flat fill
     for (let i = 0; i < Math.floor(rv * 64); i++) { const [x, p] = farLights[i]; pn(STILL || (Math.sin(t * .9 + p * 30) > -.5) ? (p > .5 ? GOLD : AMBER) : SHORE, x, 148 - 2 * shoreH(x >> 1) + 4 + Math.floor(p * 6), p > .6 ? 2 : 1, 1); }
+    drawFarFlares(t);
   }
   function drawWater(t) {
     g.drawImage(BG.wat, 0, 156);
@@ -483,6 +506,7 @@
       if (k.sand) continue; const cx = n2(k.x), cy = n2(k.y), f = k.loose ? Math.max(0, 1 - (clock - k.loose) / 2.5) : Math.min(1, (clock - k.t0) / 2);
       for (let y = -18; y <= 18; y++) for (let x = -46; x <= 46; x++) { const d = Math.hypot(x / 46, y / 18); if (d <= 1 && B4[((cy + y) & 3) * 4 + ((cx + x) & 3)] / 16 < (1 - d) * .45 * f) pn(LIGHTW, cx + x, cy + y); }
     }
+    drawFarPath(t);
     drawSand();
     pn(SHORE, 0, 348, CW, 12); pn(WOOD, 0, 348, CW, 2);   // the foreground pier edge, and below it the nights settle
     world.nights.slice(-150).forEach((n, i) => { const h = Math.min(10, 2 + Math.floor(n.kept / 10)), s = Math.min(10, 2 + n.sunk * 2); pn(GOLD, 4 + i * 4, 360 - h, 2, h); pn(PLUM, 6 + i * 4, 360 - s, 2, s); });
@@ -718,5 +742,5 @@
   $('feed').innerHTML = ''; world.events.length = 0; renderMorning();
   const saved = load(); if (saved) enter(saved);
   requestAnimationFrame(frame);
-  window.bay = { drawWater, makeKnot, knotOf, doing, spareName, tide, link, echoes, strangers, doEmote, warmBy, LAMP, GLYPH, SIGN_TEXT, drawEmote, drawSand, mykey, lampAt, flameImg, HOUSEART, BODY2, say, newCol, mouseAt: (x, y) => { mouse = { x, y }; }, tint, PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, RESCOL, RESERVED, BODY, labOf: hexToLab, dE, shade, bodyImg, drawFigure, HKINDS, drawBayFrame, motes, blooms, drawHouse, takeShell, BASKET, dive, snd, setMute, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
+  window.bay = { farAns, farLit, farXY, farAnswer, FAR_LIFE, drawWater, makeKnot, knotOf, doing, spareName, tide, link, echoes, strangers, doEmote, warmBy, LAMP, GLYPH, SIGN_TEXT, drawEmote, drawSand, mykey, lampAt, flameImg, HOUSEART, BODY2, say, newCol, mouseAt: (x, y) => { mouse = { x, y }; }, tint, PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, RESCOL, RESERVED, BODY, labOf: hexToLab, dE, shade, bodyImg, drawFigure, HKINDS, drawBayFrame, motes, blooms, drawHouse, takeShell, BASKET, dive, snd, setMute, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
 })();
