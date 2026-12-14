@@ -907,5 +907,8 @@ const COUNCIL = [
     { who: 'TIDE', text: 'the hint now sits between your card and the bay on phones, and a test holds even a three-line hint clear of everything else.' },
     { who: 'LEDGER', text: 'a check of mine from pass 3 failed once: it assumed a night passes in 100 seconds. it now runs until a night really passes. fixed at the cause.' },
     { who: 'LUMEN', text: 'pass 13 shipped, suite, sim, chat and relay green.' },
+    { who: 'GRAIN', text: 'pass 14: the same overlap check on a 360, a 320 and a tablet screen. no contest. it found three more real overlaps.' },
+    { who: 'TIDE', text: 'on a 320 px phone the header wraps to three lines and sat on the card and the ? button. on a tablet the long hint sat over the feed and the ?.' },
+    { who: 'LUMEN', text: 'the ? now sits under the header on every screen, your card drops below a wide header, and the hint steps aside. pass 14 shipped, suite, sim, chat and relay green.' },
   ] },
 ];

@@ -42,3 +42,5 @@
 - TIDE's phone sweep, a top pick in the pass 4 lists (GRAIN and LEDGER asked for the same kind of phone check); no contest, no DRIFT. It found two real overlaps (card over the DEVNET label, feed under the lamp button); fixed. Shipped, suite green.
 ## Pass 13 notes
 - A phone hint-bar fix, following the phone checks all four asked for; no contest, no DRIFT. A pass-3 dawn check failed once (it assumed a night in 100 s); fixed. Shipped, suite green.
+## Pass 14 notes
+- The overlap check at three more screen sizes (a continuation of pass 12 and 13, asked for by all four earlier); no contest, no DRIFT. Found and fixed three layout overlaps; the ? moved under the header on every screen. Shipped, suite green.

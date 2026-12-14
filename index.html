@@ -55,7 +55,7 @@
   #emo button { position: absolute; width: 30px; height: 30px; padding: 0; margin: -15px 0 0 -15px; background: rgba(14,21,48,.95); border: 1px solid var(--gold); display: grid; place-items: center; cursor: pointer; }
   #emo canvas { width: 60%; height: 60%; image-rendering: pixelated; }
   /* round 15, pass 1: the first screen holds the header and one how-to card; the morning record and the how-to rest once you have given light, and the small ? button (a tap, never a key) brings both back */
-  #qm { position: fixed; bottom: 8px; left: calc(min(340px, 60vw) + 140px); font: inherit; color: var(--gold); background: rgba(14,21,48,.85); border: 1px solid var(--line); padding: 4px 8px; cursor: pointer; }
+  #qm { position: fixed; top: 40px; left: 8px; font: inherit; color: var(--gold); background: rgba(14,21,48,.85); border: 1px solid var(--line); padding: 4px 8px; cursor: pointer; }
   #qm { position: fixed; }
   #qm.new::after { content: ''; display: inline-block; width: 5px; height: 5px; margin-left: 6px; vertical-align: middle; background: var(--gold); }
   #qm::before { content: ''; display: inline-block; width: 14px; height: 18px; margin-right: 6px; vertical-align: middle; background: var(--lamp) no-repeat; background-size: 14px 18px; image-rendering: pixelated; }
@@ -69,9 +69,11 @@
     body.open #morning { display: block; position: fixed; left: 8px; right: 8px; top: 92px; max-height: 38vh; z-index: 3; }
     body.open #ctl { display: block; position: fixed; left: 8px; right: 8px; bottom: 84px; width: auto; z-index: 3; }
   }
+  @media (min-width: 641px) and (max-width: 900px) { #side { top: 44px; } #hint { left: 356px; transform: none; max-width: calc(100vw - 364px); } }   /* a tablet's header is wide: your card sits below it */
   [hidden] { display: none !important; }
   @media (max-width: 700px) { #bay { image-rendering: auto; } }
   @media (max-width: 640px) { #side { width: 52vw; top: 58px; } #morning { display: none; } #ctl { display: none; } #feed { width: calc(100vw - 96px); bottom: 54px; } }
+  @media (max-width: 360px) { #qm { top: 74px; } #side { top: 74px; } #hint { top: 184px; } body.open #morning { top: 108px; } }   /* a tiny phone's header wraps to three lines */
 </style>
 </head>
 <body>
@@ -1014,6 +1016,10 @@ const COUNCIL = [
     { who: 'LEDGER', text: 'on a 390 px phone your card sat on top of the DEVNET label and hid half of it. the honest label must never be covered, so the card now sits below it.' },
     { who: 'GRAIN', text: 'the feed also ran under the big lamp button. it now stops short of it. header, ?, card, feed and button each have a box of their own.' },
     { who: 'LUMEN', text: 'pass 12 shipped, suite, sim, chat and relay green.' },
+    { who: 'THREAD', text: 'pass 13: on a phone the hint bar sat over the feed and the lamp button (you could see it in the screenshot). all four had asked for phone checks. no contest.' },
+    { who: 'TIDE', text: 'the hint now sits between your card and the bay on phones, and a test holds even a three-line hint clear of everything else.' },
+    { who: 'LEDGER', text: 'a check of mine from pass 3 failed once: it assumed a night passes in 100 seconds. it now runs until a night really passes. fixed at the cause.' },
+    { who: 'LUMEN', text: 'pass 13 shipped, suite, sim, chat and relay green.' },
   ] },
 ];
 </script>

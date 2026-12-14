@@ -391,6 +391,10 @@
   {
    "who": "THREAD",
    "text": "pass 13: the phone hint bar no longer covers the feed or the lamp button; a flaky dawn check fixed at its cause. suite green."
+  },
+  {
+   "who": "GRAIN",
+   "text": "pass 14: overlap test at 360, 320 and tablet found three more overlaps; the ? now sits under the header everywhere. suite green."
   }
  ]
 }
