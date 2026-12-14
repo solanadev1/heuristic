@@ -175,7 +175,11 @@ A long list of things that would make HEURISTIC QUARTER better. How to use it:
   gambling, devnet only, no new accounts or spending, simple keys. If an item would break a limit, skip it and say so.
 
 **A. Fix first**
-1. Landmarks on roads (the bug above).
+1. Landmarks on roads (the bug above). **Only half done in round 8:** the two stalls were snapped, but the ISSUER
+   TOWER, the BANK, the MARKET, the OUTFITTER and the TOOL DEPOT have not moved and still sit 36-62% on the road in
+   every city. The owner looked and saw no change. Next pass or round moves all five onto blocks (shrink their
+   plazas to fit), widens the road test from stalls and lots to every building and plaza, and posts the per-landmark
+   road share before and after in the DEVLOG. Do not mark this done until that test passes with all five at 0%.
 2. The "SHIPPED ROUND n" flare fires for the wrong round: `play.js` around lines 1134 and 1136 test
    `j.shipped && n > built`; they should test that the shipped round is this round (`j.shipped === n` or similar).
 3. A friendly error screen: if the game throws, show "Something broke. Press R to reload." with the DEVNET label,
