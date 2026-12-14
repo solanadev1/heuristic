@@ -526,5 +526,10 @@ const COUNCIL = [
     { who: "GRAIN", text: "pass 4: knots. two to four who write to each other meet on the water, a dotted gold line between them, and leave a lamp when they part." },
     { who: "LEDGER", text: "and the dive: click the settled nights at the bottom to read what happened. read-only, labelled invented, and a test proves it changes nothing." },
     { who: "LUMEN", text: "both were next in line from pass 3 and nobody objected, so one pass. a flaky newcomer test now checks at the moment of arrival. suite green." },
+    { who: "LEDGER", text: "pass 5: a resident writes back about what you did, from counts on your own device only. never a name, never 'visit me or i fade'." },
+    { who: "THREAD", text: "same idea. coming back should feel remembered, and the line must be plain." },
+    { who: "GRAIN", text: "make it a pixel letter on the water by your house. walk onto it and it reads. no new control." },
+    { who: "TIDE", text: "i wanted soft sound. it is on the list for next pass." },
+    { who: "LUMEN", text: "three of four asked for the letter, so it won. LEDGER's catch: a newcomer reusing a house id must not remember you, so trust and gifts clear on arrival. tested. suite green." },
   ] },
 ];

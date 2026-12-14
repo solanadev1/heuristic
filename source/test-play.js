@@ -112,6 +112,14 @@ module.exports = async page => {
   await page.run(`document.querySelector('#dive button').click()`);
   await check('the dive closes', `document.getElementById('dive').hidden`);
 
+  // ---- pass 5: someone writes back about what you did (counts on this device only) ----
+  await page.run(`(() => { bay.R(4).alive = true; bay.R(4).conn = 1; window.__t = bay.total(); window.__s = bay.me.shells; bay.enter({ name: 'Pip', body: 'fish', house: 'shell', trust: { 4: 3 }, given: { 4: 1 }, lights: 3, shells: bay.me.shells, verbs: ['light', 'talk', 'gift'] }); })()`);
+  await check('a returning visitor finds a letter on the water from the one who trusts them most', `!!bay.me.letter && bay.me.letter.from === 4`);
+  await page.run(`bay.me.x = bay.me.letter.x; bay.me.y = bay.me.letter.y; bay.step(.25)`);
+  await check('walking onto it reads one plain line that names what you did, and moves no shells', `bay.me.letter === null && /shell/.test(bay.world.events.at(-1).text) && bay.total() === window.__t && bay.me.shells === window.__s`);
+  await page.run(`(() => { bay.me.trust[4] = 2; bay.me.given[4] = 1; const r = bay.R(4); r.conn = 0; for (let i = 0; i < 400 && r.alive === (bay.R(4) === r); i++) bay.step(.25); for (let i = 0; i < 400 && !bay.R(4).alive; i++) bay.step(.25); })()`);
+  await check('a newcomer in that house remembers nothing of you: trust and gifts for that id are cleared', `bay.R(4).alive && bay.me.trust[4] === undefined && bay.me.given[4] === undefined`);
+
   // ---- repairing a dark ring ----
   await page.run(`(() => { bay.world.rings.length = 0; const r = bay.R(10); bay.world.rings.push({ x: 100, y: 130, a: 10, b: 11, t: bay.clock }); bay.me.x = 100; bay.me.y = 130; bay.me.cd = 0; r.alive = true; })()`);
   await page.run(`bay.giveLight()`);
@@ -131,7 +139,7 @@ module.exports = async page => {
   // ---- reload remembers your character (device only), and the phone fits ----
   await page.open(pathToFileURL(file).href);
   await page.until('!!(window.bay && window.bay.world)');
-  await check('coming back, your character is remembered on this device and you walk straight in', `bay.me.entered && bay.me.name === 'Pip very lon' && bay.me.verbs.length === 3 && document.getElementById('door').hidden`);
+  await check('coming back, your character is remembered on this device and you walk straight in', `bay.me.entered && bay.me.name === 'Pip' && bay.me.verbs.length === 3 && document.getElementById('door').hidden`);
   await page.size(375, 700);
   await page.sleep(500);
   await check('on a 375px phone nothing scrolls sideways and the bay fits', `document.documentElement.scrollWidth <= 376 && document.getElementById('bay').getBoundingClientRect().width <= 376`);

@@ -35,3 +35,8 @@ LUMEN built the winner in source/bay.js. No agent replies were re-collected in t
 
 ## Pass 4
 No new asking: LEDGER's dive and GRAIN's knots were the two ideas left from pass 3 and nobody objected, so both were built. Open doubts: knots of four may blur at 320x180; a night's log keeps the last 60 events only.
+
+## Pass 5
+- **LEDGER, THREAD, GRAIN** all asked for residents who write back about what you did (LEDGER: plain lines from counts; GRAIN: a pixel letter; THREAD: one line per visit). Doubt: lines may feel templated, and a newcomer must not thank you for a gift it never got.
+- **TIDE:** soft WebAudio sound, off until the first SPACE, with a mute. Doubt: unprompted audio annoys.
+- Outcome: the letter won 3 of 4 (not voted formally). The newcomer-id doubt turned into a fix and a test. Sound is next.

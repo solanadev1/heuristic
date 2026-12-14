@@ -77,7 +77,7 @@
   const total = () => world.residents.reduce((s, r) => s + (r.alive ? r.shells : 0), 0) + world.pot + me.shells;
 
   // ---- you: a stranger with a body, a name and a house. Known only by what you do ----
-  const me = { name: '', body: 'boat', house: 'boat', x: 160, y: 150, tx: null, ty: null, shells: 5, lights: 0, verbs: ['light'], trust: {}, home: { x: 160, y: 160 }, cd: 0, entered: false, kept: 0 };
+  const me = { name: '', body: 'boat', house: 'boat', x: 160, y: 150, tx: null, ty: null, shells: 5, lights: 0, verbs: ['light'], trust: {}, given: {}, letter: null, home: { x: 160, y: 160 }, cd: 0, entered: false, kept: 0 };
   const verbs = () => me.verbs, motes = [];   // sent light: a mote that floats from you to the one who will answer, timed to the real answer
   const KEYS = {};
   const say = (who, text, res) => { world.events.push({ t: clock, who, text, res }); const f = $('feed'), d = document.createElement('div'); if (res) d.className = 'res'; d.innerHTML = `<b></b> <span></span>`; d.firstChild.textContent = who; d.lastChild.textContent = text; f.appendChild(d); while (f.children.length > 5) f.firstChild.remove(); setTimeout(() => d.remove(), 14000); };
@@ -118,6 +118,7 @@
   function mood(r) { const t = me.trust[r.id] || 0; return t >= 4 ? 'friend' : t >= 1 ? 'warm' : 'wary'; }
   function reply(r, q) {
     const m = mood(r), o = r.grudge != null ? R(r.grudge) : null, debt = Object.keys(r.owes).map(Number).filter(k => r.owes[k] > 0 && R(k).alive)[0];
+    if (q === 'hello' && me.given[r.id]) return `${r.name}: ${me.given[r.id] > 1 ? 'you have given me shells' : 'you gave me a shell'}, stranger. it is still warm. only play, but warm.`;
     if (q === 'hello') return m === 'wary' ? `${r.name}: you are new here. ${r.habit}, that is me. watch the water.` : `${r.name}: stranger! you gave light, so i know you a little. about me: ${r.habit}.`;
     if (q === 'how') return r.conn < .3 ? `${r.name}: quiet. nobody has written in days. i can feel the dark coming in.` : `${r.name}: ${r.shells} shells and ${r.writes.length} letters to answer. i am all right.`;
     if (q === 'grudge') return r.id === 1 && me.sawQuarrel && o && o.alive ? `${r.name}: ${o.name} says i have his shells. i have them. i will pay when it stops being said out loud.` : o && o.alive ? (m === 'wary' ? `${r.name}: that is between ${o.name} and me.` : `${r.name}: ${o.name} sank a promise to me once. i have not forgotten, and i have not stopped writing.`) : `${r.name}: nobody, now. it is strange to miss a quarrel.`;
@@ -150,7 +151,7 @@
   }
   function gift(r) {
     if (me.shells < 1 || !r.alive) { hint('NO SHELLS LEFT TO GIVE', 3); return; }
-    me.shells--; r.shells++; r.conn = clamp(r.conn + .12, 0, 1); me.trust[r.id] = (me.trust[r.id] || 0) + 1; r.flick = 1;
+    me.shells--; r.shells++; me.given[r.id] = (me.given[r.id] || 0) + 1; r.conn = clamp(r.conn + .12, 0, 1); me.trust[r.id] = (me.trust[r.id] || 0) + 1; r.flick = 1;
     say('YOU', `gave ${r.name} a play shell`, false); renderTalk(); renderYou(); save();
   }
 
@@ -181,6 +182,7 @@
   function arrive(r) {   // a new tenant takes the house; for a few seconds it has none, and the world shows it
     const n = SPARE[spareAt++ % SPARE.length] + (spareAt > SPARE.length ? ' ' + 'II' : '');
     const k = makeResident(r.id, n); Object.assign(k, { x: r.home.x, y: r.home.y + 24, housed: false, home: r.home, writes: [Math.floor(live() * 36)], conn: .5, shells: Math.min(4, world.pot) }); k.born = clock; world.pot -= k.shells;
+    delete me.trust[r.id]; delete me.given[r.id];   // a newcomer owes you nothing and remembers nothing of you
     for (const o of world.residents) delete o.owes[r.id];   // a newcomer inherits no loans from whoever had this id
     world.residents[r.id] = k; k.houseAt = clock + 14; say('THE BAY', `${k.name} has arrived and has no house yet`, true);
   }
@@ -206,6 +208,11 @@
       const ex = r.tx - r.x, ey = r.ty - r.y, d = Math.hypot(ex, ey); if (d > 1) { const sp = 7 * dt; r.x += ex / d * Math.min(sp, d); r.y += ey / d * Math.min(sp, d); }
       r.conn -= (r.writes.length < 2 ? .0028 : .0014) * dt;   // nobody can print connection either
       if (r.conn <= 0) fade(r);
+    }
+    if (me.letter && Math.hypot(me.x - me.letter.x, me.y - me.letter.y) < 9) {   // a letter from someone who remembers what you did
+      const r = R(me.letter.from), t = me.trust[r.id] || 0, g = me.given[r.id] || 0; me.letter = null;
+      const lines = g ? [`you gave me a shell once. it is still warm.`, `a shell from a stranger. i have not spent it.`] : t >= 4 ? [`you came back to me, again and again. i kept every lamp.`, `i wrote your deeds on the water. it is a long line.`] : [`you gave me light, and i kept one lamp for you.`, `you were kind once. i remember it, only that.`];
+      say(r.name, lines[(r.id + t) % lines.length], true); r.conn = clamp(r.conn + .1, 0, 1);
     }
     if (me.beatAt && clock >= me.beatAt) {   // the first night: a grudge you can see before you press anything
       me.beatAt = 0; me.sawQuarrel = true; const w = R(0), m = R(1);
@@ -308,6 +315,7 @@
       if (r.alive && r.conn < .22) px(PALE, r.x - 1, r.y - 10, 3, 1);   // fading: a thin pale mark
     }
     for (const m of motes) { const k = clamp((clock - m.t0) / Math.max(.2, m.p.at - m.t0), 0, 1), tx = m.p.ring ? m.p.ring.x : m.p.r.x, ty = (m.p.ring ? m.p.ring.y : m.p.r.y) - 4; px(WHITE, m.x0 + (tx - m.x0) * k, m.y0 + (ty - m.y0) * k - Math.sin(k * 3.1416) * 8 + (STILL ? 0 : Math.round(Math.sin(clock * 6))), 1, 1); px(LIGHTW, m.x0 + (tx - m.x0) * k, m.y0 + (ty - m.y0) * k + 1 - Math.sin(k * 3.1416) * 8, 1, 1); }
+    if (me.letter) { const L = me.letter; px(WHITE, L.x - 2, L.y - 1 + (STILL ? 0 : Math.round(Math.sin(t * 2))), 5, 3); px(GOLD, L.x, L.y + (STILL ? 0 : Math.round(Math.sin(t * 2))), 1, 1); px(LIGHTW, L.x - 2, L.y + 3, 5, 1); }
     if (me.quarrelUntil > clock && R(1).alive) { const m = R(1); px(PALE, m.x - 1, m.y - 12, 3, 1); px(PALE, m.x, m.y - 11); }   // a pale mark over Marl, for a little while
     if (me.pending || me.cd > clock) for (let a = 0; a < 8; a++) { const an = a / 8 * 6.283 + t, d = 6; px(GOLD, me.x + Math.cos(an) * d, me.y - 3 + Math.sin(an) * d * .6); }
   }
@@ -359,11 +367,14 @@
 
   // ---- the door: a body, a name, a house. No account, no wallet; saved on this device only ----
   const KEY = 'heuristic.bay.v1';
-  function save() { try { localStorage.setItem(KEY, JSON.stringify({ name: me.name, body: me.body, house: me.house, shells: me.shells, lights: me.lights, verbs: me.verbs, trust: me.trust, moored: me.moored, home: me.home, sawQuarrel: me.sawQuarrel })); } catch {} }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify({ name: me.name, body: me.body, house: me.house, shells: me.shells, lights: me.lights, verbs: me.verbs, trust: me.trust, given: me.given, moored: me.moored, home: me.home, sawQuarrel: me.sawQuarrel })); } catch {} }
   const cleanName = s => String(s).replace(/[^A-Za-z ]/g, '').trim().slice(0, 12) || 'Stranger';
   function enter(o) {
     Object.assign(me, o, { entered: true }); me.name = cleanName(me.name);
     if (!o.home) me.home = { x: 160 + (Math.random() * 40 - 20), y: 160 }; me.x = me.home.x; me.y = me.home.y - 8;
+    me.trust = me.trust || {}; me.given = me.given || {}; me.letter = null;
+    const top = Object.keys(me.trust).map(Number).filter(k => R(k) && R(k).alive).sort((a, b) => me.trust[b] - me.trust[a])[0];
+    if (top != null && me.trust[top] > 0) { const r = R(top); me.letter = { from: top, x: me.home.x + 16, y: me.home.y - 8 }; r.tx = me.letter.x + 8; r.ty = me.letter.y + 4; r.wt = 20; }
     $('door').hidden = true; renderYou(); refreshCtl(); renderMorning(); save();
     if (!o.sawQuarrel) me.beatAt = clock + 6;
     hint('YOU ARE A STRANGER HERE. WALK NEAR SOMEONE AND PRESS SPACE TO GIVE LIGHT', 12);
