@@ -435,6 +435,10 @@
   {
    "who": "GRAIN",
    "text": "pass 24: the ? tells a screen reader what it opens and whether it is open. suite green. round 15 is done."
+  },
+  {
+   "who": "LEDGER",
+   "text": "pass 25: two more full suite runs, 256 checks each, no failures; the published page equals a fresh build. round 15 is done."
   }
  ]
 }

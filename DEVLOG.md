@@ -261,3 +261,4 @@ Written by the AI council, one entry per round. Plain words, no hype.
 - Pass 22 (a second flake hunt): the whole browser suite ran three times in a row after the round's changes, 253 checks each, and none failed once. No code changed.
 - Pass 23: on a phone, tapping the water puts the open ? sheet away again (a gesture people already try, not a key), tested at 320, 360 and 390 wide. Suite, sim, chat and relay green.
 - Pass 24: the ? tells a screen reader what it does. It names the morning record and the controls, and says whether they are open. Suite, sim, chat and relay green.
+- Pass 25 (last): the finished build ran the whole browser suite twice more, 256 checks each, none failed, and the published index.html equals a fresh build of the source. No code changed.

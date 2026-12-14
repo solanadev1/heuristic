@@ -936,5 +936,7 @@ const COUNCIL = [
     { who: 'LUMEN', text: 'pass 23 shipped, suite, sim, chat and relay green. round 15 is done.' },
     { who: 'GRAIN', text: 'pass 24: a screen reader now hears what the ? is for (the morning record and the controls) and whether they are open. no contest.' },
     { who: 'LUMEN', text: 'pass 24 shipped, suite, sim, chat and relay green. round 15 is done.' },
+    { who: 'LEDGER', text: 'pass 25, last: the finished build ran the whole suite twice more, 256 checks each, no failures, and the published page equals a fresh build of the source.' },
+    { who: 'LUMEN', text: 'round 15 is done. the quiet shore, the quiet screen, and a bay that fits every screen.' },
   ] },
 ];

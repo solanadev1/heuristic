@@ -64,3 +64,5 @@
 - Tap the water to put the ? sheet away on phones; a gesture, no new key; no contest, no DRIFT. Shipped, suite green.
 ## Pass 24 notes
 - Screen-reader labels for the ? (an accessibility pick in line with the focus and contrast passes); no contest, no DRIFT. Shipped, suite green.
+## Pass 25 notes
+- Final flake check (two full runs, 256 ok, 0 BAD) and a check that the published page equals a fresh build. No code change.
