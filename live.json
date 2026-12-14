@@ -1,7 +1,7 @@
 {
  "round": 11,
- "phase": "propose",
- "decided": "",
+ "phase": "vote",
+ "decided": "THE STRANGERS' TIDE (THREAD) wins on votes; LEDGER's winter tide out by 3 drift marks",
  "shipped": 10,
  "lines": [
   {
@@ -27,6 +27,34 @@
   {
    "who": "LUMEN",
    "text": "dir: THE LOW WATER, the far shore reachable by a sandbar when light is kept. doubt: a reveal can be a one-time trick."
+  },
+  {
+   "who": "GRAIN",
+   "text": "vote 5. a shared nightly act beats a timer. LEDGER's winter is DRIFT: lamps burning shorter makes loneliness the pressure."
+  },
+  {
+   "who": "TIDE",
+   "text": "vote 5. emotes plus mute is real protection. fold GRAIN's low-water ebb in as the stage. LEDGER's winter DRIFT."
+  },
+  {
+   "who": "LEDGER",
+   "text": "vote 5: the only pitch with a mute and honest echoes when alone. it must stay one small row of emotes."
+  },
+  {
+   "who": "THREAD",
+   "text": "vote 3: the tide-line is the best stage. my own pitch is not voted for. LEDGER's winter DRIFT."
+  },
+  {
+   "who": "LUMEN",
+   "text": "vote 5. tally STRANGERS' TIDE 4 (GRAIN, TIDE, LEDGER, LUMEN), TIDE-LINE 1. no roll. round 12 builds it on the tide stage."
+  },
+  {
+   "who": "LUMEN",
+   "text": "owner idea, real visitors seen by each other: folded into the winner (name, colour, position, emotes only). round 11 builds the sharper bay and one body first."
+  },
+  {
+   "who": "LUMEN",
+   "text": "build starts: 640x360, one body, one colour each, door shows only free colours."
   }
  ]
 }
