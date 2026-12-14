@@ -565,6 +565,26 @@ module.exports = async page => {
   await check('on a 390px phone a full shelf wraps inside the panel, shows eight at most, and the cue and every lantern stay on screen', `(() => { const sh = document.getElementById('sheet'), r = sh.getBoundingClientRect(), items = [...document.querySelectorAll('#nshelf .nlan')]; return items.length === 8 && items.every(e => { const b = e.getBoundingClientRect(); return b.left >= r.left - 1 && b.right <= r.right + 1 && b.right <= innerWidth + 1; }) && sh.scrollWidth <= sh.clientWidth + 1 && /CURTAIN CALL IN/.test(sh.textContent); })()`);
   await page.run(`play.close(); play.me.nights.length = 1; play.finaleSkew(0)`);
   await page.size(1600, 900);
+  // round 7, pass 4: the postcard in every city, on a phone, under reduced motion
+  await page.run(`(() => { play.pcReset(); play.me.guided = true; })()`);
+  const wallet7 = await page.run(`play.me.wallet`);
+  for (const ci of [1, 2]) {
+    await page.run(`void play.travel(play.CITIES[${ci}])`);
+    await page.until(`play.city === play.CITIES[${ci}]`);
+    await page.run(`play.postcardShow()`);
+    await page.until(`play.postcardOn()`);
+    await check(`the postcard greets you in ${['NEON BAY', 'SUNSET STRIP', 'FROST PEAK'][ci]} with that city's name and no coins moved`, `document.getElementById('postcard').textContent.includes(play.city.name) && play.me.wallet === ${wallet7}`);
+    await page.size(390, 844); await page.sleep(300);
+    await check('on a phone the postcard stays inside the screen and its text wraps within it', `(() => { const r = document.getElementById('postcard').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.bottom < innerHeight * 0.6 && document.getElementById('postcard').scrollWidth <= r.width + 1; })()`);
+    await click('#postcard');
+    await check('a tap on the postcard closes it', `!play.postcardOn()`);
+    await page.size(1600, 900);
+  }
+  await page.sleep(900);   // let the last card finish fading out
+  await page.run(`(() => { play.pcReset(); play.calmSet(true); play.qstat.cardFrames = 0; play.postcardShow(); })()`);
+  await page.sleep(900);
+  await check('with reduced motion the postcard is a still picture: it never repaints', `play.postcardOn() && play.qstat.cardFrames === 0`);
+  await page.run(`(() => { play.postcardHide(); play.calmSet(false); })()`);
   await check('no page errors', `true`);
   console.log(page.errors.length ? 'ERRORS ' + page.errors.join(' | ') : 'no errors');
   console.log(bad ? `play: ${bad} failed` : 'play ok');

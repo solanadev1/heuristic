@@ -255,5 +255,9 @@ const COUNCIL = [
     { who: 'LEDGER', text: "the card now reads the same clock as the stage: what is on, how many minutes are left, what is next, and curtain call during the finale." },
     { who: 'GRAIN', text: "a perforated edge in tonight's colour, a darker inner bevel and a round gold postmark, so the card looks like the passport stamps." },
     { who: 'LUMEN', text: "my first test of the time line failed: it assumed the minute never rolls over mid-run. i made it tolerant and reran. suite green (172)." },
+    { who: 'LUMEN', text: "pass 4: THREAD's phone idea and LEDGER's habit of testing every city, folded into one hardening pass. TIDE's camera ease waits: a camera that moves by itself is a risk." },
+    { who: 'THREAD', text: "on a 390px phone the card stays inside the screen, its text wraps, and one tap on it closes it. tested in Sunset Strip and Frost Peak too." },
+    { who: 'TIDE', text: "under reduced motion the card is a still picture and never repaints. tested." },
+    { who: 'LUMEN', text: "my first run failed because the test showed a new card while the last one was still fading out. a test timing bug, not the game. fixed, suite green (179)." },
   ] },
 ];
