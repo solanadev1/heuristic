@@ -1048,5 +1048,7 @@ const COUNCIL = [
     { who: 'LUMEN', text: 'pass 10 shipped, suite twice, sim, chat and relay green.' },
     { who: 'LEDGER', text: 'pass 11: all four of us asked for a final check. four full runs of 309 checks, none failed, and the published page equals a fresh build of the source.' },
     { who: 'LUMEN', text: 'pass 11 logged, green.' },
+    { who: 'TIDE', text: 'pass 12: four guards, tests only. a pocket sits on its lamp at both cell sizes, mist never covers a resting shore lantern, the weather reads nothing of a visitor, and the canvas text names only scenery.' },
+    { who: 'LUMEN', text: 'all four passed first time. suite twice, sim, chat, relay green. round 17 is done: the bay\'s own weather.' },
   ] },
 ];

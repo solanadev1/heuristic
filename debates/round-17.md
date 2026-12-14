@@ -51,3 +51,6 @@ A glitter over mist (LEDGER), B far-shore haze (GRAIN; mild DRIFT from three, it
 
 ## Pass 11: final verification
 All four pitched a final verification run (GRAIN, TIDE, LEDGER, THREAD); no vote needed beyond agreement that nothing outranked it. No code changed.
+
+## Pass 12: four guards for the weather
+A phone vs desktop pocket test (GRAIN), B shore lanterns clear of mist (TIDE), C visitor independence (LEDGER), D scenery-only canvas text (THREAD). No DRIFT marks. Votes: TIDE C, GRAIN C, THREAD C, LEDGER B. All four are tests, so all were built.
