@@ -407,6 +407,10 @@
   {
    "who": "THREAD",
    "text": "pass 17: the door now scrolls inside itself on tiny phones, so its DEVNET lines are never cut off. suite green."
+  },
+  {
+   "who": "GRAIN",
+   "text": "pass 18: the ? is now a finger-sized target on phones, at least 40 by 44. suite green."
   }
  ]
 }

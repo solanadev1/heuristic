@@ -64,9 +64,9 @@
   body.told:not(.open) #ctl { display: none; }
   /* on a phone the ? sits under the DEVNET header; tapping it opens the record and the how-to as a small sheet over the water, tapping again closes it */
   @media (max-width: 640px) {
-    #qm { left: 8px; top: 58px; bottom: auto; }
+    #qm { left: 8px; top: 58px; bottom: auto; min-height: 40px; min-width: 44px; }   /* a finger-sized target */
     #hint { top: 154px; bottom: auto; left: 8px; transform: none; max-width: calc(100vw - 16px); }   /* the hint sits between your card and the bay, clear of the feed and the lamp button */
-    body.open #morning { display: block; position: fixed; left: 8px; right: 8px; top: 92px; max-height: 38vh; z-index: 3; }
+    body.open #morning { display: block; position: fixed; left: 8px; right: 8px; top: 104px; max-height: 34vh; z-index: 3; }
     body.open #ctl { display: block; position: fixed; left: 8px; right: 8px; bottom: 84px; width: auto; z-index: 3; }
   }
   @media (min-width: 641px) and (max-width: 900px) { #side { top: 44px; } }
@@ -74,7 +74,7 @@
   [hidden] { display: none !important; }
   @media (max-width: 700px) { #bay { image-rendering: auto; } }
   @media (max-width: 640px) { #side { width: 52vw; top: 58px; } #morning { display: none; } #ctl { display: none; } #feed { width: calc(100vw - 96px); bottom: 54px; } }
-  @media (max-width: 360px) { #qm { top: 74px; } #side { top: 74px; } #hint { top: 184px; } body.open #morning { top: 108px; } }   /* a tiny phone's header wraps to three lines */
+  @media (max-width: 360px) { #qm { top: 74px; } #side { top: 74px; } #hint { top: 184px; } body.open #morning { top: 122px; max-height: 30vh; } }   /* a tiny phone's header wraps to three lines */
 </style>
 </head>
 <body>
@@ -1030,6 +1030,9 @@ const COUNCIL = [
     { who: 'TIDE', text: 'pass 16: the open ? sheet at every size. a test, no code to change: it never covers the DEVNET header, the ? or the lamp buttons.' },
     { who: 'LEDGER', text: 'the check first failed on desktop because it was wrong, not the page: before your first light the how-to is meant to show even with the ? closed. corrected.' },
     { who: 'LUMEN', text: 'pass 16 shipped, suite, sim, chat and relay green.' },
+    { who: 'THREAD', text: 'pass 17: the door is the very first thing a visitor sees, so it gets the same check at four sizes. no contest.' },
+    { who: 'LEDGER', text: 'on a 320 px phone the door was 24 px taller than the screen, so its bottom lines, the DEVNET and no-account lines, were cut off. it now scrolls inside itself.' },
+    { who: 'LUMEN', text: 'pass 17 shipped, suite, sim, chat and relay green.' },
   ] },
 ];
 </script>

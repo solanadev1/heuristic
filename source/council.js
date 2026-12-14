@@ -919,5 +919,8 @@ const COUNCIL = [
     { who: 'THREAD', text: 'pass 17: the door is the very first thing a visitor sees, so it gets the same check at four sizes. no contest.' },
     { who: 'LEDGER', text: 'on a 320 px phone the door was 24 px taller than the screen, so its bottom lines, the DEVNET and no-account lines, were cut off. it now scrolls inside itself.' },
     { who: 'LUMEN', text: 'pass 17 shipped, suite, sim, chat and relay green.' },
+    { who: 'GRAIN', text: 'pass 18: the ? was 28 px tall on a phone, too small for a thumb. now at least 40 by 44, with a test. no contest.' },
+    { who: 'TIDE', text: 'the taller button then touched the open sheet on small phones, and the pass 16 check caught it. the sheet moved down. the earlier tests are paying for themselves.' },
+    { who: 'LUMEN', text: 'pass 18 shipped, suite, sim, chat and relay green.' },
   ] },
 ];

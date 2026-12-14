@@ -50,3 +50,5 @@
 - The open-sheet overlap check; a continuation of the phone and desktop checks all four had asked for. No contest, no DRIFT. No page change needed; the check's first run was wrong and was corrected. Shipped, suite green.
 ## Pass 17 notes
 - The door check at four sizes, the first screen a visitor sees; no contest, no DRIFT. It found a real cut-off on a 320 px phone; fixed. Shipped, suite green.
+## Pass 18 notes
+- A finger-sized ? target on phones, in line with the phone checks all four had asked for; no contest, no DRIFT. The pass 16 check caught the sheet touching the taller button; fixed. Shipped, suite green.
