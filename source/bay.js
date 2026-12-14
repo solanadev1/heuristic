@@ -364,6 +364,7 @@
       for (const r of world.residents) { const kn = knotOf(r), want = kn && !kn.loose ? clamp((kn.x - r.x) * .5, -4, 4) : r === k ? clamp((me.x - r.x) * .25, -6, 6) : 0; r.lx = (r.lx || 0) + (want - (r.lx || 0)) * Math.min(1, dt * 1.6); }
     }
     if (clock >= (me.circAt || 0)) { me.circAt = clock + 2; circ(); }
+    if (me.entered && !me.doorKnot && me.lights === 0 && clock - me.enterAt > 4) { me.doorKnot = true; if (makeKnot(true)) hint('THEY ARE TALKING. STAND CLOSE AND GIVE LIGHT', 9); }   // the first minute: a first visitor sees a knot by the door, an ordinary one
     if (clock >= knotAt) { knotAt = clock + 14 + live() * 22; makeKnot(); }
     if (me.entered) for (const k of world.knots) if (!k.waved && Math.hypot(me.x - k.x, me.y - k.y) < 44) { k.waved = true; k.waveUntil = clock + 3; say(R(k.ids[0]).name, 'there is room in the ring, stranger.', true); }   // a visitor walking near is made room for
     for (let i = world.knots.length - 1; i >= 0; i--) {
@@ -397,16 +398,16 @@
     } else if (k.kind === 'grudge') { a.conn = clamp(a.conn + .04, 0, 1); b.conn = clamp(b.conn + .04, 0, 1); say(a.name, `${b.name.toLowerCase()} and i left on better terms. the grudge is still there, but lighter.`, true); }
     else say(a.name, `i will write to ${b.name.toLowerCase()} tomorrow. it is easier after meeting.`, true);
   }
-  function makeKnot() {   // two to four who write to each other meet on the water, then leave a lamp
-    if (world.knots.length >= 3) return;
+  function makeKnot(door) {   // door: a first visit gets one ordinary knot close to the house they arrive at   // two to four who write to each other meet on the water, then leave a lamp
+    if (world.knots.length >= (door ? 4 : 3)) return;
     const busy = new Set(world.knots.flatMap(k => k.ids)), pool = alive().filter(r => r.housed && r.writes.length && !busy.has(r.id));
-    const a = me.entered && live() < .6 ? pool.sort((p, q) => Math.hypot(p.x - me.x, p.y - me.y) - Math.hypot(q.x - me.x, q.y - me.y))[0] : pick(live, pool);   // most knots form where a visitor can see them
+    const a = door || me.entered && live() < .6 ? pool.sort((p, q) => Math.hypot(p.x - me.x, p.y - me.y) - Math.hypot(q.x - me.x, q.y - me.y))[0] : pick(live, pool);   // most knots form where a visitor can see them
     if (!a) return;
     const ids = [a.id]; for (const w of a.writes) { const m = R(w); if (ids.length < 2 + Math.floor(live() * 3) && m.alive && m.housed && !busy.has(w) && !ids.includes(w)) ids.push(w); }
     if (ids.length < 2) return;
-    const x = clamp(a.x + live() * 40 - 20, 24, W - 24), y = clamp(a.y, WATER + 14, H - 24), tp = knotTopic(ids), k = { ids, x, y, until: clock + 28, t0: clock, doing: tp.doing, kind: tp.kind, ka: tp.a, kb: tp.b, gl: tp.gl, lit: false, waved: false, waveUntil: 0 };
+    const x = door ? clamp(me.home.x + 34, 24, W - 24) : clamp(a.x + live() * 40 - 20, 24, W - 24), y = door ? clamp(me.home.y - 6, WATER + 14, H - 24) : clamp(a.y, WATER + 14, H - 24), tp = knotTopic(ids), k = { ids, x, y, until: clock + 28, t0: clock, doing: tp.doing, kind: tp.kind, ka: tp.a, kb: tp.b, gl: tp.gl, lit: false, waved: false, waveUntil: 0 };
     ids.forEach((id, i) => { const m = R(id), an = i / ids.length * 6.283 + .5; m.tx = x + Math.cos(an) * 12; m.ty = y + Math.sin(an) * 6; m.wt = 30; });
-    world.knots.push(k); say(R(ids[0]).name, tp.line, true);
+    world.knots.push(k); say(R(ids[0]).name, tp.line, true); return k;
   }
   function morning() {   // the layer settles; nothing is erased
     mornAt += 90; const lamps = world.lamps.length, rings = world.rings.filter(r => !r.fixed).length;
@@ -576,7 +577,7 @@
     namePlates(r); minePlate(); strangerPlates(rect, sc); emoPos(rect, sc);
     if (sh) { who.innerHTML = ''; const i = document.createElement('i'); i.textContent = sh.echo ? '◆ ECHO ' : '◆ STRANGER '; const nm = document.createElement('span'); nm.textContent = (sh.echo ? sh.name + ' · A REPLAYED WALK, NOT A PERSON' : sh.name + ' · CLICK TO HIDE').toUpperCase(); nm.style.color = RESCOL[sh.col]; who.append(i, nm); who.style.left = rect.left + sh.x * sc + 'px'; who.style.top = rect.top + (sh.y - 9) * sc + 'px'; who.style.display = 'block'; who.dataset.id = sh.key; return; }
     if (!r) { who.style.display = 'none'; return; }
-    who.innerHTML = '<i>◆ AI</i> '; const nm = document.createElement('span'); nm.textContent = r.name.toUpperCase(); nm.style.color = resHex(r); who.append(nm); const dg = document.createElement('em'); dg.textContent = ' · ' + doing(r).toUpperCase(); dg.style.cssText = 'font-style:normal;opacity:.75'; who.append(dg);
+    who.innerHTML = '<i>◆ AI</i> '; const nm = document.createElement('span'); nm.textContent = r.name.toUpperCase(); nm.style.color = resHex(r); who.append(nm); const dg = document.createElement('em'); dg.textContent = ' · ' + doing(r).toUpperCase(); dg.style.cssText = 'font-style:normal;opacity:.75'; who.append(dg); const kn = knotOf(r); who.title = kn ? kn.ids.map(id => R(id).name).join(', ') + ', ' + kn.doing + ' (invented talk by AI residents)' : r.name + ', ' + doing(r) + ' (AI resident)';
     who.style.left = rect.left + (r.x + (r.lx || 0)) * sc + 'px'; who.style.top = rect.top + (r.y - 9) * sc + 'px'; who.style.display = 'block'; who.dataset.id = r.id;
   }
   const plates = [0, 1, 2].map(() => { const d = document.createElement('div'); d.className = 'pl'; d.style.opacity = 0; $('names').appendChild(d); return d; });
@@ -667,7 +668,7 @@
     me.trust = me.trust || {}; me.given = me.given || {}; me.letter = null;
     const top = Object.keys(me.trust).map(Number).filter(k => R(k) && R(k).alive).sort((a, b) => me.trust[b] - me.trust[a])[0];
     if (top != null && me.trust[top] > 0) { const r = R(top); me.letter = { from: top, x: me.home.x + 16, y: me.home.y - 8 }; r.tx = me.letter.x + 8; r.ty = me.letter.y + 4; r.wt = 20; }
-    me.mooredAt = null; me.enterAt = clock; me.welcome = me.lights > 0 ? [[3, 4], [6, 2], [9, 3]].map(([d, id]) => ({ at: clock + d, id })) : [];
+    me.mooredAt = null; me.doorKnot = false; me.enterAt = clock; me.welcome = me.lights > 0 ? [[3, 4], [6, 2], [9, 3]].map(([d, id]) => ({ at: clock + d, id })) : [];
     $('door').hidden = true; renderYou(); refreshCtl(); renderMorning(); save();
     if (migrated) say('THE BAY', 'there is one body for everyone now. your old body became this colour. your name, shells and lights are as you left them', true);
     if (!o.sawQuarrel) me.beatAt = clock + 6;

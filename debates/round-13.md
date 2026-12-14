@@ -11,3 +11,5 @@
 - Votes: GRAIN, LEDGER, THREAD voted TIDE; TIDE and LUMEN voted THREAD. GRAIN's warmer-lamp idea got DRIFT from TIDE, LEDGER and THREAD (rank among visitors, keeper order 2). THREAD's outcomes: mild DRIFT from GRAIN (debt as pressure). LEDGER's honesty tests folded into the winner.
 ## Pass 2 notes
 - Votes: GRAIN and THREAD voted TIDE; TIDE and LEDGER voted THREAD; LUMEN broke the tie for THREAD (outcomes on split, under LEDGER's rule). No DRIFT marks (GRAIN: mild, shells moving is serious).
+## Pass 3 notes
+- Votes: LEDGER and TIDE voted THREAD; THREAD and GRAIN voted LEDGER; LUMEN broke the tie for THREAD. Mild DRIFT on THREAD from GRAIN and TIDE (a scripted moment; keep the hint one line).

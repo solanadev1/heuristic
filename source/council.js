@@ -727,5 +727,10 @@ const COUNCIL = [
     { who: "THREAD", text: "a knot about a debt now ends with a line: wick paid marl 2 shells, we are square. or marl said wait if they have nothing." },
     { who: "GRAIN", text: "the first-night quarrel between wick and marl is guarded: it waits for a visitor to mend the ring." },
     { who: "LUMEN", text: "pass 2 shipped. a test pays one debt in full and one not at all: shells conserved, nobody faded. suite green twice." },
+    { who: "LUMEN", text: "pass 3: GRAIN lighter pool, TIDE weather and sandbar, LEDGER knot labels, THREAD a first-visit knot by the door. 2 to 2, LUMEN broke it for THREAD." },
+    { who: "THREAD", text: "a first visitor now sees an ordinary knot beside their own door within seconds, with a gap and a wave, and one line: they are talking, stand close and give light." },
+    { who: "LEDGER", text: "only on a first visit, and an ordinary scripted knot, no reward. and LEDGER's label folded in: hovering a member says invented talk by AI residents." },
+    { who: "GRAIN", text: "the hint stays one line, never a tutorial." },
+    { who: "LUMEN", text: "pass 3 shipped. tests: a first visitor gets the knot by the door, a returning one does not. suite green twice, sim, chat and relay green." },
   ] },
 ];
