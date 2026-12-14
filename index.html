@@ -945,6 +945,20 @@ const COUNCIL = [
     { who: 'TIDE', text: 'the glint is still in reduced motion, on the grid, in palette colours; the closing sweep already covers it.' },
     { who: 'LUMEN', text: 'pass 19 shipped, suite, sim, chat and relay green. round 14 is done.' },
   ] },
+  { n: 15, date: '2026-12-14', decided: 'THE QUIET SHORE: the far shore is three still marks, not nine layers (a tending round)', by: 'vote', lines: [
+    { who: 'LUMEN', text: 'round 15 is a tending round. my pitch: fold the three text panels into one calm corner. doubt: the panels hold real information.' },
+    { who: 'GRAIN', text: 'ONE SHORE, ONE SHEET: one sprite sheet for every far-shore mark. doubt: a visitor may see no difference.' },
+    { who: 'TIDE', text: 'THE CLEARING: a director hushes every mark but the one that matters. doubt: would anyone notice a hush?' },
+    { who: 'LEDGER', text: 'THE CLEARING-OUT: move the retired Quarter code out of the build, merge layers. doubt: emptier is not always more beautiful.' },
+    { who: 'THREAD', text: 'THE QUIET SHORE: nine far-shore layers become three marks a stranger can read. doubt: it undoes polish we voted for.' },
+    { who: 'LEDGER', text: 'mild DRIFT on LUMEN: the morning record is the honesty layer and must not rest. THREAD said the same of LEDGER: nothing a visitor sees.' },
+    { who: 'GRAIN', text: 'vote THREAD. it does what my sheet does, but a visitor sees it. draw it on the grid, in the palette.' },
+    { who: 'TIDE', text: 'vote THREAD. a calmer shore, testable. a hidden question mark is a control, so LUMEN got a mild DRIFT from me.' },
+    { who: 'LEDGER', text: 'vote THREAD, if the one-to-four-second answer stays and no visitor data is touched.' },
+    { who: 'LUMEN', text: 'vote THREAD. four votes to one (THREAD voted LUMEN), no roll. owner ideas: built or retired, nobody pitched them again.' },
+    { who: 'THREAD', text: 'haze, twinkle and wobble are gone. kept lamps, one path to your lamp, one dimmed light till dawn. that is the whole shore.' },
+    { who: 'LUMEN', text: 'round 15 shipped, suite, sim, chat and relay green.' },
+  ] },
 ];
 </script>
 <script>
@@ -1079,7 +1093,7 @@ const COUNCIL = [
     ['fish', 'shell', .6, 'hums to the herons'], ['moth', 'room', .95, 'writes to everyone, twice'],
   ];
   let nextName = 0, spareAt = 0, night = 1, clock = 0, mornAt = 90;
-  const world = { residents: [], lamps: [], rings: [], events: [], nights: [], mourned: [], queue: [], pot: 40, faded: 0, kept: 0, broke: 0, repaired: 0, dim: [], embers: [] };
+  const world = { residents: [], lamps: [], rings: [], events: [], nights: [], mourned: [], queue: [], pot: 40, faded: 0, kept: 0, broke: 0, repaired: 0, dim: [] };
 
   function slotXY(i) { const col = i % 8, row = Math.floor(i / 8); return { x: 24 + col * 38 + (rnd() * 14 - 7), y: 92 + row * 15 + (rnd() * 6 - 3) }; }
   function makeResident(i, name) {
@@ -1430,7 +1444,7 @@ const COUNCIL = [
   function morning() {   // the layer settles; nothing is erased
     mornAt += 90; const lamps = world.lamps.length, rings = world.rings.filter(r => !r.fixed).length;
     const log = world.events.filter(e => e.t >= mornAt - 180 && /kept|broke|faded|arrived|repaid|lent|met on/.test(e.text)).slice(-60).map(e => (e.who ? e.who + ' ' : '') + e.text);
-    world.nights.push({ n: night, kept: lamps, sunk: rings, log, far: farLit() }); world.embers.length = 0; night++; world.dawnAt = clock; renderMorning();
+    world.nights.push({ n: night, kept: lamps, sunk: rings, log, far: farLit() }); world.dim.length = 0; night++; world.dawnAt = clock; renderMorning();
   }
   const WEATHER = typeof COUNCIL !== 'undefined' && COUNCIL.length ? COUNCIL[COUNCIL.length - 1] : null;
   function renderMorning() {
@@ -1480,9 +1494,9 @@ const COUNCIL = [
   const reveal = () => clamp(.12 + world.kept / 90, 0, 1);   // the far shore shows itself slowly, by kept promises; it cannot be reached yet
   // ---- THE FAR SHORE ANSWERS (round 14): every light you give is answered by one far light, and a thin path of light runs from it across the water to your
   // lamp. The far lights themselves are lit only by the bay's own kept lamps (reveal), never by who is here, shells or a count of visitors: no score, no names. ----
-  const farAns = [], FAR_LIFE = 7, DIM_LIFE = 16;
-  const dimFar = () => { const i = (world.broke * 7) % 64; world.dim.push({ i, t0: clock }); if (world.dim.length > 6) world.dim.shift(); if (!world.embers.includes(i)) world.embers.push(i); };   // and it leaves a faint ember, bay-wide, till dawn   // a sunk promise softly dims one far light for a while; it never changes how many are lit
-  const farDimmed = i => world.dim.some(d => d.i === i && clock - d.t0 < DIM_LIFE);
+  const farAns = [], FAR_LIFE = 7, FAR_MARKS = ['lights', 'path', 'dim'];   // round 15, THE QUIET SHORE: the far shore is three marks a stranger can read without text: the kept lamps, the answering path, and one dimmed light
+  const dimFar = () => { const i = (world.broke * 7) % 64; if (!world.dim.some(d => d.i === i)) world.dim.push({ i, t0: clock }); if (world.dim.length > 6) world.dim.shift(); };   // a sunk promise leaves one far light softly dimmed till dawn: bay-wide, it never changes how many are lit
+  const farDimmed = i => world.dim.some(d => d.i === i);
   const farLit = () => Math.floor(reveal() * 64);
   const farXY = i => { const [x, p] = farLights[i]; return [x, 148 - 2 * shoreH(x >> 1) + 4 + Math.floor(p * 6)]; };
   function farAnswer(x, y, n = 1) {   // x, y are logical (320 x 180) lamp spots; the nearest lit far lights answer, and no light answers twice at once
@@ -1508,16 +1522,16 @@ const COUNCIL = [
     if (i != null) glows.push({ i, t0: clock });
   }
   const farFade = a => { const age = clock - a.t0; return age < 0 || age > FAR_LIFE ? 0 : age < 1 ? age : Math.max(0, 1 - (age - 1) / (FAR_LIFE - 1)); };
-  function drawFarFlares(t) {
-    for (const q of glows) { const f = clock - q.t0, k = f < 1 ? f : Math.max(0, 1 - (f - 1) / (GLOW_LIFE - 1)); if (k <= 0) continue; const [x, y] = farXY(q.i); pc(k > .5 ? GOLD : AMBER, x - 2, y - 2, 5, 5); if (k > .3) pc(WHITE, x - 1, y - 1, 3, 3); }   // a soft rise: a small gold block, a white heart   // over the far lights: a white core and a small gold cross that breathes out
-    for (const a of farAns) { const f = farFade(a); if (f <= 0) continue; const [x, y] = farXY(a.i), r = STILL ? 3 : 2 + Math.round((1 - Math.abs(Math.sin(t * 2.2 + a.i))) * 2);
-      pc(GOLD, x - 2, y - 2, 5, 5); pc(WHITE, x - 1, y - 1, 3, 3); if (f > .25) { pc(WHITE, x - r, y, r * 2 + 1, 1); pc(WHITE, x, y - r, 1, r * 2 + 1); } if (f > .6) pc(AMBER, x - r - 2, y, 1, 1), pc(AMBER, x + r + 2, y, 1, 1); }
+  const farFlare = (i, k) => { const [x, y] = farXY(i); pc(k > .5 ? GOLD : AMBER, x - 2, y - 2, 5, 5); if (k > .3) pc(WHITE, x - 1, y - 1, 3, 3); };   // the one flare: a small gold block, a white heart
+  function drawFarFlares() {
+    for (const q of glows) { const f = clock - q.t0, k = f < 1 ? f : Math.max(0, 1 - (f - 1) / (GLOW_LIFE - 1)); if (k > 0) farFlare(q.i, k); }
+    for (const a of farAns) { const f = farFade(a); if (f > 0) farFlare(a.i, 1); }
   }
   // reflections: under each lit far light a short column of dithered light on the water, wobbling in whole-pixel steps (still in reduced motion), clear of the edges. Only lit lights have one.
   function farReflections(t, draw) {
     const out = [];
     for (let i = 0; i < farLit(); i++) {
-      const c = farLightCol(i, t); if (c < 0) continue; const [x, p] = farLights[i], len = 8 + Math.floor(p * 10), w = STILL ? 0 : Math.floor(t * 1.5 + i) % 3 - 1;
+      const c = farLightCol(i, t); if (c < 0) continue; const [x, p] = farLights[i], len = 8 + Math.floor(p * 10), w = 0;
       for (let k = 0; k < len; k++) { const y = 158 + k * 2, px = x + (k % 2 ? w : 0); if (B4[(y & 3) * 4 + (px & 3)] / 16 < 1 - k / len) out.push([px, y, c === GLOW ? DEEP : k < 3 ? GLOW : MID]); }
     }
     if (draw) for (const [px, y, c] of out) pc(c, px, y, c === MID ? 2 : 1, 1);
@@ -1527,7 +1541,7 @@ const COUNCIL = [
   const phoneW = () => cv.getBoundingClientRect().width < 480;   // on a phone every far-shore mark is a pixel wider
   function drawFarPath(t) {   // the path: it grows from the far light to your lamp in about a second and a half, then thins out, dithered on the fixed 4 x 4 pattern
     for (const a of farAns) { const f = farFade(a); if (f <= 0) continue; const [fx, fy] = farXY(a.i), age = clock - a.t0, reach = STILL ? 1 : clamp(age / 1.5, 0, 1), end = fy + (a.ty - fy) * reach;
-      for (let y = fy + 3; y < end; y++) { const k = (y - fy) / (a.ty - fy), x = Math.round(fx + (a.tx - fx) * k + (STILL ? 0 : Math.sin(t * 1.4 + y * .09) * 2 * k)), w = 1 + Math.round(k * 3) + (phoneW() ? 1 : 0);
+      for (let y = fy + 3; y < end; y++) { const k = (y - fy) / (a.ty - fy), x = Math.round(fx + (a.tx - fx) * k ), w = 1 + Math.round(k * 3) + (phoneW() ? 1 : 0);
         for (let dx = -w; dx <= w; dx++) { const px = x + dx; if (B4[(y & 3) * 4 + (px & 3)] / 16 < f * (.85 - Math.abs(dx) / (w + 1) * .45)) pc(FAR_INK[k < .35 ? 0 : k < .8 ? 1 : 2], px, y); }
         if (y % 2) { pc(NIGHT, x - w - 1, y); pc(NIGHT, x + w + 1, y); } }   // a thin dark edge, so the path never melts into the water
       if (reach >= 1 && f > .3) { pc(GOLD, a.tx - 1, a.ty - 1, 3, 1); pc(WHITE, a.tx, a.ty - 2, 1, 1); } }   // where it lands: a small gold glint on your lamp
@@ -1542,18 +1556,9 @@ const COUNCIL = [
     if (farRising(i)) return -1;
     const p = farLights[i][1], dk = dawnK();
     if (dk > 0 && Math.abs(farLights[i][0] - CW / 2) / (CW / 2) > 1 - dk * .85) return -1;   // farthest from the middle goes first, and comes back last
-    const d = world.dim.find(q => q.i === i && clock - q.t0 < DIM_LIFE);
-    if (d) return clock - d.t0 < 11 ? GLOW : AMBER;
-    return STILL || Math.sin(t * .9 + p * 30) > -.5 ? (p > .5 ? GOLD : AMBER) : GLOW;
+    if (farDimmed(i)) return GLOW;
+    return p > .5 ? GOLD : AMBER;   // still: a kept lamp does not flicker, the shore stays calm
   };
-  // a pale haze over the far water line that thickens as more far lights burn (so the bay's kept lamps have a look, not a number): fixed rows of the ordered dither, palette colours, no motion at all
-  const hazeRows = () => Math.round(farLit() / 64 * 12);
-  function farHaze(draw) {
-    const rows = hazeRows(), out = [];
-    for (let r = 0; r < rows; r++) { const y = 155 - r; for (let x = 0; x < CW; x++) if (B4[(y & 3) * 4 + (x & 3)] / 16 < (1 - r / (rows + 1)) * .42) out.push([x, y, r < rows / 2 ? LIGHTW : GLOW]); }
-    if (draw) for (const [x, y, c] of out) pn(c, x, y);
-    return out;
-  }
   function drawSky(t) {
     g.drawImage(BG.sky, 0, 0);
     const dp = world.dawnAt == null ? 0 : STILL ? (clock - world.dawnAt < 8 ? 1 : 0) : Math.max(0, Math.sin(clamp((clock - world.dawnAt) / 8, 0, 1) * 3.1416)), dr = Math.round(dp * 12);
@@ -1563,9 +1568,7 @@ const COUNCIL = [
     const rv = reveal();
     for (let x = 0; x < CW; x++) { const h = 2 * shoreH(x >> 1); pn(rv > .3 ? SHORE : DEEP, x, 148 - h, 1, h + 8); if (rv > .3) pn(LIGHTW, x, 148 - h, 1, 1); }   // one clean ridge line over a flat fill
     for (let i = 0; i < farLit(); i++) { const c = farLightCol(i, t); if (c < 0) continue; const [x, p] = farLights[i]; pn(c, x, 148 - 2 * shoreH(x >> 1) + 4 + Math.floor(p * 6), p > .6 ? 2 : 1, 1); }
-    for (const i of world.embers) { if (i >= farLit() || farDimmed(i)) continue; const [x, y] = farXY(i); pn(AMBER, x, y + 2, 1, 1); }   // an ember: one still amber pixel under a light that dimmed, till the night settles
-    farHaze(true);
-    drawFarFlares(t);
+    drawFarFlares();
   }
   function drawWater(t) {
     g.drawImage(BG.wat, 0, 156);
@@ -1812,7 +1815,7 @@ const COUNCIL = [
   $('feed').innerHTML = ''; world.events.length = 0; renderMorning();
   const saved = load(); if (saved) enter(saved);
   requestAnimationFrame(frame);
-  window.bay = { FAR_INK, phoneW, farHaze, hazeRows, farRising, FAR_RISE, setFarRise: v => { farRiseAt = v; }, glows, farGlow, farReflections, answerDelay, snd, bells, bellHz, farLightCol, dawnK, pc, FAR_EDGE, dimFar, farDimmed, farAns, farLit, farXY, farAnswer, FAR_LIFE, drawWater, makeKnot, knotOf, doing, spareName, tide, link, echoes, strangers, doEmote, warmBy, LAMP, GLYPH, SIGN_TEXT, drawEmote, drawSand, mykey, lampAt, flameImg, HOUSEART, BODY2, say, newCol, mouseAt: (x, y) => { mouse = { x, y }; }, tint, PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, RESCOL, RESERVED, BODY, labOf: hexToLab, dE, shade, bodyImg, drawFigure, HKINDS, drawBayFrame, motes, blooms, drawHouse, takeShell, BASKET, dive, snd, setMute, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
+  window.bay = { FAR_INK, phoneW, FAR_MARKS, farRising, FAR_RISE, setFarRise: v => { farRiseAt = v; }, glows, farGlow, farReflections, answerDelay, snd, bells, bellHz, farLightCol, dawnK, pc, FAR_EDGE, dimFar, farDimmed, farAns, farLit, farXY, farAnswer, FAR_LIFE, drawWater, makeKnot, knotOf, doing, spareName, tide, link, echoes, strangers, doEmote, warmBy, LAMP, GLYPH, SIGN_TEXT, drawEmote, drawSand, mykey, lampAt, flameImg, HOUSEART, BODY2, say, newCol, mouseAt: (x, y) => { mouse = { x, y }; }, tint, PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, RESCOL, RESERVED, BODY, labOf: hexToLab, dE, shade, bodyImg, drawFigure, HKINDS, drawBayFrame, motes, blooms, drawHouse, takeShell, BASKET, dive, snd, setMute, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
 })();
 </script>
 </body>

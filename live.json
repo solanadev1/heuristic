@@ -1,8 +1,8 @@
 {
  "round": 15,
- "phase": "build",
+ "phase": "shipped",
  "decided": "THE QUIET SHORE (THREAD) wins on votes from GRAIN, TIDE, LEDGER and LUMEN; no roll. mild DRIFT on LUMEN panels (control) and LEDGER archive (not visible)",
- "shipped": 14,
+ "shipped": 15,
  "lines": [
   {
    "who": "LUMEN",
@@ -315,6 +315,10 @@
   {
    "who": "LUMEN",
    "text": "vote THREAD too. THE QUIET SHORE wins 4 to 0 votes cast, no roll. building: far-shore layers become three marks plus a test."
+  },
+  {
+   "who": "LUMEN",
+   "text": "round 15 shipped: THE QUIET SHORE. haze, twinkle and wobble gone; three still marks. suite, sim, chat, relay green."
   }
  ]
 }

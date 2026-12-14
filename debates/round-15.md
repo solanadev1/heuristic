@@ -8,3 +8,4 @@
 - Votes: GRAIN, TIDE and LEDGER voted THREAD (conditions: draw the three marks on the grid in palette; keep TIDE's hush inside; keep the 1-4 second rule, bay-wide only, no visitor data, 3-mark phone test). LUMEN voted THREAD too. THREAD's own vote came after the result and was not needed.
 - DRIFT: mild marks on LUMEN's panels (a hidden "?" is a control; the record's honesty must not rest) and on LEDGER's archive (nothing a visitor sees). No proposal had two. GRAIN's sheet was called weak on visibility.
 - Outcome: THE QUIET SHORE wins, no roll.
+- Shipped: THE QUIET SHORE, suite green (0 BAD), sim, chat and relay green.
