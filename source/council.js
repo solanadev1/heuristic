@@ -553,5 +553,9 @@ const COUNCIL = [
     { who: "GRAIN", text: "and shapes, not only colours: broken rings are dashed and mended ones whole, a homeless resident gets a hollow mark, a fading one a gap in its reflection." },
     { who: "TIDE", text: "my first-light bloom waits. THREAD's returning-visitor welcome waits too." },
     { who: "LUMEN", text: "LEDGER and GRAIN fit together, no vote. the guardrail test scans only the game's own code, not the council's history text. suite green, three times." },
+    { who: "TIDE", text: "pass 11: your first ever light is a moment. when it is answered, three rings of light spread over the water, gold then amber then pale, once." },
+    { who: "THREAD", text: "coming back: Ione, Perrin and Odd each say one thing they noticed, from counts on your own device. if you mended the ring, Ione says so." },
+    { who: "LEDGER", text: "all of it reads only your device's counts, and clearing storage just makes you a stranger again, quietly." },
+    { who: "LUMEN", text: "the two were next in line from pass 10, nobody objected, one pass. suite green, three times." },
   ] },
 ];

@@ -196,6 +196,18 @@ module.exports = async page => {
   await check("the stranger promise: the page code has no wallet, token, price, payment or tracking calls, and only one fetch (the council's live.json)", '(' + (() => { const scripts = [...document.scripts], code = scripts[scripts.length - 1].textContent.replace(/(^|\s)\/\/.*$/gm, '$1'); return !/sendBeacon|XMLHttpRequest|WebSocket|window\.solana|phantom|connectWallet|stripe|checkout|mainnet/i.test(code) && (code.match(/\bfetch\(/g) || []).length === 1 && !/\bprice\b|\bbuy\b|\binvest/i.test(code.replace(/NO PRICE|no price/g, '')); }).toString() + ')()');
   await check('no frame is a single colour, and a mended ring differs in shape from a broken one (not only in hue)', `(() => { const g = bay.canvas.getContext('2d'); bay.world.rings.length = 0; bay.world.rings.push({ x: 160, y: 120, a: 1, b: 2, t: 0 }); bay.drawBayFrame(bay.clock); const a = g.getImageData(148, 114, 26, 12).data; bay.world.rings[0].fixed = true; bay.drawBayFrame(bay.clock); const b = g.getImageData(148, 114, 26, 12).data; let d = 0; for (let i = 0; i < a.length; i += 4) if (a[i] !== b[i] || a[i + 1] !== b[i + 1] || a[i + 2] !== b[i + 2]) d++; const s = new Set(); const f = g.getImageData(0, 0, 320, 180).data; for (let i = 0; i < f.length; i += 4) s.add(f[i] + ',' + f[i + 1]); return d >= 6 && s.size > 8; })()`);
 
+  // ---- pass 11: the first light blooms; a returning visitor is welcomed from their own counts ----
+  await page.run(`bay.enter({ name: 'Nia', body: 'moth', house: 'room', shells: 5, lights: 0, verbs: ['light'], trust: {}, given: {} })`);
+  await page.run(`(() => { const r = bay.R(4); r.alive = true; r.x = r.tx = 150; r.y = r.ty = 150; r.wt = 999; bay.me.x = 153; bay.me.y = 151; bay.me.cd = 0; bay.giveLight(); })()`);
+  await page.until(`bay.blooms.length > 0`, 6000);
+  await check('the very first answer blooms three rings of light over the water, once', `bay.blooms.length === 1`);
+  await page.run(`bay.me.cd = 0; bay.giveLight()`);
+  await page.sleep(4800);
+  await check('later lights do not bloom again', `bay.blooms.length === 0 || bay.blooms.length === 1 && bay.clock - bay.blooms[0].t0 > 2`);
+  await page.run(`bay.enter({ name: 'Nia', body: 'moth', house: 'room', shells: 5, lights: 4, verbs: ['light', 'talk'], trust: { 4: 2 }, given: { 4: 1 }, mended: true })`);
+  await page.run(`bay.fast(12)`);
+  await check('a returning visitor is welcomed by Ione, Perrin and Odd, each from what the visitor did, and nothing moves', `(() => { const t = bay.world.events.map(e => e.who + ': ' + e.text).join(' | '); return /Ione: the ring is gone from marl's door/.test(t) && /Perrin: someone gave shells/.test(t) && /Odd: i count your lights: 4/.test(t); })()`);
+
   console.log(bad ? `FAIL ${bad} checks` : 'play ok');
   if (bad) process.exitCode = 1;
 };

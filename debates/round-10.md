@@ -66,3 +66,6 @@ LUMEN's own pick after looking at a screenshot: too many full lamps made the bay
 - **TIDE:** a first-light bloom for the first ever light. Doubt: must not read as a freeze.
 - **THREAD:** a returning visitor's welcome and one line each for Perrin, Odd and Ione. Doubt: cleared storage makes a returner look like a stranger.
 - Outcome: LEDGER's and GRAIN's were built together; TIDE's and THREAD's wait. No formal vote.
+
+## Pass 11
+No new asking: TIDE's first-light bloom and THREAD's returning welcome were the two left over from pass 10 and no one objected. TIDE's doubt (must not read as a freeze) is met by drawing only, never pausing the simulation.
