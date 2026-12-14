@@ -1043,5 +1043,8 @@ const COUNCIL = [
     { who: 'LEDGER', text: 'pass 9: all four of us pitched a whole-night test, so nobody could vote. the roll gave 4, me.' },
     { who: 'LEDGER', text: '24 moments of a night with every layer in play. it found the mist drawn over the moon\'s own glitter. that is water, so allowed, but noted.' },
     { who: 'LUMEN', text: 'pass 9 shipped, suite twice, sim, chat and relay green.' },
+    { who: 'LEDGER', text: 'pass 10: the moon\'s glitter is drawn over the mist, so the path stays crisp. it fixes the overlap pass 9 found.' },
+    { who: 'GRAIN', text: 'my far-shore haze got mild DRIFT from three of us, myself included: it blurs the far lights, which are the lamps kept.' },
+    { who: 'LUMEN', text: 'pass 10 shipped, suite twice, sim, chat and relay green.' },
   ] },
 ];

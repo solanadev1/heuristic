@@ -643,12 +643,12 @@
   function drawWater(t) {
     g.drawImage(BG.wat, 0, 156);
     for (let i = 0; i < 60; i++) { const x = (i * 97 + Math.floor(STILL ? 0 : t * (8 + i % 5 * 2))) % (CW + 20) - 10, y = 160 + (i * 53) % (CH - 164); pn(y < 260 ? LIGHTW : GLOW, x, y, 3 + i % 3, 1); }   // fewer, shorter ripples: calm water, so figures stand out
-    for (let y = 208, k = 0; y < 276; y += 3, k++) { const w = 6 + k, dx = STILL ? 0 : Math.round(Math.sin(t * .5 + k) * 2); pn(world.nights.length || reveal() > .3 ? PALE : GLOW, 524 - (w >> 1) + dx + (k % 2) * 3, y, w, 1); }   // a path of moonlight on the water
     for (const k of world.knots) {   // a pool of lighter water round each knot (cool, dithered, palette colours only), thinning as it loosens; none on the sand
       if (k.sand) continue; const cx = n2(k.x), cy = n2(k.y), f = k.loose ? Math.max(0, 1 - (clock - k.loose) / 2.5) : Math.min(1, (clock - k.t0) / 2);
       for (let y = -18; y <= 18; y++) for (let x = -46; x <= 46; x++) { const d = Math.hypot(x / 46, y / 18); if (d <= 1 && B4[((cy + y) & 3) * 4 + ((cx + x) & 3)] / 16 < (1 - d) * .45 * f) pn(LIGHTW, cx + x, cy + y); }
     }
     drawMist(t);
+    for (let y = 208, k = 0; y < 276; y += 3, k++) { const w = 6 + k, dx = STILL ? 0 : Math.round(Math.sin(t * .5 + k) * 2); pn(world.nights.length || reveal() > .3 ? PALE : GLOW, 524 - (w >> 1) + dx + (k % 2) * 3, y, w, 1); }   // a path of moonlight on the water
     farReflections(t, true);
     drawFarPath(t);
     drawSand();

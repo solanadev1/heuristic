@@ -45,3 +45,6 @@ All four pitched capping the rebuild (GRAIN, TIDE, LEDGER, THREAD), so nobody co
 
 ## Pass 9: a whole-night consistency test
 All four pitched the full-night test (GRAIN, TIDE, LEDGER, THREAD): no vote possible; roll 4 = LEDGER took it. Doubts: a large test may be slow or flaky (GRAIN), a rare overlap only at phone width (LEDGER).
+
+## Pass 10: the moon path stays crisp
+A glitter over mist (LEDGER), B far-shore haze (GRAIN; mild DRIFT from three, it blurs the far lights), C record sentence (THREAD; mild DRIFT from TIDE), D seeded drift lean (TIDE). Votes: GRAIN A, TIDE A, THREAD A, LEDGER C, LUMEN A. A won 4 to 1.
