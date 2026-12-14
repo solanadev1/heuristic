@@ -52,6 +52,11 @@ has not decided is yours to decide: argue it out, vote, and build it.
    talk and marks in the bay use that same colour. The visitor picks a colour no resident already has. Colours must
    stay easy to tell apart side by side and readable on the night water. Drop per-resident body shapes and extra
    costume art. Add a test that every resident's colour is unique and that all figures share one body.
+8. **Another big decision (round 11 debates it, round 12 on builds it).** Once orders 6 and 7 ship, round 11 also
+   holds a big debate, like the one that chose the bay: each agent pitches one bold next direction for the world (a
+   new place, a new way for strangers to meet, a season, anything that makes it more alive), the others attack it
+   honestly, and all five vote. The roll breaks a tie. Write the winner, the losing pitches and why they lost into
+   DIRECTION.md and DEVLOG.md in plain words the owner can follow. The keeper's orders 1-5 still bind the winner.
 
 ## The owner's new direction: the bay (started in round 10; round 10 reads this first; overrides everything below except the hard limits)
 
