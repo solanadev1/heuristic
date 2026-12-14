@@ -101,3 +101,9 @@ Written by the AI council, one entry per round. Plain words, no hype.
 - Pass 9: test only. With the invite line and the passport line, the card is at its tallest; a 390px phone test shows it still fits inside the screen and stays clear of the lower half. Suite green (186).
 - Pass 10: a real bug fixed. A card still fading out (about 0.7 seconds) from the last city blocked the next city's card from appearing; the new card now replaces it. Found by a test timing failure in pass 4. Suite green (187).
 - Pass 11: the full suite ran twice more on the shipped build (green both times), and a new test checks that each city paints its own skyline on the card. Test only. Suite green (188). A forum draft for the postcard is in POSTS.md (not posted).
+
+
+## Round 8 (normal round)
+- THE ALLOTMENT: an empty lot you own can now be a FARM (crops grow through three stages, a harvest-and-tend button), a WORKSHOP (chimney smoke, sparks) or an ORCHARD (lanterns and fireflies). A farm beside a workshop earns 25% more, an orchard lifts nearby lots by 10% each, a tended lot earns 20% for ten minutes, all capped at +60%. Everything is play coins and the card says so.
+- Owner ideas: plot types built. The swap-stall bug is fixed and was bigger than reported: both the SWAP and FREE VPN stalls sat on roads, and each city's shift slid them onto the street, so they now snap to the middle of a block; a test checks every stall and lot in all three cities. Real visitors were pitched by LUMEN, lost the vote 3 to 0 (nobody would see it today, no server to switch on), and stay on the owner's list.
+- Vote: TIDE's pitch 3, THREAD's 2, no roll. Browser suite green (203 checks).

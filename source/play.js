@@ -105,6 +105,12 @@
     for (const [k, s] of Object.entries(SPOT0)) SPOT[k] = { c: [s.c[0] + ax, s.c[1] + ay], r: s.r, keep: [s.keep[0] + ax, s.keep[1] + ax, s.keep[2] + ay, s.keep[3] + ay] };
     [RED, BLUE] = c.tint; BASES = c.bases; WORDS = c.words; SALT = c.salt;
     init(1920, 1080, ZOOM); OX = 960; OY = 230; lights.length = 0;
+    // the two stalls sit in the middle of a block's pavement, never on a road (the shift would otherwise slide them onto the street)
+    for (const k of ['alley', 'honey']) {
+      const s = SPOT[k], u = s.c[0] - OX, v = 2 * (s.c[1] - OY);
+      const x = Math.round(((v + u) / 2 - 60) / PITCH) * PITCH + 60, y = Math.round(((v - u) / 2 - 60) / PITCH) * PITCH + 60;
+      s.c = [OX + x - y, OY + (x + y) / 2]; s.keep = [s.c[0] - 46, s.c[0] + 50, s.c[1] - 46, s.c[1] + 30];
+    }
     const houses = placeHouses(c);
     await progress(`laying ${c.name.toLowerCase()}`, 0.1);
     ground();
@@ -277,9 +283,28 @@
   const ask = p => Math.round(p.price * rise(p) * 2) / 2;
   const plotAt = key => cityOf(key)?.plots.find(p => p.key === key);
   const landOf = l => { const p = l.key && plotAt(l.key); return p ? ask(p) : l.price; };
-  const lotValue = l => landOf(l) - (l.owe || 0) + TIERS.slice(0, l.tier + 1).reduce((a, t) => a + t.price, 0) + (l.deco || []).reduce((a, id) => a + DECO.find(d => d.id === id).price, 0);
+  const lotValue = l => landOf(l) - (l.owe || 0) + TIERS.slice(0, l.tier + 1).reduce((a, t) => a + t.price, 0) + (l.trade && TRADES[l.trade] ? TRADES[l.trade].price : 0) + (l.deco || []).reduce((a, id) => a + DECO.find(d => d.id === id).price, 0);
   // a building pays its rent, and every decor piece on the lot adds 10% on top
-  const rentOf = l => (TIERS[l.tier]?.rent || 0) * (1 + 0.1 * (l.deco || []).length);
+  // round 8, THE ALLOTMENT: an empty lot can take a trade instead of a house. all play coins, all capped.
+  const TRADES = {
+    farm: { name: 'FARM', price: 6, rent: 0.5, flex: 'crops in three stages. a workshop next door buys the harvest (+25%)' },
+    workshop: { name: 'WORKSHOP', price: 9, rent: 0.7, flex: 'smoke and sparks. a farm next door supplies it (+25%)' },
+    orchard: { name: 'ORCHARD', price: 3, rent: 0.1, flex: 'lanterns in the trees. every lot near it earns +10% (up to +30%)' },
+  };
+  const NEAR = 230, CARE_MS = 6e5, TEND_MS = 18e4;
+  const nameOf = l => l.trade && TRADES[l.trade] ? TRADES[l.trade].name : l.tier < 0 ? 'EMPTY' : TIERS[l.tier].name;
+  // lots of yours in the same city and close by (world units)
+  const neighbours = l => { const a = l.key && plotAt(l.key); return !a ? [] : Object.values(me.lots).filter(o => o !== l && o.key && o.key.split(':')[0] === l.key.split(':')[0] && (b => b && Math.hypot(a.x - b.x, a.y - b.y) < NEAR)(plotAt(o.key))); };
+  const tended = l => !!l.tend && Date.now() - l.tend < CARE_MS;
+  // what raises a lot's rent, in percent: next-door trades, orchards close by, a tended lot. capped at +60%.
+  const bonusOf = l => {
+    const ns = neighbours(l), has = k => ns.some(o => o.trade === k);
+    const nb = (l.trade === 'farm' && has('workshop') ? 25 : 0) + (l.trade === 'workshop' && has('farm') ? 25 : 0) + Math.min(30, 10 * ns.filter(o => o.trade === 'orchard').length);
+    const care = tended(l) ? 20 : 0;
+    return { nb, care, total: Math.min(60, nb + care) };
+  };
+  const baseRent = l => l.trade && TRADES[l.trade] ? TRADES[l.trade].rent : (TIERS[l.tier]?.rent || 0);
+  const rentOf = l => baseRent(l) * (1 + 0.1 * (l.deco || []).length) * (1 + bonusOf(l).total / 100);
   const landValue = () => Object.values(me.lots).reduce((a, l) => a + lotValue(l), 0);
   const worth = () => me.wallet + me.stake + landValue();
   const homeOf = () => me.homeKey && me.lots[me.homeKey];
@@ -306,7 +331,7 @@
       common(s);
       Object.assign(me, { wallet: s.wallet, stake: s.stake, lots: s.lots || {}, homeKey: s.homeKey || null,
         listings: s.listings || [], posted: s.posted || [], jobs: s.jobs || [], extras: s.extras || [] });
-      for (const k in me.lots) me.lots[k].key = k;
+      for (const k in me.lots) { const l = me.lots[k]; l.key = k; if (l.trade && (!TRADES[l.trade] || l.tier >= 0)) delete l.trade; l.tend = +l.tend || 0; }
       return true;
     } catch { return false; }
   }
@@ -1375,10 +1400,11 @@
         ${row(`<button data-act="buylot">BUY · ${sol(ask(p))}</button> <button data-act="buydown" title="the rest comes out of this lot's rent, or out of the sale if you sell">${DOWN * 100}% DOWN · ${sol(ask(p) * DOWN)}</button>`)}`;
       return `
         <div class="kicker">${city.name} · YOUR LOT ${p.n} · ${p.label}</div>
-        <div class="stake">${st.tier < 0 ? 'EMPTY' : TIERS[st.tier].name}</div>
-        <div class="dim">${st.tier < 0 ? 'nothing here yet. put something up and it starts paying rent.' : `pays ${sol(rentOf(st))} a minute in rent. every decor piece adds 10%.`}</div>
-        ${builder(st)}
-        ${row(`<button data-act="makehome">MAKE THIS HOME</button>`)}`;
+        <div class="stake">${nameOf(st)}</div>
+        <div class="dim">${st.trade ? tradeLine(st) : st.tier < 0 ? 'nothing here yet. put something up and it starts paying rent.' : `pays ${sol(rentOf(st))} a minute in rent. every decor piece adds 10%.`}</div>
+        ${st.trade ? row(`<button data-act="tend" ${Date.now() - (st.tend || 0) < TEND_MS ? 'disabled' : ''}>${st.trade === 'farm' ? 'HARVEST AND TEND' : 'TEND THIS LOT'}</button>`) : ''}
+        ${builder(st, true)}
+        ${st.trade ? '' : row(`<button data-act="makehome">MAKE THIS HOME</button>`)}`;
     }
     if (k === 'build') {
       const st = homeOf(), land = Object.entries(me.lots);
@@ -1397,7 +1423,7 @@
         <div class="dim">${st.label} · worth ${sol(lotValue(st))} · everyone walking past sees it, and it counts toward your rank.</div>
         ${builder(st)}
         <h4>YOUR LAND</h4>
-        ${land.map(([key, l]) => `<div class="row"><span>${img(lotPic(l), 24)} ${cityOf(key).name} · LOT ${l.n} · ${l.tier < 0 ? 'EMPTY' : TIERS[l.tier].name}${key === me.homeKey ? ' · HOME' : ''}</span>${cityOf(key) === city ? `<button data-lot="${key}">PING</button>` : '<span class="dim">ANOTHER CITY</span>'}</div>`).join('')}
+        ${land.map(([key, l]) => `<div class="row"><span>${img(lotPic(l), 24)} ${cityOf(key).name} · LOT ${l.n} · ${nameOf(l)}${key === me.homeKey ? ' · HOME' : ''}</span>${cityOf(key) === city ? `<button data-lot="${key}">PING</button>` : '<span class="dim">ANOTHER CITY</span>'}</div>`).join('')}
         ${row(`<button data-act="pinghome">PING HOME</button><button data-act="pinglot">PING A LOT FOR SALE</button>`)}`;
     }
     if (k === 'folio') return folioHtml();
@@ -1414,7 +1440,7 @@
         <div class="cards">${GEAR.filter(g => me.gear.has(g.id)).map(gearCard).join('') || '<div class="dim">none yet · the outfitter and the tool depot sell gear</div>'}</div>
         ${me.extras.length ? `<h4>OTHER STUFF</h4><div class="cards">${me.extras.map((x, n) => card({ key: 'x:' + n, ...look(x), name: x.name, sub: x.says, says: x.says, tag: '', btn: '' })).join('')}</div>` : ''}
         <h4>PROPERTY</h4>
-        <div class="tiles">${land.map(([key, st]) => `<div class="tile">${img(lotPic(st), 44)}<b>${key === me.homeKey ? 'HOME' : 'LOT ' + st.n}</b><em>${st.tier < 0 ? 'EMPTY' : TIERS[st.tier].name}</em><span class="note">${cityOf(key).name}</span></div>`).join('') || '<span class="dim">no land yet · open LAND to buy a lot</span>'}</div>
+        <div class="tiles">${land.map(([key, st]) => `<div class="tile">${img(lotPic(st), 44)}<b>${key === me.homeKey ? 'HOME' : 'LOT ' + st.n}</b><em>${nameOf(st)}</em><span class="note">${cityOf(key).name}</span></div>`).join('') || '<span class="dim">no land yet · open LAND to buy a lot</span>'}</div>
         <h4>BADGES</h4>
         <div>${badges().map(b => `<span class="badge">${img('art:~medal', 24)}${b}</span>`).join('') || '<span class="dim">none yet</span>'}</div>
         ${row('<button data-act="folio">MY THINGS · WORTH AND SELL</button>')}`;
@@ -1621,13 +1647,13 @@
 
   // ---------- real estate: every lot you own, what it pays, what it is worth, and what is for sale here ----------
   // the city buys land back at 80% of today's value (whatever is still owed comes out first)
-  const SELLBACK = 0.8, sellFor = l => Math.max(0, (lotValue(l) + (l.owe || 0)) * SELLBACK - (l.owe || 0)), lotPic = l => 'art:' + (l.tier < 0 ? '~land' : '~b' + l.tier);
+  const SELLBACK = 0.8, sellFor = l => Math.max(0, (lotValue(l) + (l.owe || 0)) * SELLBACK - (l.owe || 0)), lotPic = l => 'art:' + (l.trade ? '~t_' + l.trade : l.tier < 0 ? '~land' : '~b' + l.tier);
   function estateHtml() {
     const land = Object.entries(me.lots), rent = land.reduce((a, [, l]) => a + rentOf(l), 0);
     const sale = city.plots.filter(p => !me.lots[p.key]).sort((a, b) => a.price - b.price);
     const mine = ([key, l]) => {
       const here = cityOf(key) === city, home = key === me.homeKey;
-      return `<div class="row"><span>${img(lotPic(l), 32)} <b>${home ? 'HOME' : 'LOT ' + l.n}</b> · ${cityOf(key).name} · ${l.label} · ${l.tier < 0 ? 'EMPTY' : TIERS[l.tier].name}${l.deco.length ? ` · ${l.deco.length} DECOR` : ''} · ${sol(rentOf(l))}/MIN · WORTH ${sol(lotValue(l))}${l.owe ? ` · OWES ${sol(l.owe)}` : ''}</span>
+      return `<div class="row"><span>${img(lotPic(l), 32)} <b>${home ? 'HOME' : 'LOT ' + l.n}</b> · ${cityOf(key).name} · ${l.label} · ${nameOf(l)}${l.deco.length ? ` · ${l.deco.length} DECOR` : ''} · ${sol(rentOf(l))}/MIN · WORTH ${sol(lotValue(l))}${l.owe ? ` · OWES ${sol(l.owe)}` : ''}</span>
         <span>${here ? `<button data-lotview="${key}">BUILD</button> <button data-lot="${key}">PING</button>` : '<span class="dim">ANOTHER CITY</span>'} <button data-sellot="${key}">SELL · ${sol(sellFor(l))}</button></span></div>`;
     };
     return `
@@ -1663,7 +1689,7 @@
   const RESALE = 0.5, GIFT_SALE = 0.1;
   function folioItems() {
     const out = [];
-    for (const [key, l] of Object.entries(me.lots)) out.push({ key: 'l:' + key, name: (key === me.homeKey ? 'HOME' : 'LOT ' + l.n) + ' · ' + cityOf(key).name, sub: `${l.tier < 0 ? 'EMPTY' : TIERS[l.tier].name} · ${l.label}`, pic: lotPic(l), worth: lotValue(l), sale: sellFor(l), cat: 'HOMES AND LOTS' });
+    for (const [key, l] of Object.entries(me.lots)) out.push({ key: 'l:' + key, name: (key === me.homeKey ? 'HOME' : 'LOT ' + l.n) + ' · ' + cityOf(key).name, sub: `${nameOf(l)} · ${l.label}`, pic: lotPic(l), worth: lotValue(l), sale: sellFor(l), cat: 'HOMES AND LOTS' });
     for (const i of ALL) if (owns(i.id)) out.push({ key: 'i:' + i.id, name: i.name, sub: i.id === me.gift ? 'FREE GIFT · PLAY ONLY' : { tools: 'TOOL', skins: 'OUTFIT', gear: 'GEAR' }[i.cat], pic: look({ item: i.id }).pic, worth: i.id === me.gift ? GIFT_SALE : i.price, sale: i.id === me.gift ? GIFT_SALE : +(i.price * RESALE).toFixed(2), gift: i.id === me.gift, cat: { tools: 'TOOLS', skins: 'OUTFITS', gear: 'GEAR' }[i.cat] });
     me.extras.forEach((x, n) => out.push({ key: 'x:' + n, name: x.name, sub: 'ODDITY', pic: look(x).pic, worth: 1, sale: RESALE, ref: x, cat: 'ODDITIES' }));
     return out;
@@ -1762,6 +1788,9 @@
     '~chat': ['#e8ecf6', s => { s.rect(2, 4, 20, 12, flat('#e8ecf6')); s.poly([[6, 15], [11, 15], [5, 21]], '#e8ecf6'); [7, 12, 17].forEach(x => s.oval(x, 10, 1.4, 1.4, '#4a5470')); }],
     '~top': ['#ffd95a', s => { s.oval(5, 7, 3, 3.5, '#d99a20'); s.oval(5, 7, 1.6, 2.2, null); s.oval(19, 7, 3, 3.5, '#d99a20'); s.oval(19, 7, 1.6, 2.2, null); s.poly([[6, 2], [18, 2], [17, 10], [12, 14], [7, 10]], lit('#ffd95a', 10, 5, 7, 7)); s.rect(11, 14, 2, 4, '#d99a20'); s.rect(7, 18, 10, 3.5, flat('#8a6a3a')); }],
     '~news': ['#9aa3bd', s => { s.rect(4, 3, 16, 18, '#e8ecf6'); s.rect(6, 5, 12, 3, '#4a5470'); s.rect(6, 10, 5, 5, '#ff3b4f'); for (let y = 10; y < 19; y += 2) s.rect(y < 15 ? 12.5 : 6, y, y < 15 ? 5.5 : 12, 1, '#9aa3bd'); }],
+    '~t_farm': ['#8fbf3a', s => { s.rect(2, 12, 20, 10, flat('#4a3422')); [13, 16, 19].forEach(y => s.rect(3, y, 18, 2, '#4fae48')); [5, 9, 13, 17].forEach(x => s.rect(x, 14, 1, 1, '#ffd95a')); s.rect(15, 4, 7, 7, flat('#c4364a')); s.poly([[14, 5], [18.5, 1], [23, 5]], flat('#8a3a30', 18, 3)); }],
+    '~t_workshop': ['#ff9a3a', s => { s.rect(3, 10, 14, 12, flat('#59617c')); s.rect(4, 8, 12, 3, '#3b4560'); s.rect(15, 3, 4, 9, '#7a4a3a'); s.oval(18, 2, 2, 1.4, '#8a93ad'); s.rect(6, 16, 4, 6, '#ff9a3a'); s.rect(19, 18, 3, 3, '#ffd95a'); }],
+    '~t_orchard': ['#5dff8a', s => { s.rect(2, 16, 20, 6, flat('#1f4e36')); [[7, 10], [17, 12]].forEach(([x, y]) => { s.rect(x - 1, y + 3, 2, 7, '#6a4a2a'); s.oval(x, y, 5, 4.5, lit('#3f8f4a', x - 2, y - 2, 4, 4)); s.rect(x - 2, y + 1, 1.5, 1.5, '#ffd95a'); s.rect(x + 2, y - 1, 1.5, 1.5, '#ff8ab8'); }); }],
     '~b0': ['#9aa3bd', s => { s.rect(6, 12, 12, 10, flat('#8a7a5a')); s.poly([[3, 13], [12, 6], [21, 13]], flat('#9aa3bd', 12, 9)); s.rect(10.5, 16, 3, 6, '#3a2a22'); s.rect(14.5, 14.5, 2, 2, '#ffd95a'); }],
     '~b1': ['#ff8a8a', s => { s.rect(4, 10, 16, 12, flat('#cfc2a4')); s.poly([[2, 11], [12, 2], [22, 11]], flat('#c4364a', 12, 6)); win(s, [6, 15], [12.5, 17], 3, 2.5); s.rect(10.5, 16, 3, 6, '#3a2a22'); }],
     '~b2': ['#7cd0ff', s => { s.rect(1, 12, 22, 10, flat('#e8dcc0')); s.rect(7, 6, 10, 6, flat('#d8ccb0')); s.rect(0, 11, 24, 1.5, '#7a6a5a'); s.rect(6, 5, 12, 1.5, '#7a6a5a'); win(s, [3, 7, 14, 18], [14.5], 3, 3, '#7cd0ff', '#ffd95a'); s.rect(9, 7.5, 6, 2.5, '#7cd0ff'); s.rect(10.5, 17, 3, 5, '#3a2a22'); }],
@@ -1852,8 +1881,16 @@
     render();
   }
 
-  function builder(st) {
-    return `
+  const tradeLine = st => { const b = bonusOf(st); return `pays ${sol(rentOf(st))} a minute · base ${sol(baseRent(st))}${b.nb ? ` · neighbours +${b.nb}%` : ''}${b.care ? ` · tended +${b.care}%` : ''} · worth ${sol(lotValue(st))}. play coins, capped at +60%.`; };
+  function builder(st, plot) {
+    const trades = plot && st.tier < 0 && !st.trade ? `
+      <h4>OR WORK THE LAND · PLAY COINS</h4>
+      <div class="tiles">${Object.entries(TRADES).map(([k, T]) => `<button class="tile" data-trade="${k}" title="${T.flex}">${img('art:~t_' + k, 44)}<b>${T.name}</b><em>${sol(T.price)}</em><span class="note">${T.rent.toFixed(1)}/min</span></button>`).join('')}</div>
+      <div class="dim">a farm beside a workshop earns more. an orchard lifts every lot near it. tend a lot now and then for a little more. all play coins, nothing real.</div>` : '';
+    if (st.trade) return `<h4>${nameOf(st)} · ${TRADES[st.trade].flex.toUpperCase()}</h4>
+      <h4>DECOR · EACH PIECE ADDS 10% RENT</h4>
+      <div class="tiles">${DECO.map(d => `<button class="tile ${st.deco.includes(d.id) ? 'own' : ''}" data-deco="${d.id}" ${st.deco.includes(d.id) ? 'disabled' : ''}>${img('art:~' + d.id, 36)}<b>${d.name}</b><em>${st.deco.includes(d.id) ? 'PLACED' : sol(d.price)}</em></button>`).join('')}</div>`;
+    return trades + `
       <h4>BUILD</h4>
       <div class="tiles">${TIERS.map((T, i) => {
         const built = i <= st.tier;
@@ -2000,7 +2037,16 @@
     if (d.wear) me.look = d.wear;
     // building, on your home or on a lot
     const target = sheet.kind === 'build' ? homeOf() : sheet.kind === 'plot' ? me.lots[sheet.p.key] : null;
-    if (target && d.tier && +d.tier > target.tier && pay(jump(target, +d.tier))) {
+    if (target && d.trade && sheet.kind === 'plot' && TRADES[d.trade] && target.tier < 0 && !target.trade && target.key !== me.homeKey && pay(TRADES[d.trade].price)) {
+      target.trade = d.trade; target.t0 = Date.now();
+      note = `${TRADES[d.trade].name.toLowerCase()} started`;
+      log(`you started a <b>${TRADES[d.trade].name}</b> on lot ${target.n} · play coins`, 'gold');
+    }
+    if (target && act === 'tend' && target.trade) {
+      if (Date.now() - (target.tend || 0) < TEND_MS) note = 'tended a moment ago, check back soon';
+      else { const g = rentOf(target); target.tend = Date.now(); me.wallet += g; pop('+' + sol(g), '!#ffd95a'); note = `tended · +${sol(g)} now, a little more rent for ten minutes`; log(`you tended your <b>${nameOf(target)}</b> · +${sol(g)}`, 'green'); gain(2); }
+    }
+    if (target && !target.trade && d.tier && +d.tier > target.tier && pay(jump(target, +d.tier))) {
       target.tier = +d.tier; refreshSolids();
       note = `${TIERS[d.tier].name.toLowerCase()} built`;
       log(`you built a <b>${TIERS[d.tier].name}</b>${target === homeOf() ? ' at home' : ` on lot ${target.n}`}`, 'gold');
@@ -2175,11 +2221,46 @@
   }
 
   // a building you own, drawn live so every upgrade shows the moment you buy it
+  // the allotment (round 8): farm rows that grow, a workshop with smoke, an orchard hung with lanterns
+  function drawTrade(g, st, trim) {
+    const s = g.size, k = st.trade, since = (Date.now() - (st.tend || st.t0 || Date.now())) / 1000;
+    const stage = since > 100 ? 2 : since > 50 ? 1 : 0;
+    if (k === 'farm') {
+      box(g.x + 2, g.y + 2, 2, s - 4, s - 4, 1, (u, v) => hash(u / 2 | 0, v / 2 | 0, 41) > 0.7 ? '#5a4030' : '#4a3422', '#3a2a1c', '#2a1e14');
+      const rows = Math.max(2, (s - 22) / 7 | 0);
+      for (let r = 0; r < rows; r++) {
+        const ry = g.y + 6 + r * 7, hgt = [2, 4, 7][stage];
+        box(g.x + 6, ry, 3, s - 24, 3, hgt, (u, v) => stage === 2 && hash(u / 3 | 0, r, 42) > 0.75 ? '#ffd95a' : stage === 0 ? '#5f8f3a' : '#4fae48', stage === 0 ? '#3d5f26' : '#2f7a34', '#235c28');
+      }
+      box(g.x + s - 15, g.y + 4, 2, 11, 11, 9, '#c4364a', '#8a3a30', '#6a2a22');
+      box(g.x + s - 13, g.y + 4, 2, 4, 1, 5, '!#ffcf70');
+    } else if (k === 'workshop') {
+      box(g.x + 6, g.y + 6, 2, s - 18, s - 18, 16, '#59617c', '#3b4560', '#2e3650');
+      box(g.x + 8, g.y + 6, 2, 8, 1, 9, '!#ff9a3a');
+      box(g.x + s - 16, g.y + 8, 18, 4, 4, 14, '#7a4a3a', '#5a3428', '#3e241c');
+      const [cx, cy] = P(g.x + s - 14, g.y + 10, 32);
+      for (let i = 0; i < 7; i++) { const t = (clock * 0.7 + i / 7) % 1; put(cx + Math.sin(clock + i) * 2 + t * 3, cy - t * 14, shade('#8a93ad', 1 - t * 0.5)); }
+      if (clock % 0.9 < 0.2) { const [sx, sy] = P(g.x + 10, g.y + 4, 4); put(sx, sy, '!#ffd95a'); put(sx + 1, sy - 1, '!#ff9a3a'); }
+    } else {
+      box(g.x + 2, g.y + 2, 2, s - 4, s - 4, 1, (u, v) => hash(u / 3 | 0, v / 3 | 0, 43) > 0.55 ? '#2a5c40' : '#1f4e36', '#1a4230', '#143626');
+      const at = [[0.28, 0.28], [0.7, 0.3], [0.3, 0.7], [0.7, 0.72]];
+      for (const [i, [fx, fy]] of at.entries()) {
+        const tx = g.x + fx * s - 3, ty = g.y + fy * s - 3;
+        box(tx + 2, ty + 2, 3, 2, 2, 8, '#6a4a2a', '#4a3220', '#3a2618');
+        box(tx - 1, ty - 1, 10, 8, 8, 8, '#3f8f4a', '#2f7040', '#235c32');
+        box(tx + 1, ty + 7, 12, 2, 1, 2, i % 2 ? '!#ffd95a' : '!#ff8ab8');
+        const [fxp, fyp] = P(tx + 3, ty + 3, 22);
+        put(fxp + Math.sin(clock * 1.3 + i * 2) * 7, fyp + Math.cos(clock * 1.7 + i) * 5, clock % 2 < 1.5 ? '!#d8ff7a' : '#5a7a3a');
+      }
+    }
+    if (tended(st)) { box(g.x + 1, g.y + s - 3, 2, 2, 2, 14, '#59617c'); box(g.x, g.y + s - 4, 16, 4, 4, 2, '!#fff0c0'); }
+  }
   function drawLot(g, st, glow, home) {
     const s = g.size, deco = st.deco || NONE, trim = deco.includes('trim') ? '!#ffd95a' : '!' + glow, coat = PAINT[st.paint];
     if (deco.includes('garden')) box(g.x, g.y, 0, s, s, 2, (u, v) => hash(u / 3 | 0, v / 3 | 0, 9) > 0.9 ? '#ff7ab8' : hash(u / 4 | 0, v / 4 | 0, 8) > 0.5 ? '#1f4e36' : '#2a5c40', '#1a4230', '#143626');
     else box(g.x, g.y, 0, s, s, 2, (u, v) => u < 2 || v < 2 || u > s - 2 || v > s - 2 ? shade(trim, 0.55) : '#2b3144', '#262c40', '#1c2130');
     if (deco.includes('garden')) box(g.x + s - 9, g.y + 2, 2, 7, 7, 7, '#2f6a48', '#1f4e36', '#143626');
+    if (st.trade) return drawTrade(g, st, trim);
     const T = TIERS[st.tier];
     if (!T) return;
     const w = Math.round(s * T.w), x = g.x + (s - w >> 1), y = g.y + (s - w >> 1);
@@ -2265,7 +2346,7 @@
         if (spot && spot.p === g) { const [sx, sy] = P(...g.door, 0); ring(sx, sy - 4, 12 + Math.sin(clock * 6) * 2, '!#14f195'); }
         if (Math.hypot(me.x - g.door[0], me.y - g.door[1]) > 110) return;
         if (home) chip(tx, ty, `${me.tag}'S ${homeTier()} · ${me.stake.toFixed(1)}`, '#14f195');
-        else chip(tx, ty, st ? `YOUR ${TIERS[st.tier]?.name || 'LOT'}` : `${g.tag} LOT · ${g.price.toFixed(1)}`, st ? '#14f195' : '#b9823e', st ? '#ffffff' : '#ffe0a0');
+        else chip(tx, ty, st ? `YOUR ${nameOf(st)}` : `${g.tag} LOT · ${g.price.toFixed(1)}`, st ? '#14f195' : '#b9823e', st ? '#ffffff' : '#ffe0a0');
       });
     }
     if (spot && spot.s) chips.push(() => { const [sx, sy] = P(...door(spot.s), 0); ring(sx, sy - 4, 14 + Math.sin(clock * 6) * 2, spot.s.col); });
@@ -2449,7 +2530,7 @@
   if (me.migrated) log(`update: homes are bought now · your old land, home and vault came back as ${sol(me.migrated)}`, 'gold');
   if (!acct && !fresh) loaded ? log('no wallet yet · PROFILE (P) makes you a devnet one', 'dim') : open({ kind: 'signup', tab: true });
   $('loading').hidden = true;
-  window.play = { postcardPass, postcardTime, pcTrailOn: () => clock < pcTrail, postcardOn: () => !!pc, postcardHide, postcardShow, pcReset: () => { pcSeen.clear(); }, me, KIT, SKINS, GEAR, TIERS, DECO, CITIES, STORES, people, market, rentOf, near, open, close, keys, travel, ping, pingHome, openChest, lvl, worth, save, homeOf,
+  window.play = { TRADES, nameOf, rentOf, bonusOf, lotValue, tended, plotAt, postcardPass, postcardTime, pcTrailOn: () => clock < pcTrail, postcardOn: () => !!pc, postcardHide, postcardShow, pcReset: () => { pcSeen.clear(); }, me, KIT, SKINS, GEAR, TIERS, DECO, CITIES, STORES, people, market, rentOf, near, open, close, keys, travel, ping, pingHome, openChest, lvl, worth, save, homeOf,
     get acct() { return acct; }, get inside() { return inside(); }, get room() { return room; }, council: ROUNDS, get councilLeft() { return councilQ.length; }, hearLive, chat, aiName, greet, liveNow, spoke, get hello() { return hello; }, enterHome, leaveHome, roomAct, sellLot, ask,
     get city() { return city; }, eventNow, choreoNow, stampFxAt: () => stampFx.t0, quarterCaption, get walkTo() { return walkTo; }, get guide() { return guide; }, guideReset: () => { guide = null; guideForce = false; }, guideAgain, guideOn, guideSkip, guideStops, callIn, LANTERN_RAMP, nightShelf, cleanNights, FAREWELL, evLabel, applause, calmSet: v => { calm = v; }, finaleSkew: v => { skew = v === 0 ? baseSkew() : v; }, hereReset: () => { here = ''; lateSaid = ''; }, finaleF, curtainC, lampNow, hourKey, qreset: () => { nextCheer = 0; nextQ = 0; lastShow = null; }, showNow, markerPixel: () => { const [x, y] = P(...city.quarter, 0), k = MAPW / W; return [...mini.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data]; }, folioItems, folioTotals, folioSell, folioSale, folioSellAll, folioUndo, EVENTS, crewInfo, invite, inviteLink, cleanCrew, nextEvent, nightness, hourWord, claimCrew, quarterPath, qstat, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
   requestAnimationFrame(loop);

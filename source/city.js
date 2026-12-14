@@ -14,8 +14,8 @@ const SPOT = {
   vault: { c: [480, 456], r: 38, keep: [425, 535, 388, 500] },
   red: { c: [190, 306], r: 75, keep: [30, 350, 180, 392] },
   blue: { c: [770, 306], r: 75, keep: [610, 930, 180, 392] },
-  alley: { c: [316, 446], r: 28, keep: [270, 366, 400, 476] },
-  honey: { c: [644, 446], r: 28, keep: [594, 694, 400, 476] },
+  alley: { c: [384, 452], r: 28, keep: [338, 434, 406, 482] },  // on a block's pavement, off the road (round 8)
+  honey: { c: [576, 452], r: 28, keep: [526, 626, 406, 482] },
 };
 
 function ground() {

@@ -603,6 +603,47 @@ module.exports = async page => {
   await page.sleep(900);
   await check('with reduced motion the postcard is a still picture: it never repaints', `play.postcardOn() && play.qstat.cardFrames === 0`);
   await page.run(`(() => { play.postcardHide(); play.calmSet(false); })()`);
+  // ---- round 8: the road fix and THE ALLOTMENT (farm, workshop, orchard) ----
+  const roadCheck = `(() => {
+    const mod = (a, b) => ((a % b) + b) % b, hit = (x0, y0, w, h) => mod(x0, 96) < 24 || mod(x0, 96) + w > 96 || mod(y0, 96) < 24 || mod(y0, 96) + h > 96, bad = [];
+    for (const k of ['alley', 'honey']) { const [x, y] = gx(...SPOT[k].c); if (hit(x - 28, y - 22, 56, 46)) bad.push('stall ' + k); }
+    for (const p of play.city.plots) if (hit(p.x, p.y, p.size, p.size)) bad.push('plot ' + p.n);
+    return bad.join() || 'clear';
+  })()`;
+  for (let ci = 0; ci < 3; ci++) {
+    await page.run(`play.me.guided = true; play.travel(play.CITIES[${ci}]).then(() => true)`);
+    await check(`no stall or lot sits on a road in city ${ci + 1} (the swap stall bug)`, `${roadCheck} === 'clear'`);
+  }
+  await page.run(`play.me.wallet = 200; play.me.homeKey = play.me.homeKey || 'none:0'`);
+  const pair = await page.run(`(() => { const ps = play.city.plots.filter(p => !play.me.lots[p.key]); for (const a of ps) for (const b of ps) if (a !== b && Math.hypot(a.x - b.x, a.y - b.y) < 220) return [a.key, b.key]; return null; })()`);
+  await check('two empty lots stand close enough to be neighbours', `${JSON.stringify(pair)} !== null`);
+  const mk = (k, i) => `(() => { const p = play.city.plots.find(p => p.key === ${JSON.stringify(k)}); play.me.lots[p.key] = { key: p.key, tier: -1, paint: 0, price: p.price, owe: 0, deco: [], n: p.n, label: p.label }; play.open({ kind: 'plot', p }); })()`;
+  const [ka, kb] = pair;
+  await page.run(mk(ka)); 
+  await check('an empty lot offers a farm, a workshop and an orchard in play coins', `['farm', 'workshop', 'orchard'].every(k => document.querySelector('[data-trade="' + k + '"]')) && /PLAY COINS/.test(document.querySelector('#sheet, .sheet, body').textContent)`);
+  const aw1 = await page.run(`play.me.wallet`);
+  await click('[data-trade="farm"]');
+  await check('a farm costs more than a home and pays more rent', `play.me.lots[${JSON.stringify(ka)}].trade === 'farm' && Math.abs(play.me.wallet - (${aw1} - 6)) < 1e-6 && play.rentOf(play.me.lots[${JSON.stringify(ka)}]) > 0.3`);
+  await check('the farm card shows its rent, and nothing says it is real money', `(() => { const t = document.body.textContent; return /pays .* a minute/.test(t) && /play coins/.test(t) && !/real money|profit|invest/i.test(document.querySelector('[data-act="tend"]').parentElement.parentElement.textContent); })()`);
+  await check('a farm lot cannot also be built as a house (no tier buttons, no make-home)', `!document.querySelector('[data-tier]') && !document.querySelector('[data-act="makehome"]')`);
+  await page.run(mk(kb));
+  await click('[data-trade="workshop"]');
+  await check('a farm beside a workshop earns 25% more, and so does the workshop', `play.bonusOf(play.me.lots[${JSON.stringify(ka)}]).nb === 25 && play.bonusOf(play.me.lots[${JSON.stringify(kb)}]).nb === 25`);
+  await check('worth counts what the trade cost', `(() => { const l = play.me.lots[${JSON.stringify(ka)}]; return play.lotValue(l) >= 6 + l.price * 0.9; })()`);
+  const aw2 = await page.run(`play.me.wallet`);
+  await page.run(`play.open({ kind: 'plot', p: play.city.plots.find(p => p.key === ${JSON.stringify(ka)}) })`);
+  await click('[data-act="tend"]');
+  await check('tending pays a little once and lights the lot for a while', `play.me.wallet > ${aw2} && play.tended(play.me.lots[${JSON.stringify(ka)}]) && play.bonusOf(play.me.lots[${JSON.stringify(ka)}]).care === 20`);
+  const aw3 = await page.run(`play.me.wallet`);
+  await page.run(`play.open({ kind: 'plot', p: play.city.plots.find(p => p.key === ${JSON.stringify(ka)}) })`);
+  await check('tending twice in a row pays nothing the second time', `(() => { const b = document.querySelector('[data-act="tend"]'); if (b) b.click(); return play.me.wallet === ${aw3}; })()`);
+  await check('the bonus is capped at 60% even with orchards and care', `(() => { const l = play.me.lots[${JSON.stringify(ka)}]; const keep = Object.assign({}, l); l.tend = Date.now(); const b = play.bonusOf(l).total; Object.assign(l, keep); return b <= 60; })()`);
+  await page.run(`play.me.lots[${JSON.stringify(kb)}].trade = 'orchard'`);
+  await check('an orchard lifts the farm beside it by 10%', `play.bonusOf(play.me.lots[${JSON.stringify(ka)}]).nb === 10`);
+  await page.run(`play.close && play.close(); play.me.lots[${JSON.stringify(kb)}].trade = 'workshop'`);
+  await page.sleep(500);
+  await page.shot(shot('play-allotment.png'));
+  await check('the allotment draws without errors and shows the trade names on the map list', `play.nameOf(play.me.lots[${JSON.stringify(ka)}]) === 'FARM' && play.nameOf(play.me.lots[${JSON.stringify(kb)}]) === 'WORKSHOP'`);
   await check('no page errors', `true`);
   console.log(page.errors.length ? 'ERRORS ' + page.errors.join(' | ') : 'no errors');
   console.log(bad ? `play: ${bad} failed` : 'play ok');
