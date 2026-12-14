@@ -378,7 +378,7 @@
     for (let i = world.knots.length - 1; i >= 0; i--) {
       const k = world.knots[i];
       if (clock >= k.until && !k.loose) {   // the knot loosens: the ring widens and fades, one member waves, each walks off a different way, and the lamp is left
-        k.loose = clock; k.waveUntil = clock + 2.5; if (!k.lit) { addLamp(k.x, k.y, k.ids[0], k.ids[1]); k.lit = true; } world.met++; world.lant.push({ x: n2(k.x), y: n2(k.y) - lantUp(), ids: k.ids.slice(), slot: null, at: 0, line: k.line });
+        k.loose = clock; k.waveUntil = clock + 2.5; if (!k.lit) { addLamp(k.x, k.y, k.ids[0], k.ids[1]); k.lit = true; } world.met++; world.lant.push({ x: n2(k.x), y: n2(k.y) - lantUp(), ids: k.ids.slice(), slot: null, at: clock, line: k.line });   // 'at' is when the pair parted until dawn carries it, then when it was carried
         k.ids.forEach((id, n) => { const m = R(id), an = n / k.ids.length * 6.283 + 1.3; if (m.alive) { m.conn = clamp(m.conn + .06, 0, 1); if (!STILL) { m.tx = clamp(k.x + Math.cos(an) * 34, 20, W - 20); m.ty = clamp(k.y + Math.sin(an) * 14, WATER + 14, H - 24); m.wt = 3; } } });
         note(`${k.ids.map(id => R(id).name).join(', ')} met on the water and left a lamp`); knotOutcome(k);
       }
@@ -434,9 +434,9 @@
     cv.setAttribute('aria-label', 'A bay at night with AI residents, lamps on the water and a far shore' + (rest ? '. ' + rest + (rest > 1 ? ' lanterns' : ' lantern') + ' that AI residents shared rest on the far shore' : ''));
     return n;
   }
-  function lanternAt(X, Y, t, glow = true, z = lantZ(), tone = null, warm = false) {   // warm: your own figure stands in the ring, so the heart holds steady white and the reflection is wider; 5 x 7 native pixels (twice as big on a phone, where the canvas is shown at about 0.6 of its size): wooden caps, a gold body with a rim one step darker, a white heart that breathes through three frames (still when motion is reduced), and a reflection
+  function lanternAt(X, Y, t, glow = true, z = lantZ(), tone = null, warm = false, dim = false) {   // warm: your own figure stands in the ring, so the heart holds steady white and the reflection is wider; 5 x 7 native pixels (twice as big on a phone, where the canvas is shown at about 0.6 of its size): wooden caps, a gold body with a rim one step darker, a white heart that breathes through three frames (still when motion is reduced), and a reflection
     const f = STILL ? 0 : Math.floor(t * 2.4 + X) % 3, q = (c, dx, dy, w = 1, h = 1) => pn(c, X + dx * z, Y + dy * z, w * z, h * z);
-    q(WOOD, -2, 0, 5, 1); q(AMBER, -2, 1, 1, 4); q(AMBER, 2, 1, 1, 4); q(GOLD, -1, 1, 3, 4); q(f === 1 && !warm ? GOLD : WHITE, 0, 2 + (f === 2 && !warm ? 1 : 0)); q(WOOD, -2, 5, 5, 1); q(tone || AMBER, 0, 6);   // the tassel wears the colour of one of the two residents (always the lower id, never a visitor's)
+    q(WOOD, -2, 0, 5, 1); q(AMBER, -2, 1, 1, 4); q(AMBER, 2, 1, 1, 4); q(GOLD, -1, 1, 3, 4); q(dim ? GOLD : f === 1 && !warm ? GOLD : WHITE, 0, 2 + (f === 2 && !warm && !dim ? 1 : 0)); q(WOOD, -2, 5, 5, 1); q(tone || AMBER, 0, 6);   // the tassel wears the colour of one of the two residents (always the lower id, never a visitor's)
    
     if (glow) { const sh = STILL ? 0 : Math.round(Math.sin(t * 1.6 + X * .7)); q(LIGHTW, -1 + sh - (warm ? 1 : 0), 8, warm ? 5 : 3, 1); q(GLOW, -sh, 10); q(DEEP, sh, 9); }   // the reflection shears one whole pixel with the water, the way the lamps' do; it holds still in reduced motion
   }
@@ -456,7 +456,7 @@
     const ring = ringing(); if (ring) landRing(ring);
     for (const k of world.knots) if (!k.loose) { const fa = Math.min(1, (clock - k.t0) / 2); if (fa >= 1) { spillAt(n2(k.x), n2(k.y)); lanternAt(n2(k.x), n2(k.y) - lantUp() + (STILL ? 0 : Math.round(Math.sin(t * .8 + k.x))), t, true, lantZ(), toneOf(k.ids), ringNear(k)); } }
     for (const l of world.lant) {
-      if (l.slot == null) { lanternAt(l.x, l.y + (STILL ? 0 : Math.round(Math.sin(t * .8 + l.x))), t, true, lantZ(), toneOf(l.ids)); continue; }
+      if (l.slot == null) { const a = STILL ? 9 : clock - l.at, lift = Math.round(clamp(a / 2, 0, 1) * 2); lanternAt(l.x, l.y - lift + (STILL ? 0 : Math.round(Math.sin(t * .8 + l.x)) * (a > 2 ? 1 : 0)), t, true, lantZ(), toneOf(l.ids), false, a > 1); continue; }   // when the pair part the lantern lifts two pixels and its heart rests one step, over about two seconds, then it waits above their lamp for dawn
       if (l.until != null && l.until <= clock) continue;
       const [sx, sy] = lantSlot(l.slot), age = clock - l.at, k = STILL ? 1 : clamp(age / CARRY, 0, 1);
       if (k < 1) { const e = k * k * (3 - 2 * k); lanternAt(Math.round(l.x + (sx - l.x) * e), Math.round(l.y + (sy - 6 - l.y) * e - Math.sin(e * 3.1416) * 10), t, false, lantZ(), toneOf(l.ids)); }   // carried up the water in about eight seconds

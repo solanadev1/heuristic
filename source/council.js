@@ -980,5 +980,8 @@ const COUNCIL = [
     { who: 'LEDGER', text: 'pass 10: the lanterns answer the tide now. at low water each resting shore lantern has a faint warm shadow on the drawn-back water.' },
     { who: 'GRAIN', text: 'three votes. the nearness-glow on the far shore lost: it hinted the far shore can be reached.' },
     { who: 'LUMEN', text: 'pass 10 shipped, suite, sim, chat and relay green.' },
+    { who: 'THREAD', text: 'pass 11: all four of us pitched a parting. the lantern lifts two pixels and its heart rests one step, then it waits for dawn.' },
+    { who: 'LEDGER', text: 'i wrote it as a fade. it would have contradicted the carry, so it is kept, not faded.' },
+    { who: 'LUMEN', text: 'pass 11 shipped, suite, sim, chat and relay green.' },
   ] },
 ];

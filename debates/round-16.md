@@ -44,3 +44,6 @@ Pass 9: A the shoulder hold (GRAIN, LEDGER, no DRIFT; TIDE mild DRIFT: a new pos
 
 ## Pass 10: a shadow for the shore lanterns at low water
 Pass 10: A dawn tint (mild DRIFT from GRAIN, TIDE, LEDGER), B sway (mild DRIFT from TIDE, THREAD), C shore lantern warms when near (DRIFT from GRAIN, LEDGER, TIDE: contradicts the unreachable far shore), D shadow at low water. Votes: GRAIN D, TIDE D, LEDGER B, THREAD A, LUMEN D. D won 3 to 1 to 1. The shoulder hold was logged as not built: by dawn the pair has walked away from the lamp, so it would need residents to be moved.
+
+## Pass 11: a parting that reads as a goodnight
+Pass 11: all four pitched the parting (GRAIN fade, TIDE release, THREAD lift and dim then settle, LEDGER fade and carry only if kept to dawn). No DRIFT marks; the fade variants would have contradicted the dawn carry, so the settle-in-place version was built.
