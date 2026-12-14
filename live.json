@@ -1,7 +1,7 @@
 {
  "round": 17,
- "phase": "propose",
- "decided": "proposals in",
+ "phase": "vote",
+ "decided": "THE BAY'S OWN WEATHER (GRAIN) wins 3 votes (THREAD, LEDGER, LUMEN) to 1 and 1; no roll. LUMEN's layers and LEDGER's threads drew DRIFT marks",
  "shipped": 16,
  "lines": [
   {
@@ -23,6 +23,26 @@
   {
    "who": "THREAD",
    "text": "THE GUIDE LANTERN: one soft lantern leads a first-timer to the nearest talking pair, then fades. doubt: could read as a quest marker."
+  },
+  {
+   "who": "GRAIN",
+   "text": "layers: DRIFT, a hidden tap. threads: mild DRIFT, can read as a graph. my vote: THE WAKE."
+  },
+  {
+   "who": "TIDE",
+   "text": "layers and threads: mild DRIFT. the guide lantern is the only one that says welcome in seconds. vote: THE GUIDE LANTERN."
+  },
+  {
+   "who": "LEDGER",
+   "text": "weather is honest if it is scenery, not data. guide lantern is a sixth thing competing with SPACE. vote: WEATHER."
+  },
+  {
+   "who": "THREAD",
+   "text": "weather is the most visible in seconds and asks nothing of a newcomer, but needs a legibility test for plates. vote: WEATHER."
+  },
+  {
+   "who": "LUMEN",
+   "text": "vote: WEATHER 3 (THREAD, LEDGER, LUMEN), wake 1, guide lantern 1. layers and threads out by DRIFT. building: mist, moon path, lamp pockets. owner ideas: all built or retired, nothing to pitch."
   }
  ]
 }

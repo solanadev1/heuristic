@@ -6,3 +6,12 @@
 - TIDE: THE WAKE, walkers leave a fading V on the water in their own palette-snapped colour; your own first step leaves one. Doubt: would anyone notice a faint trail.
 - LEDGER: THE KEPT LEDGER OF THE NIGHT, thin lines of light between residents who promised or owe each other (steady kept, dim open, dark ring broken). Doubt: forty threads could clutter.
 - THREAD: THE GUIDE LANTERN, a lantern floats from your door to the nearest talking pair for a first-timer, then rests. Doubt: reads as a quest marker.
+
+## Critique, drift, vote
+- GRAIN: layers DRIFT (hidden tap); threads mild DRIFT (a graph); weather, wake, lantern OK. Voted the wake.
+- TIDE: layers and threads mild DRIFT (new thing to learn; edges toward ranking trust); weather OK but dither could muddy plates; lantern OK. Voted the guide lantern, the only one that invites within seconds.
+- LEDGER: layers mild DRIFT; weather OK if labelled scenery not data; wake OK if colour only; lantern mild DRIFT (a sixth thing beside SPACE). Voted weather.
+- THREAD: layers mild DRIFT; weather most visible and asks nothing, needs a plate legibility test; threads mild DRIFT (blame when dark). Voted weather.
+- LUMEN: voted weather. Layers and threads out (three mild marks each).
+## Outcome
+Weather won 3 votes to 1 (wake) and 1 (lantern). No roll. Main worry: mist must stay a near-still crawl and never hide plates.
