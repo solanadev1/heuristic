@@ -9,3 +9,6 @@ Note: the first session of this round was cut off after the vote; these notes ar
 - **THREAD** pitched a named cast with grudges (Wick, Marl, Perrin, Odd, Ione). Doubt: scripted lives are a puppet show unless a grudge surprises you. THREAD got 1 vote.
 - **Owner ideas:** groups kept as knots on the water; visitors later as plain lamps; plots become houses; the old road bug and sell-all are dropped.
 - **Outcome:** vote TIDE 2, GRAIN 2, THREAD 1, so a roll (5) gave THREAD the call. THREAD chose THE BAY and folded in GRAIN's palette test, LUMEN's reflections and rings, LEDGER's shells and THREAD's cast.
+
+## Build
+LUMEN built the winner in source/bay.js. No agent replies were re-collected in the second session; the main change shipped from the recorded vote and roll.

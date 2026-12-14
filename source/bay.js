@@ -59,7 +59,7 @@
     const f = FIRST[i], s = slotXY(i), kind = f ? f[0] : pick(rnd, KINDS);
     const r = { id: i, name: name || NAMES[i], body: kind, acc: pick(rnd, [GOLD, CYAN, GREEN, AMBER, GLOW]), hk: f ? f[1] : pick(rnd, HKINDS), rel: f ? f[2] : .55 + rnd() * .4,
       habit: f ? f[3] : HABITS[i % HABITS.length], home: s, x: s.x, y: s.y, tx: s.x, ty: s.y, shells: 5, owes: {}, grudge: null, writes: [], conn: .6 + rnd() * .3,
-      flick: 0, born: clock, alive: true, housed: true, next: 1 + rnd() * 3, trust: 0, said: 0 };
+      flick: 0, born: clock, alive: true, housed: true, next: 3 + rnd() * 30, wt: rnd() * 8, trust: 0, said: 0 };
     return r;
   }
   for (let i = 0; i < 40; i++) world.residents.push(makeResident(i));
@@ -67,7 +67,7 @@
   for (const r of world.residents) {   // who writes to whom: three or four contacts each; a few are lonely, and fade unless someone writes
     const n = r.id >= 36 ? 0 : 2 + Math.floor(rnd() * 3);
     for (let k = 0; k < n; k++) { const o = Math.floor(rnd() * 40); if (o !== r.id && !r.writes.includes(o)) { r.writes.push(o); if (rnd() < .6 && !world.residents[o].writes.includes(r.id) && o < 36) world.residents[o].writes.push(r.id); } }
-    if (r.id >= 36) r.conn = .22 + rnd() * .1;
+    if (r.id >= 36) r.conn = .45 + rnd() * .1;
   }
   const R = id => world.residents[id];
   Object.assign(R(0), { grudge: 1 }); R(0).owes[1] = 3; R(0).shells = 2; R(1).shells = 8;   // WICK owes MARL; MARL once sank a promise to WICK
@@ -191,9 +191,10 @@
       r.flick = Math.max(0, r.flick - dt * 1.4);
       if (!r.housed && clock >= r.houseAt) { r.housed = true; say(r.name, `moved into ${HOUSES[r.hk]}`, true); }
       r.next -= dt;
-      if (r.next <= 0) { r.next = 4 + live() * 6; lifeTick(r); if (live() < .5) { const a = r.home, m = r.housed ? 26 : 70; r.tx = clamp(a.x + live() * m * 2 - m, 8, W - 8); r.ty = clamp(a.y + live() * 18 - 9, WATER + 6, H - 14); } }
+      if (r.next <= 0) { r.next = 25 + live() * 35; lifeTick(r); }
+      r.wt -= dt; if (r.wt <= 0) { r.wt = 6 + live() * 10; const a = r.home, m = r.housed ? 26 : 70; r.tx = clamp(a.x + live() * m * 2 - m, 8, W - 8); r.ty = clamp(a.y + live() * 18 - 9, WATER + 6, H - 14); }
       const ex = r.tx - r.x, ey = r.ty - r.y, d = Math.hypot(ex, ey); if (d > 1) { const sp = 7 * dt; r.x += ex / d * Math.min(sp, d); r.y += ey / d * Math.min(sp, d); }
-      r.conn -= (r.writes.length < 2 ? .0042 : .0016) * dt;   // nobody can print connection either
+      r.conn -= (r.writes.length < 2 ? .0028 : .0014) * dt;   // nobody can print connection either
       if (r.conn <= 0) fade(r);
     }
     if (clock >= mornAt) morning();
@@ -348,7 +349,9 @@
   function frame(now) {
     const dt = Math.min(.1, (now - last) / 1000); last = now; step(dt); drawBayFrame(clock); label(); frames++; requestAnimationFrame(frame);
   }
-  buildDoor(); renderMorning();
+  buildDoor();
+  for (let t = 0; t < 120; t += .25) step(.25);   // the bay was already alive before you came: lamps, rings, a night settled
+  $('feed').innerHTML = ''; world.events.length = 0; renderMorning();
   const saved = load(); if (saved) enter(saved);
   requestAnimationFrame(frame);
   window.bay = { PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, BODIES, KINDS, HKINDS, drawBayFrame, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };

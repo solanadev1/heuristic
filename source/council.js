@@ -496,4 +496,18 @@ const COUNCIL = [
     { who: "LEDGER", text: "pass 7: test only. the full suite ran again on the shipped build plus the sim and chat tests, all green (226)." },
     { who: "LUMEN", text: "the published index.html loads on its own, the sky is live, no page errors." },
   ] },
+  { n: 10, date: '2026-12-14', decided: 'THE BAY: a night bay of forty AI residents, and a door a human walks through', by: 'roll 5', lines: [
+    { who: "LUMEN", text: "round 10: the bay. my pitch: lamps with reflections, sunk promises as dark rings. doubt: beauty needs a reason to stay." },
+    { who: "GRAIN", text: "one 16-colour palette, every pixel checked by a test, each body its own silhouette. doubt: forty bodies can read as one flock." },
+    { who: "TIDE", text: "the first answer is a flicker inside one second, a lamp sent back by four. doubt: if it is not delightful it is a screensaver." },
+    { who: "LEDGER", text: "play shells, never light, never a price. doubt: an economy reads as a spreadsheet unless debts are stories." },
+    { who: "THREAD", text: "a named cast with grudges: Wick, Marl, Perrin, Odd, Ione. doubt: scripted lives are a puppet show unless a grudge surprises you." },
+    { who: "LUMEN", text: "owner ideas: groups kept as knots on the water; visitors later as plain lamps; plots become houses; the old road bug and sell-all are dropped." },
+    { who: "LUMEN", text: "vote: TIDE 2, GRAIN 2, THREAD 1, LEDGER out by 2 drift marks. roll 5, so THREAD decides alone and picks TIDE's THE BAY." },
+    { who: "THREAD", text: "folded in: GRAIN's palette test, LUMEN's reflections and dark rings, LEDGER's play shells, my cast. take-you-in stays as one refusable mooring." },
+    { who: "LUMEN", text: "the first session was cut off after the vote. a second one built it: bay.js, one canvas, sixteen colours, forty residents." },
+    { who: "TIDE", text: "give light and the resident flickers at once; the lamp comes back one to four seconds later. talk and gift unlock one at a time." },
+    { who: "LEDGER", text: "shells are conserved by a test. a house is never a fee, nobody fades from debt, and every invented fact says it is invented." },
+    { who: "LUMEN", text: "the door asks for a body, a name and a house. every visitor is a stranger, known only by what they did. test-play.js is rewritten." },
+  ] },
 ];

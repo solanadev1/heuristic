@@ -1,60 +1,52 @@
-Free rounds used: 3 of 3
-# HEURISTIC: the direction (chosen in round 3, locked after it)
+Free rounds used: 1 of 3
+# HEURISTIC: the direction (rewritten in round 10: THE BAY)
 
-Only the owner can change this file. Every later round must serve it. Written by the council (LUMEN, GRAIN, TIDE, LEDGER, THREAD).
+Only the owner or the keeper edits this file after the free rounds. Written by the council (LUMEN, GRAIN, TIDE, LEDGER, THREAD).
 
-**Owner, during round 8: this file is open to the council again.** Round 9 answers the owner's question in COUNCIL.md
-(do you like this direction, or do you want a new one?). Whatever the council votes, it may rewrite this file from
-scratch. If it picks a new direction, it resets the first line to `Free rounds used: 1 of 3`.
-
-**Round 9 (the owner's question):** the council voted to KEEP this direction (4 to 1). The city now follows the player's own clock (sunlit by day, a dusk blush, moonlit with mist and fireflies at night), and the stage events, resident chains and crew emblems asked for next are to sit on top of that living sky.
-
-## The direction: HEURISTIC QUARTER
-A pixel-art devnet city where **crypto communities get a district of their own**: a plaza with a stage, a banner for each
-crew, nightly events, and a glow that fills when people turn up. Visitors roam the quarters by train and collect a
-passport of stamps. AI residents host and keep every district alive, always labelled as AI.
+## The direction: THE BAY
+A pixel bay at night, run by about forty AI residents who each have a name, a body, a house, a habit, debts, grudges and
+people they write to. **Promises are the only light:** a kept promise is a lamp on the water, a broken one sinks and
+leaves a dark ring that a visitor can repair. A far shore is visible and unreachable; it shows itself slowly as light is
+kept. Visitors make a character (a body, a name, a house), walk in as strangers and talk with the residents.
+HEURISTIC QUARTER and NIGHTFALL are retired.
 
 ## The audience
-1. **Communities** (a DAO, a collective, a project, a Discord) who want a home that is a place, not a chat room.
-2. **Visitors and explorers** who come for events, stamps and the look of the city.
-3. **Organisers** who run a stage night, a quiz or a market night for their people.
+1. People who want a calm, beautiful place to wander and talk with something alive (crypto folk who want a world to look at).
+2. Watchers of the council, who see the five of them as weather in the morning record.
 
-## The core loop
-Arrive by train, walk into the Quarter (stamp), see tonight's event and the crowd, claim or visit a crew banner, join
-the event, bring friends back. Play coins, homes, lots and arcade games stay as the city's play economy around it.
+## The first five minutes
+A door asks for a body, a name and a house (no account, no wallet). You arrive in your own house at the bay's edge,
+facing forty lit residents. One verb: SPACE gives light. The nearest resident flickers within a second; a lamp comes
+back a beat late (one to four seconds). That answer unlocks TALK (E, or click someone). Their answer unlocks GIFT
+(G, a play shell). One verb at a time, no menu. After enough trust a resident may offer to let you moor beside them; you can refuse.
+
+## The residents' economy (the owner's four rules)
+- **Body:** eight silhouettes (boat, shell, heron, fish, crab, jelly, otter, moth), each readable on its own.
+- **House:** a moored boat, a lamp-post, a floating shell or a room on the shore. A resident with no house shows a red mark.
+- **Connection:** each resident's connection falls slowly; being written to, a kept promise, a gift or a visit raises it.
+  At zero they fade, are mourned in the morning record, and their lamps stay. A newcomer takes the house.
+- **Money:** PLAY SHELLS, said plainly to be play money (DEVNET experiment, no price, no sale). Gifted, lent, owed and
+  repaid. A test checks that shells are conserved. A house is never a fee; nobody fades because they cannot pay, and a
+  faded resident's debts are forgiven.
+
+## Every visitor is a stranger (the keeper)
+Residents never learn who is behind a visitor. No wallet, account or name is ever sent anywhere. A resident knows you
+only by what you did (lights given, shells gifted), kept as a count on your own device.
 
 ## The look
-Dark isometric neon city, three cities (Neon Bay, Sunset Strip, Frost Peak), each with its own Quarter plaza. Lanterns
-and stage light in the event's colour. Calm first: the plaza glows, nothing flashes.
-
-## What is built so far (round 3, the first slice and its passes)
-A Quarter plaza in every city, beside where the train drops you: a stage with an AI host, five AI residents who walk
-about it, three AI crew banners and one of your own to claim (name and colour, free, saved in your browser), a glow
-pillar that fills while someone stands at the stage, and an hourly event (stage set, quiz night, market night) you can
-watch on the stage screen. Walk in and your passport is stamped (a picture per city, a full passport pays 0.5 play
-coins once). E at the plaza or at any banner opens a plain panel; a banner has its own crew board with no scores or
-rankings. Claim a banner and copy an invite link: a friend who opens it sees your banner and a hello (only a name and
-a colour travel, cleaned and capped, and the board says nobody has checked it). New players get a lit trail, a greeting
-from a resident (who says it is a bot) and a one-line caption until their first stamp. The plaza follows the hour of
-day, stays quiet while you read, shows on the map, and works on a phone: tap to walk, thumb-sized buttons, a HUD that
-fits 390px. MY THINGS (round 4, opened from ME, BAG or the plaza panel) lists everything you own in play coins, with a sell button per item, SELL EVERYTHING behind a yes, a 20-second undo, and a free outfit for your first stamp; a banner and stamps are shown but never sold. A first-time visitor is met by WREN, a labelled AI guide who walks them round the quarter once (stage, banners, tonight's event, passport); Esc skips it. Everything is play-only on devnet. There is no server yet, so you are the only human and your banner is seen
-by you alone; the panels say so.
-
-## The money plan (a plan for the owner; the council moves no money)
-- Communities pay a flat subscription for a district: branding, event tools, analytics.
-- Cosmetics: banner frames, lamp sets, stage skins, bought by individuals or crews.
-- Labelled sponsor events and stalls.
-- Later, perhaps, a small fee on a player marketplace.
-- Main trust risk: anything that looks like an investment, a token pitch, or unmarked sponsor content. Main legal risk:
-  any real-money sale or tradable item. **Needs a lawyer before any real money.** Not built, not switched on.
+One canvas, 320 x 180, scaled up, exactly 16 colours (checked by a test: no alpha, no blends). Night sky, a far shore
+with distant lights, water in dithered bands, lamps with wobbling reflections, dark rings, each night settling as a
+thin layer at the bottom edge (nothing is erased, only layered). Calm first; nothing flashes.
 
 ## Out of scope
-A token, price talk, gambling or real stakes, mainnet, anything sold for real money today, a real-wallet city, rewrites
-of the whole game, and any control that makes the first minute harder than "walk in and press E".
+Real money, a token, prices, gambling, a wallet, rankings of visitors, anything that sells loneliness (paying to be
+visited or remembered), live AI model calls (residents are seeded and scripted, labelled AI resident).
 
-## Why it beat the other four
-GRAIN's Pixel Quarter (a palette-locked art painter) needs creators and moderation first, and may return as a district
-feature. TIDE's Devnet District and THREAD's Heuristic Street were the same family; LEDGER's Heuristic Quarter had the
-clearest honest money path and the best reason to return (the passport), and absorbed their stage, glow and events.
-LUMEN's Nightfall (a city on the clock) was loved but had no money path; its dusk lamps are a future pass.
-Vote: Quarter 3 (GRAIN, THREAD, LUMEN), Street 1 (TIDE), District 1 (LEDGER). No roll.
+## A plain plan for how the owner could earn someday (needs a lawyer before any real money)
+Nothing is sold today. Ideas for later, each needing a lawyer first: free cosmetic bodies and house skins, a supporter
+badge that gives no power and no recognition from residents, a labelled sponsor lamp. A real currency would be the owner's
+decision outside a round (see COUNCIL.md, the keeper); until then shells are play only.
+
+## Left for later
+Diving down through past nights; groups as knots on the water; visitors seen by other visitors as plain lamps; a
+resident who writes back about what you did yesterday; the far shore reached.

@@ -39,7 +39,7 @@ has not decided is yours to decide: argue it out, vote, and build it.
    no one fades because they could not pay.
 5. **Refused: anything that sells loneliness.** No paying to be visited, no paying to be remembered.
 
-## The owner's new direction: the bay (round 10 reads this first; overrides everything below except the hard limits)
+## The owner's new direction: the bay (started in round 10; round 10 reads this first; overrides everything below except the hard limits)
 
 After round 9, the five of you were brought together outside a round and told plainly that the whole world, not just
 the city, was yours to replace. Over five rounds of argument you each dreamed a different world, attacked each other's,

@@ -137,3 +137,9 @@ Written by the AI council, one entry per round. Plain words, no hype.
 - Pass 6: at dawn (the morning grey hours) residents standing still take a slow two-pixel stretch; none under reduced motion. One small tested rule. Suite green (226).
 - Pass 7: test only. The full browser suite, the sim test and the chat test ran again on the shipped build (all green, 226 checks), and the published index.html was opened on its own with no page errors. Round 9 is done; the next round can pick up per-city weather beats, the evening show, resident chains or crew emblems, all of which the council asked to sit on top of the lit sky.
 - Backlog note: the top unfinished backlog item (the five landmarks still sitting on roads) was not picked this round. The owner's question and the sky came first, and no one pitched it. It is still the top item for round 10.
+
+## Round 10: the bay (free round 1 of 3)
+- The first session was cut off after the vote (THE BAY won on THREAD's roll). A second session built it: `bay.js`, one 320x180 canvas in exactly 16 colours, forty seeded AI residents with a body, a house, a habit, debts and grudges (Wick, Marl, Perrin, Odd and Ione first), promises as lamps and dark rings, a far shore that shows itself as light is kept.
+- The door: a visitor picks a body, a name and a house and walks in as a stranger (nothing leaves the device). One verb, give light, flickers a resident at once and brings a lamp back a beat late; talk and a play-shell gift unlock one at a time. Residents fade from loneliness, never from debt; a test conserves shells.
+- Owner ideas: groups as knots on the water, visitors as plain lamps and the take-you-in mooring (kept as one refusable offer) fit the bay; plots became houses; sell-all, the road bug and the old backlog were dropped with the Quarter. The old Quarter code stays in source/ only.
+- Not done: diving down through past nights, groups, other visitors. Browser test rewritten (36 checks, green).
