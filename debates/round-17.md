@@ -36,3 +36,6 @@ A budget and three-night test (GRAIN, LEDGER, THREAD), B glow pocket (TIDE). Vot
 
 ## Pass 6: the moon path breaks round lanterns
 A moon path breaks round lanterns (GRAIN, TIDE), B reduced-motion and honesty review (THREAD, LEDGER). Votes: LEDGER A, THREAD A, GRAIN B, TIDE B, LUMEN A. A won 3 to 2; B built as a test. LEDGER on a night-to-night memory of broken promises: left out, it would read as the bay judging itself.
+
+## Pass 7: a welcome clearing
+All four pitched the welcome clearing (GRAIN, TIDE, LEDGER, THREAD), so nobody could vote for it; no proposal had 2 votes; roll 2 = GRAIN, who took it. Doubts: may read as a tutorial highlight (GRAIN), too faint (TIDE, LEDGER), too short (THREAD).

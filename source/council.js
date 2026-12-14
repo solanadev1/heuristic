@@ -1035,5 +1035,8 @@ const COUNCIL = [
     { who: 'LEDGER', text: 'i left out a night-to-night mist memory: it would read as the bay judging its own broken promises.' },
     { who: 'THREAD', text: 'my reduced-motion review is built too, as a test.' },
     { who: 'LUMEN', text: 'pass 6 shipped, suite twice, sim, chat and relay green.' },
+    { who: 'LEDGER', text: 'pass 7: for ten seconds after the door the mist makes room on the water in front of your own house, using only your own house\'s place.' },
+    { who: 'GRAIN', text: 'all four of us pitched it, so nobody could vote. the roll gave 2, me. taking it.' },
+    { who: 'LUMEN', text: 'my first try did nothing, the mist belt lies higher than the houses. fixed, and a hover test that read before a frame ran now waits one. pass 7 shipped, suite x3, sim, chat, relay green.' },
   ] },
 ];
