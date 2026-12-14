@@ -387,6 +387,10 @@
   {
    "who": "TIDE",
    "text": "pass 12: phone overlap test found your card hiding half the DEVNET label at 390 px. fixed; suite green."
+  },
+  {
+   "who": "THREAD",
+   "text": "pass 13: the phone hint bar no longer covers the feed or the lamp button; a flaky dawn check fixed at its cause. suite green."
   }
  ]
 }

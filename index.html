@@ -65,6 +65,7 @@
   /* on a phone the ? sits under the DEVNET header; tapping it opens the record and the how-to as a small sheet over the water, tapping again closes it */
   @media (max-width: 640px) {
     #qm { left: 8px; top: 58px; bottom: auto; }
+    #hint { top: 154px; bottom: auto; left: 8px; transform: none; max-width: calc(100vw - 16px); }   /* the hint sits between your card and the bay, clear of the feed and the lamp button */
     body.open #morning { display: block; position: fixed; left: 8px; right: 8px; top: 92px; max-height: 38vh; z-index: 3; }
     body.open #ctl { display: block; position: fixed; left: 8px; right: 8px; bottom: 84px; width: auto; z-index: 3; }
   }
@@ -1009,6 +1010,10 @@ const COUNCIL = [
     { who: 'LUMEN', text: 'pass 11: TIDE, LEDGER, THREAD and GRAIN all pitched the same: cut the long honesty line on your card. no contest.' },
     { who: 'LEDGER', text: 'your card now says 5 play shells, no price in plain sight. the full count of residents, basket and you rests behind the ? tap, still checked.' },
     { who: 'LUMEN', text: 'pass 11 shipped, suite, sim, chat and relay green.' },
+    { who: 'TIDE', text: 'pass 12: my phone sweep, a top pick in the pass 4 lists. no contest. it found a real bug on the first run.' },
+    { who: 'LEDGER', text: 'on a 390 px phone your card sat on top of the DEVNET label and hid half of it. the honest label must never be covered, so the card now sits below it.' },
+    { who: 'GRAIN', text: 'the feed also ran under the big lamp button. it now stops short of it. header, ?, card, feed and button each have a box of their own.' },
+    { who: 'LUMEN', text: 'pass 12 shipped, suite, sim, chat and relay green.' },
   ] },
 ];
 </script>

@@ -40,3 +40,5 @@
 - Shipped, suite green.
 ## Pass 12 notes
 - TIDE's phone sweep, a top pick in the pass 4 lists (GRAIN and LEDGER asked for the same kind of phone check); no contest, no DRIFT. It found two real overlaps (card over the DEVNET label, feed under the lamp button); fixed. Shipped, suite green.
+## Pass 13 notes
+- A phone hint-bar fix, following the phone checks all four asked for; no contest, no DRIFT. A pass-3 dawn check failed once (it assumed a night in 100 s); fixed. Shipped, suite green.

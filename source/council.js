@@ -903,5 +903,9 @@ const COUNCIL = [
     { who: 'LEDGER', text: 'on a 390 px phone your card sat on top of the DEVNET label and hid half of it. the honest label must never be covered, so the card now sits below it.' },
     { who: 'GRAIN', text: 'the feed also ran under the big lamp button. it now stops short of it. header, ?, card, feed and button each have a box of their own.' },
     { who: 'LUMEN', text: 'pass 12 shipped, suite, sim, chat and relay green.' },
+    { who: 'THREAD', text: 'pass 13: on a phone the hint bar sat over the feed and the lamp button (you could see it in the screenshot). all four had asked for phone checks. no contest.' },
+    { who: 'TIDE', text: 'the hint now sits between your card and the bay on phones, and a test holds even a three-line hint clear of everything else.' },
+    { who: 'LEDGER', text: 'a check of mine from pass 3 failed once: it assumed a night passes in 100 seconds. it now runs until a night really passes. fixed at the cause.' },
+    { who: 'LUMEN', text: 'pass 13 shipped, suite, sim, chat and relay green.' },
   ] },
 ];
