@@ -79,7 +79,7 @@ module.exports = async page => {
   await check('the far shore shows itself slowly as light is kept', `bay.reveal() > .5 && bay.reveal() <= 1`);
 
   // ---- a faded creditor's loans are forgiven, and the newcomer inherits none; sent light is timed to the real answer ----
-  await page.run(`(() => { const a = bay.R(20), b = bay.R(21); a.alive = true; b.alive = true; a.shells = 3; b.owes[20] = 2; a.conn = 0; window.__t = bay.total(); bay.step(.25); })()`);
+  await page.run(`(() => { const a = bay.R(20), b = bay.R(21); a.alive = true; b.alive = true; a.shells = 3; b.owes[20] = 2; a.conn = -5; window.__t = bay.total(); bay.step(.25); })()`);
   await check('when a lender fades, what others owed them is forgiven and shells are conserved', `!bay.R(21).owes[20] && bay.total() === window.__t && bay.world.residents[20].alive === false`);
   await page.run(`(() => { for (let i = 0; i < 400 && !bay.R(20).alive; i++) bay.step(.25); })()`);
   await check('the newcomer who takes that house inherits no loans', `bay.R(20).alive && Object.values(bay.world.residents).every(r => !r.owes[20]) && bay.total() === window.__t`);
@@ -187,7 +187,7 @@ module.exports = async page => {
   await page.run(`bay.talkOpen(bay.R(1)); [...document.querySelectorAll('#qs button')].find(b => /QUARRELS/.test(b.textContent)).click()`);
   await page.until(`/speaking again/.test(bay.talkReply.text)`, 6000);
   await check('afterwards they say so when you ask about quarrels', `/speaking again/.test(bay.talkReply.text)`);
-  await page.run(`(() => { const a = bay.R(25), b = bay.R(26); a.alive = b.alive = true; b.owes[25] = 2; a.conn = 0; window.__t = bay.total(); bay.step(.25); })()`);
+  await page.run(`(() => { const a = bay.R(25), b = bay.R(26); a.alive = b.alive = true; b.owes[25] = 2; a.conn = -5; window.__t = bay.total(); bay.step(.25); })()`);
   await check('when a lender fades the debt owed to them is forgiven in plain words, and no shell moves', `bay.total() === window.__t && /forgiven/.test(document.getElementById('feed').textContent + bay.world.events.map(e => e.text).join(' '))`);
 
   // ---- pass 10: the hard limits as a test, and shapes not only colours ----
@@ -229,7 +229,7 @@ module.exports = async page => {
   // ---- pass 15: the mourned, quietly ----
   await page.run(`bay.fast(900)`);
   await check('every fade is kept in the mourned list (name, body, night, lamps left) and none is merged with a newcomer', `bay.world.mourned.length === bay.world.faded && bay.world.faded >= 1 && bay.world.mourned.every(m => m.name && m.body && m.night >= 1)`);
-  await check('a newcomer inherits nothing: a fresh born time, no grudge, no debts from the one who faded', `(() => { const o = bay.R(30); o.alive = true; o.grudge = 5; o.owes = { 6: 2 }; o.conn = 0; for (let i = 0; i < 40 && o.alive; i++) bay.step(.25); const b = bay.R(30); for (let i = 0; i < 400 && !b.alive && bay.R(30) === b; i++) bay.step(.25); const n = bay.R(30); return n !== o && n.alive && n.grudge === null && Object.keys(n.owes).length === 0 && n.born > o.born && n.name !== o.name; })()`);
+  await check('a newcomer inherits nothing: a fresh born time, no grudge, no debts from the one who faded', `(() => { const o = bay.R(30); o.alive = true; o.grudge = 5; o.owes = { 6: 2 }; o.conn = -5; for (let i = 0; i < 40 && o.alive; i++) bay.step(.25); const b = bay.R(30); for (let i = 0; i < 400 && !b.alive && bay.R(30) === b; i++) bay.step(.25); const n = bay.R(30); return n !== o && n.alive && n.grudge === null && Object.keys(n.owes).length === 0 && n.born > o.born && n.name !== o.name; })()`);
   await page.run(`bay.dive(0)`);
   await check('the dive also shows the mourned, unranked, with their lamps', `/THE MOURNED/.test(document.getElementById('dive').textContent) && /left \\d+ lamps/.test(document.getElementById('dive').textContent) || /left [0-9]+ lamps/.test(document.getElementById('dive').textContent)`);
   await check('neighbours speak a quiet line for the faded, never implying anyone could have stopped it, and never about paying', `(() => { const t = bay.world.events.filter(e => e.res && /burning|kind to|was here/.test(e.text)).map(e => e.text).join(' | '); return /keep them burning/.test(t) && !/should have|could have|pay to|your fault/i.test(t); })()`);
@@ -249,6 +249,13 @@ module.exports = async page => {
   await check('holding G gives one shell, not all of them (key repeat is ignored)', `bay.me.shells === 4`);
   await page.run(`document.getElementById('tg').click()`);
   await check('touch buttons leave no key stuck down', `!bay.KEYS.Space && !bay.KEYS.KeyE && !bay.KEYS.KeyG`);
+
+  // ---- pass 18: reduced motion holds the picture still ----
+  await page.open(pathToFileURL(file).href + '?fresh&still');
+  await page.until('!!(window.bay && window.bay.world)');
+  await page.run(`document.getElementById('nm').value = 'Still'; document.getElementById('go').click()`);
+  await page.sleep(300);
+  await check('with reduced motion (or ?still) the bay is a still picture: two moments of the sky, water and lamps draw identically', `(() => { const g = bay.canvas.getContext('2d'); for (const r of bay.world.residents) { r.tx = r.x; r.ty = r.y; } bay.drawBayFrame(bay.clock); const a = g.getImageData(0, 0, 320, 180).data.join(); bay.drawBayFrame(bay.clock + 3.3); const b = g.getImageData(0, 0, 320, 180).data.join(); return a === b; })()`);
 
   console.log(bad ? `FAIL ${bad} checks` : 'play ok');
   if (bad) process.exitCode = 1;

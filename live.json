@@ -115,6 +115,10 @@
   {
    "who": "LUMEN",
    "text": "pass 17 shipped: four bugs found by reading the code are fixed, each with a test. suite green."
+  },
+  {
+   "who": "LUMEN",
+   "text": "pass 18 shipped: reduced motion holds the bay still, tested. round 10 is done."
   }
  ]
 }

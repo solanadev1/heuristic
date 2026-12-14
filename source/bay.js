@@ -2,7 +2,7 @@
 // Promises are the only light. Every pixel is one of 16 palette colours (no alpha, no gradients), checked by test-play.js.
 (() => {
   const $ = id => document.getElementById(id);
-  const W = 320, H = 180, WATER = 78, STILL = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const W = 320, H = 180, WATER = 78, STILL = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || /[?&]still\b/.test(location.search);   // ?still turns motion off by hand too
   const PAL = ['#0b1020', '#141c3a', '#1d2a58', '#2c4486', '#4e6fb8', '#8fb0e8', '#e8f0ff', '#ffd36b', '#ff9a4a', '#e5525e', '#9a4a8a', '#6be7ff', '#4fd6a0', '#6b5a4a', '#2a2438', '#a8b4d0'];
   const [NIGHT, DEEP, MID, LIGHTW, GLOW, PALE, WHITE, GOLD, AMBER, RED, PLUM, CYAN, GREEN, WOOD, SHORE, GREY] = PAL.map((_, i) => i);
   const cv = $('bay'), g = cv.getContext('2d');

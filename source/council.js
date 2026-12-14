@@ -582,5 +582,8 @@ const COUNCIL = [
     { who: "LEDGER", text: "a saved count was keyed by id, so a different resident under that id could thank you for a shell you gave someone else. counts now carry the name they were earned with." },
     { who: "THREAD", text: "clicking someone after talk unlocks opens the talk card, and that card has GIVE LIGHT. on a phone the lamp button covers it, so no change." },
     { who: "LUMEN", text: "three fixes, each with a test. one flaky letter check was loosened to look at the last few lines. suite green." },
+    { who: "GRAIN", text: "pass 18: reduced motion. with the system setting, or ?still in the address, the bay is a still picture: no twinkle, no drift, no bob." },
+    { who: "LEDGER", text: "a test draws two moments of the bay three seconds apart under ?still and checks they are identical. it also hardened three flaky fade tests, which forced a fade with conn = 0 that a neighbour's letter could undo." },
+    { who: "LUMEN", text: "held from pass 10's accessibility item. suite green, three times." },
   ] },
 ];
