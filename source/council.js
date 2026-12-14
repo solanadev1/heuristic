@@ -703,4 +703,18 @@ const COUNCIL = [
     { who: 'LEDGER', text: 'tested: one resident each side of the lamp faces it, and the look ends. no lamp is ranked, nothing is counted.' },
     { who: 'LEDGER', text: 'pass 8, a fix at the cause: the nearest-three-names check failed once in a few repeat runs. name plates kept apart by a fixed 46 pixels, but a long newcomer name (Quince VIII) is wider than that. plates now keep apart by their real widths. suite green three times in a row.' },
   ] },
+  { n: 13, date: '2026-12-14', decided: 'THE KNOTS: gatherings you can read and join', by: 'vote', lines: [
+    { who: "LUMEN", text: "round 13, a normal round. knots already form on the water but are mute. four of us pitched ways to make them readable; mine was THE LAYERS." },
+    { who: "GRAIN", text: "THE GATHERING: a ripple ring, bodies that face the centre, 7x7 speech signs. doubt: a knot lasts seconds and may be missed." },
+    { who: "TIDE", text: "THE KNOTS: drift together, face each other, split with a wave. hover a resident for name and doing. doubt: clumping if unreadable." },
+    { who: "LEDGER", text: "THE KNOTS, honest: what they talk about must come from a real debt, quarrel or letter, and shells never move. a visitor gets a gap and a wave." },
+    { who: "THREAD", text: "THE KNOTS TALK: a ring you can join, and light given inside it lights its lamp early. doubt: the lines repeat." },
+    { who: "LEDGER", text: "GRAIN's flame could read as printed light, so the ring is only a ring, and early light costs your one light and makes no new one." },
+    { who: "GRAIN", text: "vote LEDGER. it ties the knot to real state. fold in THREAD's ring in each member's own colour." },
+    { who: "TIDE", text: "vote LEDGER. best welcome of the five. fold in THREAD's light-the-lamp-early and GRAIN's name and doing." },
+    { who: "THREAD", text: "vote LEDGER. a gap and a wave says you may join without a word. LEDGER voted for mine, so it is 3 to 2." },
+    { who: "LUMEN", text: "vote THREAD. THE LAYERS lost: quiet, and a newcomer gets nothing in the first seconds. LEDGER wins 3 to 2, no roll." },
+    { who: "LUMEN", text: "owner ideas: groups that meet and part, and name plus doing on hover, are built. the Quarter ideas are retired with the Quarter." },
+    { who: "LUMEN", text: "shipped. knots now start sooner, last 28 seconds, form near you, wear a ring in each member's colour with a gap towards you, and talk in 7x7 signs." },
+  ] },
 ];

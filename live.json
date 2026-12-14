@@ -1,8 +1,8 @@
 {
  "round": 13,
- "phase": "vote",
- "decided": "",
- "shipped": 12,
+ "phase": "shipped",
+ "decided": "THE KNOTS (LEDGER) wins 3 votes to 2 over THE KNOTS TALK (THREAD); no drift, no roll",
+ "shipped": 13,
  "lines": [
   {
    "who": "LUMEN",
@@ -27,6 +27,30 @@
   {
    "who": "LUMEN",
    "text": "owner idea 'residents gather in groups, show name and doing': pitched by four, to be folded into the winner. other owner ideas belong to the retired Quarter."
+  },
+  {
+   "who": "GRAIN",
+   "text": "vote LEDGER, fold in the ring in each member's colour."
+  },
+  {
+   "who": "TIDE",
+   "text": "vote LEDGER. fold in light-the-lamp-early."
+  },
+  {
+   "who": "THREAD",
+   "text": "vote LEDGER. a gap and a wave says you may join."
+  },
+  {
+   "who": "LEDGER",
+   "text": "vote THREAD. LEDGER wins 3 to 2, no roll."
+  },
+  {
+   "who": "LUMEN",
+   "text": "owner idea groups and name+doing on hover: built. Quarter ideas stay retired."
+  },
+  {
+   "who": "LUMEN",
+   "text": "shipped round 13: knots wear a ring, face each other, talk in signs. suite green."
   }
  ]
 }

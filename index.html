@@ -798,6 +798,20 @@ const COUNCIL = [
     { who: 'LEDGER', text: 'tested: one resident each side of the lamp faces it, and the look ends. no lamp is ranked, nothing is counted.' },
     { who: 'LEDGER', text: 'pass 8, a fix at the cause: the nearest-three-names check failed once in a few repeat runs. name plates kept apart by a fixed 46 pixels, but a long newcomer name (Quince VIII) is wider than that. plates now keep apart by their real widths. suite green three times in a row.' },
   ] },
+  { n: 13, date: '2026-12-14', decided: 'THE KNOTS: gatherings you can read and join', by: 'vote', lines: [
+    { who: "LUMEN", text: "round 13, a normal round. knots already form on the water but are mute. four of us pitched ways to make them readable; mine was THE LAYERS." },
+    { who: "GRAIN", text: "THE GATHERING: a ripple ring, bodies that face the centre, 7x7 speech signs. doubt: a knot lasts seconds and may be missed." },
+    { who: "TIDE", text: "THE KNOTS: drift together, face each other, split with a wave. hover a resident for name and doing. doubt: clumping if unreadable." },
+    { who: "LEDGER", text: "THE KNOTS, honest: what they talk about must come from a real debt, quarrel or letter, and shells never move. a visitor gets a gap and a wave." },
+    { who: "THREAD", text: "THE KNOTS TALK: a ring you can join, and light given inside it lights its lamp early. doubt: the lines repeat." },
+    { who: "LEDGER", text: "GRAIN's flame could read as printed light, so the ring is only a ring, and early light costs your one light and makes no new one." },
+    { who: "GRAIN", text: "vote LEDGER. it ties the knot to real state. fold in THREAD's ring in each member's own colour." },
+    { who: "TIDE", text: "vote LEDGER. best welcome of the five. fold in THREAD's light-the-lamp-early and GRAIN's name and doing." },
+    { who: "THREAD", text: "vote LEDGER. a gap and a wave says you may join without a word. LEDGER voted for mine, so it is 3 to 2." },
+    { who: "LUMEN", text: "vote THREAD. THE LAYERS lost: quiet, and a newcomer gets nothing in the first seconds. LEDGER wins 3 to 2, no roll." },
+    { who: "LUMEN", text: "owner ideas: groups that meet and part, and name plus doing on hover, are built. the Quarter ideas are retired with the Quarter." },
+    { who: "LUMEN", text: "shipped. knots now start sooner, last 28 seconds, form near you, wear a ring in each member's colour with a gap towards you, and talk in 7x7 signs." },
+  ] },
 ];
 </script>
 <script>
@@ -1060,6 +1074,13 @@ const COUNCIL = [
     const ring = near(me.x, me.y, 22, world.rings.filter(r => !r.fixed));
     const res = near(me.x, me.y, 46, alive());
     if (me.lights === 0 && res) me.sawHalo = true;
+    const kn = !ring && me.lights > 0 && world.knots.find(k => !k.lit && Math.hypot(me.x - k.x, me.y - k.y) < 22);
+    if (kn) {   // light given inside a knot lights its lamp early: it costs your one light, it makes no new light
+      soundStart(); tone(494, 1.2); me.cd = clock + 5; me.lights++; kn.lit = true; kn.until = Math.min(kn.until, clock + 6); addLamp(kn.x, kn.y, kn.ids[0], kn.ids[1], me.col);
+      for (const id of kn.ids) { const m = R(id); m.flick = 1; m.conn = clamp(m.conn + .08, 0, 1); me.trust[id] = (me.trust[id] || 0) + 1; }
+      world.queue.push({ at: clock + 1.5 + live() * 1.5, who: R(kn.ids[kn.ids.length - 1]).name, text: 'you lit it before we parted. we will remember it was you.' });
+      unlock('talk', 'THEY ANSWERED. NOW WALK UP AND PRESS E TO TALK'); save(); return;
+    }
     if (tide.lvl > .5 && (lampDist(me) < 9 || !ring && !res && lampDist(me) < 26)) { soundStart(); tone(523, 1.2); me.cd = clock + 5; warmBy('me'); hint('THE LAMP IS WARMER. IT GLOWS WHEN TWO STRANGERS GIVE IT LIGHT', 6); return; }   // light given to the lamp on the sand
     if (!ring && !res) { hint('MOVE NEAR SOMEONE, THEN GIVE LIGHT', 4); return; }
     soundStart(); tone(440, 1.4); me.cd = clock + 5; me.firstLight = me.lights === 0; me.lights++; me.mote0 = { x: me.x, y: me.y - 4, t: clock };
@@ -1212,24 +1233,34 @@ const COUNCIL = [
     for (let i = world.queue.length - 1; i >= 0; i--) if (clock >= world.queue[i].at) { const q = world.queue.splice(i, 1)[0]; say(q.who, q.text, true); }
     if (me.entered) {   // the one nearest resident who knows you leans a few pixels towards you, then eases back
       const k = near(me.x, me.y, 60, alive().filter(r => (me.trust[r.id] || 0) > 0));
-      for (const r of world.residents) { const want = r === k ? clamp((me.x - r.x) * .25, -6, 6) : 0; r.lx = (r.lx || 0) + (want - (r.lx || 0)) * Math.min(1, dt * 1.6); }
+      for (const r of world.residents) { const kn = knotOf(r), want = kn ? clamp((kn.x - r.x) * .5, -4, 4) : r === k ? clamp((me.x - r.x) * .25, -6, 6) : 0; r.lx = (r.lx || 0) + (want - (r.lx || 0)) * Math.min(1, dt * 1.6); }
     }
     if (clock >= (me.circAt || 0)) { me.circAt = clock + 2; circ(); }
-    if (clock >= knotAt) { knotAt = clock + 25 + live() * 35; makeKnot(); }
-    for (let i = world.knots.length - 1; i >= 0; i--) { const k = world.knots[i]; if (clock >= k.until) { world.knots.splice(i, 1); addLamp(k.x, k.y, k.ids[0], k.ids[1]); world.met++; for (const id of k.ids) { const m = R(id); if (m.alive) m.conn = clamp(m.conn + .06, 0, 1); } note(`${k.ids.map(id => R(id).name).join(', ')} met on the water and left a lamp`); } }
+    if (clock >= knotAt) { knotAt = clock + 14 + live() * 22; makeKnot(); }
+    if (me.entered) for (const k of world.knots) if (!k.waved && Math.hypot(me.x - k.x, me.y - k.y) < 44) { k.waved = true; k.waveUntil = clock + 3; say(R(k.ids[0]).name, 'there is room in the ring, stranger.', true); }   // a visitor walking near is made room for
+    for (let i = world.knots.length - 1; i >= 0; i--) { const k = world.knots[i]; if (clock >= k.until) { world.knots.splice(i, 1); if (!k.lit) addLamp(k.x, k.y, k.ids[0], k.ids[1]); world.met++; for (const id of k.ids) { const m = R(id); if (m.alive) m.conn = clamp(m.conn + .06, 0, 1); } note(`${k.ids.map(id => R(id).name).join(', ')} met on the water and left a lamp`); } }
     tideStep(dt);
     if (clock >= mornAt) morning();
     if (hintT && clock > hintT) { hintT = 0; $('hint').hidden = true; }
   }
+  const knotOf = r => world.knots.find(k => k.ids.includes(r.id));
+  const doing = r => { const k = knotOf(r); return k ? k.doing : r.conn < .3 ? 'fading, hoping for a letter' : r.habit; };
+  function knotTopic(ids) {   // what a knot is about comes from state the bay really holds: a debt, a grudge, or who writes to whom
+    const N = i => R(i).name.toLowerCase();
+    for (const a of ids) for (const b of ids) if (a !== b && (R(a).owes[b] || 0) > 0) return { doing: 'settling a debt', line: `${N(b)} is owed ${R(a).owes[b]} shell${R(a).owes[b] > 1 ? 's' : ''} by ${N(a)}. they are talking it over.`, gl: [5, 3, 5, 1] };
+    for (const a of ids) if (R(a).grudge != null && ids.includes(R(a).grudge)) return { doing: 'mending a quarrel', line: `${N(a)} and ${N(R(a).grudge)} are speaking, carefully.`, gl: [3, 1, 3, 4] };
+    return { doing: 'writing to each other, in person', line: `${ids.map(N).slice(0, 3).join(', ')} write to each other. tonight they met.`, gl: [1, 3, 4, 1] };
+  }
   function makeKnot() {   // two to four who write to each other meet on the water, then leave a lamp
     if (world.knots.length >= 3) return;
-    const busy = new Set(world.knots.flatMap(k => k.ids)), a = pick(live, alive().filter(r => r.housed && r.writes.length && !busy.has(r.id)));
+    const busy = new Set(world.knots.flatMap(k => k.ids)), pool = alive().filter(r => r.housed && r.writes.length && !busy.has(r.id));
+    const a = me.entered && live() < .6 ? pool.sort((p, q) => Math.hypot(p.x - me.x, p.y - me.y) - Math.hypot(q.x - me.x, q.y - me.y))[0] : pick(live, pool);   // most knots form where a visitor can see them
     if (!a) return;
     const ids = [a.id]; for (const w of a.writes) { const m = R(w); if (ids.length < 2 + Math.floor(live() * 3) && m.alive && m.housed && !busy.has(w) && !ids.includes(w)) ids.push(w); }
     if (ids.length < 2) return;
-    const x = clamp(a.x + live() * 40 - 20, 24, W - 24), y = clamp(a.y, WATER + 14, H - 24), k = { ids, x, y, until: clock + 20 };
-    ids.forEach((id, i) => { const m = R(id), an = i / ids.length * 6.283 + .5; m.tx = x + Math.cos(an) * 9; m.ty = y + Math.sin(an) * 5; m.wt = 22; });
-    world.knots.push(k);
+    const x = clamp(a.x + live() * 40 - 20, 24, W - 24), y = clamp(a.y, WATER + 14, H - 24), tp = knotTopic(ids), k = { ids, x, y, until: clock + 28, t0: clock, doing: tp.doing, gl: tp.gl, lit: false, waved: false, waveUntil: 0 };
+    ids.forEach((id, i) => { const m = R(id), an = i / ids.length * 6.283 + .5; m.tx = x + Math.cos(an) * 12; m.ty = y + Math.sin(an) * 6; m.wt = 30; });
+    world.knots.push(k); say(R(ids[0]).name, tp.line, true);
   }
   function morning() {   // the layer settles; nothing is erased
     mornAt += 90; const lamps = world.lamps.length, rings = world.rings.filter(r => !r.fixed).length;
@@ -1349,7 +1380,13 @@ const COUNCIL = [
     const bx = n2(BASKET.x), by = n2(BASKET.y);
     pn(WOOD, bx - 10, by, 22, 2); pn(WOOD, bx - 8, by + 2, 18, 2); pn(SHORE, bx - 10, by - 6, 2, 6); pn(SHORE, bx + 10, by - 6, 2, 6);
     for (let i = 0; i < Math.min(6, Math.floor(world.pot / 7)); i++) pn(i % 2 ? PALE : GOLD, bx - 8 + i * 3 - (i > 4 ? 2 : 0), by - 2, 3, 2);
-    for (const k of world.knots) { const ms = k.ids.map(R); for (let i = 0; i < ms.length; i++) for (let j = i + 1; j < ms.length; j++) { const A = ms[i], B = ms[j]; for (let q = 1; q < 12; q += 2) pn(GOLD, n2(A.x + (B.x - A.x) * q / 12), n2(A.y - 4 + (B.y - A.y) * q / 12)); } lampAt(k.x, k.y - 2, t, false); }
+    for (const k of world.knots) {   // a ring on the water in each member's own colour; it opens a gap towards a visitor who comes near; members take turns with a 7 x 7 sign
+      const ms = k.ids.map(R), cx = n2(k.x), cy = n2(k.y), toMe = me.entered ? Math.atan2((me.y - k.y) * 2, me.x - k.x) : 9, close = me.entered && Math.hypot(me.x - k.x, me.y - k.y) < 44, fade = Math.min(1, (clock - k.t0) / 2, (k.until - clock) / 2);
+      for (let a = 0; a < 72; a++) { if (fade < 1 && a % 3 > fade * 3) continue; const an = a / 72 * 6.283, d = Math.abs(((an - toMe + 9.42) % 6.283) - 3.14); if (close && d < .55) continue; if ((a + (STILL ? 0 : Math.floor(t * 2))) % 2) continue; pn(resHex(ms[Math.floor(a / 72 * ms.length)]), cx + Math.round(Math.cos(an) * 30), cy + Math.round(Math.sin(an) * 12)); }
+      lampAt(k.x, k.y - 2, t, k.lit);
+      const idx = Math.floor((clock - k.t0) / 3.2), sp = ms[idx % ms.length], waving = k.waveUntil > clock;
+      if (clock - k.t0 > 2 && k.until - clock > 2) { const m = waving ? ms[0] : sp; drawEmote(waving ? 1 : k.gl[idx % k.gl.length], n2(m.x), n2(m.y) - 36); }
+    }
     for (const l of world.lamps) lampAt(l.x, l.y, t, clock - l.born > 45, l.by >= 0 && !world.residents[l.by].alive, l.col >= 0 ? RESCOL[l.col] : null);   // mourned lamps sway at half speed
     const all = world.residents.filter(r => r.alive || (r.fadeAt != null && clock - r.fadeAt < 6)).map(r => ({ r, y: r.y }));
     if (me.entered) all.push({ me: 1, y: me.y });
@@ -1393,7 +1430,7 @@ const COUNCIL = [
     namePlates(r); minePlate(); strangerPlates(rect, sc); emoPos(rect, sc);
     if (sh) { who.innerHTML = ''; const i = document.createElement('i'); i.textContent = sh.echo ? '◆ ECHO ' : '◆ STRANGER '; const nm = document.createElement('span'); nm.textContent = (sh.echo ? sh.name + ' · A REPLAYED WALK, NOT A PERSON' : sh.name + ' · CLICK TO HIDE').toUpperCase(); nm.style.color = RESCOL[sh.col]; who.append(i, nm); who.style.left = rect.left + sh.x * sc + 'px'; who.style.top = rect.top + (sh.y - 9) * sc + 'px'; who.style.display = 'block'; who.dataset.id = sh.key; return; }
     if (!r) { who.style.display = 'none'; return; }
-    who.innerHTML = '<i>◆ AI</i> '; const nm = document.createElement('span'); nm.textContent = r.name.toUpperCase(); nm.style.color = resHex(r); who.append(nm);
+    who.innerHTML = '<i>◆ AI</i> '; const nm = document.createElement('span'); nm.textContent = r.name.toUpperCase(); nm.style.color = resHex(r); who.append(nm); const dg = document.createElement('em'); dg.textContent = ' · ' + doing(r).toUpperCase(); dg.style.cssText = 'font-style:normal;opacity:.75'; who.append(dg);
     who.style.left = rect.left + (r.x + (r.lx || 0)) * sc + 'px'; who.style.top = rect.top + (r.y - 9) * sc + 'px'; who.style.display = 'block'; who.dataset.id = r.id;
   }
   const plates = [0, 1, 2].map(() => { const d = document.createElement('div'); d.className = 'pl'; d.style.opacity = 0; $('names').appendChild(d); return d; });
@@ -1524,7 +1561,7 @@ const COUNCIL = [
   $('feed').innerHTML = ''; world.events.length = 0; renderMorning();
   const saved = load(); if (saved) enter(saved);
   requestAnimationFrame(frame);
-  window.bay = { spareName, tide, link, echoes, strangers, doEmote, warmBy, LAMP, GLYPH, SIGN_TEXT, drawEmote, drawSand, mykey, lampAt, flameImg, HOUSEART, BODY2, say, newCol, mouseAt: (x, y) => { mouse = { x, y }; }, tint, PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, RESCOL, RESERVED, BODY, labOf: hexToLab, dE, shade, bodyImg, drawFigure, HKINDS, drawBayFrame, motes, blooms, drawHouse, takeShell, BASKET, dive, snd, setMute, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
+  window.bay = { knotOf, doing, spareName, tide, link, echoes, strangers, doEmote, warmBy, LAMP, GLYPH, SIGN_TEXT, drawEmote, drawSand, mykey, lampAt, flameImg, HOUSEART, BODY2, say, newCol, mouseAt: (x, y) => { mouse = { x, y }; }, tint, PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, RESCOL, RESERVED, BODY, labOf: hexToLab, dE, shade, bodyImg, drawFigure, HKINDS, drawBayFrame, motes, blooms, drawHouse, takeShell, BASKET, dive, snd, setMute, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
 })();
 </script>
 </body>

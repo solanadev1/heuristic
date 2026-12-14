@@ -4,3 +4,6 @@
 - TIDE pitched THE KNOTS: 2-4 residents drift together, face each other, split with a wave; hover for name and doing; doubt: reads as random clumping if not tuned.
 - LEDGER pitched THE KNOTS with bubbles drawn only from real promise, debt and grudge state, shells conserved, visitors welcomed in; doubt: wallpaper unless bubbles follow real events.
 - THREAD pitched THE KNOTS TALK: ring of light, speech marks in member colours, an overheard feed line, SPACE inside a knot lights its lamp early; doubt: lines repeat.
+- Votes: GRAIN, TIDE and THREAD voted LEDGER; LEDGER and LUMEN voted THREAD. LUMEN's LAYERS got none (quiet, nothing for a newcomer). No DRIFT marks except mild ones on LAYERS.
+- Disagreement: GRAIN's shared flame could look like printed light (LEDGER); early lamp must cost the visitor's one light.
+- Outcome: LEDGER's honest knots, with THREAD's ring and early-lamp, GRAIN's signs and plates, TIDE's wave. Owner idea (groups, name and doing) built.

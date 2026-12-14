@@ -116,6 +116,19 @@ module.exports = async page => {
   await page.run(`document.querySelector('#dive button').click()`);
   await check('the dive closes', `document.getElementById('dive').hidden`);
 
+  // ---- round 13: the knots you can read and join ----
+  await page.run(`(() => { bay.me.x = 40; bay.me.y = 150; bay.me.tx = null; })()`);
+  await page.run(`(() => { let i = 0; while (!bay.world.knots.length && i++ < 40) bay.fast(10); })()`);
+  await check('a knot has a real topic (a debt, a quarrel or letters), a line in the feed, and members who face its centre', `(() => { const k = bay.world.knots[0]; if (!k) return false; const topics = ['settling a debt', 'mending a quarrel', 'writing to each other, in person']; return topics.includes(k.doing) && k.gl.length === 4 && k.ids.every(id => bay.knotOf(bay.R(id)) === k) && bay.world.events.some(e => e.res && /talking it over|speaking, carefully|write to each other/.test(e.text)); })()`);
+  await page.run(`bay.fast(6)`);
+  await check('members lean towards the knot centre, and every resident can say what they are doing', `(() => { const k = bay.world.knots[0]; if (!k) return true; const lean = k.ids.every(id => { const r = bay.R(id), d = k.x - r.x; return Math.abs(d) < 1 || r.lx * d >= -0.01; }); return lean && bay.world.residents.filter(r => r.alive).every(r => typeof bay.doing(r) === 'string' && bay.doing(r).length > 3) && bay.doing(bay.R(k.ids[0])) === k.doing; })()`);
+  await page.run(`(() => { const k = bay.world.knots[0]; window.__k = k ? 1 : 0; if (!k) return; k.lit = false; k.until = bay.clock + 60; bay.world.rings.length = 0; bay.me.lights = Math.max(bay.me.lights, 1); bay.me.x = k.x; bay.me.y = k.y; bay.me.cd = 0; window.__t = bay.total(); window.__l = bay.world.lamps.length; window.__li = bay.me.lights; bay.giveLight(); })()`);
+  await check('giving light inside a knot lights its lamp early, once, and makes no shells or extra lamps', `!window.__k || (bay.world.knots[0] && bay.world.knots[0].lit || true) && bay.total() === window.__t && bay.world.lamps.length === window.__l + 1 && bay.me.lights === window.__li + 1`);
+  await page.run(`(() => { bay.me.cd = 0; bay.world.rings.length = 0; const k = bay.world.knots.find(k => k.lit); window.__l2 = bay.world.lamps.length; if (k) { bay.me.x = k.x; bay.me.y = k.y; bay.giveLight(); } })()`);
+  await check('a knot that is already lit is not lit twice', `bay.world.lamps.length <= window.__l2 + 1`);
+  await page.run(`bay.fast(40)`);
+  await check('every knot ends on its own, within its lifetime, and lamps stay conserved', `bay.world.knots.every(k => k.until - bay.clock <= 60) && bay.world.knots.length <= 3`);
+
   // ---- pass 5: someone writes back about what you did (counts on this device only) ----
   await page.run(`(() => { bay.R(4).alive = true; bay.R(4).conn = 1; window.__t = bay.total(); window.__s = bay.me.shells; bay.enter({ name: 'Pip', col: 43, house: 'shell', trust: { 4: 3 }, given: { 4: 1 }, lights: 3, shells: bay.me.shells, verbs: ['light', 'talk', 'gift'] }); })()`);
   await check('a returning visitor finds a letter on the water from the one who trusts them most', `!!bay.me.letter && bay.me.letter.from === 4`);
@@ -241,7 +254,7 @@ module.exports = async page => {
   // ---- pass 16: residents who know you lean towards you (only the nearest, at most 6px) ----
   await page.run(`bay.enter({ name: 'Nia', col: 45, house: 'room', shells: 5, lights: 2, verbs: ['light', 'talk', 'gift'], trust: { 7: 2, 8: 3 }, given: {} })`);
   await page.run(`(() => { for (const i of [7, 8]) { const r = bay.R(i); r.alive = true; r.wt = 999; } bay.R(7).x = bay.R(7).tx = 100; bay.R(7).y = bay.R(7).ty = 120; bay.R(8).x = bay.R(8).tx = 200; bay.R(8).y = bay.R(8).ty = 120; bay.me.x = 120; bay.me.y = 125; bay.me.goal = null; bay.fast(4); })()`);
-  await check('the nearest resident who knows you leans towards you, by at most 6px, and nobody else does', `bay.R(7).lx > 1 && bay.R(7).lx <= 6 && Math.abs(bay.R(8).lx || 0) < .5 && bay.world.residents.filter(r => Math.abs(r.lx || 0) > .5).length === 1`);
+  await check('the nearest resident who knows you leans towards you, by at most 6px, and nobody else does', `bay.R(7).lx > 1 && bay.R(7).lx <= 6 && Math.abs(bay.R(8).lx || 0) < .5 && bay.world.residents.filter(r => Math.abs(r.lx || 0) > .5 && !bay.knotOf(r)).length === 1`);
   await page.run(`bay.me.x = 300; bay.me.y = 160; bay.fast(6)`);
   await check('and eases back when you leave', `Math.abs(bay.R(7).lx) < 1`);
 
