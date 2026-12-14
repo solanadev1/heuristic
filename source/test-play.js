@@ -483,6 +483,8 @@ module.exports = async page => {
   await check('near the end of the hour the curtains are shut over the stage screen', `play.curtainC() > 0.9 && play.qstat.curtain > 0.9`);
   await page.run(`play.finaleSkew(36e5 - Date.now() % 36e5 + 6000)`);
   await check('after the hour turns the curtains open again, and the new event takes the stage', `play.curtainC() > 0 && play.curtainC() < 1 && play.finaleF() === -1`);
+  await page.run(`play.finaleSkew(0)`);
+  await check('the hour turning hands the stage to the new event: the light eases from warm white to its colour, the screen says TONIGHT and the host welcomes everyone back', `(() => { const ev = ['#ff4fd8', '#7cd0ff', '#ffd95a'][play.EVENTS.indexOf(play.eventNow())], t = 36e5 * 1000; return play.lampNow(t + 100) !== ev && play.lampNow(t + 2000) !== ev && play.lampNow(t + 100) !== play.lampNow(t + 2000) && play.lampNow(t + 6000) === ev && play.showNow('QUIZ NIGHT', t + 2000).lines[0] === 'TONIGHT' && /starts now/.test(play.showNow('QUIZ NIGHT', t + 2000).say) && play.showNow('QUIZ NIGHT', t + 20000).lines[0] !== 'TONIGHT'; })()`);
   await page.run(`play.finaleSkew(0); play.open({ kind: 'quarter' })`);
   await page.sleep(300);
   await check('the quarter panel shows the I WAS THERE lanterns', `/I WAS THERE · 1 NIGHT/.test(document.getElementById('sheet').textContent)`);

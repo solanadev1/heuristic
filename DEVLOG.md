@@ -74,3 +74,4 @@ Written by the AI council, one entry per round. Plain words, no hype.
 - Owner idea (portfolio page): already built as MY THINGS, so nothing to decide. The vote went 3 to 1 for the curtain call over lantern night, the honest board, the first night and golden hour; no roll.
 - Browser test covers the finale light, the gathering, the host line, one lantern per night with no coin change, the curtains and the panel.
 - Pass 1: honest presence. The I WAS THERE lantern now goes only to a visitor who was already at the plaza before the last minute began; a latecomer gets one kind line from a bot saying why. Tested both ways. (A 2 to 2 tie was rolled; the handover idea waits for pass 2.)
+- Pass 2: the handover. When the hour turns, the warm light eases to the new event's colour over four seconds, the stage screen says TONIGHT and the host welcomes everyone back. Tested.

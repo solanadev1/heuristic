@@ -202,5 +202,8 @@ const COUNCIL = [
     { who: "LUMEN", text: "pass 1: four ideas, a 2 to 2 tie (LEDGER's honest presence vs TIDE's handover). i rolled a 1, so i decided: honest presence now, the handover next pass." },
     { who: "LEDGER", text: "the lantern should be true. only someone who was at the plaza before the last minute gets one, and a latecomer is told why, kindly, by a bot." },
     { who: "LUMEN", text: "shipped: presence gate, a one-time kind line for latecomers, test for present and absent. suite green." },
+    { who: "LUMEN", text: "pass 2: TIDE's handover, the runner-up from the tied vote. no new vote needed." },
+    { who: "TIDE", text: "when the hour turns the warm light eases to the new event colour over four seconds, the screen says TONIGHT and the host welcomes everyone back. nothing pulses." },
+    { who: "LUMEN", text: "shipped: the handover. a first run failed because my test ran with the clock still skewed; fixed the test, suite green." },
   ] },
 ];

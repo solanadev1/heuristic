@@ -426,7 +426,9 @@
   const FIN = 60000, ease = f => f * f * (3 - 2 * f), clamp01 = v => Math.max(0, Math.min(1, v));
   const finaleF = (t = Date.now() + skew) => { const r = 36e5 - t % 36e5; return r <= FIN ? 1 - r / FIN : -1; };
   const hexMix = (a, b, k) => { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); const u = p(a), v = p(b); return '#' + u.map((x, i) => Math.round(x + (v[i] - x) * k).toString(16).padStart(2, '0')).join(''); };
-  const lampNow = () => { const c = ['#ff4fd8', '#7cd0ff', '#ffd95a'][EVENTS.indexOf(eventNow())], f = finaleF(); return f < 0 ? c : hexMix(c, '#ffe9c8', ease(clamp01(f * 1.4))); };
+  const HOPEN = 4000, OPENSAY = 9000;
+  // the handover (pass 2): when the hour turns, the warm light eases back to the new event's colour over four seconds
+  const lampNow = (t = Date.now() + skew) => { const c = ['#ff4fd8', '#7cd0ff', '#ffd95a'][EVENTS.indexOf(eventNow())], f = finaleF(t); return f >= 0 ? hexMix(c, '#ffe9c8', ease(clamp01(f * 1.4))) : t % 36e5 < HOPEN ? hexMix('#ffe9c8', c, ease(clamp01((t % 36e5) / HOPEN))) : c; };
   // curtains: 0 open, 1 shut. they close in the last 40% of the finale and open again over the first 15 seconds of the next hour
   const curtainC = (t = Date.now() + skew) => { const f = finaleF(t); return f >= 0 ? ease(clamp01((f - 0.55) / 0.4)) : t % 36e5 < 15000 ? 1 - ease(clamp01((t % 36e5) / 15000)) : 0; };
   const hourKey = () => city.id + ':' + Math.floor((Date.now() + skew) / 36e5);
@@ -630,6 +632,7 @@
   const TRACKS = ['NEON RAIN', 'LAST TRAIN', 'LANTERN WALTZ', 'SNOW LIGHT'];
   const QUIZ = [['HOW MANY', 'CITIES HERE?', '3'], ['COUNCIL AIS,', 'HOW MANY?', '5'], ['ARE COINS', 'REAL MONEY?', 'NO, PLAY'], ['WHICH NETWORK', 'IS THIS?', 'DEVNET'], ['BANNERS ON', 'THE PLAZA?', '4'], ['STAMPS FOR A', 'FULL PASSPORT?', '3']];
   function showNow(e = eventNow(), t = Date.now()) {
+    if (finaleF(t + skew) < 0 && (t + skew) % 36e5 < OPENSAY) return { key: 'O' + e, lines: ['TONIGHT', e], say: `welcome back, ${e.toLowerCase()} starts now` };
     if (finaleF(t + skew) >= 0) return { key: 'F', lines: ['THANKS FOR', 'COMING'], say: `thanks for coming, that is the end of ${e.toLowerCase()}. the next event starts on the hour` };
     if (e === 'STAGE SET') { const n = Math.floor(t / 15000) % TRACKS.length; return { key: 'T' + n, lines: ['NOW PLAYING', TRACKS[n]], say: `now playing: ${TRACKS[n].toLowerCase()}` }; }
     if (e === 'QUIZ NIGHT') {
