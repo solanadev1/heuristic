@@ -9,3 +9,5 @@
 - Outcome: LEDGER's honest knots, with THREAD's ring and early-lamp, GRAIN's signs and plates, TIDE's wave. Owner idea (groups, name and doing) built.
 ## Pass 1 notes
 - Votes: GRAIN, LEDGER, THREAD voted TIDE; TIDE and LUMEN voted THREAD. GRAIN's warmer-lamp idea got DRIFT from TIDE, LEDGER and THREAD (rank among visitors, keeper order 2). THREAD's outcomes: mild DRIFT from GRAIN (debt as pressure). LEDGER's honesty tests folded into the winner.
+## Pass 2 notes
+- Votes: GRAIN and THREAD voted TIDE; TIDE and LEDGER voted THREAD; LUMEN broke the tie for THREAD (outcomes on split, under LEDGER's rule). No DRIFT marks (GRAIN: mild, shells moving is serious).

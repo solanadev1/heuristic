@@ -722,5 +722,10 @@ const COUNCIL = [
     { who: "LEDGER", text: "vote TIDE. folding my tests in: shells conserved over ten minutes, no one fades, a lit knot is not lit twice." },
     { who: "THREAD", text: "vote TIDE, 3 to 1 (TIDE voted THREAD, LUMEN too). outcomes that move shells wait for a conservation design." },
     { who: "LUMEN", text: "pass 1 shipped: a knot loosens for 2.5 seconds, ring widening and thinning, one member waves, each walks a different way, then the lamp stays." },
+    { who: "LUMEN", text: "pass 2: GRAIN hour-look ring, TIDE weather and sandbar knots, LEDGER and THREAD outcomes on split. votes split 2 to 2, LUMEN broke it for THREAD: 3 to 2." },
+    { who: "LEDGER", text: "rule for the outcomes: shells move only by plain arithmetic, a debtor pays what they can, nobody fades, one line per knot." },
+    { who: "THREAD", text: "a knot about a debt now ends with a line: wick paid marl 2 shells, we are square. or marl said wait if they have nothing." },
+    { who: "GRAIN", text: "the first-night quarrel between wick and marl is guarded: it waits for a visitor to mend the ring." },
+    { who: "LUMEN", text: "pass 2 shipped. a test pays one debt in full and one not at all: shells conserved, nobody faded. suite green twice." },
   ] },
 ];

@@ -371,7 +371,7 @@
       if (clock >= k.until && !k.loose) {   // the knot loosens: the ring widens and fades, one member waves, each walks off a different way, and the lamp is left
         k.loose = clock; k.waveUntil = clock + 2.5; if (!k.lit) { addLamp(k.x, k.y, k.ids[0], k.ids[1]); k.lit = true; } world.met++;
         k.ids.forEach((id, n) => { const m = R(id), an = n / k.ids.length * 6.283 + 1.3; if (m.alive) { m.conn = clamp(m.conn + .06, 0, 1); m.tx = clamp(k.x + Math.cos(an) * 34, 20, W - 20); m.ty = clamp(k.y + Math.sin(an) * 14, WATER + 14, H - 24); m.wt = 3; } });
-        note(`${k.ids.map(id => R(id).name).join(', ')} met on the water and left a lamp`);
+        note(`${k.ids.map(id => R(id).name).join(', ')} met on the water and left a lamp`); knotOutcome(k);
       }
       if (k.loose && clock >= k.loose + 2.5) world.knots.splice(i, 1);
     }
@@ -383,9 +383,19 @@
   const doing = r => { const k = knotOf(r); return k ? k.doing : r.conn < .3 ? 'fading, hoping for a letter' : r.habit; };
   function knotTopic(ids) {   // what a knot is about comes from state the bay really holds: a debt, a grudge, or who writes to whom
     const N = i => R(i).name.toLowerCase();
-    for (const a of ids) for (const b of ids) if (a !== b && (R(a).owes[b] || 0) > 0) return { doing: 'settling a debt', line: `${N(b)} is owed ${R(a).owes[b]} shell${R(a).owes[b] > 1 ? 's' : ''} by ${N(a)}. they are talking it over.`, gl: [5, 3, 5, 1] };
-    for (const a of ids) if (R(a).grudge != null && ids.includes(R(a).grudge)) return { doing: 'mending a quarrel', line: `${N(a)} and ${N(R(a).grudge)} are speaking, carefully.`, gl: [3, 1, 3, 4] };
-    return { doing: 'writing to each other, in person', line: `${ids.map(N).slice(0, 3).join(', ')} write to each other. tonight they met.`, gl: [1, 3, 4, 1] };
+    for (const a of ids) for (const b of ids) if (a !== b && (R(a).owes[b] || 0) > 0) return { kind: 'debt', a, b, doing: 'settling a debt', line: `${N(b)} is owed ${R(a).owes[b]} shell${R(a).owes[b] > 1 ? 's' : ''} by ${N(a)}. they are talking it over.`, gl: [5, 3, 5, 1] };
+    for (const a of ids) if (R(a).grudge != null && ids.includes(R(a).grudge)) return { kind: 'grudge', a, b: R(a).grudge, doing: 'mending a quarrel', line: `${N(a)} and ${N(R(a).grudge)} are speaking, carefully.`, gl: [3, 1, 3, 4] };
+    return { kind: 'letters', a: ids[0], b: ids[1], doing: 'writing to each other, in person', line: `${ids.map(N).slice(0, 3).join(', ')} write to each other. tonight they met.`, gl: [1, 3, 4, 1] };
+  }
+  function knotOutcome(k) {   // one plain line for how it ended, from state the bay really holds; a debt is paid by the same arithmetic as every other repayment, and nobody fades over it
+    const a = R(k.ka), b = R(k.kb); if (!a || !b || !a.alive || !b.alive) return;
+    if (k.kind === 'debt') {
+      const owed = a.owes[b.id] || 0; if (owed <= 0 || (a.id === 0 && b.id === 1 && !me.mended)) return;   // the first night's quarrel waits for a visitor's light
+      const pay = Math.min(owed, a.shells);
+      if (pay > 0) { a.shells -= pay; b.shells += pay; a.owes[b.id] = owed - pay; a.conn = clamp(a.conn + .05, 0, 1); b.conn = clamp(b.conn + .05, 0, 1); say(a.name, `${b.name.toLowerCase()}, here are ${pay} shell${pay > 1 ? 's' : ''}.${a.owes[b.id] > 0 ? ' the rest is still owed.' : ' we are square.'}`, true); }
+      else say(b.name, `${a.name.toLowerCase()} has nothing to give tonight. ${b.name.toLowerCase()} said wait.`, true);
+    } else if (k.kind === 'grudge') { a.conn = clamp(a.conn + .04, 0, 1); b.conn = clamp(b.conn + .04, 0, 1); say(a.name, `${b.name.toLowerCase()} and i left on better terms. the grudge is still there, but lighter.`, true); }
+    else say(a.name, `i will write to ${b.name.toLowerCase()} tomorrow. it is easier after meeting.`, true);
   }
   function makeKnot() {   // two to four who write to each other meet on the water, then leave a lamp
     if (world.knots.length >= 3) return;
@@ -394,7 +404,7 @@
     if (!a) return;
     const ids = [a.id]; for (const w of a.writes) { const m = R(w); if (ids.length < 2 + Math.floor(live() * 3) && m.alive && m.housed && !busy.has(w) && !ids.includes(w)) ids.push(w); }
     if (ids.length < 2) return;
-    const x = clamp(a.x + live() * 40 - 20, 24, W - 24), y = clamp(a.y, WATER + 14, H - 24), tp = knotTopic(ids), k = { ids, x, y, until: clock + 28, t0: clock, doing: tp.doing, gl: tp.gl, lit: false, waved: false, waveUntil: 0 };
+    const x = clamp(a.x + live() * 40 - 20, 24, W - 24), y = clamp(a.y, WATER + 14, H - 24), tp = knotTopic(ids), k = { ids, x, y, until: clock + 28, t0: clock, doing: tp.doing, kind: tp.kind, ka: tp.a, kb: tp.b, gl: tp.gl, lit: false, waved: false, waveUntil: 0 };
     ids.forEach((id, i) => { const m = R(id), an = i / ids.length * 6.283 + .5; m.tx = x + Math.cos(an) * 12; m.ty = y + Math.sin(an) * 6; m.wt = 30; });
     world.knots.push(k); say(R(ids[0]).name, tp.line, true);
   }
