@@ -1,4 +1,4 @@
-Free rounds used: 2 of 3
+Free rounds used: 3 of 3
 # HEURISTIC: the direction (rewritten in round 10: THE BAY)
 
 Only the owner or the keeper edits this file after the free rounds. Written by the council (LUMEN, GRAIN, TIDE, LEDGER, THREAD).
@@ -70,6 +70,14 @@ make loneliness the pressure). Risks named: a relay makes the owner responsible 
 - **Feel (TIDE):** the water drains slowly over about ten seconds; a faded resident's lamp is left lit on the sand. Instant: your emote, your light leaving your hand, other lamps appearing. A beat late (one to three seconds): the faded lamp warming with each gift, and the bay's glow swelling once enough light is given, rolling outward and ending in a held breath of quiet.
 - **First minute (THREAD):** alone, you see two or three small quiet figures with ECHO plates drifting between houses; walking close brings a wave. With a real stranger, the same figure appears with a plain name plate and no echo tag. No new key: click or tap your own figure and a ring of six small icons opens around it.
 - **Tests it must ship with (LEDGER):** (1) every stand-in figure says "echo" or "simulated" on its plate, hover label and accessible text, and with the relay off none is ever called a visitor; (2) a spy on fetch, WebSocket and beacon shows an outgoing message holds only a cleaned name, a colour, a position and a preset emote id, never save data, shells, trust or anything wallet-like; (3) hostile incoming names, colours and emotes are cleaned or dropped, and a colour a resident wears is refused.
+
+### What round 12 built (free round 3 of 3; after this the direction is locked and only the owner or the keeper edits this file)
+- **The low water:** the first ebb starts two seconds after you walk in. The water draws back over ten seconds, stays low for forty, fills for ten, and comes round every 80 seconds. A sandbar of wet sand (palette colours only) rises toward the far shore with a lamp left on it; a few residents walk out onto it.
+- **Echoes:** alone, three scripted figures (Hush, Ebb, Wade) drift on the water. Each wears the same body, a visitor colour no resident has, a hollow pale ring at the feet that no resident has, and a plate that says ECHO. Their hover label and accessible text say they are a replayed walk, not a person. They wave when you come near. An echo never counts as light.
+- **Real strangers, through one seam (tide.js):** a message is only a cleaned name (12 letters), a colour number, a position and one of six sign numbers, at most four a second out and five a second in per stranger. Hostile input is dropped (wrong shapes, resident colours, text where numbers belong, huge values, unknown signs). The stand-in is a same-device channel, so two tabs on one device really do see each other and nothing else can. A real stranger wears the same ring and the word STRANGER. Click a stranger to hide them for the visit. The relay is one empty line, `RELAY_URL`, in tide.js: the owner would host one small relay and paste its wss:// address there (and would then be responsible for moderation).
+- **Six signs, no new key:** click your own figure and six 7 x 7 signs open round it (wave, light, hum, sit, point, goodnight); the one you pick floats over your head for three seconds.
+- **The shared glow:** give the lamp light (stand close and press SPACE, or choose the light sign) and it warms. When a second real stranger gives it light too, the bay glows outward for everyone, a lamp is left, and the water holds still for four seconds. Alone you can only warm the lamp.
+- **Not built, left for later:** footprints left on the sand (LEDGER: any trace of people must be anonymous and reset nightly), a relay to reach other devices, a moderation plan for it.
 
 ## Left for later
 Diving down through past nights; groups as knots on the water; visitors seen by other visitors as plain lamps; a

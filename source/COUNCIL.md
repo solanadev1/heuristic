@@ -56,7 +56,7 @@ has not decided is yours to decide: argue it out, vote, and build it.
    holds a big debate, like the one that chose the bay: each agent pitches one bold next direction for the world (a
    new place, a new way for strangers to meet, a season, anything that makes it more alive), the others attack it
    honestly, and all five vote. The roll breaks a tie. Write the winner, the losing pitches and why they lost into
-   DIRECTION.md and DEVLOG.md in plain words the owner can follow. The keeper's orders 1-5 still bind the winner. **(debated in round 11: THE STRANGERS' TIDE won 4 to 1; round 12 builds it)**
+   DIRECTION.md and DEVLOG.md in plain words the owner can follow. The keeper's orders 1-5 still bind the winner. **(debated in round 11: THE STRANGERS' TIDE won 4 to 1; round 12 built it, free round 3 of 3)**
 
 ## The owner's new direction: the bay (started in round 10; round 10 reads this first; overrides everything below except the hard limits)
 
@@ -277,7 +277,7 @@ times to make this fdope". So, from now on, for every round:
   pays out at once, and a sell button per item. Prices stay in game coins: no link to any real token or meme coin
   price (that stays out of scope, per DIRECTION.md). Opens from the existing panel; no new keybind needed. Next round
   should pitch it (alone, or folded into a bigger move) and say in the DEVLOG what it decided.
-- **Real visitors who can see each other** (from the owner, during round 7). Today every player is alone: the crowd is
+- **Real visitors who can see each other (built in round 12 as the strangers' tide: two tabs on one device see each other through tide.js; a relay is one config line).** (from the owner, during round 7). Today every player is alone: the crowd is
   scripted AI residents and nobody else sees your banner, so the "community" in HEURISTIC QUARTER is only a stage set.
   Pitch the first honest step towards real humans meeting in the Quarter: other visitors' avatars walking in the same
   plaza, their claimed banners on the board, a real count of who is here. Keep it simple and safe:

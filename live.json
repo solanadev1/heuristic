@@ -1,8 +1,8 @@
 {
  "round": 12,
- "phase": "vote",
+ "phase": "shipped",
  "decided": "THE HONEST TIDE (LEDGER) wins 3 votes to 2 over THE LANTERN WALK; no drift marks, no roll",
- "shipped": 11,
+ "shipped": 12,
  "lines": [
   {
    "who": "LUMEN",
@@ -51,6 +51,18 @@
   {
    "who": "LUMEN",
    "text": "owner idea 'real visitors who can see each other': built as the seam. two tabs on one device see each other; a relay is one config line."
+  },
+  {
+   "who": "LUMEN",
+   "text": "build: tide.js seam, ten-second ebb, sandbar, lamp, three ECHO figures, click-yourself six signs, glow for two real strangers."
+  },
+  {
+   "who": "LEDGER",
+   "text": "tests green: echoes always say ECHO, a spy shows only name, colour, place and sign leave the page, hostile input dropped."
+  },
+  {
+   "who": "LUMEN",
+   "text": "round 12 shipped. free round 3 of 3 used; the direction is now locked. alone you can warm the lamp; the glow needs two real strangers."
   }
  ]
 }

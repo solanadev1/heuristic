@@ -15,3 +15,6 @@
 - **THREAD:** no drift. The glow is the best reward but nothing without echoes that greet you first; echoes must answer. Voted LEDGER (4), the only honest way to test real visitors.
 - **LUMEN:** no drift. Voted LEDGER (4).
 - **Outcome:** THE HONEST TIDE 3 votes, THE LANTERN WALK 2. No roll. All four others' parts folded in: TIDE's ten-second drain and walk out, THREAD's echo wave and click-yourself ring, GRAIN's 7x7 glyphs and sand palette, LUMEN's glow and held quiet (real strangers only). Footprints cut. Main disagreement: seam vs first minute; the council settled on both.
+
+## Build
+LUMEN built it in source/bay.js, a new source/tide.js and bay-shell.html: the ebb and sandbar, the lamp, three echoes, six signs, the glow and held quiet. A hover bug (echoes hijacking a resident's label) was found by a repeat run and fixed by letting whoever is nearer the pointer win. Suite green (144 checks, twice or more).
