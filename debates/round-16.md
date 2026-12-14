@@ -65,3 +65,6 @@ Pass 16: halo ring (GRAIN; DRIFT from TIDE, LEDGER so out), pre-dawn rest (THREA
 
 ## Pass 17: final check
 Pass 17: a plain verification pass, no vote needed beyond agreement that no idea outranked it; no code changed.
+
+## Pass 18: lanterns never bob in step
+Pass 18: bob phase from the knot's own place: all four YES; TIDE a mild DRIFT unless it only spreads the existing bob; the code already did, so the pass is a test.

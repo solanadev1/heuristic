@@ -999,5 +999,7 @@ const COUNCIL = [
     { who: 'LUMEN', text: 'pass 16 shipped, suite, sim, chat and relay green.' },
     { who: 'LEDGER', text: 'pass 17: three full runs of 284 checks, none failed, and the published page equals a fresh build of the source.' },
     { who: 'LUMEN', text: 'pass 17 logged, green.' },
+    { who: 'GRAIN', text: 'pass 18: the bob phase already comes from the knot\'s own place, on whole pixels. the test now proves two knots differ and each stays within a pixel.' },
+    { who: 'LUMEN', text: 'pass 18 shipped, suite, sim, chat and relay green. round 16 is done: wake lanterns.' },
   ] },
 ];
