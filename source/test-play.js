@@ -679,6 +679,10 @@ module.exports = async page => {
   await check('the sky is painted over the city at noon, dusk and midnight, and the live grade matches the hour', `${dayPx} > 500 && ${nightPx} > 500 && ${duskPx} > 500 && play.grade && play.grade.n === 0.5`);
   await check('pass 1: no lamp is lit at noon, a few are at dusk, every one is by midnight, and each city has some', `(() => { const nl = play.city.glows.length; const d = play.lampsLit(0); const u = play.lampsLit(play.nightness(18)), n = play.lampsLit(1), m = play.lampsLit(0.5);
     return nl > 20 && d === 0 && n === nl && u > 0 && u < nl && m > 0 && m < nl; })()`);
+  await check('pass 2: residents keep the hour: no lanterns by day, lanterns at dusk, slower and sitting at midnight, every other one sits, and only when stopped', `(() => { const d = play.residentNight(0), u = play.residentNight(0.5), n = play.residentNight(1), still = { mv: false }, moving = { mv: true };
+    return !d.lantern && d.slow === 1 && !d.sits && u.lantern && u.slow < 1 && !u.sits && n.lantern && n.slow === 0.6 && n.sits && play.sitting(still, 1, 1) && !play.sitting(still, 0, 1) && !play.sitting(moving, 1, 1) && !play.sitting(still, 1, 0); })()`);
+  await page.run(`play.setHour(23)`); await page.sleep(400);
+  await check('pass 2: at midnight the live sky is full night and residents carry lanterns', `play.grade && play.grade.n === 1 && play.residentNight().lantern`);
   await page.run(`play.setHour(null)`);
   await check('the hour override clears and the real hour comes back', `Math.abs(play.hourNow() - (new Date().getHours() + new Date().getMinutes() / 60)) < 0.05`);
   await check('no page errors', `true`);

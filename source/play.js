@@ -775,6 +775,10 @@
       c.x = Math.max(-58, Math.min(58, c.x)); c.y = Math.max(-19, Math.min(34, c.y));
     }
   }
+  // pass 2: residents keep the hour. after dusk each carries a small lantern, deep at night they walk slower and every other one
+  // sits down between stops (with one honest line), and by day all of it stops. a pure rule so it can be tested.
+  const residentNight = (n = nightness()) => ({ lantern: n > 0.35, slow: n >= 1 ? 0.6 : n > 0.35 ? 0.8 : 1, sits: n >= 0.9 });
+  const sitting = (w, i, n = nightness()) => residentNight(n).sits && !w.mv && i % 2 === 1;
   function crowdStep(dt) {
     const fin = finaleF() >= 0.05;
     city.crowd.forEach((c, i) => { c.fin = fin; if (fin && GATHER[i]) { c.tx = GATHER[i][0]; c.ty = GATHER[i][1]; c.wait = 0; } });
@@ -793,7 +797,7 @@
       }
       const dx = c.tx - c.x, dy = c.ty - c.y, d = Math.hypot(dx, dy);
       if (d < 1.5) { c.wait = 4 + Math.random() * 7; c.mv = false; continue; }
-      const st = Math.min(d, 14 * dt); c.x += dx / d * st; c.y += dy / d * st; c.dy = dy; c.mv = true;
+      const st = Math.min(d, 14 * residentNight().slow * dt); c.x += dx / d * st; c.y += dy / d * st; c.dy = dy; c.mv = true;
     }
   }
   // first-sight honesty (pass 18): every resident in the plaza, and the stage host, wears a tiny AI mark all the time,
@@ -2406,8 +2410,10 @@
         layer.push([qx + qy + 20, () => drawGlowPillar(qx + 52, qy - 20, city.glow || 0)]);
         crews.forEach(([nm, col], i) => { const bx = qx - 42 + i * 28, by = qy + 34; layer.push([bx + by, () => drawBanner(bx, by, col, i > 0 || c0[2] !== false)]); });
         city.crowd.forEach((w, i) => { const v = crowd[i]; if (!v) return; const [fx, fy] = P(qx + w.x, qy + w.y, 1), bob = (w.mv ? Math.abs(Math.sin(clock * 10 + i)) * 2 | 0 : Math.abs(Math.sin(clock * 3 + i * 1.7)) * 1.5 | 0) + ((hands || applause()) ? Math.abs(Math.sin(clock * 7 + i)) * 4 | 0 : 0);
-          layer.push([qx + w.x + qy + w.y + 6, () => { shadow(fx, fy, 6); stamp(figure(v.look, (w.mv && w.dy < 0) || (w.fin && !w.mv) ? 'back' : 'stand', 0.42), fx, fy - bob); aiMark(fx, fy - 30 - bob); }]);
-          if (Math.hypot(me.x - (qx + w.x), me.y - (qy + w.y)) < 26) chips.push(() => chip(fx, fy - 34, `AI · ${v.owner.name}`, '#8fd3ff')); });
+          const sit = sitting(w, i) ? 4 : 0;
+          layer.push([qx + w.x + qy + w.y + 6, () => { shadow(fx, fy, 6); stamp(figure(v.look, (w.mv && w.dy < 0) || (w.fin && !w.mv) ? 'back' : 'stand', 0.42), fx, fy - bob + sit); aiMark(fx, fy - 30 - bob + sit);
+            if (residentNight().lantern) { const sw = calm ? 0 : Math.round(Math.sin(clock * 2 + i) * 1.5), lx = fx + 9 + sw, ly = fy - 12 - bob + sit; for (let r = 3; r < 8; r++) blend(lx, ly + r, '#ffd95a', 0.1 * (1 - r / 8)); put(lx, ly - 1, '#59617c'); for (let j = 0; j < 3; j++) for (let k = 0; k < 2; k++) put(lx + k - 0, ly + j, '!#ffe9a8'); blend(lx + 1, ly + 1, '#ffd95a', 0.2); } }]);
+          if (Math.hypot(me.x - (qx + w.x), me.y - (qy + w.y)) < 26) chips.push(() => chip(fx, fy - 34, `AI · ${v.owner.name}${sit ? ' · LATE, ISN\'T IT? (I\'M A BOT)' : ''}`, '#8fd3ff')); });
         chips.push(() => {
           const [cx, cy] = P(qx, qy - 40, 44);
           const dq = Math.hypot(me.x - qx, me.y - qy); if (dq < 150 && dq > 70) chip(cx, cy - 8, `THE QUARTER · ${evLabel()} · ${hourWord()}`, '#ffd95a');
@@ -2615,7 +2621,7 @@
   if (me.migrated) log(`update: homes are bought now · your old land, home and vault came back as ${sol(me.migrated)}`, 'gold');
   if (!acct && !fresh) loaded ? log('no wallet yet · PROFILE (P) makes you a devnet one', 'dim') : open({ kind: 'signup', tab: true });
   $('loading').hidden = true;
-  window.play = { skyGrade, lampsLit, lampOn, setHour: h => { hourSet = h; }, get grade() { return lastGrade; }, hourNow, sparkling, chipLabel, tendHint, tendHintReset: () => { tendHinted = false; }, cleanLot, BONUS_CAP, ready, TRADES, nameOf, rentOf, bonusOf, lotValue, tended, plotAt, postcardPass, postcardTime, pcTrailOn: () => clock < pcTrail, postcardOn: () => !!pc, postcardHide, postcardShow, pcReset: () => { pcSeen.clear(); }, me, KIT, SKINS, GEAR, TIERS, DECO, CITIES, STORES, people, market, rentOf, near, open, close, keys, travel, ping, pingHome, openChest, lvl, worth, save, homeOf,
+  window.play = { residentNight, sitting, skyGrade, lampsLit, lampOn, setHour: h => { hourSet = h; }, get grade() { return lastGrade; }, hourNow, sparkling, chipLabel, tendHint, tendHintReset: () => { tendHinted = false; }, cleanLot, BONUS_CAP, ready, TRADES, nameOf, rentOf, bonusOf, lotValue, tended, plotAt, postcardPass, postcardTime, pcTrailOn: () => clock < pcTrail, postcardOn: () => !!pc, postcardHide, postcardShow, pcReset: () => { pcSeen.clear(); }, me, KIT, SKINS, GEAR, TIERS, DECO, CITIES, STORES, people, market, rentOf, near, open, close, keys, travel, ping, pingHome, openChest, lvl, worth, save, homeOf,
     get acct() { return acct; }, get inside() { return inside(); }, get room() { return room; }, council: ROUNDS, get councilLeft() { return councilQ.length; }, hearLive, chat, aiName, greet, liveNow, spoke, get hello() { return hello; }, enterHome, leaveHome, roomAct, sellLot, ask,
     get city() { return city; }, eventNow, choreoNow, stampFxAt: () => stampFx.t0, quarterCaption, get walkTo() { return walkTo; }, get guide() { return guide; }, guideReset: () => { guide = null; guideForce = false; }, guideAgain, guideOn, guideSkip, guideStops, callIn, LANTERN_RAMP, nightShelf, cleanNights, FAREWELL, evLabel, applause, calmSet: v => { calm = v; }, finaleSkew: v => { skew = v === 0 ? baseSkew() : v; }, hereReset: () => { here = ''; lateSaid = ''; }, finaleF, curtainC, lampNow, hourKey, qreset: () => { nextCheer = 0; nextQ = 0; lastShow = null; }, showNow, markerPixel: () => { const [x, y] = P(...city.quarter, 0), k = MAPW / W; return [...mini.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data]; }, folioItems, folioTotals, folioSell, folioSale, folioSellAll, folioUndo, EVENTS, crewInfo, invite, inviteLink, cleanCrew, nextEvent, nightness, hourWord, claimCrew, quarterPath, qstat, get vaults() { return city.vaults; }, get sheet() { return sheet; }, get clock() { return clock; } };
   requestAnimationFrame(loop);

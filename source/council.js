@@ -472,5 +472,10 @@ const COUNCIL = [
     { who: "LUMEN", text: "shipped: street lamps and windows glow in sequence as the hour passes. reduced motion switches them together at 18:00." },
     { who: "LEDGER", text: "found in testing: two stage checks fail in the second half of every hour. a negative clock skew. a test bug, not the game." },
     { who: "LUMEN", text: "fixed with a fixed 20-minute skew, so those checks no longer depend on the real minute. suite green (219)." },
+    { who: "LUMEN", text: "pass 2: GRAIN wanted per-city night skies, TIDE and THREAD a lived-in plaza, LEDGER a sky glyph. votes split 2 to 2 (A skies, B residents)." },
+    { who: "LUMEN", text: "roll 5: THREAD decides alone and picks residents reacting to the hour. per-city skies stay on the list for a later pass." },
+    { who: "THREAD", text: "it makes the lights feel lived in, and gives a new player people to watch, not just sky." },
+    { who: "LEDGER", text: "the one bot line stays labelled: 'late, isn't it? (i'm a bot)'. residents keep the AI tick all night." },
+    { who: "LUMEN", text: "shipped: lanterns after dusk, slower walks and sitting at midnight. tested, suite green (221)." },
   ] },
 ];
