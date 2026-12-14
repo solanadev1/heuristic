@@ -234,6 +234,13 @@ module.exports = async page => {
   await check('the dive also shows the mourned, unranked, with their lamps', `/THE MOURNED/.test(document.getElementById('dive').textContent) && /left \\d+ lamps/.test(document.getElementById('dive').textContent) || /left [0-9]+ lamps/.test(document.getElementById('dive').textContent)`);
   await check('neighbours speak a quiet line for the faded, never implying anyone could have stopped it, and never about paying', `(() => { const t = bay.world.events.filter(e => e.res && /burning|kind to|was here/.test(e.text)).map(e => e.text).join(' | '); return /keep them burning/.test(t) && !/should have|could have|pay to|your fault/i.test(t); })()`);
 
+  // ---- pass 16: residents who know you lean towards you (only the nearest, at most 6px) ----
+  await page.run(`bay.enter({ name: 'Nia', body: 'moth', house: 'room', shells: 5, lights: 2, verbs: ['light', 'talk', 'gift'], trust: { 7: 2, 8: 3 }, given: {} })`);
+  await page.run(`(() => { for (const i of [7, 8]) { const r = bay.R(i); r.alive = true; r.wt = 999; } bay.R(7).x = bay.R(7).tx = 100; bay.R(7).y = bay.R(7).ty = 120; bay.R(8).x = bay.R(8).tx = 200; bay.R(8).y = bay.R(8).ty = 120; bay.me.x = 120; bay.me.y = 125; bay.me.goal = null; bay.fast(4); })()`);
+  await check('the nearest resident who knows you leans towards you, by at most 6px, and nobody else does', `bay.R(7).lx > 1 && bay.R(7).lx <= 6 && Math.abs(bay.R(8).lx || 0) < .5 && bay.world.residents.filter(r => Math.abs(r.lx || 0) > .5).length === 1`);
+  await page.run(`bay.me.x = 300; bay.me.y = 160; bay.fast(6)`);
+  await check('and eases back when you leave', `Math.abs(bay.R(7).lx) < 1`);
+
   console.log(bad ? `FAIL ${bad} checks` : 'play ok');
   if (bad) process.exitCode = 1;
 };

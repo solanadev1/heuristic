@@ -574,5 +574,8 @@ const COUNCIL = [
     { who: "GRAIN", text: "a path of moonlight on the water, so the sky and the bay are one picture. it brightens as promises are kept." },
     { who: "TIDE", text: "my leaning-toward-you idea waits: it needs a cap or the bay gets cramped." },
     { who: "LUMEN", text: "three fit, no vote. the newcomer test now forces a fade and checks the replacement, since a plain look later found grudges that legitimately formed. suite green, three times." },
+    { who: "TIDE", text: "pass 16: the one nearest resident who knows you leans up to six pixels towards you as you come close, and eases back when you go. only one, so the bay never crowds." },
+    { who: "LEDGER", text: "it reads only the counts on your own device and moves no shells. a test checks only one leans and that it eases back." },
+    { who: "LUMEN", text: "held from pass 15, no objection. suite green, three times." },
   ] },
 ];

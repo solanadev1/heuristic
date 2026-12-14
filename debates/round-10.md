@@ -89,3 +89,6 @@ No new asking: the meta tags, forum draft and controls card update were the held
 - **GRAIN:** a moon path on the water. Doubt: it may read as noise in the dithered bands, so it sits on the solid rows.
 - **TIDE:** residents lean toward visitors they know. Doubt: a cap needed. Held.
 - Outcome: three built together with no vote.
+
+## Pass 16
+TIDE's lean-toward-you idea was held from pass 15 with its cap; no objection, so it was built with no new asking.
