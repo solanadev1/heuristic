@@ -42,3 +42,6 @@ All four pitched the welcome clearing (GRAIN, TIDE, LEDGER, THREAD), so nobody c
 
 ## Pass 8: the mist is repainted rarely
 All four pitched capping the rebuild (GRAIN, TIDE, LEDGER, THREAD), so nobody could vote; roll 1 = LUMEN took it. Doubts: a stale cache could leave mist over a newly lit lamp (GRAIN; the mist sits under lamps so it cannot), stepped thinning (LEDGER, THREAD).
+
+## Pass 9: a whole-night consistency test
+All four pitched the full-night test (GRAIN, TIDE, LEDGER, THREAD): no vote possible; roll 4 = LEDGER took it. Doubts: a large test may be slow or flaky (GRAIN), a rare overlap only at phone width (LEDGER).
