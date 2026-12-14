@@ -9,17 +9,18 @@
   const cleanName = s => String(s == null ? '' : s).replace(/[^A-Za-z ]/g, '').trim().slice(0, 12) || 'Stranger';
   const int = (v, lo, hi) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi ? Math.round(v) : null;
   // clean one incoming message: returns a fresh plain object or null. okColour(c) says whether a colour may be worn by a visitor (never one a resident wears)
-  function clean(raw, okColour) {
+  function clean(raw, okColour, okName) {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
     const c = int(raw.c, 0, 1000), x = int(raw.x, 0, 320), y = int(raw.y, 0, 180), e = int(raw.e == null ? 0 : raw.e, 0, EMOTES.length);
     if (c == null || x == null || y == null || e == null || typeof raw.n !== 'string' || !okColour(c)) return null;
-    return { n: cleanName(raw.n), c, x, y, e };
+    let n = cleanName(raw.n); if (/echo|simulat|replay|resident/i.test(n) || okName && !okName(n)) n = 'Stranger';   // a stranger cannot borrow an echo's or a resident's name, or pose as a stand-in
+    return { n, c, x, y, e };
   }
-  function link(okColour, onPeer) {
+  function link(okColour, okName, onPeer) {
     const peers = new Map(), state = { sent: 0, heard: 0, dropped: 0, transport: 'none', last: 0 };
     let chan = null, ws = null, lastOut = 0;
     const take = (raw, now) => {
-      const m = clean(raw, okColour); if (!m) { state.dropped++; return null; }
+      const m = clean(raw, okColour, okName); if (!m) { state.dropped++; return null; }
       const key = m.n + '|' + m.c, p = peers.get(key);
       if (p && now - p.heardAt < HEAR_EVERY) { state.dropped++; return null; }   // rate limit: faster than five a second is ignored
       if (!p && peers.size >= MAX_PEERS) { state.dropped++; return null; }

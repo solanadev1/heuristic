@@ -334,9 +334,9 @@ module.exports = async page => {
   await page.run(`(() => { bay.me.x = bay.LAMP.x; bay.me.y = bay.LAMP.y + 2; bay.me.cd = 0; bay.tide.k = bay.tide.k; bay.giveLight(); bay.fast(3); })()`);
   await check('round 12: you can warm the lamp alone, but with only echoes near, the bay never glows (an echo is never light)', `bay.tide.warm.has('me') && bay.tide.warm.size === 1 && !bay.tide.glowed && !bay.tide.glowAt`);
   // a real stranger, through the stand-in channel (two tabs on one device do the same)
-  await page.run(`(() => { window.__ch = new BroadcastChannel('heuristic-bay-tide'); __ch.postMessage({ n: 'Moss!!7', c: bay.RESERVED + 6, x: 150, y: 120, e: 0 }); })()`);
+  await page.run(`(() => { window.__ch = new BroadcastChannel('heuristic-bay-tide'); __ch.postMessage({ n: 'Perch!!7', c: bay.RESERVED + 6, x: 150, y: 120, e: 0 }); })()`);
   await page.sleep(500);
-  await check('round 12: a real stranger appears with a cleaned name and the word STRANGER, and the echoes step aside', `(() => { const s = bay.strangers(), pl = [...document.querySelectorAll('#names .pl.sp')].filter(d => +d.style.opacity > 0); return s.length === 1 && !s[0].echo && s[0].name === 'Moss' && s[0].col === bay.RESERVED + 6 && pl.length === 1 && pl[0].textContent === 'MOSS · STRANGER'; })()`);
+  await check('round 12: a real stranger appears with a cleaned name and the word STRANGER, and the echoes step aside', `(() => { const s = bay.strangers(), pl = [...document.querySelectorAll('#names .pl.sp')].filter(d => +d.style.opacity > 0); return s.length === 1 && !s[0].echo && s[0].name === 'Perch' && s[0].col === bay.RESERVED + 6 && pl.length === 1 && pl[0].textContent === 'PERCH · STRANGER'; })()`);
   await check('round 12: the stranger is the one shared body in the colour they chose, with a hollow pale ring at the feet (pixels checked)', `(() => { bay.drawBayFrame(bay.clock); const s = bay.strangers()[0], X = Math.round(s.x * 2), Y = Math.round(s.y * 2), g = bay.canvas.getContext('2d'), p = (x, y) => { const d = g.getImageData(x, y, 1, 1).data; return '#' + [...d.slice(0, 3)].map(v => v.toString(16).padStart(2, '0')).join(''); }; return p(X + 9, Y) === bay.PAL[5] && p(X - 9, Y) === bay.PAL[5] && [p(X, Y - 11), p(X, Y - 10)].includes(bay.RESCOL[s.col]); })()`);
   await page.shot(path.join(__dirname, 'bay-stranger.png'));
   // hostile input
@@ -354,7 +354,7 @@ module.exports = async page => {
   // the lamp, two real strangers, the glow and the held breath
   await page.run(`(() => { bay.link.peers.clear(); bay.tide.muted.clear(); bay.tide.warm.clear(); bay.tide.glowed = false; bay.tide.glowAt = 0; bay.tide.t0 = bay.clock - 20; bay.tide.k = -1; bay.step(.05); bay.me.x = bay.LAMP.x - 3; bay.me.y = bay.LAMP.y + 3; bay.me.cd = 0; bay.giveLight(); })()`);
   await check('round 12: your light warms the lamp, but one stranger alone does not make the bay glow', `bay.tide.lvl > .99 && bay.tide.warm.size === 1 && !bay.tide.glowed`);
-  await page.run(`(() => { const t = performance.now() + 60000; bay.link.take({ n: 'Moss', c: bay.RESERVED + 6, x: 158, y: 94, e: 0 }, t); bay.link.take({ n: 'Moss', c: bay.RESERVED + 6, x: 158, y: 94, e: 2 }, t + 400); bay.step(.05); })()`);
+  await page.run(`(() => { const t = performance.now() + 60000; bay.link.take({ n: 'Perch', c: bay.RESERVED + 6, x: 158, y: 94, e: 0 }, t); bay.link.take({ n: 'Perch', c: bay.RESERVED + 6, x: 158, y: 94, e: 2 }, t + 400); bay.step(.05); })()`);
   await check('round 12: when a second real stranger gives the lamp light, the bay glows for everyone, the feed says so, and a lamp is left', `bay.tide.glowed && bay.tide.warm.size === 2 && /two strangers gave the lamp light/.test(document.getElementById('feed').textContent) && bay.world.lamps.some(l => l.by === -1 && Math.abs(l.x - bay.LAMP.x) < 1)`);
   await page.run(`bay.fast(.5)`);
   const glowShot = await page.run(`(() => { bay.drawBayFrame(bay.clock); const d = bay.canvas.getContext('2d').getImageData(0, 150, 640, 120).data; let gold = 0; for (let i = 0; i < d.length; i += 4) if (d[i] === 0xff && d[i + 1] === 0xd3 && d[i + 2] === 0x6b) gold++; return gold; })()`);
@@ -375,6 +375,22 @@ module.exports = async page => {
   await page.run(`(() => { const t = performance.now() + 120000; bay.link.take({ n: 'Odile', c: bay.RESERVED + 9, x: 95, y: 130, e: 0 }, t); const r = bay.canvas.getBoundingClientRect(), s = [...bay.link.peers.values()][0]; bay.canvas.dispatchEvent(new MouseEvent('click', { clientX: r.left + s.x / 320 * r.width, clientY: r.top + (s.y - 3) / 180 * r.height, bubbles: true })); })()`);
   await check('round 12: click a stranger and they are hidden for this visit (and the echoes do not stand in for them as people)', `bay.tide.muted.size === 1 && bay.strangers().every(s => s.echo) && !document.getElementById('names').textContent.includes('ODILE')`);
   await check('round 12: the controls card still fits one small card and the door never says visitor lists or ranks', `document.getElementById('ctl').textContent.length < 420 && /CLICK YOURSELF/.test(document.getElementById('ctl').textContent)`);
+  // ---- round 12, pass 1: names nobody may borrow, echoes that answer slowly, a halo on the lamp, a sandbar that reads ----
+  await page.run(`bay.link.peers.clear(); bay.tide.muted.clear();`);
+  const names = await page.run(`(() => { const t = performance.now() + 200000; return ['Echo', 'Moss Echo', 'Wick', 'Moss', 'Simulated Pal', 'Hush', 'Perch'].map((n, i) => { const r = bay.link.take({ n, c: bay.RESERVED + i, x: 50, y: 100, e: 0 }, t + i * 1000); return r ? r.name : null; }).join(); })()`);
+  await check('pass 1: a stranger cannot be called Echo, Simulated, a resident\'s name, an echo\'s name or a spare newcomer\'s name: they become plain Stranger', `${JSON.stringify(names)} === 'Stranger,Stranger,Stranger,Stranger,Stranger,Stranger,Perch'`);
+  await page.run(`bay.link.peers.clear(); bay.tide.signs = 0; bay.me.x = 60; bay.me.y = 150; bay.echoes.forEach(e => { e.emote = 0; e.emoteAt = 0; e.replyAt = 0; }); bay.doEmote(3);`);
+  await page.sleep(2400);
+  await check('pass 1: alone, the nearest echo answers your sign a beat late (one to two seconds), with the same sign', `bay.echoes.some(e => e.emote === 3 && performance.now() - e.emoteAt < 2400 && performance.now() - e.emoteAt >= 0)`);
+  await page.run(`bay.echoes.forEach(e => { e.emote = 0; e.emoteAt = 0; e.replyAt = 0; }); bay.tide.signs = 3; bay.doEmote(3);`);
+  await page.sleep(2400);
+  await check('pass 1: every fourth sign is missed, so an echo never answers perfectly', `bay.echoes.every(e => e.emote === 0 && !e.replyAt)`);
+  await page.run(`bay.me.x = 60; bay.me.y = 150; bay.link.peers.clear(); bay.tide.warm.clear(); bay.tide.glowed = false; bay.tide.glowAt = 0; bay.tide.t0 = bay.clock - 20; bay.tide.k = bay.tide.k; bay.step(.05); bay.tide.signs = 0; bay.doEmote(2);`);
+  await page.sleep(2400);
+  await check('pass 1: an echo answers light with a wave and never warms the lamp', `bay.echoes.some(e => e.emote === 1) && bay.tide.warm.size === 0 && !bay.tide.glowed`);
+  const halo = await page.run(`(() => { const g = bay.canvas.getContext('2d'), cx = bay.LAMP.x * 2, cy = bay.LAMP.y * 2, count = () => { bay.drawBayFrame(bay.clock); const d = g.getImageData(cx - 16, cy - 12, 32, 16).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] === 0xff && d[i + 1] === 0x9a && d[i + 2] === 0x4a) n++; return n; }; bay.tide.warm.clear(); const a = count(); bay.tide.warm.add('me'); const b = count(); bay.tide.warm.clear(); return [a, b]; })()`);
+  await check('pass 1: the unwarmed lamp wears a steady amber halo that is gone once it is warmed', `${JSON.stringify(halo)}[0] > ${JSON.stringify(halo)}[1] + 8`);
+  await check('pass 1: the sandbar edge is a dithered wet band and a pale foam line, palette colours only', `(() => { bay.tide.lvl = 1; bay.drawBayFrame(bay.clock); const d = bay.canvas.getContext('2d').getImageData(200, 168, 240, 40).data; let foam = 0, grey = 0; for (let i = 0; i < d.length; i += 4) { if (d[i] === 0x8f && d[i + 1] === 0xb0 && d[i + 2] === 0xe8) foam++; if (d[i] === 0xa8 && d[i + 1] === 0xb4 && d[i + 2] === 0xd0) grey++; } return foam > 40 && grey > 20; })()`);
   console.log(bad ? `FAIL ${bad} checks` : 'play ok');
   if (bad) process.exitCode = 1;
 };

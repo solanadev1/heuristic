@@ -103,8 +103,8 @@
   // ---- THE STRANGERS' TIDE (round 12): a nightly low water, a lamp left on the sand, labelled echoes, and strangers who can see each other ----
   // Visitors share only a cleaned name, a colour, a place and one of six preset signs (tide.js). Echoes are scripted, always labelled, and never count as light.
   const LAMP = { x: 160, y: 90 }, EB = { P: 80, DRAIN: 10, LOW: 50, FILL: 60 };   // a cycle of 80 seconds: the water draws back for 10, stays low until 50, fills until 60
-  const tide = { lvl: 0, k: -1, t0: null, warm: new Set(), glowAt: 0, glowed: false, told: false, emote: 0, emoteUntil: 0, muted: new Set(), ring: false };
-  const link = TIDE.link(c => c >= RESERVED && c < RESERVED + 12 && !world.residents.some(r => r && r.alive && r.col === c));   // a colour a resident wears is refused
+  const tide = { lvl: 0, k: -1, t0: null, warm: new Set(), glowAt: 0, glowed: false, told: false, emote: 0, emoteUntil: 0, muted: new Set(), ring: false, signs: 0 };
+  const link = TIDE.link(c => c >= RESERVED && c < RESERVED + 12 && !world.residents.some(r => r && r.alive && r.col === c), n => !takenNames().has(n.toLowerCase()));   // a colour a resident wears is refused
   const lerp = (a, b, k) => a + (b - a) * k, smooth = v => v * v * (3 - 2 * v);
   const GLYPH = {   // six preset signs, 7 x 7, one palette colour each (W white, G gold, C cyan, A amber, P pale)
     wave: ['.W.W.W.', '.WWWWW.', '.WWWWW.', '..WWW..', '..WWW..', '...W...', '...W...'],
@@ -116,6 +116,7 @@
   };
   const SIGN_TEXT = ['wave', 'light', 'hum', 'sit', 'point', 'goodnight'];
   const echoes = [['Hush', 128, 104, 22, 6, .21, 0], ['Ebb', 196, 100, 18, 5, .17, 2], ['Wade', 162, 118, 30, 7, .13, 4]].map(([name, cx, cy, ax, ay, sp, ph], i) => ({ echo: true, key: 'echo' + i, name, cx, cy, ax, ay, sp, ph, i, x: cx, y: cy, tx: cx, ty: cy, mv: false, fx: 1, emote: 0, emoteAt: 0, nextWave: 0, col: RESERVED }));
+  const takenNames = () => new Set([...NAMES, ...SPARE, ...world.residents.map(r => r.name), ...echoes.map(e => e.name)].map(n => n.toLowerCase()));   // names a stranger may not wear
   const mykey = () => TIDE.cleanName(me.name) + '|' + me.col;
   const realPeers = () => [...link.peers.values()].filter(p => p.key !== mykey() && !tide.muted.has(p.key));
   const strangers = () => !me.entered ? [] : realPeers().length ? realPeers() : echoes;   // alone you see echoes; the moment a real stranger is here, they go
@@ -131,6 +132,8 @@
   }
   function doEmote(id) {
     if (!me.entered || !(id >= 1 && id <= 6)) return; tide.emote = id; tide.emoteUntil = clock + 3; tide.ring = false; $('emo').hidden = true;
+    const ec = !realPeers().length ? echoes.slice().sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y))[0] : null;   // alone, the nearest echo answers a beat late, and sometimes misses it, so it stays plainly an echo
+    if (ec && tide.signs++ % 4 !== 3) { ec.replyAt = performance.now() + 1000 + (id * 211 % 900); ec.replyId = id === 2 ? 1 : id; }
     if (id === 2) { if (lampDist(me) < 26 && warmBy('me')) hint('THE LAMP IS WARMER. IT GLOWS WHEN TWO STRANGERS GIVE IT LIGHT', 6); }
   }
   function tideStep(dt) {
@@ -141,6 +144,7 @@
     if (k >= 0 && k !== tide.k) { tide.k = k; tide.warm.clear(); tide.glowed = false; ebbStart(); }
     const now = performance.now();
     for (const e of echoes) {
+      if (e.replyAt && now >= e.replyAt) { e.replyAt = 0; e.emote = e.replyId; e.emoteAt = now; }
       e.col = RESERVED + ((me.col - RESERVED + 3 + e.i * 3) % 12 + 12) % 12;
       const nx = lerp(e.cx, LAMP.x + (e.i - 1) * 18, tide.lvl) + e.ax * Math.sin(clock * e.sp + e.ph), ny = lerp(e.cy, LAMP.y + 12, tide.lvl) + e.ay * Math.sin(clock * e.sp * 1.3 + e.ph);
       e.mv = Math.hypot(nx - e.x, ny - e.y) / Math.max(dt, .001) > 1.2; if (e.mv) e.fx = nx < e.x ? -1 : 1; e.x = nx; e.y = ny;
@@ -446,7 +450,7 @@
     const L = tide.lvl; if (L <= .02) return; const cx = n2(LAMP.x), cy = n2(LAMP.y) + 6, rx = 104 * L, ry = 16 * L;
     for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) {
       const dy = (y - cy) / ry, half = rx * Math.sqrt(Math.max(0, 1 - dy * dy)); if (half < 1) continue;
-      const x0 = Math.round(cx - half), x1 = Math.round(cx + half), edge = x => { const d = Math.max(Math.abs(dy), Math.abs(x - cx) / half), dith = B4[(y & 3) * 4 + (x & 3)] / 16; pn(d > .94 ? GREY : dith < (d - .74) / .2 ? SHORE : WOOD, x, y); };
+      const x0 = Math.round(cx - half), x1 = Math.round(cx + half), edge = x => { const d = Math.max(Math.abs(dy), Math.abs(x - cx) / half), dith = B4[(y & 3) * 4 + (x & 3)] / 16; pn(d > .965 ? PALE : d > .9 ? (dith < .5 ? GREY : SHORE) : dith < (d - .74) / .16 ? SHORE : WOOD, x, y); };
       if (Math.abs(dy) > .74) { for (let x = x0; x <= x1; x++) edge(x); continue; }
       pn(WOOD, x0 + 6, y, Math.max(1, x1 - x0 - 11), 1);
       for (let x = x0; x < x0 + 6; x++) edge(x); for (let x = x1 - 5; x <= x1; x++) edge(x);
@@ -467,7 +471,8 @@
   function drawBayFrame(t) {
     if (tide.glowAt && clock - tide.glowAt >= 4 && clock - tide.glowAt < 8) t = tide.glowAt + 4;   // the held breath: the water holds still for four seconds
     drawSky(t); drawWater(t);
-    if (tide.lvl > .5) { const w = tide.warm.size; lampAt(LAMP.x, LAMP.y, t, w === 0, true, null); if (w >= 2) for (let a = 0; a < 24; a++) { const an = a / 24 * 6.283; pn(GOLD, n2(LAMP.x) + Math.cos(an) * 16, n2(LAMP.y) + Math.sin(an) * 6 - 4, 2, 1); } }
+    if (tide.lvl > .5) { const w = tide.warm.size; lampAt(LAMP.x, LAMP.y, t, w === 0, true, null); if (w === 0) for (let a = 0; a < 20; a++) { const an = a / 20 * 6.283; pn(AMBER, n2(LAMP.x) + Math.round(Math.cos(an) * 12), n2(LAMP.y) - 4 + Math.round(Math.sin(an) * 4), 1, 1); }   // the one place to gather wears a steady halo until it is warmed
+    if (w >= 2) for (let a = 0; a < 24; a++) { const an = a / 24 * 6.283; pn(GOLD, n2(LAMP.x) + Math.cos(an) * 16, n2(LAMP.y) + Math.sin(an) * 6 - 4, 2, 1); } }
     for (const r of world.rings) ringAt(r);
     const lit = world.residents.map(r => r.alive && r.conn > .15);
     for (const r of world.residents) if (r.alive && r.housed) drawHouse(r.hk, r.home.x, r.home.y, resHex(r), lit[r.id]);

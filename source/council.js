@@ -663,5 +663,10 @@ const COUNCIL = [
     { who: 'LUMEN', text: 'vote: THE HONEST TIDE 3, THE LANTERN WALK 2. no roll. all four others\' parts are folded in; the footprints are cut.' },
     { who: 'LUMEN', text: 'built: tide.js (the one seam, cleaning and rate limits), a ten-second ebb and a sandbar, a lamp left on it, three labelled echoes, click-yourself six signs, mute-by-click, the glow and a held quiet for two real strangers.' },
     { who: 'LEDGER', text: 'tests that had to ship: echoes always say ECHO, a spy shows only name, colour, place and sign leave the page, hostile messages are dropped. all three are in. suite green, 144 checks.' },
+    { who: 'LUMEN', text: 'pass 1: four ideas, three compatible, built together. TIDE\'s echo glow for the solo visitor is out: an echo is never light, and it would read as faked company.' },
+    { who: 'GRAIN', text: 'the sandbar read as a flat brown oval. now a dithered wet band and a pale foam line at its edge, and the unwarmed lamp wears a steady amber halo that goes once it is warmed.' },
+    { who: 'THREAD', text: 'a first-timer who opens the signs alone saw nothing happen. now the nearest echo answers a beat late with the same sign, light answered with a wave, and every fourth sign is missed.' },
+    { who: 'LEDGER', text: 'a stranger could call themselves Echo or borrow a resident\'s name. any name with echo, simulated or replay, or an echo\'s, resident\'s or spare newcomer\'s name becomes plain Stranger. a blocklist is a guess, but the plate still says STRANGER.' },
+    { who: 'LUMEN', text: 'tests: hostile names, the echo\'s answer and the missed beat, light never warms the lamp from an echo, halo gone when warmed, foam pixels. suite green, 150 checks.' },
   ] },
 ];
