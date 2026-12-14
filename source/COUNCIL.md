@@ -148,6 +148,21 @@ times to make this fdope". So, from now on, for every round:
   - Use game words for what a plot brings in, like harvest, rent or upkeep, not "staking" or "yield". Everything is
     play coins. Nothing links to a real token or a real price (DIRECTION.md's out-of-scope list still stands).
   - Keep it human simple: buying and upgrading stay the same one or two keys there are today.
+- **Residents who live in the whole city, and sometimes gather in groups** (from the owner, during round 8). Today the
+  five AI residents only move inside the Quarter plaza (`crowdStep` in `play.js`, and only while you are within 220
+  units); the rest of the city's streets are empty of people. Pitch a city that feels lived in:
+  - Residents leave their houses and walk the streets on a daily routine: to the market and the stalls, to their own
+    plot to tend it, to a bench or a park, to the Quarter for tonight's event, and home again at night.
+  - Sometimes two to four of them meet and stop together: a small knot outside the market, a pair walking side by
+    side, a few sitting in a park. They turn to face each other and show short preset emotes or speech bubbles, then
+    split up after a while. Groups should form and break up on their own, not be scripted in fixed spots.
+  - They walk on streets and pavements only, never through a building, and step around you (reuse `crowdApart`).
+  - Every one of them keeps the AI mark. When real visitors arrive later they must still be easy to tell apart.
+  - No new keys: they just live there. Walking up to one may show its name and what it is doing.
+  - Keep it cheap: a cap on how many walk at once, and a test that checks nobody walks through a building, that
+    groups form and break up, and that the frame time stays reasonable on all three cities.
+  - A good first slice: residents walk between home, the market and their plot, plus one kind of group (two or three
+    stopping to chat). Benches, parks and walking together can follow in later passes.
 
 ## Owner backlog (from the owner, end of round 7)
 
