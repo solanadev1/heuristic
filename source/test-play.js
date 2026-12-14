@@ -656,6 +656,12 @@ module.exports = async page => {
     await page.run(`play.travel(play.CITIES[${ci}]).then(() => true)`);
     await check(`the two stalls stay clear of the vault, the issuer, the corner shop and each other in city ${ci + 1}`, `(() => { const pts = ['vault', 'issuer', 'shop'].map(k => SPOT[k].c); return ['alley', 'honey'].every(k => pts.every(c => Math.hypot(SPOT[k].c[0] - c[0], (SPOT[k].c[1] - c[1]) * 2) > 70)) && Math.hypot(SPOT.alley.c[0] - SPOT.honey.c[0], (SPOT.alley.c[1] - SPOT.honey.c[1]) * 2) > 100; })()`);
   }
+  await check('MY THINGS lists the farm by name, selling it pays out and removes it, and undo brings the same farm back', `(() => {
+    play.open({ kind: 'folio', tab: true }); const k = ${JSON.stringify(ka)}, name = play.folioItems().find(o => o.key === 'l:' + k), w = play.me.wallet; const tend = play.me.lots[k].tend;
+    if (!name || !/FARM/.test(name.name + name.sub)) return false;
+    const got = play.folioSale(['l:' + k]); const gone = !play.me.lots[k] && play.me.wallet > w;
+    play.folioUndo(); const back = play.me.lots[k] && play.me.lots[k].trade === 'farm' && play.me.lots[k].tend === tend;
+    return got > 0 && gone && !!back; })()`);
   await check('the allotment draws without errors and shows the trade names on the map list', `play.nameOf(play.me.lots[${JSON.stringify(ka)}]) === 'FARM' && play.nameOf(play.me.lots[${JSON.stringify(kb)}]) === 'WORKSHOP'`);
   await check('no page errors', `true`);
   console.log(page.errors.length ? 'ERRORS ' + page.errors.join(' | ') : 'no errors');
