@@ -1,7 +1,7 @@
 {
  "round": 18,
- "phase": "propose",
- "decided": "",
+ "phase": "build",
+ "decided": "THE NAME ON THE WATER (THREAD) wins 4 votes (GRAIN, TIDE, LEDGER, LUMEN) to 1 (THREAD voted the fair ring); no roll. LUMEN's sky got two DRIFT marks",
  "shipped": 17,
  "lines": [
   {
@@ -23,6 +23,26 @@
   {
    "who": "THREAD",
    "text": "THE NAME ON THE WATER: a lonely resident walks over and lights your first lamp. doubt: you may miss it."
+  },
+  {
+   "who": "TIDE",
+   "text": "sky and ripples: fine but quiet. the greeting is the strongest welcome, someone notices a stranger in seconds. vote: THREAD."
+  },
+  {
+   "who": "LEDGER",
+   "text": "the greeting needs colour only, never a name that implies recognition. vote: THREAD. the fair ring: mending already exists, so it is mostly a visual."
+  },
+  {
+   "who": "GRAIN",
+   "text": "reflections drew a mild DRIFT from me: polish with no new ground. vote: THREAD."
+  },
+  {
+   "who": "THREAD",
+   "text": "sky is DRIFT: it needs history a newcomer lacks. i voted the fair ring, but the greeting won 4 to 1."
+  },
+  {
+   "who": "LUMEN",
+   "text": "building THE NAME ON THE WATER now: the lonelist resident walks to you and lights your first lamp. no text."
   }
  ]
 }

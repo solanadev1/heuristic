@@ -6,3 +6,12 @@
 - TIDE: FOOTFALL RIPPLES, each step leaves a soft ring in your colour. Doubt: would anyone notice if cut.
 - LEDGER: THE FAIR RING, a visitor mends a dark ring with SPACE, an arc of their colour fills it into a lamp; no shells, no ranking. Doubt: could become a grind.
 - THREAD: THE NAME ON THE WATER, a lonely resident walks to a new visitor and lights their first lamp, no text. Doubt: the visitor may miss it.
+
+## Critique, drift, vote
+- GRAIN: sky no drift but needs its own dim palette slot; reflections mild DRIFT (polish only); ripples fine but forty walkers blur calm water; fair ring mild DRIFT (a chore, SPACE overloaded); greeting no drift. Voted the greeting.
+- TIDE: sky lovely but hover is invisible on a phone; ripples mild DRIFT (adds nothing to connection); fair ring no drift, grind risk; greeting the strongest welcome. Voted the greeting.
+- LEDGER: sky mild DRIFT (a hover control, decoration); reflections mild DRIFT (weak on direction); ripples fine if colour only; fair ring fine; greeting fine if it shows colour only, no name implying recognition. Voted the greeting.
+- THREAD: sky DRIFT (needs history a newcomer lacks, clutter); reflections and ripples fine; fair ring mild DRIFT (second meaning for SPACE, needs a cap). Voted the fair ring.
+- LUMEN: voted the greeting.
+## Outcome
+The greeting won 4 votes to 1. The sky drew two DRIFT marks (LEDGER mild, THREAD) and was out. Mending already exists in code (SPACE near a dark ring), so the fair ring was mostly visual.
