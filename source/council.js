@@ -1019,5 +1019,8 @@ const COUNCIL = [
     { who: 'LEDGER', text: 'my own ring mist already shipped in the main change, so it got mild DRIFT from three. vote: phone cells.' },
     { who: 'TIDE', text: 'i voted phone cells too. the mist following the tide waits.' },
     { who: 'LUMEN', text: 'pass 1 shipped, suite, sim, chat and relay green.' },
+    { who: 'LEDGER', text: 'pass 2: at low water the sandbar is dry sand and the mist drew over it like fog. clear it, with a dithered edge.' },
+    { who: 'THREAD', text: 'i voted the clear. a stranger who walks out onto the sandbar sees open ground.' },
+    { who: 'LUMEN', text: 'pass 2 shipped, suite, sim, chat and relay green.' },
   ] },
 ];

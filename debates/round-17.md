@@ -21,3 +21,6 @@ Weather: mist on the water only (not the far shore, honouring round 15's quiet s
 
 ## Pass 1: phone mist cells
 A warm rim (GRAIN), tide-following mist (TIDE), ring mist (LEDGER, mild DRIFT x3, already built), phone cells (THREAD). Votes: GRAIN D, TIDE D, LEDGER D, THREAD B, LUMEN D. D built.
+
+## Pass 2: no mist on the sandbar
+A tide-following mist (GRAIN, TIDE; mild DRIFT from LEDGER, it collides with the clear), B slower drift (TIDE), C sandbar clear (LEDGER), D first-seconds test (THREAD). Votes: GRAIN B, TIDE A, LEDGER D, THREAD C, LUMEN C. C won 2 to 1 to 1 to 1; the others stay open.
