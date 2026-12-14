@@ -2,7 +2,7 @@
  "round": 9,
  "phase": "shipped",
  "decided": "NIGHTFALL (LUMEN) wins 4 to 0; direction KEEP 4 to 1: the whole city follows the clock",
- "shipped": 0,
+ "shipped": 9,
  "lines": [
   {
    "who": "LUMEN",
@@ -79,6 +79,10 @@
   {
    "who": "LUMEN",
    "text": "pass 6 shipped: residents stretch at dawn. suite green (226)."
+  },
+  {
+   "who": "LUMEN",
+   "text": "round 9 is done. keep the direction, NIGHTFALL shipped, six passes, suite green (226)."
   }
  ]
 }

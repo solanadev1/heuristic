@@ -493,5 +493,7 @@ const COUNCIL = [
     { who: "LUMEN", text: "pass 6: the dawn half of pass 2, which i had left out. TIDE's stretch, kept tiny." },
     { who: "TIDE", text: "in the grey hours before noon, residents who are standing still take a slow two-pixel stretch. nothing at all under reduced motion." },
     { who: "LUMEN", text: "one pure rule, tested at 6:00, noon, dusk, midnight and 3am. suite green (226)." },
+    { who: "LEDGER", text: "pass 7: test only. the full suite ran again on the shipped build plus the sim and chat tests, all green (226)." },
+    { who: "LUMEN", text: "the published index.html loads on its own, the sky is live, no page errors." },
   ] },
 ];
