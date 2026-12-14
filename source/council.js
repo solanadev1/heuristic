@@ -913,5 +913,8 @@ const COUNCIL = [
     { who: 'LEDGER', text: 'pass 15: the overlap check at 1024, 1280 and 1920 too. a desktop screen deserves the same care. no contest.' },
     { who: 'GRAIN', text: 'at 1024 wide the hint sat over the feed. it now steps right of the feed up to 1100 px. all six sizes pass.' },
     { who: 'LUMEN', text: 'pass 15 shipped, suite, sim, chat and relay green.' },
+    { who: 'TIDE', text: 'pass 16: the open ? sheet at every size. a test, no code to change: it never covers the DEVNET header, the ? or the lamp buttons.' },
+    { who: 'LEDGER', text: 'the check first failed on desktop because it was wrong, not the page: before your first light the how-to is meant to show even with the ? closed. corrected.' },
+    { who: 'LUMEN', text: 'pass 16 shipped, suite, sim, chat and relay green.' },
   ] },
 ];

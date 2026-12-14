@@ -399,6 +399,10 @@
   {
    "who": "LEDGER",
    "text": "pass 15: overlap check now at desktop sizes too; the hint stepped aside at 1024. suite green."
+  },
+  {
+   "who": "TIDE",
+   "text": "pass 16: the open ? sheet never covers the DEVNET header or the lamp buttons at any size. test only. suite green."
   }
  ]
 }
