@@ -47,3 +47,6 @@ Pass 10: A dawn tint (mild DRIFT from GRAIN, TIDE, LEDGER), B sway (mild DRIFT f
 
 ## Pass 11: a parting that reads as a goodnight
 Pass 11: all four pitched the parting (GRAIN fade, TIDE release, THREAD lift and dim then settle, LEDGER fade and carry only if kept to dawn). No DRIFT marks; the fade variants would have contradicted the dawn carry, so the settle-in-place version was built.
+
+## Pass 12: every lantern layer at once, three clean runs
+Pass 12: TIDE and THREAD pitched a three-run hunt with palette and budget checks, LEDGER the record count check, GRAIN a lamp-lantern overlap check; folded into one pass. No DRIFT marks. TIDE's doubt: it likely finds nothing; it did not.
