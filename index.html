@@ -1102,6 +1102,9 @@ const COUNCIL = [
     { who: 'THREAD', text: 'pass 12: every layer on at once, one whole frame, still only the 16 colours and figure colours. three full runs, 280 checks each, none failed.' },
     { who: 'LEDGER', text: 'and the record\'s lantern count equals what was carried, so what you see matches what watchers read.' },
     { who: 'LUMEN', text: 'pass 12 shipped, suite x3, sim, chat and relay green.' },
+    { who: 'LEDGER', text: 'pass 13: THREAD and I asked for the shore to be saved. it is the bay\'s, not yours, and round 14 says nothing far-shore is stored. so the test checks nothing is.' },
+    { who: 'TIDE', text: 'and lanterns add no tab stop, and a screen reader hears them named once.' },
+    { who: 'LUMEN', text: 'pass 13 shipped, suite, sim, chat and relay green.' },
   ] },
 ];
 </script>
@@ -2010,7 +2013,7 @@ const COUNCIL = [
   try { $('qm').style.setProperty('--lamp', 'url(' + qmGlyph().toDataURL() + ')'); } catch {}
   $('qm').onclick = () => { const o = document.body.classList.toggle('open'); if (o) $('qm').classList.remove('new'); $('qm').setAttribute('aria-pressed', String(o)); $('qm').setAttribute('aria-expanded', String(o)); };
   cv.addEventListener('pointerdown', () => { if (document.body.classList.contains('open') && innerWidth <= 640) $('qm').click(); });   // on a phone, tapping the water puts the sheet away (a gesture, not a key)
-  window.bay = { shoreShadow, ringing, landRing, LAND, ringNear, toneOf, spillAt, lantUp, lantZ, lantSlot, carryLanterns, lanternAt, drawLanterns, LANT_UP, LANT_SLOTS, CARRY, QM_ROWS, qmGlyph, FAR_INK, phoneW, FAR_MARKS, farRising, FAR_RISE, setFarRise: v => { farRiseAt = v; }, glows, farGlow, farReflections, answerDelay, snd, bells, bellHz, farLightCol, dawnK, pc, FAR_EDGE, dimFar, farDimmed, farAns, farLit, farXY, farAnswer, FAR_LIFE, drawWater, makeKnot, knotOf, doing, spareName, tide, link, echoes, strangers, doEmote, warmBy, LAMP, GLYPH, SIGN_TEXT, drawEmote, drawSand, mykey, lampAt, flameImg, HOUSEART, BODY2, say, newCol, mouseAt: (x, y) => { mouse = { x, y }; }, tint, PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, RESCOL, RESERVED, BODY, labOf: hexToLab, dE, shade, bodyImg, drawFigure, HKINDS, drawBayFrame, motes, blooms, drawHouse, takeShell, BASKET, dive, snd, setMute, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
+  window.bay = { save, shoreShadow, ringing, landRing, LAND, ringNear, toneOf, spillAt, lantUp, lantZ, lantSlot, carryLanterns, lanternAt, drawLanterns, LANT_UP, LANT_SLOTS, CARRY, QM_ROWS, qmGlyph, FAR_INK, phoneW, FAR_MARKS, farRising, FAR_RISE, setFarRise: v => { farRiseAt = v; }, glows, farGlow, farReflections, answerDelay, snd, bells, bellHz, farLightCol, dawnK, pc, FAR_EDGE, dimFar, farDimmed, farAns, farLit, farXY, farAnswer, FAR_LIFE, drawWater, makeKnot, knotOf, doing, spareName, tide, link, echoes, strangers, doEmote, warmBy, LAMP, GLYPH, SIGN_TEXT, drawEmote, drawSand, mykey, lampAt, flameImg, HOUSEART, BODY2, say, newCol, mouseAt: (x, y) => { mouse = { x, y }; }, tint, PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, RESCOL, RESERVED, BODY, labOf: hexToLab, dE, shade, bodyImg, drawFigure, HKINDS, drawBayFrame, motes, blooms, drawHouse, takeShell, BASKET, dive, snd, setMute, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
 })();
 </script>
 </body>

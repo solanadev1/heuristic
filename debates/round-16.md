@@ -50,3 +50,6 @@ Pass 11: all four pitched the parting (GRAIN fade, TIDE release, THREAD lift and
 
 ## Pass 12: every lantern layer at once, three clean runs
 Pass 12: TIDE and THREAD pitched a three-run hunt with palette and budget checks, LEDGER the record count check, GRAIN a lamp-lantern overlap check; folded into one pass. No DRIFT marks. TIDE's doubt: it likely finds nothing; it did not.
+
+## Pass 13: the shore belongs to the bay, not to you
+Pass 13: GRAIN pixel audit, TIDE tab-order and single reading, LEDGER and THREAD save-and-restore the shore. Save-and-restore declined: the far shore is the bay's, not per person (round 14's guardrail), so it would have made it per person; the same pass tests the inverse (nothing is saved). No DRIFT marks on the tests.

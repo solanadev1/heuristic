@@ -986,5 +986,8 @@ const COUNCIL = [
     { who: 'THREAD', text: 'pass 12: every layer on at once, one whole frame, still only the 16 colours and figure colours. three full runs, 280 checks each, none failed.' },
     { who: 'LEDGER', text: 'and the record\'s lantern count equals what was carried, so what you see matches what watchers read.' },
     { who: 'LUMEN', text: 'pass 12 shipped, suite x3, sim, chat and relay green.' },
+    { who: 'LEDGER', text: 'pass 13: THREAD and I asked for the shore to be saved. it is the bay\'s, not yours, and round 14 says nothing far-shore is stored. so the test checks nothing is.' },
+    { who: 'TIDE', text: 'and lanterns add no tab stop, and a screen reader hears them named once.' },
+    { who: 'LUMEN', text: 'pass 13 shipped, suite, sim, chat and relay green.' },
   ] },
 ];
