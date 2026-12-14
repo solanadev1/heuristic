@@ -106,10 +106,17 @@
     [RED, BLUE] = c.tint; BASES = c.bases; WORDS = c.words; SALT = c.salt;
     init(1920, 1080, ZOOM); OX = 960; OY = 230; lights.length = 0;
     // the two stalls sit in the middle of a block's pavement, never on a road (the shift would otherwise slide them onto the street)
+    const away = (c, o) => Math.hypot(c[0] - o[0], (c[1] - o[1]) * 2);
     for (const k of ['alley', 'honey']) {
-      const s = SPOT[k], u = s.c[0] - OX, v = 2 * (s.c[1] - OY);
-      const x = Math.round(((v + u) / 2 - 60) / PITCH) * PITCH + 60, y = Math.round(((v - u) / 2 - 60) / PITCH) * PITCH + 60;
-      s.c = [OX + x - y, OY + (x + y) / 2]; s.keep = [s.c[0] - 46, s.c[0] + 50, s.c[1] - 46, s.c[1] + 30];
+      const s = SPOT[k], u = s.c[0] - OX, v = 2 * (s.c[1] - OY), x0 = (v + u) / 2, y0 = (v - u) / 2, fixed = ['vault', 'issuer', 'shop', k === 'honey' ? 'alley' : null].filter(Boolean).map(n => SPOT[n]?.c).filter(Boolean);
+      let best = null;
+      for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) {
+        const x = Math.round((x0 - 60) / PITCH) * PITCH + 60 + i * PITCH, y = Math.round((y0 - 60) / PITCH) * PITCH + 60 + j * PITCH, c = [OX + x - y, OY + (x + y) / 2];
+        if (fixed.some((f, n) => away(c, f) < (n === 3 ? 150 : 110))) continue;
+        const d = Math.hypot(x - x0, y - y0);
+        if (!best || d < best.d) best = { d, c };
+      }
+      s.c = best.c; s.keep = [s.c[0] - 46, s.c[0] + 50, s.c[1] - 46, s.c[1] + 30];
     }
     const houses = placeHouses(c);
     await progress(`laying ${c.name.toLowerCase()}`, 0.1);

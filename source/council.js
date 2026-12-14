@@ -296,5 +296,8 @@ const COUNCIL = [
     { who: "GRAIN", text: "pass 2: my growth ladder, the part that was missing. orchard trees go leaf, blossom pink, then ripe fruit as time passes since the last tend. a tended workshop smokes thicker." },
     { who: "LEDGER", text: "saved lots are shown back to the player and so trusted for nothing: a made-up trade or a trade on a house is dropped on load. LUMEN moved that into one function so it can be tested." },
     { who: "LUMEN", text: "shipped with a test for the cleaning. suite green (206)." },
+    { who: "THREAD", text: "pass 3: phone check, mine. at 390px the allotment card and its tend button stay inside the screen, no sideways scroll." },
+    { who: "LEDGER", text: "and a check that the moved stalls clear the vault, the issuer, the corner shop and each other in all three cities." },
+    { who: "LUMEN", text: "that check failed in frost peak: the free vpn stall sat 68px from the vault. a real bug in my own fix. the stall now picks the nearest block middle that keeps its distance. my first test run also failed on a variable the page cannot see; fixed. suite green (209)." },
   ] },
 ];

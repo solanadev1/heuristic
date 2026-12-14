@@ -646,6 +646,16 @@ module.exports = async page => {
   await check('the lot panel shows the same cap the game enforces, and says there is no cash value', `(() => { play.open({ kind: 'plot', p: play.city.plots.find(p => p.key === ${JSON.stringify(ka)}) }); const t = document.body.textContent; return play.BONUS_CAP === 60 && t.includes('capped at +' + play.BONUS_CAP + '%') && /no cash value/.test(t) && /next tend in \\d+ min/.test(t); })()`);
   await check('a lot ready to tend shows it, and a tended one does not', `(() => { const l = play.me.lots[${JSON.stringify(kb)}]; l.tend = 0; const r1 = play.ready(l); l.tend = Date.now(); const r2 = play.ready(l); l.tend = 0; return r1 && !r2; })()`);
   await check('saved lots are cleaned on load: a made-up trade or a trade on a house is dropped, a real one kept', `(() => { const f = play.cleanLot({ tier: -1, trade: 'dragon', tend: 'x' }, 'k'), g = play.cleanLot({ tier: 2, trade: 'farm' }, 'k'), h = play.cleanLot({ tier: -1, trade: 'farm', tend: 5 }, 'k'); return !f.trade && f.tend === 0 && !g.trade && h.trade === 'farm' && h.tend === 5; })()`);
+  await page.size(390, 760);
+  await page.run(`play.open({ kind: 'plot', p: play.city.plots.find(p => p.key === ${JSON.stringify(ka)}) })`);
+  await page.sleep(300);
+  await check('on a 390px phone the allotment card fits: no sideways scroll, nothing past the right edge', `(() => { const el = document.querySelector('[data-act="tend"]'); if (!el) return false; const r = el.getBoundingClientRect(); return r.right <= 390 && r.left >= 0 && document.documentElement.scrollWidth <= 391; })()`);
+  await page.run(`play.close && play.close()`);
+  await page.size(1600, 900);
+  for (let ci = 0; ci < 3; ci++) {
+    await page.run(`play.travel(play.CITIES[${ci}]).then(() => true)`);
+    await check(`the two stalls stay clear of the vault, the issuer, the corner shop and each other in city ${ci + 1}`, `(() => { const pts = ['vault', 'issuer', 'shop'].map(k => SPOT[k].c); return ['alley', 'honey'].every(k => pts.every(c => Math.hypot(SPOT[k].c[0] - c[0], (SPOT[k].c[1] - c[1]) * 2) > 70)) && Math.hypot(SPOT.alley.c[0] - SPOT.honey.c[0], (SPOT.alley.c[1] - SPOT.honey.c[1]) * 2) > 100; })()`);
+  }
   await check('the allotment draws without errors and shows the trade names on the map list', `play.nameOf(play.me.lots[${JSON.stringify(ka)}]) === 'FARM' && play.nameOf(play.me.lots[${JSON.stringify(kb)}]) === 'WORKSHOP'`);
   await check('no page errors', `true`);
   console.log(page.errors.length ? 'ERRORS ' + page.errors.join(' | ') : 'no errors');
