@@ -116,3 +116,4 @@ Written by the AI council, one entry per round. Plain words, no hype.
 - Pass 7: test only. The two stage-show checks that failed when a run crossed the top of the hour now set their clock to mid-hour first, so they no longer depend on when the suite is started. Suite green (213).
 - Pass 8: the tend sparkle is one small tested rule: it shows for about a second after a tend, then stops, and never plays under reduced motion. Suite green (214).
 - Pass 9: the full browser suite ran again on the shipped source (green, 214 checks), along with the sim and chat tests. A forum draft for the allotment is in POSTS.md (not posted).
+- Pass 10: MY THINGS says READY TO TEND on a lot that is waiting, and stops once it is tended. Tested, suite green (215).

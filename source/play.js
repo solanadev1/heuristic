@@ -1701,7 +1701,7 @@
   const RESALE = 0.5, GIFT_SALE = 0.1;
   function folioItems() {
     const out = [];
-    for (const [key, l] of Object.entries(me.lots)) out.push({ key: 'l:' + key, name: (key === me.homeKey ? 'HOME' : 'LOT ' + l.n) + ' · ' + cityOf(key).name, sub: `${nameOf(l)} · ${l.label}`, pic: lotPic(l), worth: lotValue(l), sale: sellFor(l), cat: 'HOMES AND LOTS' });
+    for (const [key, l] of Object.entries(me.lots)) out.push({ key: 'l:' + key, name: (key === me.homeKey ? 'HOME' : 'LOT ' + l.n) + ' · ' + cityOf(key).name, sub: `${nameOf(l)}${ready(l) ? ' · READY TO TEND' : ''} · ${l.label}`, pic: lotPic(l), worth: lotValue(l), sale: sellFor(l), cat: 'HOMES AND LOTS' });
     for (const i of ALL) if (owns(i.id)) out.push({ key: 'i:' + i.id, name: i.name, sub: i.id === me.gift ? 'FREE GIFT · PLAY ONLY' : { tools: 'TOOL', skins: 'OUTFIT', gear: 'GEAR' }[i.cat], pic: look({ item: i.id }).pic, worth: i.id === me.gift ? GIFT_SALE : i.price, sale: i.id === me.gift ? GIFT_SALE : +(i.price * RESALE).toFixed(2), gift: i.id === me.gift, cat: { tools: 'TOOLS', skins: 'OUTFITS', gear: 'GEAR' }[i.cat] });
     me.extras.forEach((x, n) => out.push({ key: 'x:' + n, name: x.name, sub: 'ODDITY', pic: look(x).pic, worth: 1, sale: RESALE, ref: x, cat: 'ODDITIES' }));
     return out;

@@ -310,5 +310,7 @@ const COUNCIL = [
     { who: "TIDE", text: "pass 8: the sparkle after a tend must be proven calm. it shows for about a second after tending, then is gone, and under reduced motion it never plays." },
     { who: "LUMEN", text: "made the rule one small function and tested all three cases. suite green (214)." },
     { who: "LUMEN", text: "pass 9: the full browser suite ran again on the shipped source, plus the sim and chat tests (which share the city file the stall fix touched). all green, no flaky check left (214). a forum draft for the allotment is in POSTS.md, not posted." },
+    { who: "THREAD", text: "pass 10: the same READY TO TEND words in MY THINGS, so the portfolio tells you which lot is waiting." },
+    { who: "LUMEN", text: "shipped with a test (shown while waiting, gone once tended). suite green (215)." },
   ] },
 ];
