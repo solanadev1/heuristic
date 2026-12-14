@@ -514,6 +514,7 @@ module.exports = async page => {
   await page.open(pathToFileURL(file).href + '?fresh&still');
   await page.until('!!(window.bay && window.bay.world)');
   await page.run(`bay.enter({ name: 'Pip', col: 43, house: 'boat' }); bay.me.x = 10; bay.me.y = 100; bay.me.tx = null; bay.fast(3);`);
+  await check('round 15, pass 4: the first minute on a 390 px phone stays calm: the DEVNET header and at most two small cards show (never the morning record or the how-to), nothing sticks out sideways, and it is the same a minute later', `(() => { const vis = e => !!e && !e.hidden && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 0, n = () => ['you', 'talk', 'morning', 'dive', 'ctl', 'qm'].filter(id => vis(document.getElementById(id))).length, a = n(), tag = document.querySelector('.tag'); bay.fast(60); const b = n(); return a <= 2 && b <= 2 && vis(tag) && /DEVNET/.test(tag.textContent) && !vis(document.getElementById('morning')) && !vis(document.getElementById('ctl')) && document.documentElement.scrollWidth <= 391; })()`);
   await check('pass 4: in still mode the sandbar is simply there at its full low-water size, with no drain to wait for, and the glow does not roll', `bay.tide.lvl === 1 && (() => { bay.tide.glowAt = bay.clock; bay.drawBayFrame(bay.clock); bay.tide.glowAt = 0; return true; })()`);
   await page.run(`(() => { bay.tide.ring = true; bay.step(.05); })()`);
   await page.sleep(250);

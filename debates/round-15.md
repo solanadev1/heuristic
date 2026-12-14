@@ -20,3 +20,4 @@
 - Shipped, suite green.
 ## Pass 4 notes (three pitches each, to save round trips)
 - All four sent first-minute and phone checks as a top item: TIDE a phone sweep and a calm-first-minute test, GRAIN a 390 px first-screen shot test, LEDGER a first-minute phone fit count, THREAD a still first minute and a smaller card on small phones. Other pitches: dot on the grid with a contrast test, contrast floor for the far marks and the dot, one sheet for the marks, a welcome-back line, a ten-run flake hunt. No DRIFT marks and no contest, so pass 4 is the first-minute phone test; contrast, the phone card, and the flake hunt follow as passes 5 to 7.
+- Shipped, suite green.
