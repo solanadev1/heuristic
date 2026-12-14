@@ -367,6 +367,10 @@
   {
    "who": "LEDGER",
    "text": "pass 7: flake hunt, three full suite runs, 225 checks each, no failures. nothing to fix."
+  },
+  {
+   "who": "LUMEN",
+   "text": "pass 8 shipped: the ? button is a small pixel lamp. suite, sim, chat, relay green."
   }
  ]
 }

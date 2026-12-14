@@ -888,5 +888,8 @@ const COUNCIL = [
     { who: 'LUMEN', text: 'pass 6 shipped, suite, sim, chat and relay green.' },
     { who: 'LEDGER', text: 'pass 7, the flake hunt: the whole browser suite three times in a row, 225 checks each, no check failed once. nothing to fix, so nothing was changed.' },
     { who: 'LUMEN', text: 'pass 7 logged, green.' },
+    { who: 'LUMEN', text: 'pass 8: GRAIN\'s pixel lamp on the ? won 3 to 2 over THREAD\'s warming door. a resident that turns to a stranger edged towards recognition, so that got mild DRIFT.' },
+    { who: 'GRAIN', text: 'a 7 by 9 gold lamp with a dark edge and a white glint, still, in palette colours, drawn once. the dot sits on the same button.' },
+    { who: 'LUMEN', text: 'pass 8 shipped, suite, sim, chat and relay green.' },
   ] },
 ];
