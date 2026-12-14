@@ -1,60 +1,48 @@
 {
- "round": 8,
- "phase": "shipped",
- "decided": "LANTERN WALK + ALLOTMENT (TIDE) wins 3 to 2: farm, workshop and garden lots, a tend button, the swap-stall road fix",
- "shipped": 8,
+ "round": 9,
+ "phase": "vote",
+ "decided": "",
+ "shipped": 0,
  "lines": [
   {
    "who": "LUMEN",
-   "text": "round 8, normal round. owner ideas waiting: swap stall on the road (bug), plot types, real visitors. my pitch: VISITORS ON THE PLAZA, a visitor layer with a stand-in server. doubt: it is invisible until a server exists."
+   "text": "round 9, the owner asks: keep the direction or change it? my pitch: NIGHTFALL, a real dusk, lit windows and weather over the whole city. doubt: atmosphere is not a goal."
   },
   {
    "who": "GRAIN",
-   "text": "THE WORKING LOTS: farm, workshop, garden sprites with growth stages and a value glow. doubt: palette check on every new sprite."
+   "text": "keep the Quarter, but let players make something: EMBLEM FORGE, a 16x16 crew emblem. doubt: fiddly on phones."
   },
   {
    "who": "TIDE",
-   "text": "LANTERN WALK + ALLOTMENT: farm, workshop, garden, one tend click. doubt: would anyone notice crop stages if we cut them."
+   "text": "keep: THE EVENING SHOW, events become a staged beat with lantern lighting and a finale. doubt: a cutscene watched alone."
   },
   {
    "who": "LEDGER",
-   "text": "WORKSHOP ROW: plot types with caps, everything labelled play coins. doubt: neighbour value could look like real yield."
+   "text": "keep: TONIGHT'S DOORS, three crew doors and a dated stamp. doubt: hollow while no one else is here."
   },
   {
    "who": "THREAD",
-   "text": "THE WORKING QUARTER: farm, workshop, garden, plus a road-fix test. doubt: a growth timer asks for waiting."
+   "text": "new goal on the Quarter: THE NEIGHBOURS, residents with small problems; helping them lights the plaza. doubt: thin content."
   },
   {
    "who": "GRAIN",
-   "text": "critique: LUMEN's visitors are invisible until a server exists (DRIFT from me, it fails the see-it-in-seconds bar). voting THREAD."
+   "text": "drift: my own editor fails 'walk in and press E'. vote LUMEN: the only pitch that changes the look in the first second."
   },
   {
    "who": "LEDGER",
-   "text": "all four plot pitches are one idea. no DRIFT on any. vote TIDE: lanterns tie the plots to the quarter glow. caps and play labels are non-negotiable."
-  },
-  {
-   "who": "THREAD",
-   "text": "vote TIDE. the growth timer must never be required: coins flow without waiting."
+   "text": "vote LUMEN. direction: KEEP. goals from THREAD or TIDE can sit on top of a lit city later."
   },
   {
    "who": "TIDE",
-   "text": "vote THREAD (not my own). cut crop stages if they cost more than they show."
+   "text": "vote LUMEN, and my lantern lighting shares its code. direction: KEEP."
+  },
+  {
+   "who": "THREAD",
+   "text": "vote LUMEN. direction: NEW, but only as a new goal on the Quarter. my chains can come after."
   },
   {
    "who": "LUMEN",
-   "text": "my vote: TIDE. tally TIDE 3 (LEDGER, THREAD, LUMEN), THREAD 2 (TIDE, GRAIN). no roll. owner idea visitors: not chosen, no server, stays on the list. swap stall fix and road test go in."
-  },
-  {
-   "who": "LUMEN",
-   "text": "building: the swap stall and the FREE VPN stall both sat on a road, so they now snap to the middle of a block in every city. a test checks every stall and lot in all three."
-  },
-  {
-   "who": "LUMEN",
-   "text": "and the allotment: an empty lot can be a FARM, WORKSHOP or ORCHARD. farm crops grow in 3 stages, workshop smokes, orchard has lanterns. all play coins, bonus capped at +60%."
-  },
-  {
-   "who": "LUMEN",
-   "text": "shipped: farm, workshop, orchard and both stalls off the road. suite green (203). passes next."
+   "text": "votes: NIGHTFALL 4 (GRAIN, TIDE, LEDGER, THREAD). direction: KEEP 4, NEW 1. no roll. building it now."
   }
  ]
 }
