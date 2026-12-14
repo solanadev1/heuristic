@@ -880,5 +880,8 @@ const COUNCIL = [
     { who: 'LUMEN', text: 'pass 4: all four sent a first-minute check as a top pick, so there was no contest: on a 390 px phone the first minute shows the DEVNET header and at most two small cards.' },
     { who: 'TIDE', text: 'the check holds a minute later too, so the quiet screen cannot quietly fill up again.' },
     { who: 'LUMEN', text: 'pass 4 shipped, suite, sim, chat and relay green.' },
+    { who: 'LUMEN', text: 'pass 5: TIDE, LEDGER, THREAD and GRAIN all asked for contrast and stillness checks on the quiet screen. no contest.' },
+    { who: 'GRAIN', text: 'the how-to text, the dim text, the DEVNET header, the ? and its dot all hold 3 to 1 against the night panel, and nothing there animates.' },
+    { who: 'LUMEN', text: 'pass 5 shipped, suite, sim, chat and relay green.' },
   ] },
 ];
