@@ -256,7 +256,8 @@
       r.next -= dt;
       if (r.next <= 0) { r.next = 25 + live() * 35; lifeTick(r); }
       r.wt -= dt; if (r.wt <= 0) { r.wt = 6 + live() * 10; const a = r.home, m = r.housed ? 26 : 70; r.tx = clamp(a.x + live() * m * 2 - m, 8, W - 8); r.ty = clamp(a.y + live() * 18 - 9, WATER + 6, H - 14); }
-      const ex = r.tx - r.x, ey = r.ty - r.y, d = Math.hypot(ex, ey); if (d > 1) { const sp = 7 * dt; r.x += ex / d * Math.min(sp, d); r.y += ey / d * Math.min(sp, d); }
+      const ex = r.tx - r.x, ey = r.ty - r.y, d = Math.hypot(ex, ey); r.v = (r.v || 0) + ((d > 1 ? 7 : 0) - (r.v || 0)) * Math.min(1, dt * 5);   // residents ease into a walk and out of it, about a fifth of a second
+      if (d > 1) { const sp = Math.max(1.5, r.v) * dt; r.x += ex / d * Math.min(sp, d); r.y += ey / d * Math.min(sp, d); }
       r.conn -= (r.writes.length < 2 ? .0028 : .0014) * dt;   // nobody can print connection either
       if (r.conn <= 0) fade(r);
     }

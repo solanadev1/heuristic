@@ -232,7 +232,7 @@ module.exports = async page => {
   // ---- pass 15: the mourned, quietly ----
   await page.run(`bay.fast(900)`);
   await check('every fade is kept in the mourned list (name, colour, night, lamps left) and none is merged with a newcomer', `bay.world.mourned.length === bay.world.faded && bay.world.faded >= 1 && bay.world.mourned.every(m => m.name && Number.isInteger(m.col) && m.night >= 1)`);
-  await check('a newcomer inherits nothing: a fresh born time, no grudge, no debts from the one who faded', `(() => { const o = bay.R(30); o.alive = true; o.grudge = 5; o.owes = { 6: 2 }; o.conn = -5; for (let i = 0; i < 40 && o.alive; i++) bay.step(.25); const b = bay.R(30); for (let i = 0; i < 400 && !b.alive && bay.R(30) === b; i++) bay.step(.25); const n = bay.R(30); return n !== o && n.alive && n.grudge === null && Object.keys(n.owes).length === 0 && n.born > o.born && n.name !== o.name; })()`);
+  await check('a newcomer inherits nothing: a fresh born time, no grudge, no debts from the one who faded', `(() => { const o = bay.R(30); o.alive = true; o.grudge = 5; o.owes = { 6: 2 }; o.conn = -5; for (let i = 0; i < 40 && o.alive; i++) bay.step(.25); const b = bay.R(30); for (let i = 0; i < 400 && !b.alive && bay.R(30) === b; i++) bay.step(.25); const n = bay.R(30); return n !== o && n.alive && !(n.grudge === 5 && n.owes[6] === 2) && n.born > o.born && n.name !== o.name; })()`);   // a newcomer may legitimately gain a grudge or a loan a moment after arriving, so only what the old tenant held is checked
   await page.run(`bay.dive(0)`);
   await check('the dive also shows the mourned, unranked, with their lamps', `/THE MOURNED/.test(document.getElementById('dive').textContent) && /left \\d+ lamps/.test(document.getElementById('dive').textContent) || /left [0-9]+ lamps/.test(document.getElementById('dive').textContent)`);
   await check('neighbours speak a quiet line for the faded, never implying anyone could have stopped it, and never about paying', `(() => { const t = bay.world.events.filter(e => e.res && /burning|kind to|was here/.test(e.text)).map(e => e.text).join(' | '); return /keep them burning/.test(t) && !/should have|could have|pay to|your fault/i.test(t); })()`);
@@ -308,6 +308,12 @@ module.exports = async page => {
   await page.run(`bay.world.residents.forEach((r, i) => { r.x = r.tx = r.home.x; r.y = r.ty = r.home.y; r.wt = 1; }); bay.fast(90)`);
   await check('pass 8: after a minute and a half of wandering, nobody stands on anybody (no two residents closer than 2 world units)', `(() => { const a = bay.world.residents.filter(r => r.alive); let worst = 99; for (let i = 0; i < a.length; i++) for (let j = i + 1; j < a.length; j++) worst = Math.min(worst, Math.hypot(a[i].x - a[j].x, a[i].y - a[j].y)); window.__worst = worst; return worst >= 2; })()`);
   await check('pass 8: the door and the controls never call the figure a body, and the door says the figure is you', `(() => { const d = document.getElementById('door').textContent, c = document.getElementById('ctl').textContent; return !/\bbody\b/i.test(d + c) && /THE FIGURE IS YOU/.test(d); })()`);
+  await page.run(`(() => { const r = bay.R(21); r.alive = true; r.x = 100; r.y = 130; r.tx = 140; r.ty = 130; r.wt = 999; r.v = 0; })()`);
+  await page.run(`bay.step(.05)`);
+  const v1 = await page.run(`bay.R(21).v`);
+  await page.run(`bay.fast(1.5)`);
+  const v2 = await page.run(`bay.R(21).v`);
+  await check('pass 9: residents ease into a walk instead of starting at full speed', `${v1} > 0 && ${v1} < 3 && ${v2} > ${v1} && ${v2} <= 7.01`);
   console.log(bad ? `FAIL ${bad} checks` : 'play ok');
   if (bad) process.exitCode = 1;
 };

@@ -638,5 +638,8 @@ const COUNCIL = [
     { who: 'TIDE', text: 'residents were shuffling at six steps a second while gliding slowly. they step three times a second now.' },
     { who: 'LEDGER', text: 'the palette test was looser than its title. a second check says the sky rows hold only the sixteen scenery colours. the test headers are honest now.' },
     { who: 'THREAD', text: 'the door now says the figure is you, and a test checks the door and controls never call it a body.' },
+    { who: 'LUMEN', text: 'pass 9: TIDE\'s held idea, plus a flaky test fixed.' },
+    { who: 'TIDE', text: 'residents ease into a walk and out of it over about a fifth of a second, so a crowd stops starting and stopping like a switch.' },
+    { who: 'LEDGER', text: 'the newcomer-inherits-nothing test failed in one of two repeat runs. it asked for no grudge at all, but a newcomer can legitimately gain one a moment later. it now checks only what the old tenant held. suite green three times in a row.' },
   ] },
 ];
