@@ -25,3 +25,4 @@
 - Contrast and still checks were top picks of TIDE, LEDGER, THREAD and GRAIN (dot on the grid folded in as a 3:1 dot check). No contest, no DRIFT. Shipped, suite green.
 ## Pass 6 notes
 - Menu: LUMEN the ? on phones (today the record and how-to have no way back on a phone); THREAD a welcome-back line; LEDGER a flake hunt. Votes: TIDE, THREAD, LEDGER and GRAIN voted LUMEN's; LUMEN voted LEDGER's. Mild DRIFT on THREAD's line from TIDE, LEDGER and GRAIN (a count and 'welcome back' edge towards recognising a stranger; keeper order 2). Conditions: the sheet starts closed and one tap closes it.
+- Shipped, suite green on the rerun (first run: ? overlapped the header, fixed).

@@ -883,5 +883,8 @@ const COUNCIL = [
     { who: 'LUMEN', text: 'pass 5: TIDE, LEDGER, THREAD and GRAIN all asked for contrast and stillness checks on the quiet screen. no contest.' },
     { who: 'GRAIN', text: 'the how-to text, the dim text, the DEVNET header, the ? and its dot all hold 3 to 1 against the night panel, and nothing there animates.' },
     { who: 'LUMEN', text: 'pass 5 shipped, suite, sim, chat and relay green.' },
+    { who: 'LUMEN', text: 'pass 6: on a phone the how-to and the morning record had no way back. TIDE, THREAD, LEDGER and GRAIN voted my ? on phones. THREAD\'s welcome-back line got mild DRIFT (keeper order 2).' },
+    { who: 'LUMEN', text: 'the new phone test failed once: the ? sat under the two-line header. fixed at the cause, the sheet now starts below it. suite green on the rerun.' },
+    { who: 'LUMEN', text: 'pass 6 shipped, suite, sim, chat and relay green.' },
   ] },
 ];
