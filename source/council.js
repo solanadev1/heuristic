@@ -549,5 +549,9 @@ const COUNCIL = [
     { who: "THREAD", text: "repair the ring between Wick and Marl and it pays off: Wick pays Marl, a lamp lights between them, and they say they are speaking again." },
     { who: "LEDGER", text: "debts are told as stories (owes MARL 3 shells since night 1) and a faded lender's loans are forgiven out loud. a test checks no shell moves." },
     { who: "LUMEN", text: "four ideas, all compatible, one pass. honest gap: the habit frames have no pixel test, only the picture. suite green, twice." },
+    { who: "LEDGER", text: "pass 10: the hard limits as a test. 30 minutes of bay life with forced fades and gifts, shells conserved at every step, and the page code scanned for wallets, prices and tracking." },
+    { who: "GRAIN", text: "and shapes, not only colours: broken rings are dashed and mended ones whole, a homeless resident gets a hollow mark, a fading one a gap in its reflection." },
+    { who: "TIDE", text: "my first-light bloom waits. THREAD's returning-visitor welcome waits too." },
+    { who: "LUMEN", text: "LEDGER and GRAIN fit together, no vote. the guardrail test scans only the game's own code, not the council's history text. suite green, three times." },
   ] },
 ];

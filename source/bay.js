@@ -317,7 +317,7 @@
     if (old) { px(AMBER, x, y - 1); px(WOOD, x, y); px(LIGHTW, x, y + 2); return; }   // a settled lamp is a quiet point of light, so the bay stays calm px(old ? AMBER : c, x, y - 2, 1, 2); px(old ? WOOD : WHITE, x, y - 3); px(WOOD, x - 1, y, 3, 1);
     for (let k = 2; k < 9; k++) if ((k + x) % 2 === 0 || k < 4) px(k < 5 ? (old ? AMBER : GOLD) : LIGHTW, x + Math.round(STILL ? 0 : Math.sin(t * (slow ? 1 : 2) + k + x)), y + k, 1, 1);
   }
-  function ringAt(r, t) { const x = r.x | 0, y = r.y | 0; for (let a = 0; a < 16; a++) { const an = a / 16 * 6.283, rx = Math.round(Math.cos(an) * 8), ry = Math.round(Math.sin(an) * 3); px(r.fixed ? GOLD : SHORE, x + rx, y + ry); if (r.fixed && a % 4 === 0) px(WHITE, x + rx, y + ry); } }
+  function ringAt(r, t) { const x = r.x | 0, y = r.y | 0; for (let a = 0; a < 16; a++) { if (!r.fixed && a % 2) continue; const an = a / 16 * 6.283, rx = Math.round(Math.cos(an) * 8), ry = Math.round(Math.sin(an) * 3); px(r.fixed ? GOLD : SHORE, x + rx, y + ry); if (r.fixed && a % 4 === 0) px(WHITE, x + rx, y + ry); } }
   function drawBayFrame(t) {
     drawSky(t); drawWater(t);
     for (const r of world.rings) ringAt(r, t);
@@ -335,11 +335,11 @@
       if (o.me) { const bob = STILL ? 0 : Math.round(Math.sin(t * (me.moving ? 9 : 2)) * (me.moving ? .9 : .6)); drawBody(BODIES[me.body], me.x, me.y, BODYCOL[me.body], GOLD, { bob, flip: me.tx != null && me.tx < me.x }); px(WHITE, me.x - 3, me.y + 1, 7, 1); continue; }
       const r = o.r, bob = (STILL ? 0 : Math.round(Math.sin(t * 1.4 + r.id) * .6)) + (r.alive && r.conn < .3 ? 1 : 0);
       const rc = r.conn > .6 ? GOLD : r.conn < .22 ? SHORE : LIGHTW;   // the water shows who is lit
-      for (let k = 1; k < 4; k++) px(rc, r.x - 2 + k % 2, r.y + k, 4 - k, 1);
+      for (let k = 1; k < 4; k++) { if (r.conn < .22 && k === 2) continue; px(rc, r.x - 2 + k % 2, r.y + k, 4 - k, 1); }   // fading: a gap in the reflection
       if (Math.hypot(r.tx - r.x, r.ty - r.y) > 1.5) px(LIGHTW, r.x + (r.tx > r.x ? -5 : 5), r.y, 2, 1);
       drawBody(BODIES[r.body], r.x, r.y, BODYCOL[r.body], r.acc, { kind: r.body, act: STILL || !r.alive ? 0 : ((t + r.id * 3.7) % 11 < 1.2 ? 1 : 0), bob, flip: r.tx < r.x, ghost: !r.alive || (r.alive && r.conn < .3 && !STILL && Math.floor(t * 1.5 + r.id) % 7 === 0) });
       if (r.alive && r.flick > 0) { for (let a = 0; a < 12; a++) { const an = a / 12 * 6.283, d = 6 + (1 - r.flick) * 5; px(r.flick > .5 ? WHITE : GOLD, r.x + Math.cos(an) * d, r.y - 3 + Math.sin(an) * d * .7); } }
-      if (r.alive && !r.housed) { px(RED, r.x, r.y - 11, 1, 3); px(RED, r.x, r.y - 7); }
+      if (r.alive && !r.housed) { px(RED, r.x, r.y - 11, 1, 3); px(RED, r.x, r.y - 7); px(PALE, r.x - 3, r.y - 13, 5, 1); px(PALE, r.x - 3, r.y - 12, 1, 1); px(PALE, r.x + 1, r.y - 12, 1, 1); }   // no house: a hollow shape as well as red
       if (r.alive && r.conn < .22) px(PALE, r.x - 1, r.y - 10, 3, 1);   // fading: a thin pale mark
     }
     for (const m of motes) { const k = clamp((clock - m.t0) / Math.max(.2, m.p.at - m.t0), 0, 1), tx = m.p.ring ? m.p.ring.x : m.p.r.x, ty = (m.p.ring ? m.p.ring.y : m.p.r.y) - 4; px(WHITE, m.x0 + (tx - m.x0) * k, m.y0 + (ty - m.y0) * k - Math.sin(k * 3.1416) * 8 + (STILL ? 0 : Math.round(Math.sin(clock * 6))), 1, 1); px(LIGHTW, m.x0 + (tx - m.x0) * k, m.y0 + (ty - m.y0) * k + 1 - Math.sin(k * 3.1416) * 8, 1, 1); }

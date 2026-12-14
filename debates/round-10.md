@@ -59,3 +59,10 @@ LUMEN's own pick after looking at a screenshot: too many full lamps made the bay
 - **THREAD:** pay off the Wick/Marl ring with a three-step mend. Doubt: it must not be too easy or hidden.
 - **LEDGER:** debts as stories and spoken forgiveness. Doubt: random loans may read as filler, so the grudge debt is the first story.
 - Outcome: all four fit together and were built with no vote.
+
+## Pass 10
+- **LEDGER:** a fuzz-and-scan test for the hard limits. Doubt: a text grep can miss obfuscated calls.
+- **GRAIN:** colour-blind-safe shape cues. Doubt: a few pixels may vanish on a scaled phone canvas.
+- **TIDE:** a first-light bloom for the first ever light. Doubt: must not read as a freeze.
+- **THREAD:** a returning visitor's welcome and one line each for Perrin, Odd and Ione. Doubt: cleared storage makes a returner look like a stranger.
+- Outcome: LEDGER's and GRAIN's were built together; TIDE's and THREAD's wait. No formal vote.
