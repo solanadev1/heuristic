@@ -36,9 +36,9 @@
   #door { position: fixed; inset: 0; background: rgba(5,8,18,.88); display: grid; place-items: center; z-index: 5; }
   .door { width: min(460px, 94vw); }
   .door h1 { color: var(--gold); font-size: 16px; margin-bottom: 4px; }
-  .door canvas { image-rendering: pixelated; width: 44px; height: 44px; background: #0b1020; border: 1px solid var(--line); cursor: pointer; }
+  .door canvas { image-rendering: pixelated; width: 30px; height: 41px; background: #0b1020; border: 1px solid var(--line); cursor: pointer; }
   .door canvas.on { border-color: var(--gold); }
-  .row { display: flex; gap: 5px; flex-wrap: wrap; margin: 5px 0 8px; }
+  .row { display: flex; gap: 4px; flex-wrap: wrap; margin: 5px 0 8px; }
   .door input { font: inherit; color: #fff; background: #05070d; border: 1px solid var(--line); padding: 6px 8px; width: 100%; margin: 4px 0 6px; outline: none; }
   .door input:focus { border-color: var(--gold); }
   .door .opt { width: auto; display: inline-block; margin: 0 4px 4px 0; }
@@ -50,11 +50,12 @@
   #touch button.cool { opacity: .4; border-color: var(--line); }
   @media (max-width: 640px), (pointer: coarse) { #touch { display: flex; } }
   [hidden] { display: none !important; }
+  @media (max-width: 700px) { #bay { image-rendering: auto; } }
   @media (max-width: 640px) { #side { width: 52vw; } #morning { display: none; } #ctl { display: none; } #feed { width: 90vw; bottom: 54px; } }
 </style>
 </head>
 <body>
-<div id="stage"><canvas id="bay" width="320" height="180" aria-label="A bay at night with AI residents, lamps on the water and a far shore"></canvas></div>
+<div id="stage"><canvas id="bay" width="640" height="360" aria-label="A bay at night with AI residents, lamps on the water and a far shore"></canvas></div>
 <div class="tag">HEURISTIC · THE BAY · <b>DEVNET EXPERIMENT</b> · PLAY SHELLS, NO REAL MONEY</div>
 <div id="who"></div>
 <button id="mute" class="tag" style="left:auto;right:auto;top:auto;bottom:8px;left:calc(min(340px,60vw) + 20px);cursor:pointer;font:inherit" onclick="bay.setMute(!bay.snd.muted)" title="M">SOUND ON · M</button>
@@ -76,8 +77,8 @@
 <div id="touch"><button id="tg" aria-label="give light">LIGHT</button><button id="tt" aria-label="talk" hidden>TALK</button><button id="tf" aria-label="gift a shell" hidden>GIFT</button></div>
 <div id="door"><div class="door card">
   <h1>THE BAY</h1>
-  <p>A night bay, run by AI residents. Make a character and walk in. Nobody here knows who you are, only what you do.</p>
-  <h4 style="margin-top:8px">1 · A BODY</h4><div class="row" id="bodies"></div>
+  <p>A night bay, run by AI residents. Pick a colour, a name and a house, and walk in. Nobody here knows who you are, only what you do.</p>
+  <h4 style="margin-top:8px">1 · A COLOUR (NO ONE HERE WEARS IT)</h4><div class="row" id="bodies"></div>
   <h4>2 · A NAME</h4><input id="nm" maxlength="12" placeholder="a name, up to 12 letters" autocomplete="off">
   <h4>3 · A HOUSE</h4><div id="houses"></div>
   <button id="go" style="margin-top:8px">WALK IN</button>
@@ -672,6 +673,20 @@ const COUNCIL = [
     { who: "LEDGER", text: "a test draws two moments of the bay three seconds apart under ?still and checks they are identical. it also hardened three flaky fade tests, which forced a fade with conn = 0 that a neighbour's letter could undo." },
     { who: "LUMEN", text: "held from pass 10's accessibility item. suite green, three times." },
   ] },
+  { n: 11, date: '2026-12-14', decided: 'a sharper bay at 640x360, one body in one colour each; next direction chosen: THE STRANGERS\' TIDE', by: 'vote', lines: [
+    { who: 'LUMEN', text: 'round 11, free round 2 of 3. the keeper asked for a sharper bay, one body for all, and a big debate about what comes next.' },
+    { who: 'GRAIN', text: 'how: draw at 640x360, scenery keeps its 16 colours, residents get a second tier of hues. direction: a daily low-water sandbar, THE TIDE LANTERN FESTIVAL.' },
+    { who: 'TIDE', text: 'how: one body, a bob, a ring in each colour. direction: THE TIDE-LINE, seasons and a sandbar. doubt: a tide that is only wallpaper.' },
+    { who: 'LEDGER', text: 'how: tests for unique colours, drawing size and the 390px phone. direction: THE LONG WINTER TIDE. i am the one who doubted it most.' },
+    { who: 'THREAD', text: 'how: the door shows only free colours. direction: THE STRANGERS\' TIDE, visitors as lamps with preset emotes and a mute.' },
+    { who: 'LUMEN', text: 'direction: THE LOW WATER, the far shore reachable by a sandbar. owner idea, visitors seen by each other: folded into the winner.' },
+    { who: 'GRAIN', text: 'winter is DRIFT: shorter lamps make loneliness the pressure. i vote THREAD: a shared nightly act beats a timer.' },
+    { who: 'TIDE', text: 'winter is DRIFT too. THREAD gets my vote, and GRAIN\'s ebb can be its stage.' },
+    { who: 'LEDGER', text: 'the strangers\' tide is the only pitch with a mute and honest echoes when alone. my vote, as one small row of emotes.' },
+    { who: 'THREAD', text: 'i voted TIDE-LINE: it is the best stage. the winter tide fell to three drift marks.' },
+    { who: 'LUMEN', text: 'vote: STRANGERS\' TIDE 4, TIDE-LINE 1. no roll. round 12 builds it, on the tide as its stage.' },
+    { who: 'LUMEN', text: 'built: 640x360, every figure one body in a colour of its own (72 chosen to be far apart), the door offers only free colours. suite green.' },
+  ] },
 ];
 </script>
 <script>
@@ -679,51 +694,67 @@ const COUNCIL = [
 // Promises are the only light. Every pixel is one of 16 palette colours (no alpha, no gradients), checked by test-play.js.
 (() => {
   const $ = id => document.getElementById(id);
-  const W = 320, H = 180, WATER = 78, STILL = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || /[?&]still\b/.test(location.search);   // ?still turns motion off by hand too
+  const W = 320, H = 180, CW = 640, CH = 360, WATER = 78, STILL = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || /[?&]still\b/.test(location.search);   // the world lives on 320x180; it is drawn on 640x360. ?still turns motion off by hand too
   const PAL = ['#0b1020', '#141c3a', '#1d2a58', '#2c4486', '#4e6fb8', '#8fb0e8', '#e8f0ff', '#ffd36b', '#ff9a4a', '#e5525e', '#9a4a8a', '#6be7ff', '#4fd6a0', '#6b5a4a', '#2a2438', '#a8b4d0'];
   const [NIGHT, DEEP, MID, LIGHTW, GLOW, PALE, WHITE, GOLD, AMBER, RED, PLUM, CYAN, GREEN, WOOD, SHORE, GREY] = PAL.map((_, i) => i);
   const cv = $('bay'), g = cv.getContext('2d');
-  const px = (c, x, y, w = 1, h = 1) => { g.fillStyle = PAL[c]; g.fillRect(x | 0, y | 0, w, h); };
+  const hexOf = c => typeof c === 'string' ? c : PAL[c];
+  const pn = (c, x, y, w = 1, h = 1) => { g.fillStyle = hexOf(c); g.fillRect(x | 0, y | 0, w, h); };   // one native pixel is the unit
   const seed = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const rnd = seed(1010), live = seed(77);   // the world is the same every visit; its life uses its own seed
   const pick = (r, a) => a[Math.floor(r() * a.length)];
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-  // ---- bodies: 7 x 7 silhouettes, each its own shape. # body, o accent, e eye ----
-  const BODIES = {
-    boat:   ['...o...', '..oo...', '...o...', '#######', '.#####.', '..###..', '.......'],
-    shell:  ['.#####.', '#o#o#o#', '#o#o#o#', '#######', '.#####.', '..#.#..', '.......'],
-    heron:  ['..##...', '.#e#...', '..#....', '..#....', '..##...', '..#.#..', '.##.##.'],
-    fish:   ['..####.', '.#e###.', '######o', '.#####o', '..##.o.', '.......', '.......'],
-    crab:   ['o.....o', '#o###o#', '#e#e###', '.#####.', '#.#.#.#', '.......', '.......'],
-    jelly:  ['.#####.', '#######', '#e###e#', '.#####.', '.#.#.#.', '#.#.#.#', '.......'],
-    otter:  ['.##....', '#e##...', '.####..', '.#####.', '..#####', '.#.#..o', '.......'],
-    moth:   ['#.....#', '##.o.##', '###o###', '.#####.', '..#o#..', '.#...#.', '.......'],
+  // ---- colours: the scenery has exactly the 16 above. Every figure has one colour of its own from this second tier, picked once so that
+  // no two are close (greedy farthest-point in CIELAB) and all are light enough to read against the night water ----
+  const labToHex = (L, a, b) => {
+    let y = (L + 16) / 116, x = a / 500 + y, z = y - b / 200; const f = t => t * t * t > .008856 ? t * t * t : (t - 16 / 116) / 7.787; x = .95047 * f(x); y = f(y); z = 1.08883 * f(z);
+    const lin = [3.2406 * x - 1.5372 * y - .4986 * z, -.9689 * x + 1.8758 * y + .0415 * z, .0557 * x - .2040 * y + 1.0570 * z];
+    if (lin.some(v => v < -.002 || v > 1.002)) return null;
+    return '#' + lin.map(v => { v = Math.min(1, Math.max(0, v)); const s = v <= .0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - .055; return Math.round(s * 255).toString(16).padStart(2, '0'); }).join('');
   };
-  const KINDS = Object.keys(BODIES);
-  const BODYCOL = { boat: AMBER, shell: PLUM, heron: GREY, fish: CYAN, crab: RED, jelly: GLOW, otter: WOOD, moth: GREEN };
+  const hexToLab = h => {
+    const c = [1, 3, 5].map(i => { const v = parseInt(h.slice(i, i + 2), 16) / 255; return v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); });
+    const X = (c[0] * .4124 + c[1] * .3576 + c[2] * .1805) / .95047, Y = c[0] * .2126 + c[1] * .7152 + c[2] * .0722, Z = (c[0] * .0193 + c[1] * .1192 + c[2] * .9505) / 1.08883, f = t => t > .008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
+    return [116 * f(Y) - 16, 500 * (f(X) - f(Y)), 200 * (f(Y) - f(Z))];
+  };
+  const dE = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+  const POOL = 72, RESERVED = 40;   // 0-39 the first forty residents; 40-51 offered to visitors at the door; 52-71 newcomers
+  const RESCOL = (() => {
+    const cand = []; for (const L of [64, 72, 80, 88]) for (const C of [28, 46, 64, 84]) for (let h = 0; h < 360; h += 10) { const hx = labToHex(L, C * Math.cos(h * Math.PI / 180), C * Math.sin(h * Math.PI / 180)); if (hx) cand.push({ hx, lab: hexToLab(hx) }); }
+    const out = [cand.reduce((a, b) => b.lab[1] ** 2 + b.lab[2] ** 2 > a.lab[1] ** 2 + a.lab[2] ** 2 ? b : a)], dist = cand.map(c => dE(c.lab, out[0].lab));
+    while (out.length < POOL) { let bi = 0; for (let i = 1; i < cand.length; i++) if (dist[i] > dist[bi]) bi = i; out.push(cand[bi]); for (let i = 0; i < cand.length; i++) dist[i] = Math.min(dist[i], dE(cand[i].lab, cand[bi].lab)); }
+    return out.map(c => c.hx);
+  })();
+  const shade = hx => '#' + [1, 3, 5].map(i => Math.round(parseInt(hx.slice(i, i + 2), 16) * .62).toString(16).padStart(2, '0')).join('');
+  const resHex = r => RESCOL[r.col];
+
+  // ---- the one body: every figure, residents and visitors alike, is this 11 x 15 shape in its own colour. O outline, B body, S shade, W eye, P pupil ----
+  const BODY = ['...OOOOO...', '..OBBBBBO..', '.OBBBBBBBO.', '.OBBBBBBBO.', '.OBBBBBBBO.', '..OBBBBBO..', '...OOOOO...', '..OBBBBBO..', '.OBBBBBBBO.', '.OBBBSBBBO.', '.OBBSSSBBO.', '..OSBBBSO..', '..OBBOBBO..', '.OOO...OOO.', '...........'];
+  const BODY2 = BODY.map((row, j) => j === 12 ? '...OBOBO...' : j === 13 ? '..OOO.OOO..' : row);   // the second walking frame
+  const bodyImg = (hx, fr, ex, ghost) => {
+    const key = `b|${hx}|${fr}|${ex}|${ghost ? 1 : 0}`; let c = imgs.get(key); if (c) return c;
+    c = mkCanvas(11, 15); const x = c.getContext('2d'), rows = fr ? BODY2 : BODY, dk = shade(hx);
+    for (let j = 0; j < 15; j++) for (let i = 0; i < 11; i++) { const ch = rows[j][i]; if (ch === '.' || ghost && (i + j) % 2) continue; x.fillStyle = ch === 'O' ? PAL[NIGHT] : ch === 'B' ? hx : dk; x.fillRect(i, j, 1, 1); }
+    if (!ghost) { for (const ei of [3, 7]) { const k = ei + ex; x.fillStyle = PAL[WHITE]; x.fillRect(k, 3, 1, 1); x.fillStyle = PAL[NIGHT]; x.fillRect(k, 4, 1, 1); } }   // the eyes look the way they walk
+    imgs.set(key, c); return c;
+  };
+  const imgs = new Map(), mkCanvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
   const HOUSES = { boat: 'a moored boat', lamp: 'a lamp-post', shell: 'a floating shell', room: 'a room on the shore' };
   const HKINDS = Object.keys(HOUSES);
-
-  function drawBody(rows, x, y, col, acc, o = {}) {
-    const a = o.act > .5, kind = o.kind, sx = kind === 'crab' && a ? 2 : 0, sy = kind === 'boat' && a ? 1 : 0;   // each body idles in its own way
-    for (let j = 0; j < 7; j++) for (let i = 0; i < 7; i++) {
-      const ch = rows[j][(o.flip ? !(kind === 'otter' && a) : kind === 'otter' && a) ? 6 - i : i]; if (ch === '.') continue;
-      if (a && (kind === 'heron' && j === 6 && i < 3 || kind === 'jelly' && j === 5 || kind === 'moth' && j === 1 && (i === 0 || i === 6) || kind === 'shell' && j === 3 || kind === 'fish' && j === 3 && i === 6)) continue;
-      if (o.ghost && (i + j) % 2) continue;
-      px(ch === '#' ? col : ch === 'o' ? acc : WHITE, x + i - 3 + sx, y + j - 6 + (o.bob || 0) + sy);
-    }
-  }
-  const HOUSEART = {   // 9 x 7 each: W wood, S dark shore, C the owner's colour, L a window or lantern (gold when lit), D a door
-    boat: ['....W....', '...WCC...', '..WCCC...', '...W.....', 'SSSSSSSSS', '.SWWLWWS.', '..SSSSS..'],
-    lamp: ['.SSS.....', 'SLLLS....', '.SSS.....', '..S......', '..S......', '..S......', '.SSS.....'],
-    shell: ['..CCCCC..', '.CSCLCSC.', 'CCCCCCCCC', '.WWWWWWW.', '..SSSSS..', '.........', '.........'],
-    room: ['..WWWWW..', '.WWWWWWW.', 'SSSSSSSSS', 'SLLSSSDS.', 'SLLSSSDS.', 'SSSSSSDS.', 'WWWWWWWWW'],
+  const pad = rows => Array(13 - rows.length).fill('.................').concat(rows);
+  const HOUSEART = {   // 17 x 13 each: W wood, S dark shore, C the owner's colour, L a window or lantern (gold when lit), D a door
+    boat: pad(['........W........', '.......WWC.......', '......WWCCC......', '.....WWCCCCC.....', '....WWCCCCCCC....', '........W........', '........W..L.....', 'SSSSSSSSSSSSSSSSS', '.SWWWWWWWWWWWWWS.', '..SWWLLWWLLWWWS..', '...SWWWWWWWWWS...', '....SSSSSSSSS....']),
+    lamp: pad(['......CCCCC......', '.....CLLLLLC.....', '.....CLLLLLC.....', '.....CLLLLLC.....', '......SSSSS......', '........S........', '........S........', '........S........', '........S........', '.......WSW.......', '......WWSWW......', '....SSSSSSSSS....']),
+    shell: pad(['......CCCCC......', '....CCCCSCCCC....', '...CCSCCCSCCSCC..', '..CCSCCCLCCCSCCC.', '.WWWWWWWWWWWWWWW.', '..SSSSSSSSSSSSS..']),
+    room: pad(['.....WWWWWWW.....', '...WWWWWWWWWWW...', '.WWWWWWWWWWWWWWW.', 'CCCCCCCCCCCCCCCCC', 'SSLLLSSSSSSDDDSSS', 'SSLLLSSSSSSDDDSSS', 'SSLLLSSSSSSDDDSSS', 'SSSSSSSSSSSDDDSSS', 'WWWWWWWWWWWWWWWWW']),
   };
-  function drawHouse(kind, x, y, col, lit) {
-    x |= 0; y |= 0; const art = HOUSEART[kind];
-    for (let j = 0; j < 7; j++) for (let i = 0; i < 9; i++) { const ch = art[j][i]; if (ch === '.') continue; px(ch === 'W' ? WOOD : ch === 'S' ? SHORE : ch === 'C' ? col : ch === 'D' ? AMBER : lit ? GOLD : GREY, x - 4 + i, y - 6 + j); }
+  function drawHouse(kind, x, y, col, lit) {   // x, y logical; col an owner's colour (hex or palette index)
+    const hx = hexOf(col), key = `h|${kind}|${hx}|${lit ? 1 : 0}`; let c = imgs.get(key);
+    if (!c) { c = mkCanvas(17, 13); const k = c.getContext('2d'), art = HOUSEART[kind]; for (let j = 0; j < 13; j++) for (let i = 0; i < 17; i++) { const ch = art[j][i]; if (ch === '.') continue; k.fillStyle = ch === 'W' ? PAL[WOOD] : ch === 'S' ? PAL[SHORE] : ch === 'C' ? hx : ch === 'D' ? PAL[AMBER] : lit ? PAL[GOLD] : PAL[GREY]; k.fillRect(i, j, 1, 1); } imgs.set(key, c); }
+    g.drawImage(c, n2(x) - 8, n2(y) - 12);
   }
+
 
   // ---- the cast: forty AI residents. The first five have names and grudges the council wrote ----
   const NAMES = 'Wick Marl Perrin Odd Ione Tam Ruf Nelle Sibb Corr Lune Vex Hob Ashe Pim Dove Kes Yarrow Bram Fenn Mott Quill Rue Sedge Tarn Ulla Vale Wren Yew Zed Alder Briar Clove Dill Elm Flint Gorse Hazel Isk Jun'.split(' ');
@@ -738,8 +769,8 @@ const COUNCIL = [
 
   function slotXY(i) { const col = i % 8, row = Math.floor(i / 8); return { x: 24 + col * 38 + (rnd() * 14 - 7), y: 92 + row * 15 + (rnd() * 6 - 3) }; }
   function makeResident(i, name) {
-    const f = FIRST[i], s = slotXY(i), kind = f ? f[0] : pick(rnd, KINDS);
-    const r = { id: i, name: name || NAMES[i], body: kind, acc: pick(rnd, [GOLD, CYAN, GREEN, AMBER, GLOW]), hk: f ? f[1] : pick(rnd, HKINDS), rel: f ? f[2] : .55 + rnd() * .4,
+    const f = FIRST[i], s = slotXY(i); if (!f) rnd();   // (the old body pick drew one number; kept so the bay stays laid out exactly as before)
+    const r = { id: i, name: name || NAMES[i], col: (rnd(), name ? newCol() : i), hk: f ? f[1] : pick(rnd, HKINDS), rel: f ? f[2] : .55 + rnd() * .4,
       habit: f ? f[3] : HABITS[i % HABITS.length], home: s, x: s.x, y: s.y, tx: s.x, ty: s.y, shells: 5, owes: {}, grudge: null, writes: [], conn: .6 + rnd() * .3,
       flick: 0, born: clock, alive: true, housed: true, next: 3 + rnd() * 30, wt: rnd() * 8, trust: 0, said: 0 };
     return r;
@@ -752,6 +783,8 @@ const COUNCIL = [
     if (r.id >= 36) r.conn = .45 + rnd() * .1;
   }
   const R = id => world.residents[id];
+  let colNext = RESERVED + 12;
+  function newCol() { if (colNext < POOL) return colNext++; const held = new Set(world.residents.filter(r => r && r.alive).map(r => r.col)), m = world.mourned.find(x => !held.has(x.col)); return m ? m.col : RESERVED + 12; }   // a newcomer gets a colour never worn; only when all are used does a mourned one return
   Object.assign(R(0), { grudge: 1 }); R(0).owes[1] = 3; R(0).since = { 1: 1 }; R(0).shells = 2; R(1).shells = 8;   // WICK owes MARL; MARL once sank a promise to WICK
   R(1).grudge = 0; R(2).grudge = 3; R(4).writes = [0, 1, 2, 3, 5, 6, 7]; R(1).writes = [0, 3];
   world.rings.push({ x: R(0).home.x + 12, y: R(0).home.y + 10, a: 1, b: 0, t: -300 });   // an old dark ring between MARL and WICK, left for someone to repair
@@ -775,10 +808,10 @@ const COUNCIL = [
   function setMute(m) { snd.muted = m; try { localStorage.setItem('heuristic.bay.mute', m ? '1' : '0'); } catch {} if (snd.bed) snd.bed.gain.value = m ? 0 : .5; else if (!m && snd.ctx) waterBed(); const b = $('mute'); if (b) b.textContent = m ? 'SOUND OFF · M' : 'SOUND ON · M'; }
 
   // ---- you: a stranger with a body, a name and a house. Known only by what you do ----
-  const me = { name: '', body: 'boat', house: 'boat', x: 160, y: 150, tx: null, ty: null, shells: 5, lights: 0, verbs: ['light'], trust: {}, given: {}, letter: null, home: { x: 160, y: 160 }, cd: 0, entered: false, kept: 0 };
+  const me = { name: '', col: RESERVED, house: 'boat', x: 160, y: 150, tx: null, ty: null, shells: 5, lights: 0, verbs: ['light'], trust: {}, given: {}, letter: null, home: { x: 160, y: 160 }, cd: 0, entered: false, kept: 0 };
   const verbs = () => me.verbs, motes = [], blooms = [];   // sent light: a mote that floats from you to the one who will answer, timed to the real answer
   const KEYS = {};
-  const say = (who, text, res) => { world.events.push({ t: clock, who, text, res }); const f = $('feed'), d = document.createElement('div'); if (res) d.className = 'res'; d.innerHTML = `<b></b> <span></span>`; d.firstChild.textContent = who; d.lastChild.textContent = text; f.appendChild(d); while (f.children.length > 5) f.firstChild.remove(); setTimeout(() => d.remove(), 14000); };
+  const say = (who, text, res) => { world.events.push({ t: clock, who, text, res }); const f = $('feed'), d = document.createElement('div'); if (res) d.className = 'res'; d.innerHTML = `<b></b> <span></span>`; d.firstChild.textContent = who; const wr = who === 'YOU' ? null : world.residents.find(r => r && r.name === who); d.firstChild.style.color = wr ? RESCOL[wr.col] : who === 'YOU' ? RESCOL[me.col] : ''; d.lastChild.textContent = text; f.appendChild(d); while (f.children.length > 5) f.firstChild.remove(); setTimeout(() => d.remove(), 14000); };
   const note = text => { world.events.push({ t: clock, who: '', text, quiet: true }); };
   const unlock = (v, why) => { if (me.verbs.includes(v)) return; me.verbs.push(v); hint(why, 9); refreshCtl(); save(); };
   let hintT = 0; const hint = (t, s = 6) => { const h = $('hint'); if (!t) { h.hidden = true; return; } h.textContent = t; h.hidden = false; hintT = clock + s; };
@@ -831,9 +864,9 @@ const COUNCIL = [
     const debts = Object.keys(r.owes).filter(k => r.owes[k] > 0).map(k => `${R(k).name.toUpperCase()} ${r.owes[k]} shell${r.owes[k] > 1 ? 's' : ''}${r.since && r.since[k] ? ' since night ' + r.since[k] : ''}`).join(', and ') || 'nothing';
     c.hidden = false;
     c.innerHTML = `<h4></h4><p class="dim"></p><p></p><p class="dim"></p><div id="qs"></div>`;
-    c.querySelector('h4').textContent = r.name + ' · AI RESIDENT';
+    c.querySelector('h4').textContent = r.name + ' · AI RESIDENT'; c.querySelector('h4').style.color = resHex(r);
     const ps = c.querySelectorAll('p');
-    ps[0].textContent = `${r.body} · lives in ${HOUSES[r.hk]} · connection ${Math.round(r.conn * 100)}%`;
+    ps[0].textContent = `lives in ${HOUSES[r.hk]} · connection ${Math.round(r.conn * 100)}%`;
     ps[1].textContent = talkReply ? talkReply.text : `"${r.habit}"`;
     ps[2].textContent = `${r.shells} play shells · owes ${debts}`;
     const q = c.querySelector('#qs'), add = (label, fn) => { const b = document.createElement('button'); b.textContent = label; b.onclick = fn; q.appendChild(b); };
@@ -875,7 +908,7 @@ const COUNCIL = [
     }
   }
   function fade(r) {   // loneliness is the danger: nobody wrote, nobody kept a promise, nobody came. The shells go to the bay and every debt is forgiven.
-    tone(180, 2.5, .03, 'triangle'); world.mourned.push({ name: r.name, body: r.body, night, lamps: world.lamps.filter(l => l.by === r.id).length });
+    tone(180, 2.5, .03, 'triangle'); world.mourned.push({ name: r.name, col: r.col, night, lamps: world.lamps.filter(l => l.by === r.id).length });
     const mates = alive().filter(o => o.id !== r.id).sort((a, b) => Math.hypot(a.x - r.x, a.y - r.y) - Math.hypot(b.x - r.x, b.y - r.y)).slice(0, 2), kind = me.trust[r.id] > 0 || me.given[r.id] > 0;
     mates.forEach((o, i) => { o.tx = r.home.x + (i ? 10 : -10); o.ty = r.home.y + 6; o.wt = 20; world.queue.push({ at: clock + 3 + i * 3, who: o.name, text: i === 0 ? `${r.name} kept ${world.lamps.filter(l => l.by === r.id).length} lamps. i will keep them burning.` : (kind ? `you were kind to ${r.name}. that mattered, whatever came after.` : `${r.name} was here. the water remembers.`) }); });
     const forgiven = alive().reduce((n, o) => n + (o.owes[r.id] || 0), 0); r.alive = false; r.fadeAt = clock; world.faded++; world.pot += r.shells; r.shells = 0; r.owes = {};
@@ -979,7 +1012,7 @@ const COUNCIL = [
   function renderYou() {
     const c = $('you'); if (!me.entered) { c.hidden = true; return; }
     c.hidden = false; c.innerHTML = `<h4></h4><p class="dim"></p>`;
-    c.querySelector('h4').textContent = me.name + ' · A STRANGER';
+    c.querySelector('h4').textContent = me.name + ' · A STRANGER'; c.querySelector('h4').style.color = RESCOL[me.col];
     c.querySelector('p').textContent = `${me.shells} play shells · ${me.lights} lights given · lives in ${HOUSES[me.house]}`;
     const q = document.createElement('p'); q.className = 'dim'; q.id = 'circ'; c.appendChild(q); circ();
   }
@@ -994,67 +1027,85 @@ const COUNCIL = [
     $('ctl2').textContent = l.join(' · ');
   }
 
-  // ---- drawing ----
-  const dith = (c1, c2, x0, y0, w, h) => { for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) px((x + y) % 2 ? c1 : c2, x0 + x, y0 + y); };
-  const star = Array.from({ length: 70 }, () => [Math.floor(rnd() * W), Math.floor(rnd() * 64), rnd()]);
+  // ---- drawing: the canvas is 640x360 (twice the logical 320x180 the world lives in). Bodies, houses, lamps and water are drawn on the fine grid ----
+  const n2 = v => Math.round(v * 2);
+  const B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];   // ordered dither: crisp bands, never a blend
+  const bands = (put, a, b, y0, y1) => { for (let y = y0; y < y1; y++) { const t = (y - y0 + .5) / (y1 - y0); for (let x = 0; x < CW; x++) put(B4[(y & 3) * 4 + (x & 3)] / 16 < t ? b : a, x, y); } };
+  const bake = () => {   // the still parts of sky and water are painted once
+    const sky = mkCanvas(CW, 156), wat = mkCanvas(CW, CH - 156), a = sky.getContext('2d'), b = wat.getContext('2d');
+    const pa = (c, x, y, w = 1, h = 1) => { a.fillStyle = PAL[c]; a.fillRect(x, y, w, h); }, pb = (c, x, y, w = 1, h = 1) => { b.fillStyle = PAL[c]; b.fillRect(x, y, w, h); };
+    pa(NIGHT, 0, 0, CW, 92); bands(pa, NIGHT, DEEP, 92, 118); pa(DEEP, 0, 118, CW, 14); bands(pa, DEEP, MID, 132, 156);
+    pb(DEEP, 0, 0, CW, 4); bands((c, x, y) => pb(c, x, y - 156), DEEP, MID, 160, 212); pb(MID, 0, 212 - 156, CW, 64); bands((c, x, y) => pb(c, x, y - 156), MID, LIGHTW, 276, 304); pb(LIGHTW, 0, 304 - 156, CW, CH - 304);
+    return { sky, wat };
+  };
+  const BG = bake();
+  const star = Array.from({ length: 120 }, () => [Math.floor(rnd() * CW), Math.floor(rnd() * 124), rnd()]);
   const shoreH = x => 4 + Math.round(3 * Math.sin(x / 23) + 2 * Math.sin(x / 9 + 1) + 3 * Math.sin(x / 51 + 2));
-  const farLights = Array.from({ length: 48 }, (_, i) => [Math.floor(rnd() * W), rnd()]);
+  const farLights = Array.from({ length: 64 }, () => [Math.floor(rnd() * CW), rnd()]);
   const reveal = () => clamp(.12 + world.kept / 90, 0, 1);   // the far shore shows itself slowly, by kept promises; it cannot be reached yet
   function drawSky(t) {
-    const dp = world.dawnAt == null ? 0 : STILL ? (clock - world.dawnAt < 8 ? 1 : 0) : Math.max(0, Math.sin(clamp((clock - world.dawnAt) / 8, 0, 1) * 3.1416)), dr = Math.round(dp * 6);
-    px(NIGHT, 0, 0, W, 48); dith(DEEP, NIGHT, 0, 48, W, 8); px(DEEP, 0, 56, W, 14); dith(MID, DEEP, 0, 70, W, 8);
-    for (let k = 0; k < dr; k++) for (let x = 0; x < W; x++) if ((x + k) % 2 === (k < 3 ? 0 : 1)) px(k < 3 ? GLOW : LIGHTW, x, 69 - k);   // a slow dawn, one dithered row at a time
-    for (const [x, y, p] of star) px(STILL || Math.sin(t * 1.3 + p * 20) > -.6 ? (p > .8 ? WHITE : PALE) : GLOW, x, y);
-    px(GREY, 262, 14, 5, 5); px(WHITE, 263, 14, 3, 3); px(NIGHT, 265, 14, 2, 2);   // a thin moon
+    g.drawImage(BG.sky, 0, 0);
+    const dp = world.dawnAt == null ? 0 : STILL ? (clock - world.dawnAt < 8 ? 1 : 0) : Math.max(0, Math.sin(clamp((clock - world.dawnAt) / 8, 0, 1) * 3.1416)), dr = Math.round(dp * 12);
+    for (let k = 0; k < dr; k++) for (let x = 0; x < CW; x += 2) pn(k < 6 ? GLOW : LIGHTW, x + (k & 1), 137 - k);   // a slow dawn, one dithered row at a time
+    for (const [x, y, p] of star) { const on = STILL || Math.sin(t * 1.3 + p * 20) > -.6; pn(on ? (p > .8 ? WHITE : PALE) : GLOW, x, y, p > .93 ? 2 : 1, p > .93 ? 2 : 1); }
+    for (let j = -6; j <= 6; j++) for (let i = -6; i <= 6; i++) { const d = i * i + j * j; if (d <= 37) pn(d <= 30 && (i + 3) * (i + 3) + (j - 1) * (j - 1) > 30 ? WHITE : GREY, 532 + i, 30 + j); }   // a thin moon
     const rv = reveal();
-    for (let x = 0; x < W; x++) { const h = shoreH(x); px(rv > .3 ? SHORE : DEEP, x, 74 - h, 1, h + 4); }
-    for (let i = 0; i < Math.floor(rv * 48); i++) { const [x, p] = farLights[i]; px(STILL || (Math.sin(t * .9 + p * 30) > -.5) ? (p > .5 ? GOLD : AMBER) : SHORE, x, 74 - shoreH(x) + 2 + Math.floor(p * 3)); }
+    for (let x = 0; x < CW; x++) { const h = 2 * shoreH(x >> 1) + ((x * 7) % 3 === 0 ? 1 : 0); pn(rv > .3 ? SHORE : DEEP, x, 148 - h, 1, h + 8); }
+    for (let i = 0; i < Math.floor(rv * 64); i++) { const [x, p] = farLights[i]; pn(STILL || (Math.sin(t * .9 + p * 30) > -.5) ? (p > .5 ? GOLD : AMBER) : SHORE, x, 148 - 2 * shoreH(x >> 1) + 4 + Math.floor(p * 6), p > .6 ? 2 : 1, 1); }
   }
   function drawWater(t) {
-    px(DEEP, 0, WATER, W, 18); dith(MID, DEEP, 0, 96, W, 6); px(MID, 0, 102, W, 36); dith(MID, LIGHTW, 0, 138, W, 6); px(LIGHTW, 0, 144, W, 36);
-    for (let i = 0; i < 70; i++) { const x = (i * 53 + Math.floor(STILL ? 0 : t * (4 + i % 5))) % (W + 10) - 5, y = WATER + 2 + (i * 29) % (H - WATER - 4); px(y < 130 ? LIGHTW : GLOW, x, y, 3, 1); }
-    for (let y = 104, k = 0; y < 138; y += 4, k++) { const w = 3 + k, dx = STILL ? 0 : Math.round(Math.sin(t * .5 + k)); px(world.nights.length || reveal() > .3 ? PALE : GLOW, 262 - (w >> 1) + dx + (k % 2) * 2, y, w, 1); }   // a path of moonlight on the water
-    px(SHORE, 0, 174, W, 6); px(WOOD, 0, 174, W, 1);   // the foreground pier edge, and below it the nights settle
-    world.nights.slice(-150).forEach((n, i) => { const h = Math.min(5, 1 + Math.floor(n.kept / 20)); px(GOLD, 2 + i * 2, 180 - h, 1, h); px(PLUM, 3 + i * 2, 180 - Math.min(5, 1 + n.sunk), 1, Math.min(5, 1 + n.sunk)); });
+    g.drawImage(BG.wat, 0, 156);
+    for (let i = 0; i < 110; i++) { const x = (i * 53 + Math.floor(STILL ? 0 : t * (8 + i % 5 * 2))) % (CW + 20) - 10, y = 160 + (i * 29) % (CH - 164); pn(y < 260 ? LIGHTW : GLOW, x, y, 4 + i % 3 * 2, 1); }
+    for (let y = 208, k = 0; y < 276; y += 3, k++) { const w = 6 + k, dx = STILL ? 0 : Math.round(Math.sin(t * .5 + k) * 2); pn(world.nights.length || reveal() > .3 ? PALE : GLOW, 524 - (w >> 1) + dx + (k % 2) * 3, y, w, 1); }   // a path of moonlight on the water
+    pn(SHORE, 0, 348, CW, 12); pn(WOOD, 0, 348, CW, 2);   // the foreground pier edge, and below it the nights settle
+    world.nights.slice(-150).forEach((n, i) => { const h = Math.min(10, 2 + Math.floor(n.kept / 10)), s = Math.min(10, 2 + n.sunk * 2); pn(GOLD, 4 + i * 4, 360 - h, 2, h); pn(PLUM, 6 + i * 4, 360 - s, 2, s); });
   }
-  function lampAt(x, y, c, t, old, slow) {
-    x |= 0; y |= 0;
-    if (old) { px(AMBER, x, y - 1); px(WOOD, x, y); px(LIGHTW, x, y + 2); return; }   // a settled lamp is a quiet point of light, so the bay stays calm px(old ? AMBER : c, x, y - 2, 1, 2); px(old ? WOOD : WHITE, x, y - 3); px(WOOD, x - 1, y, 3, 1);
-    for (let k = 2; k < 9; k++) if ((k + x) % 2 === 0 || k < 4) px(k < 5 ? (old ? AMBER : GOLD) : LIGHTW, x + Math.round(STILL ? 0 : Math.sin(t * (slow ? 1 : 2) + k + x)), y + k, 1, 1);
+  function lampAt(x, y, t, old, slow) {
+    x = n2(x); y = n2(y);
+    if (old) { pn(AMBER, x, y - 2, 2, 2); pn(WOOD, x, y, 2, 1); pn(LIGHTW, x, y + 3, 2, 1); pn(GLOW, x, y + 6, 1, 1); return; }   // a settled lamp is a quiet point of light, so the bay stays calm
+    pn(GOLD, x - 1, y - 5, 4, 4); pn(WHITE, x, y - 4, 2, 2); pn(AMBER, x - 1, y - 1, 4, 1); pn(WOOD, x - 2, y, 6, 1);
+    for (let k = 3; k < 20; k++) if (k < 8 || k % 2 === 0) pn(k < 9 ? GOLD : LIGHTW, x + Math.round(STILL ? 0 : Math.sin(t * (slow ? 1 : 2) + k * .5 + x) * 1.5), y + k, k % 3 ? 2 : 1, 1);
   }
-  function ringAt(r, t) { const x = r.x | 0, y = r.y | 0; for (let a = 0; a < 16; a++) { if (!r.fixed && a % 2) continue; const an = a / 16 * 6.283, rx = Math.round(Math.cos(an) * 8), ry = Math.round(Math.sin(an) * 3); px(r.fixed ? GOLD : SHORE, x + rx, y + ry); if (r.fixed && a % 4 === 0) px(WHITE, x + rx, y + ry); } }
+  function ringAt(r) { const x = n2(r.x), y = n2(r.y); for (let a = 0; a < 32; a++) { if (!r.fixed && a % 2) continue; const an = a / 32 * 6.283, rx = Math.round(Math.cos(an) * 16), ry = Math.round(Math.sin(an) * 6); pn(r.fixed ? GOLD : SHORE, x + rx, y + ry, 1, 1); if (r.fixed && a % 4 === 0) pn(WHITE, x + rx, y + ry, 2, 1); else if (!r.fixed) pn(SHORE, x + rx, y + ry + 1); } }
+  function drawFigure(x, y, col, o = {}) {   // the one body: x, y are the logical feet; col is a palette index or hex
+    const img = bodyImg(hexOf(col), o.fr || 0, o.ex || 0, !!o.ghost);
+    g.drawImage(img, n2(x) - 5, n2(y) - 14 + (o.bob || 0));
+  }
   function drawBayFrame(t) {
     drawSky(t); drawWater(t);
-    for (const r of world.rings) ringAt(r, t);
+    for (const r of world.rings) ringAt(r);
     const lit = world.residents.map(r => r.alive && r.conn > .15);
-    for (const r of world.residents) if (r.alive && r.housed) drawHouse(r.hk, r.home.x, r.home.y, r.acc, lit[r.id]);
-    if (me.entered) drawHouse(me.house, me.home.x, me.home.y, GOLD, true);
-    px(WOOD, BASKET.x - 5, BASKET.y, 11, 1); px(WOOD, BASKET.x - 4, BASKET.y + 1, 9, 1); px(SHORE, BASKET.x - 5, BASKET.y - 3, 1, 3); px(SHORE, BASKET.x + 5, BASKET.y - 3, 1, 3);
-    for (let i = 0; i < Math.min(6, Math.floor(world.pot / 7)); i++) px(i % 2 ? PALE : GOLD, BASKET.x - 4 + i * 2 - (i > 4 ? 1 : 0), BASKET.y - 1, 2, 1);
-    for (const k of world.knots) { const ms = k.ids.map(R); for (let i = 0; i < ms.length; i++) for (let j = i + 1; j < ms.length; j++) { const A = ms[i], B = ms[j]; for (let q = 1; q < 8; q++) if (q % 2) px(GOLD, A.x + (B.x - A.x) * q / 8, A.y - 3 + (B.y - A.y) * q / 8 - 1); } lampAt(k.x, k.y - 2, GOLD, t, false); }
-    for (const l of world.lamps) lampAt(l.x, l.y, GOLD, t, clock - l.born > 45, l.by >= 0 && !world.residents[l.by].alive);   // mourned lamps sway at half speed
+    for (const r of world.residents) if (r.alive && r.housed) drawHouse(r.hk, r.home.x, r.home.y, resHex(r), lit[r.id]);
+    if (me.entered) drawHouse(me.house, me.home.x, me.home.y, hexOf(RESCOL[me.col]), true);
+    const bx = n2(BASKET.x), by = n2(BASKET.y);
+    pn(WOOD, bx - 10, by, 22, 2); pn(WOOD, bx - 8, by + 2, 18, 2); pn(SHORE, bx - 10, by - 6, 2, 6); pn(SHORE, bx + 10, by - 6, 2, 6);
+    for (let i = 0; i < Math.min(6, Math.floor(world.pot / 7)); i++) pn(i % 2 ? PALE : GOLD, bx - 8 + i * 3 - (i > 4 ? 2 : 0), by - 2, 3, 2);
+    for (const k of world.knots) { const ms = k.ids.map(R); for (let i = 0; i < ms.length; i++) for (let j = i + 1; j < ms.length; j++) { const A = ms[i], B = ms[j]; for (let q = 1; q < 12; q += 2) pn(GOLD, n2(A.x + (B.x - A.x) * q / 12), n2(A.y - 4 + (B.y - A.y) * q / 12)); } lampAt(k.x, k.y - 2, t, false); }
+    for (const l of world.lamps) lampAt(l.x, l.y, t, clock - l.born > 45, l.by >= 0 && !world.residents[l.by].alive);   // mourned lamps sway at half speed
     const all = world.residents.filter(r => r.alive || (r.fadeAt != null && clock - r.fadeAt < 6)).map(r => ({ r, y: r.y }));
     if (me.entered) all.push({ me: 1, y: me.y });
     all.sort((a, b) => a.y - b.y);
     for (const o of all) {
-      if (o.me) { const bob = STILL ? 0 : Math.round(Math.sin(t * (me.moving ? 9 : 2)) * (me.moving ? .9 : .6)); drawBody(BODIES[me.body], me.x, me.y, BODYCOL[me.body], GOLD, { bob, flip: me.tx != null && me.tx < me.x }); px(WHITE, me.x - 3, me.y + 1, 7, 1); continue; }
-      const r = o.r, bob = (STILL ? 0 : Math.round(Math.sin(t * 1.4 + r.id) * .6)) + (r.alive && r.conn < .3 ? 1 : 0);
+      if (o.me) { const bob = STILL ? 0 : Math.round(Math.sin(t * (me.moving ? 9 : 2)) * (me.moving ? 1 : .5)), fx = me.hx > .3 ? 1 : me.hx < -.3 ? -1 : 0; drawFigure(me.x, me.y, RESCOL[me.col], { bob, fr: me.moving && !STILL ? Math.floor(t * 7) % 2 : 0, ex: fx }); pn(WHITE, n2(me.x) - 5, n2(me.y) + 3, 11, 1); continue; }
+      const r = o.r, rh = resHex(r), mv = Math.hypot(r.tx - r.x, r.ty - r.y) > 1.5, bob = (STILL ? 0 : Math.round(Math.sin(t * 1.4 + r.id) * .7)) + (r.alive && r.conn < .3 ? 1 : 0), X = n2(r.x + (r.lx || 0)), Y = n2(r.y);
       const rc = r.conn > .6 ? GOLD : r.conn < .22 ? SHORE : LIGHTW;   // the water shows who is lit
-      for (let k = 1; k < 4; k++) { if (r.conn < .22 && k === 2) continue; px(rc, r.x - 2 + k % 2, r.y + k, 4 - k, 1); }   // fading: a gap in the reflection
-      if (Math.hypot(r.tx - r.x, r.ty - r.y) > 1.5) px(LIGHTW, r.x + (r.tx > r.x ? -5 : 5), r.y, 2, 1);
-      drawBody(BODIES[r.body], r.x + Math.round(r.lx || 0), r.y, BODYCOL[r.body], r.acc, { kind: r.body, act: STILL || !r.alive ? 0 : ((t + r.id * 3.7) % 11 < 1.2 ? 1 : 0), bob, flip: (Math.abs(r.tx - r.x) > 1.5 && (r.face = r.tx < r.x), !!r.face), ghost: !r.alive || (r.alive && r.conn < .3 && !STILL && Math.floor(t * 1.5 + r.id) % 7 === 0) });
-      if (r.alive && r.flick > 0) { for (let a = 0; a < 12; a++) { const an = a / 12 * 6.283, d = 6 + (1 - r.flick) * 5; px(r.flick > .5 ? WHITE : GOLD, r.x + Math.cos(an) * d, r.y - 3 + Math.sin(an) * d * .7); } }
-      if (r.alive && !r.housed) { px(RED, r.x, r.y - 11, 1, 3); px(RED, r.x, r.y - 7); px(PALE, r.x - 3, r.y - 13, 5, 1); px(PALE, r.x - 3, r.y - 12, 1, 1); px(PALE, r.x + 1, r.y - 12, 1, 1); }   // no house: a hollow shape as well as red
-      if (r.alive && r.conn < .22) px(PALE, r.x - 1, r.y - 10, 3, 1);   // fading: a thin pale mark
+      for (let k = 2; k < 8; k++) { if (r.conn < .22 && k >= 4 && k < 6) continue; pn(rc, X - 4 + (k & 1) * 2, Y + k, 9 - k, 1); }   // fading: a gap in the reflection
+      if (mv) pn(LIGHTW, X + (r.tx > r.x ? -10 : 10), Y, 4, 1);
+      if (r.alive && r.flick > 0) { for (let a = 0; a < 20; a++) { const an = a / 20 * 6.283, d = 12 + (1 - r.flick) * 10; pn(r.flick > .5 ? rh : GOLD, r.x * 2 + Math.cos(an) * d, Y - 7 + Math.sin(an) * d * .7, 2, 1); } }   // a ring in their own colour
+      const face = (Math.abs(r.tx - r.x) > 1.5 && (r.face = r.tx < r.x), r.face);
+      drawFigure(r.x + (r.lx || 0), r.y, rh, { bob, fr: mv && !STILL ? Math.floor(t * 6 + r.id) % 2 : 0, ex: face ? -1 : 1, ghost: !r.alive || (r.alive && r.conn < .3 && !STILL && Math.floor(t * 1.5 + r.id) % 7 === 0) });
+      if (r.alive && !r.housed) { pn(RED, X, Y - 24, 2, 6); pn(RED, X, Y - 16, 2, 2); pn(PALE, X - 6, Y - 28, 11, 1); pn(PALE, X - 6, Y - 27, 1, 2); pn(PALE, X + 4, Y - 27, 1, 2); }   // no house: a hollow shape as well as red
+      if (r.alive && r.conn < .22) pn(PALE, X - 3, Y - 20, 6, 1);   // fading: a thin pale mark
     }
-    for (const b of blooms) { const k = (clock - b.t0) / 2.4; if (k > 1) continue; for (let n = 0; n < 3; n++) { const q = k - n * .18; if (q <= 0 || q > .8) continue; const rad = q * 28; for (let a = 0; a < 28; a++) { const an = a / 28 * 6.283; px(n === 0 ? GOLD : n === 1 ? AMBER : LIGHTW, b.x + Math.cos(an) * rad, b.y + Math.sin(an) * rad * .4); } } }
-    for (const m of motes) { const k = clamp((clock - m.t0) / Math.max(.2, m.p.at - m.t0), 0, 1), tx = m.p.ring ? m.p.ring.x : m.p.r.x, ty = (m.p.ring ? m.p.ring.y : m.p.r.y) - 4; px(WHITE, m.x0 + (tx - m.x0) * k, m.y0 + (ty - m.y0) * k - Math.sin(k * 3.1416) * 8 + (STILL ? 0 : Math.round(Math.sin(clock * 6))), 1, 1); px(LIGHTW, m.x0 + (tx - m.x0) * k, m.y0 + (ty - m.y0) * k + 1 - Math.sin(k * 3.1416) * 8, 1, 1); }
-    if (me.letter) { const L = me.letter; px(WHITE, L.x - 2, L.y - 1 + (STILL ? 0 : Math.round(Math.sin(t * 2))), 5, 3); px(GOLD, L.x, L.y + (STILL ? 0 : Math.round(Math.sin(t * 2))), 1, 1); px(LIGHTW, L.x - 2, L.y + 3, 5, 1); }
-    if (me.quarrelUntil > clock && R(1).alive) { const m = R(1); px(PALE, m.x - 1, m.y - 12, 3, 1); px(PALE, m.x, m.y - 11); }   // a pale mark over Marl, for a little while
-    if (me.entered) { const n = near(me.x, me.y, 46, alive()); if (n && me.verbs.includes('talk')) { px(LIGHTW, n.x - 1, n.y - 10, 3, 1); px(PALE, n.x, n.y - 11); } }   // a small tick: you are close enough to talk
-    if (me.entered && !me.lights && !me.sawHalo && clock - me.enterAt < 25 && R(0).alive) { const w = R(0), k = Math.round(Math.sin(clock * 3) + 1); for (let a = 0; a < 14; a++) { const an = a / 14 * 6.283; px(k ? PALE : GLOW, w.x + Math.cos(an) * (9 + k), w.y - 3 + Math.sin(an) * (6 + k * .6)); } }   // someone troubled, to find first
-    if (me.pending || me.cd > clock) for (let a = 0; a < 8; a++) { const an = a / 8 * 6.283 + t, d = 6; px(GOLD, me.x + Math.cos(an) * d, me.y - 3 + Math.sin(an) * d * .6); }
+    for (const b of blooms) { const k = (clock - b.t0) / 2.4; if (k > 1) continue; for (let n = 0; n < 3; n++) { const q = k - n * .18; if (q <= 0 || q > .8) continue; const rad = q * 56; for (let a = 0; a < 56; a++) { const an = a / 56 * 6.283; pn(n === 0 ? GOLD : n === 1 ? AMBER : LIGHTW, n2(b.x) + Math.cos(an) * rad, n2(b.y) + Math.sin(an) * rad * .4, 2, 1); } } }
+    for (const m of motes) { const k = clamp((clock - m.t0) / Math.max(.2, m.p.at - m.t0), 0, 1), tx = m.p.ring ? m.p.ring.x : m.p.r.x, ty = (m.p.ring ? m.p.ring.y : m.p.r.y) - 4, mx = m.x0 + (tx - m.x0) * k, my = m.y0 + (ty - m.y0) * k - Math.sin(k * 3.1416) * 8 + (STILL ? 0 : Math.sin(clock * 6)); pn(WHITE, n2(mx) - 1, n2(my) - 1, 3, 3); pn(LIGHTW, n2(mx), n2(my) + 3, 2, 2); }
+    if (me.letter) { const L = me.letter, wob = STILL ? 0 : Math.round(Math.sin(t * 2) * 2); pn(WHITE, n2(L.x) - 5, n2(L.y) - 3 + wob, 10, 7); pn(GOLD, n2(L.x) - 1, n2(L.y) + wob, 2, 2); pn(LIGHTW, n2(L.x) - 5, n2(L.y) + 7, 10, 1); pn(GREY, n2(L.x) - 5, n2(L.y) - 3 + wob, 10, 1); }
+    if (me.quarrelUntil > clock && R(1).alive) { const m = R(1); pn(PALE, n2(m.x) - 3, n2(m.y) - 26, 6, 2); pn(PALE, n2(m.x) - 1, n2(m.y) - 23, 2, 2); }   // a pale mark over Marl, for a little while
+    if (me.entered) { const n = near(me.x, me.y, 46, alive()); if (n && me.verbs.includes('talk')) { pn(resHex(n), n2(n.x) - 3, n2(n.y) - 21, 6, 2); pn(PALE, n2(n.x) - 1, n2(n.y) - 24, 2, 2); } }   // a small tick, in their colour: you are close enough to talk
+    if (me.entered && !me.lights && !me.sawHalo && clock - me.enterAt < 25 && R(0).alive) { const w = R(0), k = Math.round(Math.sin(clock * 3) + 1); for (let a = 0; a < 28; a++) { const an = a / 28 * 6.283; pn(k ? resHex(w) : PALE, n2(w.x) + Math.cos(an) * (18 + k * 2), n2(w.y) - 8 + Math.sin(an) * (12 + k), 2, 1); } }   // someone troubled, to find first
+    if (me.pending || me.cd > clock) for (let a = 0; a < 14; a++) { const an = a / 14 * 6.283 + t, d = 13; pn(RESCOL[me.col], n2(me.x) + Math.cos(an) * d, n2(me.y) - 8 + Math.sin(an) * d * .6, 2, 2); }
   }
+
 
   // ---- labels, input, loop ----
   const who = $('who');
@@ -1064,7 +1115,7 @@ const COUNCIL = [
     if (mouse) r = near(mouse.x, mouse.y - 3, 9, alive());
     if (!r && me.entered) r = near(me.x, me.y, 30, alive());
     if (!r) { who.style.display = 'none'; return; }
-    who.innerHTML = '<i>◆ AI</i> '; who.append(document.createTextNode(r.name.toUpperCase()));
+    who.innerHTML = '<i>◆ AI</i> '; const nm = document.createElement('span'); nm.textContent = r.name.toUpperCase(); nm.style.color = resHex(r); who.append(nm);
     who.style.left = rect.left + r.x * sc + 'px'; who.style.top = rect.top + (r.y - 9) * sc + 'px'; who.style.display = 'block'; who.dataset.id = r.id;
   }
   const toLogical = e => { const rect = cv.getBoundingClientRect(); return { x: (e.clientX - rect.left) / rect.width * W, y: (e.clientY - rect.top) / rect.height * H }; };
@@ -1078,7 +1129,7 @@ const COUNCIL = [
     const d = c.querySelector('div'); for (const l of n.log.slice(-8)) { const p = document.createElement('p'); p.textContent = l.toLowerCase(); d.appendChild(p); }
     if (!n.log.length) d.textContent = 'a quiet night.';
     const mh = document.createElement('p'); mh.className = 'dim'; mh.textContent = world.mourned.length ? 'THE MOURNED (nobody ranked, nothing erased)' : 'NO ONE HAS FADED YET'; d.appendChild(mh);
-    for (const m of world.mourned.slice(-6)) { const p = document.createElement('p'); p.textContent = `${m.name.toLowerCase()} the ${m.body}, faded on night ${m.night}, left ${m.lamps} lamps`; d.appendChild(p); } c.querySelector('button').onclick = () => { c.hidden = true; };
+    for (const m of world.mourned.slice(-6)) { const p = document.createElement('p'); p.textContent = `${m.name.toLowerCase()}, faded on night ${m.night}, left ${m.lamps} lamps`; d.appendChild(p); } c.querySelector('button').onclick = () => { c.hidden = true; };
   }
   cv.addEventListener('click', e => {
     if (!me.entered) return; const p = toLogical(e); if (p.y >= 174) { dive(Math.max(0, Math.floor((p.x - 2) / 2) + Math.max(0, world.nights.length - 150))); return; }
@@ -1108,12 +1159,12 @@ const COUNCIL = [
 
   // ---- the door: a body, a name, a house. No account, no wallet; saved on this device only ----
   const KEY = 'heuristic.bay.v1';
-  function save() { try { localStorage.setItem(KEY, JSON.stringify({ name: me.name, body: me.body, house: me.house, shells: me.shells, lights: me.lights, verbs: me.verbs, trust: me.trust, given: me.given, names: Object.fromEntries(Object.keys({ ...me.trust, ...me.given }).map(k => [k, R(k).name])), moored: me.moored, home: me.home, sawQuarrel: me.sawQuarrel, mended: me.mended })); } catch {} }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify({ name: me.name, col: me.col, house: me.house, shells: me.shells, lights: me.lights, verbs: me.verbs, trust: me.trust, given: me.given, names: Object.fromEntries(Object.keys({ ...me.trust, ...me.given }).map(k => [k, R(k).name])), moored: me.moored, home: me.home, sawQuarrel: me.sawQuarrel, mended: me.mended })); } catch {} }
   const cleanName = s => String(s).replace(/[^A-Za-z ]/g, '').trim().slice(0, 12) || 'Stranger';
   function enter(o) {
     // a saved record is only ever read through a whitelist: nothing in it can mint shells or invent memories
     const num = (v, lo, hi) => Math.min(hi, Math.max(lo, Math.floor(+v) || 0)), table = m => { const out = {}; if (m && typeof m === 'object') for (const k of Object.keys(m)) if (/^\d+$/.test(k) && +k < 40 && Number.isFinite(+m[k])) out[k] = Math.min(99, Math.max(0, +m[k])); return out; };
-    me.name = cleanName(o.name); me.body = KINDS.includes(o.body) ? o.body : 'boat'; me.house = HKINDS.includes(o.house) ? o.house : 'boat';
+    me.name = cleanName(o.name); me.col = Number.isInteger(o.col) && o.col >= RESERVED && o.col < RESERVED + 12 ? o.col : RESERVED; me.house = HKINDS.includes(o.house) ? o.house : 'boat';
     me.shells = o.shells == null ? 5 : num(o.shells, 0, 8); me.lights = num(o.lights, 0, 9999); me.trust = table(o.trust); me.given = table(o.given);
     if (o.names && typeof o.names === 'object') for (const k of Object.keys({ ...me.trust, ...me.given })) if (o.names[k] !== R(k).name) { delete me.trust[k]; delete me.given[k]; }   // a count only counts for the same person it was earned with me.sawQuarrel = !!o.sawQuarrel; me.mended = !!o.mended;
     me.verbs = ['light', 'talk', 'gift'].slice(0, Array.isArray(o.verbs) ? Math.max(1, Math.min(3, o.verbs.length)) : 1); me.moored = Number.isInteger(o.moored) && o.moored >= 0 && o.moored < 40 ? o.moored : undefined; me.entered = true;
@@ -1129,19 +1180,17 @@ const COUNCIL = [
     hint(me.lights ? 'WELCOME BACK. WALK NEAR SOMEONE AND PRESS SPACE TO GIVE LIGHT' : 'WICK LOOKS TROUBLED. WALK TO HIM AND PRESS SPACE TO GIVE LIGHT', 12);
   }
   function buildDoor() {
-    const bw = $('bodies'), hw = $('houses'); let body = 'boat', house = 'boat';
-    for (const k of KINDS) { const c = document.createElement('canvas'); c.width = c.height = 11; c.title = k; c.dataset.k = k; const x = c.getContext('2d'); x.fillStyle = PAL[NIGHT]; x.fillRect(0, 0, 11, 11); const rows = BODIES[k];
-      for (let j = 0; j < 7; j++) for (let i = 0; i < 7; i++) { const ch = rows[j][i]; if (ch === '.') continue; x.fillStyle = PAL[ch === '#' ? BODYCOL[k] : ch === 'o' ? GOLD : WHITE]; x.fillRect(2 + i, 2 + j, 1, 1); }
-      c.onclick = () => { body = k; sync(); }; bw.appendChild(c); }
+    const bw = $('bodies'), hw = $('houses'); let col = RESERVED, house = 'boat';
+    for (let k = RESERVED; k < RESERVED + 12; k++) { const c = document.createElement('canvas'); c.width = 11; c.height = 15; c.title = 'a colour no resident has'; c.dataset.k = k; c.getContext('2d').drawImage(bodyImg(RESCOL[k], 0, 1, false), 0, 0); c.onclick = () => { col = k; sync(); }; bw.appendChild(c); }   // only colours no resident wears are offered
     for (const k of HKINDS) { const b = document.createElement('button'); b.className = 'opt'; b.textContent = HOUSES[k].toUpperCase(); b.dataset.k = k; b.onclick = () => { house = k; sync(); }; hw.appendChild(b); }
-    const sync = () => { for (const c of bw.children) c.classList.toggle('on', c.dataset.k === body); for (const b of hw.children) b.classList.toggle('on', b.dataset.k === house); };
+    const sync = () => { for (const c of bw.children) c.classList.toggle('on', +c.dataset.k === col); for (const b of hw.children) b.classList.toggle('on', b.dataset.k === house); };
     sync(); $('nm').value = '';
-    $('go').onclick = () => enter({ name: $('nm').value, body, house });
+    $('go').onclick = () => enter({ name: $('nm').value, col, house });
     $('nm').addEventListener('keydown', e => { if (e.key === 'Enter') $('go').click(); });
   }
   function load() {
     if (/fresh/.test(location.search)) return null;
-    try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); return s && KINDS.includes(s.body) && HKINDS.includes(s.house) ? s : null; } catch { return null; }
+    try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); return s && HKINDS.includes(s.house) ? s : null; } catch { return null; }
   }
 
   // ---- the council, as weather: live.json lines drift through the feed in gold ----
@@ -1164,7 +1213,7 @@ const COUNCIL = [
   $('feed').innerHTML = ''; world.events.length = 0; renderMorning();
   const saved = load(); if (saved) enter(saved);
   requestAnimationFrame(frame);
-  window.bay = { PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, BODIES, KINDS, HKINDS, drawBayFrame, motes, blooms, drawHouse, takeShell, BASKET, dive, snd, setMute, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
+  window.bay = { PAL, world, me, step, fast: s => { for (let t = 0; t < s; t += .25) step(.25); }, enter, giveLight, talkOpen, gift, total, R, RESCOL, RESERVED, BODY, labOf: hexToLab, dE, shade, bodyImg, drawFigure, HKINDS, drawBayFrame, motes, blooms, drawHouse, takeShell, BASKET, dive, snd, setMute, get clock() { return clock; }, get frames() { return frames; }, get talkTo() { return talkTo; }, get talkReply() { return talkReply; }, reveal, KEYS, canvas: cv };
 })();
 </script>
 </body>

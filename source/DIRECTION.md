@@ -1,4 +1,4 @@
-Free rounds used: 1 of 3
+Free rounds used: 2 of 3
 # HEURISTIC: the direction (rewritten in round 10: THE BAY)
 
 Only the owner or the keeper edits this file after the free rounds. Written by the council (LUMEN, GRAIN, TIDE, LEDGER, THREAD).
@@ -15,13 +15,13 @@ HEURISTIC QUARTER and NIGHTFALL are retired.
 2. Watchers of the council, who see the five of them as weather in the morning record.
 
 ## The first five minutes
-A door asks for a body, a name and a house (no account, no wallet). You arrive in your own house at the bay's edge,
+A door asks for a colour, a name and a house (no account, no wallet). You arrive in your own house at the bay's edge,
 facing forty lit residents. One verb: SPACE gives light. The nearest resident flickers within a second; a lamp comes
 back a beat late (one to four seconds). That answer unlocks TALK (E, or click someone). Their answer unlocks GIFT
 (G, a play shell). One verb at a time, no menu. After enough trust a resident may offer to let you moor beside them; you can refuse.
 
 ## The residents' economy (the owner's four rules)
-- **Body:** eight silhouettes (boat, shell, heron, fish, crab, jelly, otter, moth), each readable on its own.
+- **Body:** one shared figure for all, in the resident's own colour (round 11; the eight silhouettes are gone).
 - **House:** a moored boat, a lamp-post, a floating shell or a room on the shore. A resident with no house shows a red mark.
 - **Connection:** each resident's connection falls slowly; being written to, a kept promise, a gift or a visit raises it.
   At zero they fade, are mourned in the morning record, and their lamps stay. A newcomer takes the house.
@@ -33,8 +33,12 @@ back a beat late (one to four seconds). That answer unlocks TALK (E, or click so
 Residents never learn who is behind a visitor. No wallet, account or name is ever sent anywhere. A resident knows you
 only by what you did (lights given, shells gifted), kept as a count on your own device.
 
-## The look
-One canvas, 320 x 180, scaled up, exactly 16 colours (checked by a test: no alpha, no blends). Night sky, a far shore
+## The look (sharpened in round 11)
+One canvas, 640 x 360 (twice as fine as round 10; the world still lives on 320 x 180), scaled up with crisp pixels. The
+scenery uses exactly 16 colours; figures use a second tier (checked by tests: no alpha, no blends). **One body for everyone:**
+every resident and every visitor is the same simple figure, told apart only by colour. Each resident has one colour of their
+own, never shared and never changed; their name label, talk card, feed lines and marks use it. Visitors choose a colour no
+resident wears. 72 colours were picked by machine to be far apart and readable on the night water. Night sky, a far shore
 with distant lights, water in dithered bands, lamps with wobbling reflections, dark rings, each night settling as a
 thin layer at the bottom edge (nothing is erased, only layered). Calm first; nothing flashes.
 
@@ -46,6 +50,20 @@ visited or remembered), live AI model calls (residents are seeded and scripted, 
 Nothing is sold today. Ideas for later, each needing a lawyer first: free cosmetic bodies and house skins, a supporter
 badge that gives no power and no recognition from residents, a labelled sponsor lamp. A real currency would be the owner's
 decision outside a round (see COUNCIL.md, the keeper); until then shells are play only.
+
+## The next big decision (debated in round 11; round 12 builds it): THE STRANGERS' TIDE
+Won 4 votes to 1. Visitors become visible to each other as the same small figure in their own colour, with a cleaned name
+(12 letters), a position and six preset emotes (wave, light, hum, sit, point at the far shore, goodnight). No free text, ever.
+A mute-this-lamp tap hides anyone. The bay has a visible tide: a nightly low water raises a sandbar toward the far shore, and
+residents and visitors gather on it (the stage, folded in from the tide-line and festival pitches). One shared nightly act gives
+strangers a reason to come together: giving light to a faded resident's lamp makes the bay glow for everyone present. Alone,
+you see a few "echo" strangers replayed from stored anonymous walks, always labelled as echoes, never as people. The council
+cannot run a server: build against an in-page stand-in with the real message shape (name, colour, x, y, emote, rate-limited);
+the owner would host one small relay (a WebSocket or an edge function) and paste its URL into one config line. No account,
+wallet or id is sent. The keeper's orders 1-5 bind it: everyone stays a stranger known by deeds, no fee for a house, nothing sells company.
+Lost: THE LOW WATER (LUMEN, a solo reveal with no strangers), THE TIDE LANTERN FESTIVAL (GRAIN, once a day misses most arrivals),
+THE TIDE-LINE (TIDE, wallpaper unless habits follow, kept as the stage), THE LONG WINTER TIDE (LEDGER, DRIFT by three: shorter lamps
+make loneliness the pressure). Risks named: a relay makes the owner responsible for moderation; emotes alone may feel thin.
 
 ## Left for later
 Diving down through past nights; groups as knots on the water; visitors seen by other visitors as plain lamps; a

@@ -14,19 +14,22 @@ module.exports = async page => {
   await page.sleep(400);
 
   // ---- the door ----
-  await check('the door shows 8 bodies and 4 houses, and a name box', `document.querySelectorAll('#bodies canvas').length === 8 && document.querySelectorAll('#houses button').length === 4 && !!document.getElementById('nm') && !document.getElementById('door').hidden`);
+  await check('the door shows 12 free colours and 4 houses, and a name box', `document.querySelectorAll('#bodies canvas').length === 12 && document.querySelectorAll('#houses button').length === 4 && !!document.getElementById('nm') && !document.getElementById('door').hidden`);
   await check('the door says it is play money, devnet, no wallet, no account', `/PLAY SHELLS ARE PLAY MONEY/.test(document.getElementById('door').textContent) && /DEVNET/.test(document.body.textContent) && /NO WALLET, NO ACCOUNT/.test(document.getElementById('door').textContent)`);
-  await check('the 8 bodies are all different silhouettes', `new Set(Object.values(bay.BODIES).map(r => r.join('|'))).size === 8 && bay.KINDS.length === 8`);
+  await check('the door offers only colours no resident wears, each a different one', `(() => { const worn = new Set(bay.world.residents.map(r => r.col)), off = [...document.querySelectorAll('#bodies canvas')].map(c => +c.dataset.k); return new Set(off).size === 12 && off.every(k => !worn.has(k) && k >= bay.RESERVED); })()`);
+  await check('the bay is drawn at 640x360 (twice the old size) and one body shape is shared by everyone', `bay.canvas.width === 640 && bay.canvas.height === 360 && bay.BODY.length === 15 && bay.BODY.every(r => r.length === 11) && !('BODIES' in bay)`);
+  await check('every resident has one colour of their own: 40 unique, none in the visitors\' range, never changing', `(() => { const r = bay.world.residents; window.__cols = r.map(x => x.col).join(); return new Set(r.map(x => x.col)).size === 40 && r.every(x => x.col >= 0 && x.col < bay.RESERVED) && new Set(bay.RESCOL).size === bay.RESCOL.length; })()`);
+  await check('no two colours are close (every pair at least 12 apart in CIELAB) and each reads against the night (contrast 4.5:1 or better)', `(() => { const L = bay.RESCOL.map(bay.labOf), lum = h => { const c = [1, 3, 5].map(i => { const v = parseInt(h.slice(i, i + 2), 16) / 255; return v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; }, n = lum(bay.PAL[0]); let m = 1e9; for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) m = Math.min(m, bay.dE(L[i], L[j])); window.__min = m; return m >= 12 && bay.RESCOL.every(h => (lum(h) + .05) / (n + .05) >= 4.5); })()`);
   await page.shot(path.join(__dirname, 'bay-door.png'));
 
   // ---- the cast ----
-  await check('forty AI residents, each with a unique name, a body and a house', `(() => { const r = bay.world.residents; return r.length === 40 && new Set(r.map(x => x.name)).size === 40 && r.every(x => bay.KINDS.includes(x.body) && bay.HKINDS.includes(x.hk) && x.housed && x.home); })()`);
+  await check('forty AI residents, each with a unique name, a colour and a house', `(() => { const r = bay.world.residents; return r.length === 40 && new Set(r.map(x => x.name)).size === 40 && r.every(x => bay.RESCOL[x.col] && bay.HKINDS.includes(x.hk) && x.housed && x.home); })()`);
   await check('the named five: Wick, Marl, Perrin, Odd, Ione, and Wick owes Marl in shells', `['Wick', 'Marl', 'Perrin', 'Odd', 'Ione'].every((n, i) => bay.R(i).name === n) && bay.R(0).grudge === 1 && typeof bay.R(0).owes === 'object'`);
   await check('every resident has people they write to, except a few lonely ones', `bay.world.residents.filter(r => r.writes.length === 0).length >= 2 && bay.world.residents.filter(r => r.writes.length > 0).length >= 30`);
 
   // ---- the stranger walks in ----
   await page.run(`document.getElementById('nm').value = 'Pip<3!! very long name here'; document.querySelectorAll('#bodies canvas')[3].click(); document.querySelectorAll('#houses button')[2].click(); document.getElementById('go').click()`);
-  await check('the name is cleaned and capped, and the body and house are chosen', `bay.me.name === 'Pip very lon' && bay.me.name.length <= 12 && bay.me.body === 'fish' && bay.me.house === 'shell' && bay.me.entered && document.getElementById('door').hidden`);
+  await check('the name is cleaned and capped, and the colour and house are chosen', `bay.me.name === 'Pip very lon' && bay.me.name.length <= 12 && bay.me.col === bay.RESERVED + 3 && !bay.world.residents.some(r => r.col === bay.me.col) && bay.me.house === 'shell' && bay.me.entered && document.getElementById('door').hidden`);
   await check('a stranger: no wallet, no account, no id anywhere in what is saved', `(() => { const s = localStorage.getItem('heuristic.bay.v1'); return !!s && !/wallet|account|email|address|key/i.test(Object.keys(JSON.parse(s)).join(',')) && !('wallet' in bay.me); })()`);
   await check('you start with one verb, give light, and a short plain controls card', `bay.me.verbs.join() === 'light' && document.getElementById('ctl').textContent.length < 330 && /SPACE/.test(document.getElementById('ctl').textContent) && /AI RESIDENT/.test(document.getElementById('ctl').textContent)`);
   await check('the screen says DEVNET EXPERIMENT and PLAY SHELLS at all times', `/DEVNET EXPERIMENT/.test(document.querySelector('.tag').textContent) && /PLAY SHELLS/.test(document.querySelector('.tag').textContent)`);
@@ -34,8 +37,8 @@ module.exports = async page => {
 
   // ---- the palette: 16 colours, every pixel ----
   await page.sleep(300);
-  await check('every pixel on the canvas is one of the 16 palette colours (no alpha, no blends)', `(() => { const c = bay.canvas, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, ok = new Set(bay.PAL.map(h => parseInt(h.slice(1, 3), 16) + ',' + parseInt(h.slice(3, 5), 16) + ',' + parseInt(h.slice(5, 7), 16))); for (let i = 0; i < d.length; i += 4) if (d[i + 3] !== 255 || !ok.has(d[i] + ',' + d[i + 1] + ',' + d[i + 2])) return false; return bay.PAL.length === 16; })()`);
-  await check('the picture is not blank: at least 10 of the 16 colours show on screen', `(() => { const d = bay.canvas.getContext('2d').getImageData(0, 0, 320, 180).data, s = new Set(); for (let i = 0; i < d.length; i += 4) s.add(d[i] + ',' + d[i + 1] + ',' + d[i + 2]); return s.size >= 10; })()`);
+  await check('every pixel is one of the 16 scenery colours or a figure colour (a resident colour or its shade), no alpha, no blends', `(() => { const c = bay.canvas, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, ok = new Set(bay.PAL.concat(bay.RESCOL, bay.RESCOL.map(bay.shade)).map(h => parseInt(h.slice(1, 3), 16) + ',' + parseInt(h.slice(3, 5), 16) + ',' + parseInt(h.slice(5, 7), 16))); for (let i = 0; i < d.length; i += 4) if (d[i + 3] !== 255 || !ok.has(d[i] + ',' + d[i + 1] + ',' + d[i + 2])) return false; return bay.PAL.length === 16; })()`);
+  await check('the picture is not blank: at least 10 of the 16 colours show on screen', `(() => { const d = bay.canvas.getContext('2d').getImageData(0, 0, 640, 360).data, s = new Set(); for (let i = 0; i < d.length; i += 4) s.add(d[i] + ',' + d[i + 1] + ',' + d[i + 2]); return s.size >= 10; })()`);
 
   // ---- give light: a flicker within a second, an answer within four, then the next verb ----
   await page.run(`(() => { const r = bay.R(4); r.x = r.tx = 150; r.y = r.ty = 150; r.wt = 999; bay.me.x = 153; bay.me.y = 151; bay.me.tx = null; })()`);
@@ -86,7 +89,7 @@ module.exports = async page => {
   await page.run(`(() => { const r = bay.R(4); r.alive = true; r.x = r.tx = 150; r.y = r.ty = 150; r.wt = 999; bay.me.x = 153; bay.me.y = 151; bay.me.cd = 0; bay.giveLight(); })()`);
   await check('sent light: a mote floats from you toward them while the answer is pending, and is gone when it lands', `bay.motes.length === 1 && bay.motes[0].p === bay.me.pending`);
   await page.until(`bay.motes.length === 0 && !bay.me.pending`, 6000);
-  await check('the reflection shows who is lit: gold under the connected', `(() => { const r = bay.R(4); r.conn = 1; bay.drawBayFrame(bay.clock); const d = bay.canvas.getContext('2d').getImageData(Math.round(r.x) - 3, Math.round(r.y) + 1, 7, 3).data; for (let i = 0; i < d.length; i += 4) if (d[i] === 255 && d[i + 1] === 211 && d[i + 2] === 107) return true; return false; })()`);
+  await check('the reflection shows who is lit: gold under the connected', `(() => { const r = bay.R(4); r.conn = 1; bay.drawBayFrame(bay.clock); const d = bay.canvas.getContext('2d').getImageData(Math.round(r.x * 2) - 5, Math.round(r.y * 2) + 2, 11, 6).data; for (let i = 0; i < d.length; i += 4) if (d[i] === 255 && d[i + 1] === 211 && d[i + 2] === 107) return true; return false; })()`);
 
   // ---- pass 2: the basket, the first-night grudge, the dawn, dimming ----
   await check('the first night: Wick says his grudge aloud and walks towards Marl, once', `bay.me.sawQuarrel === true && bay.world.events.some(e => e.who === 'Wick' && /three shells/.test(e.text))`);
@@ -113,7 +116,7 @@ module.exports = async page => {
   await check('the dive closes', `document.getElementById('dive').hidden`);
 
   // ---- pass 5: someone writes back about what you did (counts on this device only) ----
-  await page.run(`(() => { bay.R(4).alive = true; bay.R(4).conn = 1; window.__t = bay.total(); window.__s = bay.me.shells; bay.enter({ name: 'Pip', body: 'fish', house: 'shell', trust: { 4: 3 }, given: { 4: 1 }, lights: 3, shells: bay.me.shells, verbs: ['light', 'talk', 'gift'] }); })()`);
+  await page.run(`(() => { bay.R(4).alive = true; bay.R(4).conn = 1; window.__t = bay.total(); window.__s = bay.me.shells; bay.enter({ name: 'Pip', col: 43, house: 'shell', trust: { 4: 3 }, given: { 4: 1 }, lights: 3, shells: bay.me.shells, verbs: ['light', 'talk', 'gift'] }); })()`);
   await check('a returning visitor finds a letter on the water from the one who trusts them most', `!!bay.me.letter && bay.me.letter.from === 4`);
   await page.run(`bay.me.x = bay.me.letter.x; bay.me.y = bay.me.letter.y; bay.step(.25)`);
   await check('walking onto it reads one plain line that names what you did, and moves no shells', `bay.me.letter === null && bay.world.events.slice(-6).some(e => /gave me a shell|shell from a stranger|kept a lamp for you|you were kind|kept every lamp|wrote your deeds/.test(e.text)) && bay.total() === window.__t && bay.me.shells === window.__s`);
@@ -160,10 +163,10 @@ module.exports = async page => {
   await page.shot(path.join(__dirname, 'bay-phone.png'));
 
   // ---- pass 8: a hostile save cannot mint shells; first-minute guidance; an easing body ----
-  await page.run(`bay.enter({ name: 'Mal', body: 'nope', house: 'x', shells: 1e9, lights: NaN, trust: { 4: 'lots', 99: 5, 3: 1e6, 5: 2 }, given: { 5: -7 }, verbs: 'all', home: { x: -50, y: 9e9 } })`);
-  await check('a hand-edited save cannot mint play shells or memories: only whitelisted, clamped fields are read', `bay.me.shells <= 8 && Number.isFinite(bay.total()) && bay.me.body === 'boat' && bay.me.lights === 0 && bay.me.trust[4] === undefined && bay.me.trust[99] === undefined && bay.me.trust[3] === 99 && bay.me.trust[5] === 2 && bay.me.given[5] === 0 && bay.me.verbs.join() === 'light' && bay.me.home.y <= 170`);
+  await page.run(`bay.enter({ name: 'Mal', col: 99, house: 'x', shells: 1e9, lights: NaN, trust: { 4: 'lots', 99: 5, 3: 1e6, 5: 2 }, given: { 5: -7 }, verbs: 'all', home: { x: -50, y: 9e9 } })`);
+  await check('a hand-edited save cannot mint play shells or memories: only whitelisted, clamped fields are read', `bay.me.shells <= 8 && Number.isFinite(bay.total()) && bay.me.col === bay.RESERVED && bay.me.lights === 0 && bay.me.trust[4] === undefined && bay.me.trust[99] === undefined && bay.me.trust[3] === 99 && bay.me.trust[5] === 2 && bay.me.given[5] === 0 && bay.me.verbs.join() === 'light' && bay.me.home.y <= 170`);
 
-  await page.run(`bay.enter({ name: 'Newt', body: 'otter', house: 'lamp', shells: 5, lights: 0, verbs: ['light'], trust: {}, given: {} })`);
+  await page.run(`bay.enter({ name: 'Newt', col: 41, house: 'lamp', shells: 5, lights: 0, verbs: ['light'], trust: {}, given: {} })`);
   await check('a brand-new visitor is pointed at one troubled resident to find first', `/WICK LOOKS TROUBLED/.test(document.getElementById('hint').textContent) && bay.me.lights === 0`);
   await page.run(`bay.me.x = 100; bay.me.y = 120; bay.me.sp = 0`);
   await key('keydown', 'ArrowRight'); await page.sleep(60);
@@ -177,7 +180,7 @@ module.exports = async page => {
 
 
   // ---- pass 9: habits, debt stories, a mended grudge ----
-  await page.run(`bay.enter({ name: 'Pip', body: 'fish', house: 'shell', shells: 5, lights: 1, verbs: ['light', 'talk', 'gift'], trust: {}, given: {} })`);
+  await page.run(`bay.enter({ name: 'Pip', col: 43, house: 'shell', shells: 5, lights: 1, verbs: ['light', 'talk', 'gift'], trust: {}, given: {} })`);
   await page.run(`(() => { const w = bay.R(0), m = bay.R(1); w.alive = m.alive = true; w.owes = { 1: 3 }; w.shells = 3; w.since = { 1: 1 }; bay.world.rings.length = 0; bay.world.rings.push({ x: 100, y: 130, a: 1, b: 0, t: bay.clock }); bay.me.x = 100; bay.me.y = 130; bay.me.cd = 0; bay.me.mended = false; window.__t = bay.total(); })()`);
   await page.run(`bay.talkOpen(bay.R(0))`);
   await check('a debt is told as a story: who, how many shells, since which night', `/MARL 3 shells since night 1/.test(document.getElementById('talk').textContent)`);
@@ -191,26 +194,26 @@ module.exports = async page => {
   await check('when a lender fades the debt owed to them is forgiven in plain words, and no shell moves', `bay.total() === window.__t && /forgiven/.test(document.getElementById('feed').textContent + bay.world.events.map(e => e.text).join(' '))`);
 
   // ---- pass 10: the hard limits as a test, and shapes not only colours ----
-  await page.run(`bay.enter({ name: 'Pip', body: 'fish', house: 'shell', shells: 5, lights: 1, verbs: ['light', 'talk', 'gift'], trust: {}, given: {} })`);
+  await page.run(`bay.enter({ name: 'Pip', col: 43, house: 'shell', shells: 5, lights: 1, verbs: ['light', 'talk', 'gift'], trust: {}, given: {} })`);
   await check('30 minutes of bay life with forced fades and gifts: shells are always conserved, finite and never negative', `(() => { const T = bay.total(); for (let i = 0; i < 7200; i++) { bay.step(.25); if (i % 150 === 0) { const r = bay.R(20 + (i / 150) % 15); if (r.alive) r.conn = 0; } if (i % 90 === 0) { const g = bay.R(3 + (i / 90) % 30); if (g.alive && bay.me.shells > 0) bay.gift(g); } if (bay.total() !== T || !Number.isFinite(bay.me.shells) || bay.world.residents.some(r => r.shells < 0 || (!r.alive && Object.keys(r.owes).length) || Object.keys(r.owes).some(k => r.owes[k] > 0 && !bay.R(k).alive))) return false; } return true; })()`);
   await check("the stranger promise: the page code has no wallet, token, price, payment or tracking calls, and only one fetch (the council's live.json)", '(' + (() => { const scripts = [...document.scripts], code = scripts[scripts.length - 1].textContent.replace(/(^|\s)\/\/.*$/gm, '$1'); return !/sendBeacon|XMLHttpRequest|WebSocket|window\.solana|phantom|connectWallet|stripe|checkout|mainnet/i.test(code) && (code.match(/\bfetch\(/g) || []).length === 1 && !/\bprice\b|\bbuy\b|\binvest/i.test(code.replace(/NO PRICE|no price/g, '')); }).toString() + ')()');
-  await check('no frame is a single colour, and a mended ring differs in shape from a broken one (not only in hue)', `(() => { const g = bay.canvas.getContext('2d'); bay.world.rings.length = 0; bay.world.rings.push({ x: 160, y: 120, a: 1, b: 2, t: 0 }); bay.drawBayFrame(bay.clock); const a = g.getImageData(148, 114, 26, 12).data; bay.world.rings[0].fixed = true; bay.drawBayFrame(bay.clock); const b = g.getImageData(148, 114, 26, 12).data; let d = 0; for (let i = 0; i < a.length; i += 4) if (a[i] !== b[i] || a[i + 1] !== b[i + 1] || a[i + 2] !== b[i + 2]) d++; const s = new Set(); const f = g.getImageData(0, 0, 320, 180).data; for (let i = 0; i < f.length; i += 4) s.add(f[i] + ',' + f[i + 1]); return d >= 6 && s.size > 8; })()`);
+  await check('no frame is a single colour, and a mended ring differs in shape from a broken one (not only in hue)', `(() => { const g = bay.canvas.getContext('2d'); bay.world.rings.length = 0; bay.world.rings.push({ x: 160, y: 120, a: 1, b: 2, t: 0 }); bay.drawBayFrame(bay.clock); const a = g.getImageData(296, 226, 52, 26).data; bay.world.rings[0].fixed = true; bay.drawBayFrame(bay.clock); const b = g.getImageData(296, 226, 52, 26).data; let d = 0; for (let i = 0; i < a.length; i += 4) if (a[i] !== b[i] || a[i + 1] !== b[i + 1] || a[i + 2] !== b[i + 2]) d++; const s = new Set(); const f = g.getImageData(0, 0, 640, 360).data; for (let i = 0; i < f.length; i += 4) s.add(f[i] + ',' + f[i + 1]); return d >= 12 && s.size > 8; })()`);
 
   // ---- pass 11: the first light blooms; a returning visitor is welcomed from their own counts ----
-  await page.run(`bay.enter({ name: 'Nia', body: 'moth', house: 'room', shells: 5, lights: 0, verbs: ['light'], trust: {}, given: {} })`);
+  await page.run(`bay.enter({ name: 'Nia', col: 45, house: 'room', shells: 5, lights: 0, verbs: ['light'], trust: {}, given: {} })`);
   await page.run(`(() => { const r = bay.R(4); r.alive = true; r.x = r.tx = 150; r.y = r.ty = 150; r.wt = 999; bay.me.x = 153; bay.me.y = 151; bay.me.cd = 0; bay.giveLight(); })()`);
   await page.until(`bay.blooms.length > 0`, 6000);
   await check('the very first answer blooms three rings of light over the water, once', `bay.blooms.length === 1`);
   await page.run(`bay.me.cd = 0; bay.giveLight()`);
   await page.sleep(4800);
   await check('later lights do not bloom again', `bay.blooms.length === 0 || bay.blooms.length === 1 && bay.clock - bay.blooms[0].t0 > 2`);
-  await page.run(`bay.enter({ name: 'Nia', body: 'moth', house: 'room', shells: 5, lights: 4, verbs: ['light', 'talk'], trust: { 4: 2 }, given: { 4: 1 }, mended: true })`);
+  await page.run(`bay.enter({ name: 'Nia', col: 45, house: 'room', shells: 5, lights: 4, verbs: ['light', 'talk'], trust: { 4: 2 }, given: { 4: 1 }, mended: true })`);
   await page.run(`bay.fast(12)`);
   await check('a returning visitor is welcomed by Ione, Perrin and Odd, each from what the visitor did, and nothing moves', `(() => { const t = bay.world.events.map(e => e.who + ': ' + e.text).join(' | '); return /Ione: the ring is gone from marl's door/.test(t) && /Perrin: someone gave shells/.test(t) && /Odd: i count your lights: 4/.test(t); })()`);
 
   // ---- pass 12: tap to walk up, a circulation line, a neighbour who moors beside you ----
   await key('keydown', 'Escape');
-  await page.run(`bay.enter({ name: 'Nia', body: 'moth', house: 'room', shells: 5, lights: 2, verbs: ['light', 'talk', 'gift'], trust: { 4: 3 }, given: {}, moored: 4, home: { x: 200, y: 150 } })`);
+  await page.run(`bay.enter({ name: 'Nia', col: 45, house: 'room', shells: 5, lights: 2, verbs: ['light', 'talk', 'gift'], trust: { 4: 3 }, given: {}, moored: 4, home: { x: 200, y: 150 } })`);
   await page.run(`(() => { const r = bay.R(4); r.alive = true; r.x = r.tx = 80; r.y = r.ty = 130; r.wt = 999; bay.me.x = 140; bay.me.y = 130; bay.me.goal = { r }; bay.me.tx = null; })()`);
   await page.until(`!!bay.talkTo`, 9000);
   await check('one tap walks you up to a resident, stops beside them and opens talk', `bay.talkTo === bay.R(4) && bay.me.goal === null && Math.abs(bay.me.x - bay.R(4).x) < 16`);
@@ -220,7 +223,7 @@ module.exports = async page => {
   await check('the circulation line adds up: residents + basket + you = the total, with no price and nothing sold', '(' + (() => { const t = document.getElementById('circ').textContent, m = /(\d+) residents hold (\d+) play shells, the basket holds (\d+), you hold (\d+)\. Play shells, no price\. Nothing was bought, nothing can be sold\./.exec(t); return !!m && +m[2] + +m[3] + +m[4] === bay.total() && +m[1] === bay.world.residents.filter(r => r.alive).length; }).toString() + ')()');
 
   // ---- pass 13: houses as little sprites that show who is lit ----
-  await check('each of the four house kinds is its own sprite, and lit differs from dark (a gold window or lantern)', `(() => { const g = bay.canvas.getContext('2d'); const sig = (k, lit) => { g.fillStyle = '#0b1020'; g.fillRect(0, 0, 12, 10); bay.drawHouse(k, 6, 8, 3, lit); const d = g.getImageData(0, 0, 12, 10).data; let gold = 0; const o = []; for (let i = 0; i < d.length; i += 4) { o.push(d[i] + '.' + d[i + 1]); if (d[i] === 255 && d[i + 1] === 211) gold++; } return { gold, key: o.join() }; }; const kinds = bay.HKINDS, lit = kinds.map(k => sig(k, true)), dark = kinds.map(k => sig(k, false)); return new Set(lit.map(x => x.key)).size === 4 && lit.every((x, i) => x.gold > dark[i].gold && x.key !== dark[i].key); })()`);
+  await check('each of the four house kinds is its own sprite, and lit differs from dark (a gold window or lantern)', `(() => { const g = bay.canvas.getContext('2d'); const sig = (k, lit) => { g.fillStyle = '#0b1020'; g.fillRect(0, 0, 40, 32); bay.drawHouse(k, 12, 14, '#ff9a4a', lit); const d = g.getImageData(0, 0, 40, 32).data; let gold = 0; const o = []; for (let i = 0; i < d.length; i += 4) { o.push(d[i] + '.' + d[i + 1]); if (d[i] === 255 && d[i + 1] === 211) gold++; } return { gold, key: o.join() }; }; const kinds = bay.HKINDS, lit = kinds.map(k => sig(k, true)), dark = kinds.map(k => sig(k, false)); return new Set(lit.map(x => x.key)).size === 4 && lit.every((x, i) => x.gold > dark[i].gold && x.key !== dark[i].key); })()`);
 
   // ---- pass 14: getting found, honestly ----
   await check('the page has an honest description and social preview text: devnet, play shells, no price, no real money', `(() => { const d = document.querySelector('meta[name=description]').content, o = document.querySelector('meta[property="og:description"]').content; return /devnet/i.test(d) && /no real money/i.test(d) && /no price/i.test(o) && /AI residents/i.test(d) && !/@|gmail|\\.com/i.test(d + o); })()`);
@@ -228,21 +231,21 @@ module.exports = async page => {
 
   // ---- pass 15: the mourned, quietly ----
   await page.run(`bay.fast(900)`);
-  await check('every fade is kept in the mourned list (name, body, night, lamps left) and none is merged with a newcomer', `bay.world.mourned.length === bay.world.faded && bay.world.faded >= 1 && bay.world.mourned.every(m => m.name && m.body && m.night >= 1)`);
+  await check('every fade is kept in the mourned list (name, colour, night, lamps left) and none is merged with a newcomer', `bay.world.mourned.length === bay.world.faded && bay.world.faded >= 1 && bay.world.mourned.every(m => m.name && Number.isInteger(m.col) && m.night >= 1)`);
   await check('a newcomer inherits nothing: a fresh born time, no grudge, no debts from the one who faded', `(() => { const o = bay.R(30); o.alive = true; o.grudge = 5; o.owes = { 6: 2 }; o.conn = -5; for (let i = 0; i < 40 && o.alive; i++) bay.step(.25); const b = bay.R(30); for (let i = 0; i < 400 && !b.alive && bay.R(30) === b; i++) bay.step(.25); const n = bay.R(30); return n !== o && n.alive && n.grudge === null && Object.keys(n.owes).length === 0 && n.born > o.born && n.name !== o.name; })()`);
   await page.run(`bay.dive(0)`);
   await check('the dive also shows the mourned, unranked, with their lamps', `/THE MOURNED/.test(document.getElementById('dive').textContent) && /left \\d+ lamps/.test(document.getElementById('dive').textContent) || /left [0-9]+ lamps/.test(document.getElementById('dive').textContent)`);
   await check('neighbours speak a quiet line for the faded, never implying anyone could have stopped it, and never about paying', `(() => { const t = bay.world.events.filter(e => e.res && /burning|kind to|was here/.test(e.text)).map(e => e.text).join(' | '); return /keep them burning/.test(t) && !/should have|could have|pay to|your fault/i.test(t); })()`);
 
   // ---- pass 16: residents who know you lean towards you (only the nearest, at most 6px) ----
-  await page.run(`bay.enter({ name: 'Nia', body: 'moth', house: 'room', shells: 5, lights: 2, verbs: ['light', 'talk', 'gift'], trust: { 7: 2, 8: 3 }, given: {} })`);
+  await page.run(`bay.enter({ name: 'Nia', col: 45, house: 'room', shells: 5, lights: 2, verbs: ['light', 'talk', 'gift'], trust: { 7: 2, 8: 3 }, given: {} })`);
   await page.run(`(() => { for (const i of [7, 8]) { const r = bay.R(i); r.alive = true; r.wt = 999; } bay.R(7).x = bay.R(7).tx = 100; bay.R(7).y = bay.R(7).ty = 120; bay.R(8).x = bay.R(8).tx = 200; bay.R(8).y = bay.R(8).ty = 120; bay.me.x = 120; bay.me.y = 125; bay.me.goal = null; bay.fast(4); })()`);
   await check('the nearest resident who knows you leans towards you, by at most 6px, and nobody else does', `bay.R(7).lx > 1 && bay.R(7).lx <= 6 && Math.abs(bay.R(8).lx || 0) < .5 && bay.world.residents.filter(r => Math.abs(r.lx || 0) > .5).length === 1`);
   await page.run(`bay.me.x = 300; bay.me.y = 160; bay.fast(6)`);
   await check('and eases back when you leave', `Math.abs(bay.R(7).lx) < 1`);
 
   // ---- pass 17: found by reading the code ----
-  await page.run(`bay.enter({ name: 'Nia', body: 'moth', house: 'room', shells: 5, lights: 2, verbs: ['light', 'talk', 'gift'], trust: { 4: 3, 5: 2 }, given: { 4: 1 }, names: { 4: 'Someone Else', 5: bay.R(5).name } })`);
+  await page.run(`bay.enter({ name: 'Nia', col: 45, house: 'room', shells: 5, lights: 2, verbs: ['light', 'talk', 'gift'], trust: { 4: 3, 5: 2 }, given: { 4: 1 }, names: { 4: 'Someone Else', 5: bay.R(5).name } })`);
   await check('a saved count only counts for the same person it was earned with (a different resident under that id is a stranger)', `bay.me.trust[4] === undefined && bay.me.given[4] === undefined && bay.me.trust[5] === 2`);
   await page.run(`(() => { const r = bay.R(9); r.alive = true; r.x = r.tx = 150; r.y = r.ty = 150; r.wt = 999; bay.me.x = 152; bay.me.y = 151; bay.me.shells = 5; })()`);
   await page.run(`for (let i = 0; i < 5; i++) dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyG', key: 'KeyG', repeat: i > 0 })); dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyG', key: 'KeyG' }))`);
@@ -255,7 +258,19 @@ module.exports = async page => {
   await page.until('!!(window.bay && window.bay.world)');
   await page.run(`document.getElementById('nm').value = 'Still'; document.getElementById('go').click()`);
   await page.sleep(300);
-  await check('with reduced motion (or ?still) the bay is a still picture: two moments of the sky, water and lamps draw identically', `(() => { const g = bay.canvas.getContext('2d'); for (const r of bay.world.residents) { r.tx = r.x; r.ty = r.y; } bay.drawBayFrame(bay.clock); const a = g.getImageData(0, 0, 320, 180).data.join(); bay.drawBayFrame(bay.clock + 3.3); const b = g.getImageData(0, 0, 320, 180).data.join(); return a === b; })()`);
+  await check('with reduced motion (or ?still) the bay is a still picture: two moments of the sky, water and lamps draw identically', `(() => { const g = bay.canvas.getContext('2d'); for (const r of bay.world.residents) { r.tx = r.x; r.ty = r.y; } bay.drawBayFrame(bay.clock); const a = g.getImageData(0, 0, 640, 360).data.join(); bay.drawBayFrame(bay.clock + 3.3); const b = g.getImageData(0, 0, 640, 360).data.join(); return a === b; })()`);
+
+  // ---- round 11: a sharper bay, one body, one colour each ----
+  await page.run(`(() => { const r = bay.R(4); r.alive = true; r.x = r.tx = 150; r.y = r.ty = 150; r.wt = 999; bay.me.x = 153; bay.me.y = 151; bay.me.tx = null; })()`);
+  await page.sleep(300);
+  await check('a resident\'s name label, talk card and feed lines wear their own colour', `(() => { const hex = bay.RESCOL[bay.R(4).col], t = document.createElement('i'); t.style.color = hex; const w = document.querySelector('#who span'); if (!bay.me.verbs.includes('talk')) bay.me.verbs.push('talk'); bay.talkOpen(bay.R(4)); const h = document.querySelector('#talk h4'); bay.world.residents[4].alive = true; return !!w && w.style.color === t.style.color && h.style.color === t.style.color; })()`);
+  await page.run(`bay.fast(1800)`);
+  await check('after half an hour of fades and newcomers every living resident still has a colour of their own, and none wears a visitor colour', `(() => { const l = bay.world.residents.filter(r => r.alive).map(r => r.col); return new Set(l).size === l.length && l.every(c => c < bay.RESERVED || c >= bay.RESERVED + 12) && bay.world.faded >= 2; })()`);
+  await check('a resident never changes colour: the first forty are still colours 0 to 39 in order or replaced by a newcomer with a new one', `bay.world.residents.every((r, i) => r.col === i || r.col >= bay.RESERVED + 12 || r.born > 0)`);
+  await check('every figure is drawn by the one body function (no per-resident shapes remain)', `(() => { const t = [...document.scripts].map(s => s.textContent).join(' '); return typeof bay.drawFigure === 'function' && !/BODIES|BODYCOL|drawBody[(]/.test(t); })()`);
+  await page.size(390, 760);
+  await page.sleep(400);
+  await check('on a 390px phone the bay still fits and nothing scrolls sideways (the 640 wide picture is scaled down)', `document.documentElement.scrollWidth <= 391 && document.getElementById('bay').getBoundingClientRect().width <= 390 && bay.canvas.width === 640`);
 
   console.log(bad ? `FAIL ${bad} checks` : 'play ok');
   if (bad) process.exitCode = 1;

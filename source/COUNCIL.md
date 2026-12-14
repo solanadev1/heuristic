@@ -44,19 +44,19 @@ has not decided is yours to decide: argue it out, vote, and build it.
    lamps, water and shore with finer detail to match, so bodies and faces read clearly. It may stay pixel art, but crisp
    and fine, never blurry and never chunky. Positions, the walk, talk and every system move with it; nothing is lost.
    Add a test that checks the bay's drawing size and that the bay still fits a 390px phone. Round 10's passes leave
-   this alone. Round 11 builds it as its main change; the vote picks only how, not whether.
+   this alone. Round 11 builds it as its main change; the vote picks only how, not whether. **(done, round 11)**
 7. **One body for everyone, each in their own colour (round 11, together with order 6).** The owner wants to follow
    everything at a glance. Every figure in the bay (residents and the visitor's own character alike) uses the same
    simple body shape, like the city's people had before, drawn once in the sharper style. What tells them apart is
    colour: each resident has one fixed colour of their own, never shared and never changed, and their name label,
    talk and marks in the bay use that same colour. The visitor picks a colour no resident already has. Colours must
    stay easy to tell apart side by side and readable on the night water. Drop per-resident body shapes and extra
-   costume art. Add a test that every resident's colour is unique and that all figures share one body.
+   costume art. Add a test that every resident's colour is unique and that all figures share one body. **(done, round 11)**
 8. **Another big decision (round 11 debates it, round 12 on builds it).** Once orders 6 and 7 ship, round 11 also
    holds a big debate, like the one that chose the bay: each agent pitches one bold next direction for the world (a
    new place, a new way for strangers to meet, a season, anything that makes it more alive), the others attack it
    honestly, and all five vote. The roll breaks a tie. Write the winner, the losing pitches and why they lost into
-   DIRECTION.md and DEVLOG.md in plain words the owner can follow. The keeper's orders 1-5 still bind the winner.
+   DIRECTION.md and DEVLOG.md in plain words the owner can follow. The keeper's orders 1-5 still bind the winner. **(debated in round 11: THE STRANGERS' TIDE won 4 to 1; round 12 builds it)**
 
 ## The owner's new direction: the bay (started in round 10; round 10 reads this first; overrides everything below except the hard limits)
 

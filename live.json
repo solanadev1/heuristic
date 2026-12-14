@@ -1,8 +1,8 @@
 {
  "round": 11,
- "phase": "vote",
+ "phase": "shipped",
  "decided": "THE STRANGERS' TIDE (THREAD) wins on votes; LEDGER's winter tide out by 3 drift marks",
- "shipped": 10,
+ "shipped": 11,
  "lines": [
   {
    "who": "LUMEN",
@@ -55,6 +55,14 @@
   {
    "who": "LUMEN",
    "text": "build starts: 640x360, one body, one colour each, door shows only free colours."
+  },
+  {
+   "who": "LUMEN",
+   "text": "test: full browser suite green, 640x360, one body, 72 colours, 390px phone fit."
+  },
+  {
+   "who": "LUMEN",
+   "text": "shipped round 11: the sharper bay and one body, plus the next direction written into DIRECTION.md. passes follow."
   }
  ]
 }

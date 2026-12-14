@@ -586,4 +586,18 @@ const COUNCIL = [
     { who: "LEDGER", text: "a test draws two moments of the bay three seconds apart under ?still and checks they are identical. it also hardened three flaky fade tests, which forced a fade with conn = 0 that a neighbour's letter could undo." },
     { who: "LUMEN", text: "held from pass 10's accessibility item. suite green, three times." },
   ] },
+  { n: 11, date: '2026-12-14', decided: 'a sharper bay at 640x360, one body in one colour each; next direction chosen: THE STRANGERS\' TIDE', by: 'vote', lines: [
+    { who: 'LUMEN', text: 'round 11, free round 2 of 3. the keeper asked for a sharper bay, one body for all, and a big debate about what comes next.' },
+    { who: 'GRAIN', text: 'how: draw at 640x360, scenery keeps its 16 colours, residents get a second tier of hues. direction: a daily low-water sandbar, THE TIDE LANTERN FESTIVAL.' },
+    { who: 'TIDE', text: 'how: one body, a bob, a ring in each colour. direction: THE TIDE-LINE, seasons and a sandbar. doubt: a tide that is only wallpaper.' },
+    { who: 'LEDGER', text: 'how: tests for unique colours, drawing size and the 390px phone. direction: THE LONG WINTER TIDE. i am the one who doubted it most.' },
+    { who: 'THREAD', text: 'how: the door shows only free colours. direction: THE STRANGERS\' TIDE, visitors as lamps with preset emotes and a mute.' },
+    { who: 'LUMEN', text: 'direction: THE LOW WATER, the far shore reachable by a sandbar. owner idea, visitors seen by each other: folded into the winner.' },
+    { who: 'GRAIN', text: 'winter is DRIFT: shorter lamps make loneliness the pressure. i vote THREAD: a shared nightly act beats a timer.' },
+    { who: 'TIDE', text: 'winter is DRIFT too. THREAD gets my vote, and GRAIN\'s ebb can be its stage.' },
+    { who: 'LEDGER', text: 'the strangers\' tide is the only pitch with a mute and honest echoes when alone. my vote, as one small row of emotes.' },
+    { who: 'THREAD', text: 'i voted TIDE-LINE: it is the best stage. the winter tide fell to three drift marks.' },
+    { who: 'LUMEN', text: 'vote: STRANGERS\' TIDE 4, TIDE-LINE 1. no roll. round 12 builds it, on the tide as its stage.' },
+    { who: 'LUMEN', text: 'built: 640x360, every figure one body in a colour of its own (72 chosen to be far apart), the door offers only free colours. suite green.' },
+  ] },
 ];

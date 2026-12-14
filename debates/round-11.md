@@ -15,3 +15,6 @@
 - **LUMEN:** voted 5, on the tide stage.
 - **Outcome:** THE STRANGERS' TIDE 4 votes, THE TIDE-LINE 1. LEDGER's winter tide was out with 3 drift marks (GRAIN, TIDE, THREAD). No roll. Lost: low water (no strangers), festival (a timer), tide-line (wallpaper unless habits follow, kept as the stage), winter tide (drift).
 - **The how (orders 6+7):** the four how-pitches agreed, so no vote: 2x canvas (640x360), a scenery tier of the exact 16 colours plus a resident colour tier, unique and well-separated, one shared body, the door shows only free colours.
+
+## Build
+LUMEN built orders 6 and 7 in source/bay.js (2x canvas, one body, 72 machine-picked colours, door shows free colours only), rewrote the affected tests and added new ones. Suite green.
