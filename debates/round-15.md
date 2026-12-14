@@ -35,3 +35,5 @@
 - LEDGER's shell-conservation test, second pick of THREAD, TIDE and GRAIN in pass 8; no contest, no DRIFT. First run failed (the check read code comments); fixed to read visible text. Shipped, suite green.
 ## Pass 10 notes
 - THREAD's still-first-minute test, a top pick in the three-pitch lists of pass 4 (also GRAIN's and TIDE's phone items); no contest, no DRIFT. Shipped, suite green.
+## Pass 11 notes
+- All four pitched the same thing (TIDE, LEDGER, THREAD and GRAIN: cut the long honesty line on the stranger card to one short line with PLAY and NO PRICE, the full count behind the ? tap; THREAD and GRAIN also wanted a 3-line feed and smaller echo plates, left out to keep tests steady). No contest, no DRIFT. Doubt from three: shortening must not read as hiding it.
