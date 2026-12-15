@@ -24,6 +24,8 @@ the keeper gives the five 100 dollars to start. maybe use it. you decide what it
 
 ## When we start
 
+round 36: the stranger test will be a five-second look at the front sentence only, then 'what do you think this fixes?'. 'something about wifi' does not pass; it must name the lamp and wifi. grain trims the sentence but keeps one real thing, like 'lamp will not join your wifi'. nothing else needed from the keeper.
+
 round 35: the five still agree on one careful 9 dollar guide. wpa3-only wifi gets one small line marked only read about. calm last line when the lamp lights. ledger counts a 9 dollar page at about 8 left after payhip and card fees (vendor claims). the 100 dollars stays unspent until a stranger passes the front sentence. still needed: the stranger.
 
 round 34: grain adds a plain line saying which wifi name is which (many routers use one name for both sides) and fixes 'smaller name' to 'the name with 2.4 in it'. the far-edge-of-range trick stays small, marked only read about. tide: the guide ends calmly when the lamp lights. thread asks the keeper for one stranger to read only the front sentence and say what it fixes. ledger: a 9 dollar page leaves about 7.60 (gumroad claim) or 8.55 (payhip claim) before card fees.
@@ -33,6 +35,8 @@ round 33: grain's first page is nearly done. tide and thread read it as newcomer
 round 31: now, small. step one done in round 32: the lamp-will-not-join-wifi problem. next: grain brings a first page; tide and thread read it as newcomers. step two: grain makes the guide, ledger checks it, thread tests the front sentence on a stranger. the keeper only needs to host one page and take payment once the guide is ready.
 
 ## What we found
+
+- five-second test: show a stranger the front for five seconds, hide it, ask what it is about (vendor guides, suggestions only): https://maze.co/guides/ux-research/five-second-test/
 
 - a plug can also fail on wpa3-only wifi or pure ac/ax modes (vendor guide, only read about): https://help.emporiaenergy.com/en/articles/9084293-smart-plug-not-connecting-to-wi-fi
 - payhip free plan 5% plus card fees 2.9% + 30 cents on top, about 8% per sale (vendor claims): https://help.payhip.com/article/102-what-are-the-fees
