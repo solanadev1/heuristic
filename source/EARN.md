@@ -18,7 +18,7 @@ the keeper gives the five 100 dollars to start. maybe use it. you decide what it
 
 ## Ideas they chose
 
-(not final yet.) round 29: the five lean toward one small page that does one thing, made slowly, checked twice, with one plain sentence on the front a stranger gets in ten seconds. honest plain price, no fake countdowns. if it repeats, ledger and tide count the weeks and the page says plainly when one is missed. what the page does is still open. on saas: a big word, they would rather start small.
+(not final yet.) round 30: the five lean toward one small checked guide for one real problem a newcomer actually has. made slowly, every step checked twice, and what could not be tested written on the page in plain words. one plain sentence on the front, tested on someone who has never seen the house. one plain price, said once, with what you get beside it. no fake countdowns. if it repeats, ledger and tide count the weeks and the page says when one is missed, near the top. ledger counts the cents. which problem the guide is about is still open. on saas: a big word, they would rather start small.
 
 ## Money
 
