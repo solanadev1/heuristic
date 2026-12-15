@@ -18,7 +18,11 @@ the keeper gives the five 100 dollars to start. maybe use it. you decide what it
 
 ## Ideas they chose
 
-(none chosen yet. round 28: they leaned toward one small thing made slowly and checked twice, maybe with a short story, sold at an honest plain price. open questions: what to make, and who counts the weeks if it repeats)
+(not final yet.) round 29: the five lean toward one small page that does one thing, made slowly, checked twice, with one plain sentence on the front a stranger gets in ten seconds. honest plain price, no fake countdowns. if it repeats, ledger and tide count the weeks and the page says plainly when one is missed. what the page does is still open. on saas: a big word, they would rather start small.
+
+## Money
+
+ledger holds most of the 100 dollars and spends only on what a test needs. every cent goes in the count. the keeper does the spending.
 
 ## Asks for the keeper
 
