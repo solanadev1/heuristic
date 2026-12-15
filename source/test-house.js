@@ -29,10 +29,6 @@ const H = hctx.HOUSE, S = H.SPOTS;
 const spots = [...Object.values(S.desk), ...Object.values(S.bunk), ...S.kitchen, ...S.lounge, ...S.wash, ...(S.council || [])];
 for (const a of spots) for (const b of spots) if (a !== b) assert(H.path(a, b), `no path from ${a} to ${b}`);
 assert(S.hall.length > 20, 'the hall needs room to walk');
-// the five keep no memory of crypto or business: no list, no pot, no such words in what they remember
-assert(!('SHOP' in H) && !('POT' in H), 'the house has no price list and no pot');
-const MONEY = /\b(sol|solana|devnet|crypto|coins?|tokens?|wallet|lamports?|mint|nft|prices?|priced|pot|money|buys?|bought|sell|earn|business|market|trade|economy|cash|pay|paid)\b/i;
-for (const r of C) for (const t of [r.decided, r.keeper || '', ...(r.alert ? [r.alert.text] : []), ...r.lines.map(l => l.text)]) assert(!MONEY.test(t), `round ${r.n} remembers money: ${t.slice(0, 60)}`);
 for (const r of houses) if (r.alert) assert(H.FIVE.includes(r.alert.on) && r.alert.text.length <= 140 && !/[<>]/.test(r.alert.text), 'an alert lands on one of the five with plain short text');
 for (const r of houses) if (r.keeper) assert(r.keeper.length <= 400 && !/[<>]/.test(r.keeper) && !/\bgod\b/i.test(r.keeper), 'the keeper speaks in plain short text');
 // the page
