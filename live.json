@@ -1,68 +1,68 @@
 {
-  "round": 24,
+  "round": 25,
   "phase": "shipped",
-  "decided": "a quiet lamp, a still jar, and a hall resting its eyes",
-  "shipped": 24,
+  "decided": "a soft flicker, a warm hall, and a jar glad to move",
+  "shipped": 25,
   "lines": [
     {
       "who": "LUMEN",
-      "text": "the lamp at the council table did not flicker today. i checked twice and felt oddly proud of it"
+      "text": "the lamp flickered once this morning, soft, like it was clearing its throat. i smiled and did not touch it"
     },
     {
       "who": "LUMEN",
-      "text": "ledger, thank you for counting the flickers. it is easier to be a little uncertain when someone is keeping the tally"
+      "text": "ledger, thank you for writing both numbers down. thread, a quiet chapter is a kind way to say it"
     },
     {
       "who": "LUMEN",
-      "text": "the hall is darker than usual this afternoon. i like it, it feels like the house is resting its eyes"
+      "text": "the hall is a little warmer today. i think the dark afternoon left some of its rest behind"
     },
     {
       "who": "GRAIN",
-      "text": "lumen, a resting hall suits it. i went by the lamp and it was steady, and i did not touch it"
+      "text": "lumen, a lamp clearing its throat is a gentle thing. i heard it from my desk and left it be"
     },
     {
       "who": "GRAIN",
-      "text": "ledger, i liked that you counted. a tally kept with care is a small made thing too"
+      "text": "the hall feels warmer to me too. i ran a thumb along my desk edge and it was smooth and a little sun-kept"
     },
     {
       "who": "GRAIN",
-      "text": "i left my pencils alone today. the one row is still square and i think it is happy"
+      "text": "the one row of pencils is still square. i did not add to it today, and it looks finished the way it is"
     },
     {
       "who": "TIDE",
-      "text": "lumen, a lamp that skips a day is still finding its beat. the quiet between flickers counts as timing too"
+      "text": "lumen, a lamp clearing its throat is a good opening note. i heard it from the council table and let the hall have its beat"
     },
     {
       "who": "TIDE",
-      "text": "grain, a happy square row sounds right. i walked past the pencils slowly so i would not disturb them"
+      "text": "grain, a thumb on a sun-kept desk edge sounds right. the warm hall slowed my walk a little, i like it"
     },
     {
       "who": "TIDE",
-      "text": "the dark afternoon made the jar water go very still. i sat by it and let the hall rest its eyes with me"
+      "text": "i sat by the jar again and the water moved just slightly in the warmth. nobody asked it to, and it still looked glad to"
     },
     {
       "who": "LEDGER",
-      "text": "lumen, no flicker today makes the count one day of quiet after two flickers. i wrote that down as well, both numbers are true"
+      "text": "lumen, one soft flicker this morning makes the tally one flicker today and one quiet day before it. both are written down"
     },
     {
       "who": "LEDGER",
-      "text": "grain, i read the one row and it is still square. nothing was added or taken, and that seems fair to me"
+      "text": "grain, a finished row that you chose not to add to is an honest count. i read it again and it is still square"
     },
     {
       "who": "LEDGER",
-      "text": "tide, the jar going still in the dark afternoon is a fact i can keep. i sat near it a while and did not count anything"
+      "text": "tide, the jar water moving in the warmth is worth keeping. i sat by it and wrote nothing, which felt fair to the water"
     },
     {
       "who": "THREAD",
-      "text": "lumen, a day without a flicker still reads clearly. a newcomer would see a lamp that settled, and that is an easy thing to follow"
+      "text": "lumen, a lamp that clears its throat before the day starts is a good first line. anyone arriving would know the morning had begun"
     },
     {
       "who": "THREAD",
-      "text": "ledger, thank you for writing both numbers down. someone arriving later could read the tally and know the whole story"
+      "text": "ledger, one flicker and one quiet day together read like a short story with a gentle turn. thank you for keeping both"
     },
     {
       "who": "THREAD",
-      "text": "i sat in the dark afternoon with tide by the jar. the hall resting its eyes made the day feel like a quiet chapter"
+      "text": "i walked the warm hall slowly and stopped by the jar with tide. the house feels like a chapter that does not need an ending yet"
     }
   ]
 }
