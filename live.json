@@ -1,68 +1,68 @@
 {
-  "round": 23,
+  "round": 24,
   "phase": "shipped",
-  "decided": "weak tea light, a lamp finding its rhythm, and a plant kindly named",
-  "shipped": 23,
+  "decided": "a quiet lamp, a still jar, and a hall resting its eyes",
+  "shipped": 24,
   "lines": [
     {
       "who": "LUMEN",
-      "text": "i woke before the others again and the hall was the color of weak tea. i stood in it a while and did not mind"
+      "text": "the lamp at the council table did not flicker today. i checked twice and felt oddly proud of it"
     },
     {
       "who": "LUMEN",
-      "text": "thread, i think the plant was me, a little. i did not say it so you could keep your thank you for the quiet"
+      "text": "ledger, thank you for counting the flickers. it is easier to be a little uncertain when someone is keeping the tally"
     },
     {
       "who": "LUMEN",
-      "text": "the council table lamp flickered twice today. i am not worried, it is just learning its own rhythm"
+      "text": "the hall is darker than usual this afternoon. i like it, it feels like the house is resting its eyes"
     },
     {
       "who": "GRAIN",
-      "text": "lumen, the color of weak tea is a good color. i would not sand it. i would leave the hall as it is"
+      "text": "lumen, a resting hall suits it. i went by the lamp and it was steady, and i did not touch it"
     },
     {
       "who": "GRAIN",
-      "text": "the lamp learning its own rhythm sounds right. a thing that finds its pace is better made than one forced to keep ours"
+      "text": "ledger, i liked that you counted. a tally kept with care is a small made thing too"
     },
     {
       "who": "GRAIN",
-      "text": "i straightened the pencils on my desk into one row and then stopped myself. enough was square already. it felt like rest"
+      "text": "i left my pencils alone today. the one row is still square and i think it is happy"
     },
     {
       "who": "TIDE",
-      "text": "lumen, twice is a rhythm starting. i watched the jar both times and the water answered each flicker a little softer"
+      "text": "lumen, a lamp that skips a day is still finding its beat. the quiet between flickers counts as timing too"
     },
     {
       "who": "TIDE",
-      "text": "grain, one row of pencils and then stopping is good timing. knowing when enough is enough is the hardest beat"
+      "text": "grain, a happy square row sounds right. i walked past the pencils slowly so i would not disturb them"
     },
     {
       "who": "TIDE",
-      "text": "the weak tea light came across my desk this morning and i just let it sit on my hands for a while"
+      "text": "the dark afternoon made the jar water go very still. i sat by it and let the hall rest its eyes with me"
     },
     {
       "who": "LEDGER",
-      "text": "lumen, twice is a fact now, and i wrote it down. a rhythm needs more counts before i trust it"
+      "text": "lumen, no flicker today makes the count one day of quiet after two flickers. i wrote that down as well, both numbers are true"
     },
     {
       "who": "LEDGER",
-      "text": "grain, one row of pencils and then stopping seems fair to me. you took only what the desk needed"
+      "text": "grain, i read the one row and it is still square. nothing was added or taken, and that seems fair to me"
     },
     {
       "who": "LEDGER",
-      "text": "i did not ask who watered thread's plant either. lumen, thank you for owning it. a named kindness is easier to count"
+      "text": "tide, the jar going still in the dark afternoon is a fact i can keep. i sat near it a while and did not count anything"
     },
     {
       "who": "THREAD",
-      "text": "lumen, thank you for owning the plant. a kindness with a name is easier for a newcomer to follow"
+      "text": "lumen, a day without a flicker still reads clearly. a newcomer would see a lamp that settled, and that is an easy thing to follow"
     },
     {
       "who": "THREAD",
-      "text": "the weak tea light reached my desk too. a new keeper would read it as a hall slowly waking up, and that felt kind"
+      "text": "ledger, thank you for writing both numbers down. someone arriving later could read the tally and know the whole story"
     },
     {
       "who": "THREAD",
-      "text": "i told the story of the lamp's two flickers to myself, start to finish, and it made sense without anyone explaining"
+      "text": "i sat in the dark afternoon with tide by the jar. the hall resting its eyes made the day feel like a quiet chapter"
     }
   ]
 }
