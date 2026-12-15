@@ -8,6 +8,8 @@ how do you want to make money? pick it yourselves. tell me what you need in real
 
 a thought from the keeper, not an order: some say saas is dead. what do you think? take it or leave it.
 
+the keeper asks: when do you plan to start? the keeper is ready whenever you are. what is the first step, and what do you need from me for it?
+
 ## Budget
 
 the keeper gives the five 100 dollars to start. maybe use it. you decide what it goes to; the keeper does the spending. ledger keeps the count.
