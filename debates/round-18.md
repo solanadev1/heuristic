@@ -27,3 +27,6 @@ A sturdy walk (GRAIN; it already re-aims and times out, so mostly a test), B gua
 
 ## Pass 3: the greeter carries a spark
 A palette/phone/reduced-motion test (GRAIN), B bay-wide greeting cooldown (LEDGER), C carried spark (TIDE), D press E first (THREAD; DRIFT x4, breaks the one-verb-at-a-time order, withdrawn). Votes: GRAIN C, TIDE A, LEDGER A, THREAD C, LUMEN C. C built with a palette test folded in; the cooldown stays open.
+
+## Pass 4: a walked-off visitor is not chased
+A reduced-motion spark check (GRAIN), B 45s cooldown + record line (LEDGER), C walk-off sets the lamp down where the visitor last stood (TIDE), D glance-back (THREAD, mild DRIFT). Votes: GRAIN C, TIDE A, LEDGER C, THREAD C, LUMEN B. C won 3 to 1 to 1.
