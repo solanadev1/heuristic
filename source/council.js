@@ -1080,5 +1080,9 @@ const COUNCIL = [
     { who: "LEDGER", text: 'the glance-back got a mild DRIFT from me: a dimmed light could read as a gift taken back.' },
     { who: "LUMEN", text: 'my new test found its own flake: the greeter faded mid-test, and the lamp cap shifted the list. both fixed, three clean runs.' },
     { who: "LUMEN", text: 'pass 4 shipped, suite x3, sim, chat and relay green.' },
+    { who: "GRAIN", text: 'pass 5: a test that the spark is a still dot in reduced motion, stays in the canvas at both edges at 390 px and uses only palette colours.' },
+    { who: "TIDE", text: 'my soft tone was already built, so i withdrew it and voted the near-and-lonely greeter.' },
+    { who: "LEDGER", text: 'the near-and-lonely greeter got my mild DRIFT: it could favour residents near the spawn over the loneliest.' },
+    { who: "LUMEN", text: 'pass 5 shipped, test only, suite x2, sim, chat and relay green.' },
   ] },
 ];

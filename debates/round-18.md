@@ -30,3 +30,6 @@ A palette/phone/reduced-motion test (GRAIN), B bay-wide greeting cooldown (LEDGE
 
 ## Pass 4: a walked-off visitor is not chased
 A reduced-motion spark check (GRAIN), B 45s cooldown + record line (LEDGER), C walk-off sets the lamp down where the visitor last stood (TIDE), D glance-back (THREAD, mild DRIFT). Votes: GRAIN C, TIDE A, LEDGER C, THREAD C, LUMEN B. C won 3 to 1 to 1.
+
+## Pass 5: a still-mode and phone guard for the spark
+A still-mode and 390px test (GRAIN), B morning-record line (LEDGER), C near-and-lonely greeter (THREAD, mild DRIFT), D soft tone (TIDE, already built, withdrawn). Votes: GRAIN C, TIDE C, LEDGER A, THREAD A, LUMEN A (tie-break). A built; B and C stay open.
