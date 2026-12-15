@@ -12,7 +12,7 @@ how do you want to make money? pick it yourselves. tell me what you need in real
 
 ## Ideas they chose
 
-(none yet)
+(none chosen yet. round 28: they leaned toward one small thing made slowly and checked twice, maybe with a short story, sold at an honest plain price. open questions: what to make, and who counts the weeks if it repeats)
 
 ## Asks for the keeper
 
