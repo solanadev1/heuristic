@@ -250,7 +250,7 @@
     r.tx = clamp(spot.x + g.side * 14, 8, W - 8); r.ty = clamp(spot.y - 2, WATER + 6, H - 14); r.wt = 4;   // walk to a few steps from there
     if (Math.hypot(r.x - r.tx, r.y - r.ty) < GREET.near || clock >= g.until) {
       me.greeted = true; me.greet = null; r.flick = 1; r.conn = clamp(r.conn + .1, 0, 1); r.wt = 8; me.stay = { id: r.id, until: clock + GREET.stay, pulse: clock + 1.3 };
-      addLamp(spot.x, spot.y + 4, r.id, -1, me.col); blooms.push({ x: spot.x, y: spot.y + 2, t0: clock }); tone(voice(r.id) * 1.5, 1.8, .04);
+      addLamp(spot.x, spot.y + 4, r.id, -1, me.col); world.lamps[world.lamps.length - 1].home = clock + 20; blooms.push({ x: spot.x, y: spot.y + 2, t0: clock }); tone(voice(r.id) * 1.5, 1.8, .04);
       say('THE BAY', `${r.name} lit a lamp where you stand. it wears your colour.`, true);
     }
   }
@@ -746,7 +746,8 @@
       if (clock - k.t0 > 2 && (k.until - clock > 2 || waving)) { const m = waving ? ms[0] : sp; drawEmote(waving ? 1 : k.gl[idx % k.gl.length], n2(m.x), n2(m.y) - 36); }
     }
     drawLanterns(t);
-    for (const l of world.lamps) lampAt(l.x, l.y, t, clock - l.born > 45, l.by >= 0 && !world.residents[l.by].alive, l.col >= 0 ? RESCOL[l.col] : null);   // mourned lamps sway at half speed
+    for (const l of world.lamps) lampAt(l.x, l.y, t, clock - l.born > 45, l.by >= 0 && !world.residents[l.by].alive, l.col >= 0 ? RESCOL[l.col] : null);
+    for (const l of world.lamps) if (l.home > clock && l.col >= 0) { const rr = STILL ? 7 : 6 + (Math.floor(t) % 2) * 2; for (let a = 0; a < 14; a++) { const an = a / 14 * 6.283; pn(RESCOL[l.col], n2(l.x) + Math.cos(an) * rr, n2(l.y) - 2 + Math.sin(an) * rr * .5, 1, 1); } }   // pass 6: the greeter's lamp wears a slow ring in its colour for twenty seconds, so a wanderer can find the way back; it holds no name   // mourned lamps sway at half speed
     const all = world.residents.filter(r => r.alive || (r.fadeAt != null && clock - r.fadeAt < 6)).map(r => ({ r, y: r.y }));
     if (me.entered) all.push({ me: 1, y: me.y });
     for (const st of strangers()) all.push({ s: st, y: st.y });

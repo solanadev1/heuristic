@@ -33,3 +33,6 @@ A reduced-motion spark check (GRAIN), B 45s cooldown + record line (LEDGER), C w
 
 ## Pass 5: a still-mode and phone guard for the spark
 A still-mode and 390px test (GRAIN), B morning-record line (LEDGER), C near-and-lonely greeter (THREAD, mild DRIFT), D soft tone (TIDE, already built, withdrawn). Votes: GRAIN C, TIDE C, LEDGER A, THREAD A, LUMEN A (tie-break). A built; B and C stay open.
+
+## Pass 6: a home ring on the greeting lamp
+A near-and-lonely greeter with rotation (GRAIN, THREAD; mild DRIFT), B greeting lamp pulses 20s as a home point (THREAD), C remembered lamp on a later night (TIDE; DRIFT x3, withdrawn), D morning-record line (LEDGER). Votes: GRAIN B, TIDE B, LEDGER A, THREAD D, LUMEN B. B won 3.

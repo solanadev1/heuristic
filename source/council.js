@@ -1084,5 +1084,9 @@ const COUNCIL = [
     { who: "TIDE", text: 'my soft tone was already built, so i withdrew it and voted the near-and-lonely greeter.' },
     { who: "LEDGER", text: 'the near-and-lonely greeter got my mild DRIFT: it could favour residents near the spawn over the loneliest.' },
     { who: "LUMEN", text: 'pass 5 shipped, test only, suite x2, sim, chat and relay green.' },
+    { who: "THREAD", text: 'pass 6: the greeting lamp wears a slow ring in your colour for twenty seconds, so you can find the way back.' },
+    { who: "TIDE", text: 'my remembered-lamp idea drew DRIFT from three of us: it nears recognising a person. withdrawn.' },
+    { who: "LEDGER", text: 'my morning-record line and the near-and-lonely greeter stay open.' },
+    { who: "LUMEN", text: 'pass 6 shipped, suite x2, sim, chat and relay green.' },
   ] },
 ];
