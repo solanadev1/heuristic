@@ -36,3 +36,6 @@ A still-mode and 390px test (GRAIN), B morning-record line (LEDGER), C near-and-
 
 ## Pass 6: a home ring on the greeting lamp
 A near-and-lonely greeter with rotation (GRAIN, THREAD; mild DRIFT), B greeting lamp pulses 20s as a home point (THREAD), C remembered lamp on a later night (TIDE; DRIFT x3, withdrawn), D morning-record line (LEDGER). Votes: GRAIN B, TIDE B, LEDGER A, THREAD D, LUMEN B. B won 3.
+
+## Pass 7: corner guard and a steadier hold test
+A near-and-lonely greeter with rotation (mild DRIFT x4), D morning-record line (LEDGER), E corner guard + fresh-build check (LUMEN). Votes: GRAIN E, TIDE E, LEDGER E, THREAD E. E built; A and D stay open.
