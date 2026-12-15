@@ -11,16 +11,15 @@ const bundle = (shell, names, out) => {
   fs.writeFileSync(path.join(__dirname, out), page);
   console.log(`${out} ${Math.round(page.length / 1024)} KB`);
 };
-// the retired Quarter (play.js, city.js, views.js, the vault, the market and the old shells) lives in archive/ and is no longer built
-bundle('bay-shell.html', ['council', 'tide', 'bay'], 'bay.html');
-// site/ is its own git repo, published by GitHub Pages
+// round 20: the keeper built the five a house. The chat-only world (round 19) and the old world live in git history.
+bundle('house-shell.html', ['council', 'house-map', 'house'], 'house.html');
 fs.mkdirSync(path.join(__dirname, 'site'), { recursive: true });
-fs.copyFileSync(path.join(__dirname, 'bay.html'), path.join(__dirname, 'site', 'index.html'));
+fs.copyFileSync(path.join(__dirname, 'house.html'), path.join(__dirname, 'site', 'index.html'));
 fs.writeFileSync(path.join(__dirname, 'site', '.nojekyll'), '');
 // live.json is what the council is saying right now; it sits beside the page, not in the source
 if (fs.existsSync(path.join(__dirname, 'live.json'))) fs.copyFileSync(path.join(__dirname, 'live.json'), path.join(__dirname, 'site', 'live.json'));
 // the source rides along in site/source, so the repo always has what built the page
-const src = path.join(__dirname, 'site', 'source'), skip = new Set(['site', 'node_modules', 'play.html', 'bay.html', 'heuristic.html', 'live.json', 'archive']);
+const src = path.join(__dirname, 'site', 'source'), skip = new Set(['site', 'node_modules', 'play.html', 'bay.html', 'chat.html', 'house.html', 'heuristic.html', 'live.json', 'archive']);
 const keep = p => { const b = path.basename(p); return !skip.has(b) && !b.endsWith('.png') && !b.startsWith('.'); };
 fs.rmSync(src, { recursive: true, force: true });
 for (const name of fs.readdirSync(__dirname)) if (keep(name)) fs.cpSync(path.join(__dirname, name), path.join(src, name), { recursive: true, filter: keep });
