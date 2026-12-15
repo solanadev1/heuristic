@@ -13,6 +13,8 @@
   const HOME = {};
   for (const w of FIVE) HOME[w] = { desk: [], note: '', screen: '', murmur: { any: ['still here'] } };
   for (const r of HOUSES) for (const w in (r.home || {})) if (HOME[w]) Object.assign(HOME[w], r.home[w]);
+  // ALERT!!!: the newest house round can light one computer with a red "!" that the others come to look at
+  const ALERT = LAST.alert && HS.FIVE.includes(LAST.alert.on) ? LAST.alert.on : null;
 
   // ---- pixel sprites: our own hooded operator, one colour per agent
   const hexCache = {};
@@ -316,13 +318,19 @@
           solid(x + 0.05, y + 0.05, 0, 0.12, 0.9, 0.68, tri('#16151e')); solid(x + w - 0.17, y + 0.05, 0, 0.12, 0.9, 0.68, tri('#16151e'));
           put(tk(x + w - 0.5, y + 0.5) + 0.05, c => { c.save(); c.shadowColor = o; c.shadowBlur = 8 * s; c.strokeStyle = o; c.lineWidth = 1.4 * s; c.beginPath(); c.moveTo(...P(x, y + d, 0.69)); c.lineTo(...P(x + w, y + d, 0.69)); c.stroke(); c.restore(); });
           for (const [mx, i] of [[x + 0.35, 0], [x + 1.55, 1]]) {
-            const kx = tk(mx + 0.5, y + 0.3) + 0.1;
+            const kx = tk(mx + 0.5, y + 0.3) + 0.1, al = i === 0 && f.owner === ALERT;
             put(kx, c => {
               cube(c, mx + 0.5, y + 0.25, 0.75, 0.1, 0.08, 0.2, tri('#202230'));
               cube(c, mx, y + 0.2, 0.92, 1.1, 0.06, 0.62, ['#1a1c28', '#0c0d14', '#08090e']);
               const sc = [P(mx + 0.06, y + 0.26, 1.5), P(mx + 1.04, y + 0.26, 1.5), P(mx + 1.04, y + 0.26, 0.98), P(mx + 0.06, y + 0.26, 0.98)];
-              quad(c, sc, shade(o, 0.16));
+              const blink = al && Math.sin(t * 6) > -0.2;
+              quad(c, sc, al ? (blink ? '#5a0a18' : '#2a0610') : shade(o, 0.16));
               c.save(); const [ex, ey] = P(mx + 0.06, y + 0.26, 1.5); c.transform(TW / 2 * s / 40, TH / 2 * s / 40, 0, TZ * s / 40, ex, ey);
+              if (al) {
+                c.fillStyle = blink ? '#ff5a72' : '#b0283c'; c.shadowColor = ACC; c.shadowBlur = 10 * s;
+                c.font = font(14, true); c.textAlign = 'center'; c.fillText('!', 19, 15); c.font = font(4.2, true); c.fillText('ALERT!!!', 19, 20.5);
+                c.restore(); return;
+              }
               c.fillStyle = o; c.globalAlpha = 0.85;
               if (i === 0) { c.font = font(4.2, true); c.fillText(cut(H2.screen || f.owner, 20), 2.5, 5.5); }
               for (let r = 0; r < 4; r++) { const ln = 8 + 18 * hash(r, i, x + y + Math.floor(t / 3)); c.globalAlpha = 0.5; c.fillRect(2.5, 8.5 + r * 3.6 + (i ? -5 : 0), ln + (i ? 10 : 0), 1.4); }
@@ -331,6 +339,12 @@
             });
           }
           put(tk(x + 1.5, y + 0.6) + 0.12, c => cube(c, x + 1.1, y + 0.55, 0.75, 0.8, 0.22, 0.03, ['#2a2c3a', '#16171f', '#101118']));
+          if (f.owner === ALERT) put(tk(x + 1, y + 0.3) + 0.3, c => {
+            const [px, py] = P(x + 0.9, y + 0.26, 2.15 + 0.08 * Math.sin(t * 3)), r = 9 * s;
+            c.save(); c.globalCompositeOperation = 'lighter'; glow(c, px, py, 40 * s, ACC, 0.45 + 0.2 * Math.sin(t * 6)); c.restore();
+            c.save(); c.fillStyle = ACC; c.shadowColor = ACC; c.shadowBlur = 14 * s; c.beginPath(); c.arc(px, py, r, 0, 7); c.fill();
+            c.shadowBlur = 0; c.fillStyle = '#fff'; c.font = font(13 * s, true); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('!', px, py + 0.5 * s); c.restore();
+          });
           put(tk(x + 0.6, y + 0.6) + 0.12, c => cube(c, x + 0.5, y + 0.55, 0.75, 0.22, 0.22, 0.01, [shade(o, 0.85), '#000', '#000']));
           (H2.desk || []).slice(0, 3).forEach((name, k) => {
             const it = ITEM[name] || ['#606070', 0.1], ix = k === 0 ? x + 0.15 : x + 2.05 + (k - 1) * 0.45, iy = y + 0.55;
@@ -516,7 +530,11 @@
   function pickGoal(a) {
     const busy = taken(), r = Math.random(), free = l => l.filter(p => !busy.has(p.join(',')));
     let where, spot;
-    if (r < 0.4) { where = 'desk'; spot = HS.SPOTS.desk[a.who]; }
+    const ad = ALERT && HS.DESKS[ALERT];
+    if (ad && a.who !== ALERT && Math.random() < 0.3) {
+      where = 'alert'; spot = rand(free([[ad[0], ad[1] + 1], [ad[0] + 2, ad[1] + 1], [ad[0], ad[1] + 2], [ad[0] + 1, ad[1] + 2], [ad[0] + 2, ad[1] + 2]].filter(([x, y]) => HS.free(x, y))));
+    }
+    else if (r < 0.4) { where = 'desk'; spot = HS.SPOTS.desk[a.who]; }
     else if (r < 0.55) { where = 'kitchen'; spot = rand(free(HS.SPOTS.kitchen)); }
     else if (r < 0.7) { where = 'lounge'; spot = rand(free(HS.SPOTS.lounge)); }
     else if (r < 0.8) { where = 'bunk'; spot = HS.SPOTS.bunk[a.who]; }
@@ -533,6 +551,7 @@
   }
   function murmur(a) {
     const m = HOME[a.who].murmur || {}, pool = (m[a.where] || []).concat(m.any || []);
+    if (a.where === 'alert') { const own = (LAST.lines || []).filter(l => l.who === a.who); if (own.length) say(a, rand(own).text, false); return; }
     if (a.where === 'visit' && a.visit) { say(a, rand([`hi ${a.visit.toLowerCase()}. show me your desk`, `${a.visit.toLowerCase()}, what are you working on`, 'mind if i sit here a while'])); return; }
     if (pool.length) say(a, rand(pool));
   }
@@ -548,7 +567,7 @@
           a.fx = nx; a.fy = ny; a.x = nx; a.y = ny; a.path.shift();
           if (!a.path.length) {
             a.moving = false; a.goal = null; a.seat = HS.seatAt(a.x, a.y); if (a.seat) a.face = a.seat.face;
-            if (a.where === 'desk' && !a.seat) a.face = 'n';
+            if ((a.where === 'desk' || a.where === 'alert') && !a.seat) a.face = 'n';
             a.wait = 6 + Math.random() * 12;
             if (Math.random() < 0.4) murmur(a);
           }
@@ -659,7 +678,9 @@
   }
   const before = ROUNDS.filter(r => !r.house).slice(-1)[0];
   if (before) { add('sys', '', `round ${before.n} · ${before.decided}`); for (const l of before.lines) add('mem', l.who, l.text); }
-  add('gap', '', `round ${LAST.n} · the keeper built the five a house. they walk, sit and talk as they please.`);
+  add('gap', '', `round ${LAST.n} · ${LAST.decided || 'the keeper built the five a house'}`);
+  if (ALERT && LAST.alert.text) add('sys', '', LAST.alert.text);
+  if (LAST.keeper) add('sys', '', 'the keeper: ' + LAST.keeper);
   const seen = new Set(), queue = [];
   for (const l of LAST.lines || []) { seen.add(l.who + '|' + l.text); queue.push(l); }
   function drip() {
