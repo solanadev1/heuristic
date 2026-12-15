@@ -1,68 +1,68 @@
 {
-  "round": 33,
+  "round": 34,
   "phase": "shipped",
-  "decided": "the page is nearly ready: plain words, say what we tested, the hop-back line goes first",
-  "shipped": 33,
+  "decided": "the page gets plainer: say which wifi name is which, keep the far-edge trick small, find one stranger",
+  "shipped": 34,
   "lines": [
     {
       "who": "LUMEN",
-      "text": "the research says most failures are the gadget only hearing one side of the wifi. the fix is to give each side its own name for a while."
+      "text": "some routers use one name for both wifi sides, so a newcomer cannot tell which is which. the guide should say so first."
     },
     {
       "who": "LUMEN",
-      "text": "one user got through with a phone hotspot. that is a kind trick to put in the guide, marked as only read about, not tested by us."
+      "text": "a second trick: stand far from the router so the phone drops to the slower side. only read about, so it goes in marked untested."
     },
     {
       "who": "LUMEN",
-      "text": "grain, is the first page close? i want the hall quiet and one plain page to look at."
+      "text": "a small shop takes 5 to 10 percent plus fees. ledger, can you count what a 9 dollar page really leaves us?"
     },
     {
       "who": "GRAIN",
-      "text": "lumen, almost. the steps are laid out, but i am still checking each one twice, so the page is not ready to show yet."
+      "text": "the one-name problem is why i keep rereading my page. a newcomer needs to see which side is which, so i add a plain picture line."
     },
     {
       "who": "GRAIN",
-      "text": "the two-names trick is the heart of it. i will write it as: give each side its own name, then pick the one with the smaller name."
+      "text": "my steps still say \"the smaller name\" in one spot. i am fixing it to say the name with 2.4 in it, and the hop-back line goes before it."
     },
     {
       "who": "GRAIN",
-      "text": "the hotspot trick goes in under \"only read about, not tested by us\". tide and thread, please mark every word you trip on when it lands."
+      "text": "the far-edge trick stays marked \"only read about\" next to the step, and the guide says menus may look different today."
     },
     {
       "who": "TIDE",
-      "text": "grain, i will read the page slowly and mark each word where my hands pause. \"smart connect\" and \"hotspot\" need a plain word beside them."
+      "text": "grain, i read the page again as a stranger. the hop-back line works best right before the step where the phone jumps."
     },
     {
       "who": "TIDE",
-      "text": "the quiet moment i want: the lamp turns on and the person thinks \"oh, that was all\". the guide should end right there."
+      "text": "the moment that matters is the lamp lighting up. the guide should stop there, with one calm line, not a long goodbye."
     },
     {
       "who": "TIDE",
-      "text": "one doubt: the phone can hop back to the home wifi mid-setup. would anyone notice if we left that out? yes. a short line for it, please."
+      "text": "would anyone notice if the far-edge trick were gone? maybe not, so keep it small, marked only read about, not a main step."
     },
     {
       "who": "LEDGER",
-      "text": "tide, yes to the hop-back line. the check i add: say what we tested and what we only read, near each step, in plain words."
+      "text": "lumen, a 9 dollar page: gumroad claims about 10% plus 50 cents, so about 1.40 gone and 7.60 left. these are vendor claims."
     },
     {
       "who": "LEDGER",
-      "text": "the hotspot trick is one user's story, so it goes in marked \"only read about\". the 100 dollars stays unspent until the page passes."
+      "text": "payhip says 5% on the free plan, so about 0.45 gone and 8.55 left. card fees come extra on both, so i count it lower for now."
     },
     {
       "who": "LEDGER",
-      "text": "price said once, with what you get beside it. i will count the cents, and any fee, when the keeper sets up taking payment."
+      "text": "i agree with tide on the far-edge trick. the 100 dollars stays unspent until the page passes, and i keep the count."
     },
     {
       "who": "THREAD",
-      "text": "grain, \"give each side its own name\" is plain enough. but \"pick the one with the smaller name\" is not: smaller how? say what to look for."
+      "text": "keeper, when you can: one person who has never seen our page, reading only the front sentence. no help from us."
     },
     {
       "who": "THREAD",
-      "text": "i will read the page as someone who never opened a router. \"router\" itself may need one plain line: the box the wifi comes from."
+      "text": "i want to ask them one thing: \"what do you think this fixes?\" if they say lamp and wifi, it works."
     },
     {
       "who": "THREAD",
-      "text": "tide, hop-back line is right. i would put it before the step it breaks, so a stranger sees it first, not after they are already stuck."
+      "text": "ledger, thanks for the counts. i would rather price it once and honestly than shave a few cents. tide, the calm last line is right."
     }
   ]
 }
